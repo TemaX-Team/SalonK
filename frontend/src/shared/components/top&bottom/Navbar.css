@@ -1,5 +1,6 @@
-
-/* Main container */
+/* ==============================
+   Main container
+   ============================== */
 
 .navbar-container {
   width: 100%;
@@ -8,46 +9,59 @@
   box-sizing: border-box;
 }
 
-/* Navbar layout */
+/* ==============================
+   Desktop navbar layout
+   ============================== */
 
 .salonk-navbar {
-  min-height: 80px;
-  width: 100%;
-  padding: 0 clamp(16px, 4vw, 70px);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "logo links language actions";
 
-  display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: clamp(12px, 2vw, 30px);
+
+  width: 100%;
+  min-height: 80px;
+  padding: 0 clamp(16px, 4vw, 70px);
 
   background-color: #ffffff;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.10);
-
-  gap: clamp(12px, 2vw, 30px);
   box-sizing: border-box;
 }
 
-/* Logo */
+.salonk-navbar * {
+  box-sizing: border-box;
+}
+
+/* ==============================
+   Logo
+   ============================== */
 
 .navbar-logo {
+  grid-area: logo;
   display: flex;
   align-items: center;
-  flex-shrink: 0;
+  justify-self: start;
 }
 
 .navbar-logo img {
+  display: block;
   width: clamp(85px, 9vw, 115px);
   height: auto;
-  display: block;
 }
 
-/* Navigation links */
+/* ==============================
+   Navigation links
+   ============================== */
 
 .navbar-links {
+  grid-area: links;
+
   display: flex;
   align-items: center;
   justify-content: center;
 
-  flex: 1;
   min-width: 0;
   gap: clamp(12px, 2vw, 32px);
 }
@@ -65,39 +79,44 @@
   color: #cb4778;
 }
 
-/* Right-side actions */
-
-.navbar-actions {
-  display: flex;
-  align-items: center;
-  gap: clamp(6px, 1vw, 16px);
-  flex-shrink: 0;
-}
-
-/* Language switcher */
+/* ==============================
+   Language switcher
+   ============================== */
 
 .language-switcher {
+  grid-area: language;
+
   display: flex;
   align-items: center;
+  justify-self: end;
+
   padding: 3px;
   border: 1px solid #e8dfe3;
   border-radius: 30px;
   background-color: #ffffff;
-  flex-shrink: 0;
 }
 
 .language-switcher button {
-  min-width: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 36px;
   height: 34px;
-  padding: 0 9px;
+  padding: 0;
+
   border: none;
   border-radius: 24px;
   background: transparent;
+
   color: #292329;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease;
+
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
 .language-switcher button.active {
@@ -105,29 +124,40 @@
   color: #ffffff;
 }
 
-/* Sign-in button */
+/* ==============================
+   Sign-in button
+   ============================== */
 
-.signin-button {
-  min-height: 43px;
-  padding: 0 clamp(10px, 1.4vw, 18px);
+.navbar-actions {
+  grid-area: actions;
 
   display: flex;
   align-items: center;
+  justify-content: flex-end;
+}
+
+.signin-button {
+  display: flex;
+  align-items: center;
   justify-content: center;
+
+  min-height: 43px;
+  padding: 0 clamp(10px, 1.4vw, 18px);
   gap: 8px;
 
   border: 1.5px solid #e83e78;
   border-radius: 30px;
   background-color: #ffffff;
+
   color: #c7356e;
   text-decoration: none;
-
   font-size: clamp(13px, 1.15vw, 16px);
   font-weight: 500;
   white-space: nowrap;
-  flex-shrink: 0;
 
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
 .signin-button:hover {
@@ -135,9 +165,64 @@
   color: #ffffff;
 }
 
-/* Medium screens */
+/* ==============================
+   Hamburger button
+   ============================== */
 
-@media (max-width: 1100px) {
+.hamburger-button {
+  grid-area: hamburger;
+
+  /* Hidden on desktop */
+  display: none;
+
+  width: 42px;
+  height: 42px;
+  padding: 9px;
+
+  border: 1px solid #e8dfe3;
+  border-radius: 8px;
+  background-color: #ffffff;
+
+  cursor: pointer;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+}
+
+.hamburger-button span {
+  display: block;
+  width: 21px;
+  height: 2px;
+  flex-shrink: 0;
+
+  background-color: #252125;
+  border-radius: 2px;
+
+  transition:
+    transform 0.25s ease,
+    opacity 0.2s ease;
+}
+
+/* Hamburger animation */
+
+.hamburger-button.active span:first-child {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.hamburger-button.active span:nth-child(2) {
+  opacity: 0;
+}
+
+.hamburger-button.active span:last-child {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+/* ==============================
+   Medium desktop screens
+   ============================== */
+
+@media (max-width: 1100px) and (min-width: 851px) {
   .salonk-navbar {
     padding: 0 20px;
     gap: 14px;
@@ -152,62 +237,125 @@
   }
 }
 
-/* Tablets and smaller screens */
+/* ==============================
+   Mobile and tablets
+   ============================== */
 
 @media (max-width: 850px) {
   .salonk-navbar {
-    flex-wrap: wrap;
-    padding: 14px 20px;
-    gap: 14px;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "logo language hamburger";
+
+    min-height: 70px;
+    padding: 12px 20px;
+
+    column-gap: 10px;
+    row-gap: 0;
   }
 
-  .navbar-links {
-    order: 3;
-    flex-basis: 100%;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 16px 24px;
+  .navbar-logo img {
+    width: 90px;
   }
 
+  /* Hamburger always visible on mobile */
+
+  .hamburger-button {
+    display: flex;
+  }
+
+  /* Hide collapsible content by default */
+
+  .navbar-links,
   .navbar-actions {
-    margin-left: auto;
+    display: none;
+  }
+
+  /* Expanded navbar layout */
+
+  .salonk-navbar:has(.navbar-links.open) {
+    grid-template-areas:
+      "logo language hamburger"
+      "links links links"
+      "actions actions actions";
+  }
+
+  /* Expanded navigation links */
+
+  .navbar-links.open {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+
+    width: 100%;
+    gap: 0;
+    padding-top: 16px;
+  }
+
+  .navbar-links a {
+    padding: 13px 8px;
+    font-size: 15px;
+    border-bottom: 1px solid #f0e8ec;
+  }
+
+  /* Expanded sign-in button */
+
+  /* Sign-in inside the hamburger menu */
+
+  .navbar-actions.open {
+    display: flex;
+    justify-content: flex-start;
+    width: 100%;
+    padding: 0;
+  }
+
+  .signin-button {
+    width: 100%;
+    min-height: 46px;
+    padding: 13px 8px;
+
+    justify-content: center;
+    gap: 10px;
+
+    border: none;
+    border-radius: 0;
+    background-color: transparent;
+
+    font-size: 15px;
+    font-weight: 500;
+    color: #c7356e;
+  }
+
+  .signin-button:hover {
+    background-color: #fff0f5;
+    color: #c7356e;
   }
 }
 
-/* Mobile */
+/* ==============================
+   Smaller mobile screens
+   ============================== */
 
 @media (max-width: 480px) {
+  .navbar-container {
+    padding: 5px;
+  }
+
   .salonk-navbar {
     padding: 12px;
+    column-gap: 8px;
   }
 
   .navbar-logo img {
     width: 85px;
   }
 
-  .navbar-actions {
-    gap: 8px;
-  }
-
   .language-switcher button {
-    min-width: 32px;
-    padding: 0 7px;
+    width: 32px;
   }
 
-  .signin-button {
-    min-height: 38px;
-    padding: 0 10px;
-    gap: 6px;
-    font-size: 13px;
-  }
+}
 
-  .signin-button svg {
-    width: 17px;
+.signin-button svg {
+    width: 14px;
     height: 17px;
   }
-
-  .navbar-links {
-    justify-content: space-between;
-    gap: 12px;
-  }
-}
