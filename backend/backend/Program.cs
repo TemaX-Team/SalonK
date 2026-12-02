@@ -1,23 +1,34 @@
+using Auth0.AspNetCore.Authentication.Api;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+builder.Services.AddAuth0ApiAuthentication(options =>
+{
+    options.Domain = builder.Configuration["Auth0:Domain"];
+    options.Audience = builder.Configuration["Auth0:Audience"];
+});
 
-builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+if (!app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.UseHttpsRedirection();
 }
 
-app.UseHttpsRedirection();
-
+app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapControllers();
+// Public endpoint - no authentication required
+app.MapGet("/api/public", () =>
+    Results.Ok(new { Message = "This endpoint is public" }))
+    .WithName("GetPublic");
+
+// Protected endpoint - requires authentication
+app.MapGet("/api/private", () =>
+    Results.Ok(new { Message = "This endpoint requires authentication" }))
+    .RequireAuthorization()
+    .WithName("GetPrivate");
 
 app.Run();
