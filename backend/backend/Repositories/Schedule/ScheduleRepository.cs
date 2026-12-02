@@ -1,8 +1,7 @@
-
 using backend.Data;
 using backend.DTOs.Schedule;
 using backend.Models.Appointments;
-using backend.Services.Schedule;
+using backend.Models.Schedule;
 using Microsoft.EntityFrameworkCore;
 
 namespace backend.Repositories.Schedule;
@@ -33,9 +32,10 @@ public class ScheduleRepository : IScheduleRepository
             .Include(a => a.Client)
             .Include(a => a.Services)
             .Where(a =>
-                a.StartTime < endUtc &&
-                a.EndTime > startUtc)
-            .OrderBy(a => a.StartTime)
+                a.AppointmentStartTime < endUtc &&
+                a.AppointmentStartTime.AddMinutes(
+                    (double)a.Duration) > startUtc)
+            .OrderBy(a => a.AppointmentStartTime)
             .ToListAsync(cancellationToken);
 
         return appointments
@@ -48,10 +48,13 @@ public class ScheduleRepository : IScheduleRepository
             string appointmentId,
             CancellationToken cancellationToken = default)
     {
-        if (!Guid.TryParse(appointmentId, out Guid id))
+        if (!uint.TryParse(appointmentId, out uint value) ||
+            value == 0)
         {
             return null;
         }
+
+        var id = new AppointmentId(value);
 
         var appointment = await _context.Appointments
             .AsNoTracking()
@@ -66,43 +69,32 @@ public class ScheduleRepository : IScheduleRepository
             return null;
         }
 
+        var summary = MapToSummary(appointment);
+
         return new AppointmentDetailsDTO
         {
-            AppointmentId = appointment.AppointmentId.ToString(),
+            AppointmentId = summary.AppointmentId,
 
-            ClientName = appointment.Client.FullName,
+            ClientName = summary.ClientName,
 
-            ClientEmail = appointment.Client.Email
-                ?? string.Empty,
+            ClientEmail = summary.ClientEmail,
 
             ClientPhoneNumber =
                 appointment.Client.PhoneNumber,
 
-            ServiceNames = appointment.Services
-                .Select(s => s.NameFr)
-                .ToList(),
+            ServiceNames = summary.ServiceNames,
 
-            ServiceNamesFr = appointment.Services
-                .Select(s => s.NameFr)
-                .ToList(),
+            ServiceNamesFr = summary.ServiceNamesFr,
 
-            ServiceNamesEn = appointment.Services
-                .Select(s => s.NameEn)
-                .ToList(),
+            ServiceNamesEn = summary.ServiceNamesEn,
 
-            StartTime = TimeZoneInfo.ConvertTime(
-                appointment.StartTime,
-                SalonTimeZone),
+            StartTime = summary.StartTime,
 
-            EndTime = TimeZoneInfo.ConvertTime(
-                appointment.EndTime,
-                SalonTimeZone),
+            EndTime = summary.EndTime,
 
-            Status = appointment.Status.ToString(),
+            Status = summary.Status,
 
-            DurationMinutes = (int)(
-                appointment.EndTime -
-                appointment.StartTime).TotalMinutes,
+            DurationMinutes = (int)appointment.Duration,
 
             TotalPrice = appointment.TotalPrice,
 
@@ -110,21 +102,16 @@ public class ScheduleRepository : IScheduleRepository
         };
     }
 
-    public async Task<IReadOnlyList<ScheduleTimeSlotDTO>>
-        GetTimeSlotsAsync(
+    public async Task<IReadOnlyList<BlockedPeriod>>
+        GetBlockedPeriodsAsync(
             DateTimeOffset startInclusive,
             DateTimeOffset endExclusive,
             CancellationToken cancellationToken = default)
     {
         if (endExclusive <= startInclusive)
         {
-            return Array.Empty<ScheduleTimeSlotDTO>();
+            return Array.Empty<BlockedPeriod>();
         }
-
-        var appointments = await GetAppointmentsAsync(
-            startInclusive,
-            endExclusive,
-            cancellationToken);
 
         var localStart = TimeZoneInfo.ConvertTime(
             startInclusive,
@@ -147,11 +134,7 @@ public class ScheduleRepository : IScheduleRepository
                 b.EndDate >= startDate)
             .ToListAsync(cancellationToken);
 
-        return ScheduleAvailabilityCalculator.Calculate(
-            startInclusive,
-            endExclusive,
-            appointments,
-            blockedPeriods);
+        return blockedPeriods;
     }
 
     private static AppointmentSummaryDTO MapToSummary(
@@ -160,7 +143,7 @@ public class ScheduleRepository : IScheduleRepository
         return new AppointmentSummaryDTO
         {
             AppointmentId =
-                appointment.AppointmentId.ToString(),
+                appointment.AppointmentId.Value.ToString(),
 
             ClientName = appointment.Client.FullName,
 
@@ -180,11 +163,11 @@ public class ScheduleRepository : IScheduleRepository
                 .ToList(),
 
             StartTime = TimeZoneInfo.ConvertTime(
-                appointment.StartTime,
+                appointment.AppointmentStartTime,
                 SalonTimeZone),
 
             EndTime = TimeZoneInfo.ConvertTime(
-                appointment.EndTime,
+                appointment.AppointmentEndTime,
                 SalonTimeZone),
 
             Status = appointment.Status.ToString()

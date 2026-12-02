@@ -1,4 +1,3 @@
-
 using backend.Models.Clients;
 using backend.Models.Services;
 
@@ -6,29 +5,29 @@ namespace backend.Models.Appointments;
 
 public class Appointment
 {
-    public Guid AppointmentId { get; set; } = Guid.NewGuid();
+    public AppointmentId AppointmentId { get; set; }
 
-    public Guid ClientId { get; set; }
+    public ClientId ClientId { get; set; }
 
     public Client Client { get; set; } = null!;
 
     public ICollection<Service> Services { get; set; }
         = new List<Service>();
 
-    public DateTimeOffset StartTime { get; set; }
+    public DateTimeOffset AppointmentStartTime { get; set; }
 
-    public DateTimeOffset EndTime { get; set; }
+    public decimal Duration { get; set; }
+
+    public DateTimeOffset AppointmentEndTime =>
+        AppointmentStartTime.AddMinutes((double)Duration);
+
+    public DateTimeOffset BookedAt { get; set; }
+        = DateTimeOffset.UtcNow;
 
     public AppointmentStatus Status { get; set; }
-        = AppointmentStatus.Pending;
+        = AppointmentStatus.Booked;
 
     public string? Notes { get; set; }
 
     public decimal TotalPrice { get; set; }
-
-    public DateTimeOffset CreatedAt { get; set; }
-        = DateTimeOffset.UtcNow;
-
-    public DateTimeOffset UpdatedAt { get; set; }
-        = DateTimeOffset.UtcNow;
 }

@@ -44,9 +44,8 @@
   "noNotes": "Aucune note pour ce rendez-vous.",
   "notProvided": "Non renseigné",
   "statuses": {
-    "Pending": "En attente",
-    "Confirmed": "Confirmé",
-    "Completed": "Terminé",
+    "Booked": "Réservé",
+    "Paid": "Payé",
     "Cancelled": "Annulé",
     "NoShow": "Absence"
   },

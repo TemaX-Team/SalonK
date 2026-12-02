@@ -1,4 +1,3 @@
-
 using backend.Models.Appointments;
 using backend.Models.Clients;
 using backend.Models.Services;
@@ -31,6 +30,15 @@ public class SalonKDbContext : DbContext
         {
             entity.HasKey(c => c.ClientId);
 
+            entity.Property(c => c.ClientId)
+                .HasConversion(
+                    id => (long)id.Value,
+                    value => new ClientId(checked((uint)value)))
+                .ValueGeneratedOnAdd()
+                .HasValueGenerator((_, _) =>
+                    new TemporaryUIntIdGenerator<ClientId>(
+                        value => new ClientId(value)));
+
             entity.Property(c => c.FullName)
                 .IsRequired()
                 .HasMaxLength(150);
@@ -47,6 +55,15 @@ public class SalonKDbContext : DbContext
         {
             entity.HasKey(s => s.ServiceId);
 
+            entity.Property(s => s.ServiceId)
+                .HasConversion(
+                    id => (long)id.Value,
+                    value => new ServiceId(checked((uint)value)))
+                .ValueGeneratedOnAdd()
+                .HasValueGenerator((_, _) =>
+                    new TemporaryUIntIdGenerator<ServiceId>(
+                        value => new ServiceId(value)));
+
             entity.Property(s => s.NameFr)
                 .IsRequired()
                 .HasMaxLength(150);
@@ -61,14 +78,22 @@ public class SalonKDbContext : DbContext
             entity.Property(s => s.DescriptionEn)
                 .HasMaxLength(2000);
 
+            entity.Property(s => s.Duration)
+                .HasConversion(
+                    duration => duration.Duration,
+                    value => new ServiceDuration(value));
+
             entity.Property(s => s.Price)
+                .HasConversion(
+                    price => price.Amount,
+                    value => new ServicePrice(value))
                 .HasPrecision(10, 2);
 
             entity.ToTable(table =>
             {
                 table.HasCheckConstraint(
                     "CK_Service_Duration",
-                    "\"DurationMinutes\" > 0");
+                    "\"Duration\" > 0");
 
                 table.HasCheckConstraint(
                     "CK_Service_Price",
@@ -80,6 +105,20 @@ public class SalonKDbContext : DbContext
         {
             entity.HasKey(a => a.AppointmentId);
 
+            entity.Property(a => a.AppointmentId)
+                .HasConversion(
+                    id => (long)id.Value,
+                    value => new AppointmentId(checked((uint)value)))
+                .ValueGeneratedOnAdd()
+                .HasValueGenerator((_, _) =>
+                    new TemporaryUIntIdGenerator<AppointmentId>(
+                        value => new AppointmentId(value)));
+
+            entity.Property(a => a.ClientId)
+                .HasConversion(
+                    id => (long)id.Value,
+                    value => new ClientId(checked((uint)value)));
+
             entity.HasOne(a => a.Client)
                 .WithMany()
                 .HasForeignKey(a => a.ClientId)
@@ -87,7 +126,21 @@ public class SalonKDbContext : DbContext
 
             entity.HasMany(a => a.Services)
                 .WithMany()
-                .UsingEntity("AppointmentServices");
+                .UsingEntity<Dictionary<string, object>>(
+                    "AppointmentServices",
+                    service => service.HasOne<Service>()
+                        .WithMany()
+                        .HasForeignKey("ServicesServiceId")
+                        .OnDelete(DeleteBehavior.Restrict),
+                    appointment => appointment.HasOne<Appointment>()
+                        .WithMany()
+                        .HasForeignKey("AppointmentId")
+                        .OnDelete(DeleteBehavior.Cascade));
+
+            entity.Ignore(a => a.AppointmentEndTime);
+
+            entity.Property(a => a.Duration)
+                .HasPrecision(10, 2);
 
             entity.Property(a => a.Status)
                 .HasConversion<string>()
@@ -100,17 +153,15 @@ public class SalonKDbContext : DbContext
             entity.Property(a => a.Notes)
                 .HasMaxLength(2000);
 
-            entity.HasIndex(a => a.StartTime);
-
-            entity.HasIndex(a => a.EndTime);
+            entity.HasIndex(a => a.AppointmentStartTime);
 
             entity.HasIndex(a => a.Status);
 
             entity.ToTable(table =>
             {
                 table.HasCheckConstraint(
-                    "CK_Appointment_TimeRange",
-                    "\"EndTime\" > \"StartTime\"");
+                    "CK_Appointment_Duration",
+                    "\"Duration\" > 0");
 
                 table.HasCheckConstraint(
                     "CK_Appointment_TotalPrice",

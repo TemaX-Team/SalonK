@@ -34,7 +34,7 @@ public class ScheduleServiceTests
             ServiceNames = new List<string> { "Makeup" },
             StartTime = start,
             EndTime = start.AddHours(1),
-            Status = "Confirmed",
+            Status = "Paid",
             DurationMinutes = 60
         };
     }
@@ -183,35 +183,27 @@ public class ScheduleServiceTests
     [Fact]
     public async Task GetSchedule_ReturnsAvailability()
     {
-        var start = new DateTimeOffset(
-            2026, 12, 1, 9, 0, 0,
-            TimeSpan.FromHours(-5));
-
-        _repository.TimeSlots.Add(new ScheduleTimeSlotDTO
-        {
-            StartTime = start,
-            EndTime = start.AddMinutes(30),
-            IsAvailable = true
-        });
-
-        _repository.TimeSlots.Add(new ScheduleTimeSlotDTO
-        {
-            StartTime = start.AddMinutes(30),
-            EndTime = start.AddHours(1),
-            IsAvailable = false,
-            UnavailabilityReason = "BOOKED"
-        });
+        _repository.Appointments.Add(
+            CreateAppointment("A1", 1, 10));
 
         var result = await _service.GetScheduleAsync(
             new DateOnly(2026, 12, 1), "day");
 
-        Assert.Equal(2, result.TimeSlots.Count);
-        Assert.True(result.TimeSlots[0].IsAvailable);
-        Assert.False(result.TimeSlots[1].IsAvailable);
+        Assert.Equal(96, result.TimeSlots.Count);
 
-        Assert.Equal(
-            "BOOKED",
-            result.TimeSlots[1].UnavailabilityReason);
+        var available = Assert.Single(
+            result.TimeSlots,
+            slot => slot.StartTime.Hour == 9 &&
+                    slot.StartTime.Minute == 0);
+
+        var booked = Assert.Single(
+            result.TimeSlots,
+            slot => slot.StartTime.Hour == 10 &&
+                    slot.StartTime.Minute == 0);
+
+        Assert.True(available.IsAvailable);
+        Assert.False(booked.IsAvailable);
+        Assert.Equal("BOOKED", booked.UnavailabilityReason);
     }
 
     // Test newly booked appointment

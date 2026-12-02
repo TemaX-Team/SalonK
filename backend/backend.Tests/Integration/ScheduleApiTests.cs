@@ -204,7 +204,7 @@ public class ScheduleApiTests
 
         var response = await client.GetAsync(
             "/api/v1/schedule/appointments/" +
-            Guid.NewGuid());
+            uint.MaxValue);
 
         Assert.Equal(
             HttpStatusCode.NotFound,
@@ -244,7 +244,7 @@ public class ScheduleApiTests
             details.TotalPrice);
 
         Assert.Equal(
-            "Confirmed",
+            "Paid",
             details.Status);
 
         Assert.Equal(
@@ -273,7 +273,7 @@ public class ScheduleApiTests
     }
 
     [Fact]
-    public async Task ConfirmedAppointment_BlocksTimeSlots()
+    public async Task PaidAppointment_BlocksTimeSlots()
     {
         using var client =
             _fixture.Factory.CreateRoleClient("Owner");

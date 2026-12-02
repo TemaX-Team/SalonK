@@ -33,8 +33,7 @@ const appointment: AppointmentDetailsData = {
   startTime: '2026-12-01T09:00:00-05:00',
   endTime: '2026-12-01T10:00:00-05:00',
 
-  status: 'Confirmed',
-  assignedArtistName: null,
+  status: 'Paid',
   durationMinutes: 60,
   totalPrice: 85,
   notes: 'Development appointment note',
@@ -106,7 +105,7 @@ describe('AppointmentDetails', () => {
 
     expect(screen.getByText('60 minutes')).toBeInTheDocument();
 
-    expect(screen.getByText('statuses.Confirmed')).toBeInTheDocument();
+    expect(screen.getByText('statuses.Paid')).toBeInTheDocument();
   });
 
   it('displays the saved appointment price', async () => {

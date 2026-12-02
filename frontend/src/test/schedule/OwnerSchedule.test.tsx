@@ -56,7 +56,7 @@ const schedule: ScheduleResponse = {
             serviceNamesEn: ['Makeup'],
             startTime: '2026-12-01T09:00:00-05:00',
             endTime: '2026-12-01T10:00:00-05:00',
-            status: 'Confirmed',
+            status: 'Paid',
         },
         {
             appointmentId: 'appointment-2',
@@ -67,7 +67,7 @@ const schedule: ScheduleResponse = {
             serviceNamesEn: ['Manicure'],
             startTime: '2026-12-01T10:30:00-05:00',
             endTime: '2026-12-01T11:15:00-05:00',
-            status: 'Pending',
+            status: 'Booked',
         },
         {
             appointmentId: 'appointment-3',

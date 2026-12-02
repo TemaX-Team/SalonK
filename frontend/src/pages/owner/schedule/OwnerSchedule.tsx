@@ -19,9 +19,8 @@ const END_MINUTE = 18 * 60;
 const TOTAL_MINUTES = END_MINUTE - START_MINUTE;
 
 const STATUSES = [
-  'Pending',
-  'Confirmed',
-  'Completed',
+  'Booked',
+  'Paid',
   'Cancelled',
   'NoShow',
 ];
@@ -193,7 +192,7 @@ export default function OwnerSchedule() {
       const matchesStatus =
         status === 'all' ||
         (status === 'active' &&
-          ['Pending', 'Confirmed'].includes(
+          ['Booked', 'Paid'].includes(
             appointment.status,
           )) ||
         appointment.status === status;
@@ -842,12 +841,12 @@ export default function OwnerSchedule() {
               {t('slots.AVAILABLE')}
             </span>
 
-            <span className="status-confirmed">
-              {t('statuses.Confirmed')}
+            <span className="status-paid">
+              {t('statuses.Paid')}
             </span>
 
-            <span className="status-pending">
-              {t('statuses.Pending')}
+            <span className="status-booked">
+              {t('statuses.Booked')}
             </span>
 
             <span className="slot-closed">

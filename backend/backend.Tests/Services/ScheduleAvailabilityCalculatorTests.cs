@@ -49,14 +49,14 @@ public class ScheduleAvailabilityCalculatorTests
     }
 
     [Fact]
-    public void Calculate_ConfirmedAppointment_BlocksSlots()
+    public void Calculate_PaidAppointment_BlocksSlots()
     {
         var appointments = new List<AppointmentSummaryDTO>
         {
             Appointment(
                 At(1, 9),
                 At(1, 9, 30),
-                "Confirmed")
+                "Paid")
         };
 
         var slots = ScheduleAvailabilityCalculator.Calculate(
@@ -96,14 +96,14 @@ public class ScheduleAvailabilityCalculatorTests
     }
 
     [Fact]
-    public void Calculate_PendingAppointment_BlocksSlots()
+    public void Calculate_BookedAppointment_BlocksSlots()
     {
         var appointments = new List<AppointmentSummaryDTO>
         {
             Appointment(
                 At(1, 10),
                 At(1, 11),
-                "Pending")
+                "Booked")
         };
 
         var slots = ScheduleAvailabilityCalculator.Calculate(
@@ -192,7 +192,7 @@ public class ScheduleAvailabilityCalculatorTests
             Appointment(
                 At(1, 9, 10),
                 At(1, 9, 20),
-                "Confirmed")
+                "Paid")
         };
 
         var slots = ScheduleAvailabilityCalculator.Calculate(
@@ -212,7 +212,7 @@ public class ScheduleAvailabilityCalculatorTests
             Appointment(
                 At(1, 9),
                 At(1, 10),
-                "Confirmed")
+                "Paid")
         };
 
         var slots = ScheduleAvailabilityCalculator.Calculate(

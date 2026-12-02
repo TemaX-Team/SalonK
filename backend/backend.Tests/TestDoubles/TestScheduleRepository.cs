@@ -1,5 +1,5 @@
-
 using backend.DTOs.Schedule;
+using backend.Models.Schedule;
 using backend.Repositories.Schedule;
 
 namespace backend.Tests.TestDoubles;
@@ -8,7 +8,7 @@ public class TestScheduleRepository : IScheduleRepository
 {
     public List<AppointmentDetailsDTO> Appointments { get; } = new();
 
-    public List<ScheduleTimeSlotDTO> TimeSlots { get; } = new();
+    public List<BlockedPeriod> BlockedPeriods { get; } = new();
 
     public Task<IReadOnlyList<AppointmentSummaryDTO>> GetAppointmentsAsync(
         DateTimeOffset startInclusive,
@@ -39,17 +39,31 @@ public class TestScheduleRepository : IScheduleRepository
         return Task.FromResult(appointment);
     }
 
-    public Task<IReadOnlyList<ScheduleTimeSlotDTO>> GetTimeSlotsAsync(
+    public Task<IReadOnlyList<BlockedPeriod>> GetBlockedPeriodsAsync(
         DateTimeOffset startInclusive,
         DateTimeOffset endExclusive,
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        IReadOnlyList<ScheduleTimeSlotDTO> result = TimeSlots
-            .Where(slot =>
-                slot.StartTime < endExclusive &&
-                slot.EndTime > startInclusive)
+        if (endExclusive <= startInclusive)
+        {
+            return Task.FromResult<IReadOnlyList<BlockedPeriod>>(
+                Array.Empty<BlockedPeriod>());
+        }
+
+        var zone = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
+
+        var startDate = DateOnly.FromDateTime(
+            TimeZoneInfo.ConvertTime(startInclusive, zone).DateTime);
+
+        var endDate = DateOnly.FromDateTime(
+            TimeZoneInfo.ConvertTime(endExclusive.AddTicks(-1), zone).DateTime);
+
+        IReadOnlyList<BlockedPeriod> result = BlockedPeriods
+            .Where(period =>
+                period.StartDate <= endDate &&
+                period.EndDate >= startDate)
             .ToList();
 
         return Task.FromResult(result);

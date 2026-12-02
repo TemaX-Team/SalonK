@@ -230,20 +230,17 @@
 
 /* Appointment status colors */
 
-.status-confirmed {
+.status-paid {
     background: #f8dfeb;
     color: #802446;
 }
 
-.status-pending {
+.status-booked {
     background: #fff1cc;
     color: #73530b;
 }
 
-.status-completed {
-    background: #dff1e7;
-    color: #235e40;
-}
+
 
 .status-cancelled {
     background: #eee7e9;
@@ -476,22 +473,18 @@
 }
 
 .owner-schedule
-.calendar-event.status-confirmed {
+.calendar-event.status-paid {
     background: #f8dfeb;
     color: #802446;
 }
 
 .owner-schedule
-.calendar-event.status-pending {
+.calendar-event.status-booked {
     background: #fff1cc;
     color: #73530b;
 }
 
-.owner-schedule
-.calendar-event.status-completed {
-    background: #dff1e7;
-    color: #235e40;
-}
+
 
 .owner-schedule
 .calendar-event.status-cancelled {

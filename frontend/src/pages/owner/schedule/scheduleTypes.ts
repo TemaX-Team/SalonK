@@ -14,7 +14,6 @@ export interface AppointmentSummary {
 
 export interface AppointmentDetails extends AppointmentSummary {
   clientPhoneNumber: string | null;
-  assignedArtistName: string | null;
   durationMinutes: number;
   totalPrice: number | null;
   notes: string | null;

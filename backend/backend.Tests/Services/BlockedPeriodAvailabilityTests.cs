@@ -113,7 +113,7 @@ public class BlockedPeriodAvailabilityTests
     }
 
     [Fact]
-    public void Calculate_ConfirmedAppointmentOnBlockedDay_PrioritizesBlocked()
+    public void Calculate_PaidAppointmentOnBlockedDay_PrioritizesBlocked()
     {
         var appointments = new[]
         {
@@ -121,7 +121,7 @@ public class BlockedPeriodAvailabilityTests
             {
                 StartTime = At(3, 9),
                 EndTime = At(3, 10),
-                Status = "Confirmed"
+                Status = "Paid"
             }
         };
 

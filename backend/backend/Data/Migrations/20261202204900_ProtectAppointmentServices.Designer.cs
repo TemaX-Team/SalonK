@@ -12,26 +12,26 @@ using backend.Data;
 namespace backend.Data.Migrations
 {
     [DbContext(typeof(SalonKDbContext))]
-    [Migration("20261201195039_InitialCreate")]
-    partial class InitialCreate
+    [Migration("20261202204900_ProtectAppointmentServices")]
+    partial class ProtectAppointmentServices
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.20")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.Entity("AppointmentServices", b =>
                 {
-                    b.Property<Guid>("AppointmentId")
-                        .HasColumnType("uuid");
+                    b.Property<long>("AppointmentId")
+                        .HasColumnType("bigint");
 
-                    b.Property<Guid>("ServicesServiceId")
-                        .HasColumnType("uuid");
+                    b.Property<long>("ServicesServiceId")
+                        .HasColumnType("bigint");
 
                     b.HasKey("AppointmentId", "ServicesServiceId");
 
@@ -42,25 +42,28 @@ namespace backend.Data.Migrations
 
             modelBuilder.Entity("backend.Models.Appointments.Appointment", b =>
                 {
-                    b.Property<Guid>("AppointmentId")
+                    b.Property<long>("AppointmentId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                        .HasColumnType("bigint");
 
-                    b.Property<Guid>("ClientId")
-                        .HasColumnType("uuid");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("AppointmentId"));
 
-                    b.Property<DateTimeOffset>("CreatedAt")
+                    b.Property<DateTimeOffset>("AppointmentStartTime")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTimeOffset>("EndTime")
+                    b.Property<DateTimeOffset>("BookedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("ClientId")
+                        .HasColumnType("bigint");
+
+                    b.Property<decimal>("Duration")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)");
 
                     b.Property<string>("Notes")
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
-
-                    b.Property<DateTimeOffset>("StartTime")
-                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -71,22 +74,17 @@ namespace backend.Data.Migrations
                         .HasPrecision(10, 2)
                         .HasColumnType("numeric(10,2)");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
                     b.HasKey("AppointmentId");
 
+                    b.HasIndex("AppointmentStartTime");
+
                     b.HasIndex("ClientId");
-
-                    b.HasIndex("EndTime");
-
-                    b.HasIndex("StartTime");
 
                     b.HasIndex("Status");
 
                     b.ToTable("Appointments", t =>
                         {
-                            t.HasCheckConstraint("CK_Appointment_TimeRange", "\"EndTime\" > \"StartTime\"");
+                            t.HasCheckConstraint("CK_Appointment_Duration", "\"Duration\" > 0");
 
                             t.HasCheckConstraint("CK_Appointment_TotalPrice", "\"TotalPrice\" >= 0");
                         });
@@ -94,9 +92,11 @@ namespace backend.Data.Migrations
 
             modelBuilder.Entity("backend.Models.Clients.Client", b =>
                 {
-                    b.Property<Guid>("ClientId")
+                    b.Property<long>("ClientId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("ClientId"));
 
                     b.Property<string>("Email")
                         .HasMaxLength(254)
@@ -117,11 +117,44 @@ namespace backend.Data.Migrations
                     b.ToTable("Clients");
                 });
 
-            modelBuilder.Entity("backend.Models.Services.Service", b =>
+            modelBuilder.Entity("backend.Models.Schedule.BlockedPeriod", b =>
                 {
-                    b.Property<Guid>("ServiceId")
+                    b.Property<Guid>("BlockedPeriodId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("EndDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date");
+
+                    b.HasKey("BlockedPeriodId");
+
+                    b.HasIndex("EndDate");
+
+                    b.HasIndex("StartDate");
+
+                    b.ToTable("BlockedPeriods", t =>
+                        {
+                            t.HasCheckConstraint("CK_BlockedPeriod_DateRange", "\"EndDate\" >= \"StartDate\"");
+                        });
+                });
+
+            modelBuilder.Entity("backend.Models.Services.Service", b =>
+                {
+                    b.Property<long>("ServiceId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("ServiceId"));
+
+                    b.Property<bool>("Active")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("DescriptionEn")
                         .HasMaxLength(2000)
@@ -131,11 +164,8 @@ namespace backend.Data.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
 
-                    b.Property<int>("DurationMinutes")
+                    b.Property<int>("Duration")
                         .HasColumnType("integer");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("boolean");
 
                     b.Property<string>("NameEn")
                         .IsRequired()
@@ -155,7 +185,7 @@ namespace backend.Data.Migrations
 
                     b.ToTable("Services", t =>
                         {
-                            t.HasCheckConstraint("CK_Service_Duration", "\"DurationMinutes\" > 0");
+                            t.HasCheckConstraint("CK_Service_Duration", "\"Duration\" > 0");
 
                             t.HasCheckConstraint("CK_Service_Price", "\"Price\" >= 0");
                         });
@@ -172,7 +202,7 @@ namespace backend.Data.Migrations
                     b.HasOne("backend.Models.Services.Service", null)
                         .WithMany()
                         .HasForeignKey("ServicesServiceId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 

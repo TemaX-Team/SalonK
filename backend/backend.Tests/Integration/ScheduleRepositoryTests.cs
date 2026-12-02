@@ -23,7 +23,7 @@ public class ScheduleRepositoryTests
     [Fact]
     public async Task NewAppointment_AppearsInSchedule()
     {
-        var id = Guid.NewGuid();
+        AppointmentId id;
 
         using (var scope =
             _fixture.Factory.Services.CreateScope())
@@ -37,18 +37,15 @@ public class ScheduleRepositoryTests
 
             var appointment = new Appointment
             {
-                AppointmentId = id,
                 ClientId = _fixture.ClientId,
 
-                StartTime = new DateTimeOffset(
+                AppointmentStartTime = new DateTimeOffset(
                     2026, 12, 8, 15, 0, 0,
                     TimeSpan.Zero),
 
-                EndTime = new DateTimeOffset(
-                    2026, 12, 8, 16, 0, 0,
-                    TimeSpan.Zero),
+                Duration = 60,
 
-                Status = AppointmentStatus.Confirmed,
+                Status = AppointmentStatus.Paid,
                 TotalPrice = 85,
 
                 Services = new List<backend.Models.Services.Service>
@@ -60,6 +57,7 @@ public class ScheduleRepositoryTests
             context.Appointments.Add(appointment);
 
             await context.SaveChangesAsync();
+            id = appointment.AppointmentId;
         }
 
         using var client =
@@ -76,7 +74,7 @@ public class ScheduleRepositoryTests
             schedule.Appointments,
             appointment =>
                 appointment.AppointmentId ==
-                id.ToString());
+                id.Value.ToString());
     }
 
     [Fact]
@@ -100,8 +98,8 @@ public class ScheduleRepositoryTests
             var appointment = await context.Appointments
                 .SingleAsync(a => a.AppointmentId == id);
 
-            appointment.StartTime = newStart;
-            appointment.EndTime = newStart.AddHours(1);
+            appointment.AppointmentStartTime = newStart;
+            appointment.Duration = 60;
 
             await context.SaveChangesAsync();
         }
@@ -119,7 +117,7 @@ public class ScheduleRepositoryTests
         var updated = Assert.Single(
             schedule.Appointments,
             appointment =>
-                appointment.AppointmentId == id.ToString());
+                appointment.AppointmentId == id.Value.ToString());
 
         Assert.Equal(newStart, updated.StartTime);
 
@@ -178,7 +176,7 @@ public class ScheduleRepositoryTests
         var cancelled = Assert.Single(
             after.Appointments,
             appointment =>
-                appointment.AppointmentId == id.ToString());
+                appointment.AppointmentId == id.Value.ToString());
 
         Assert.Equal(
             "Cancelled",
@@ -239,7 +237,7 @@ public class ScheduleRepositoryTests
                 slot.UnavailabilityReason == "BLOCKED");
     }
 
-    private async Task<Guid> CreateAppointmentAsync(
+    private async Task<AppointmentId> CreateAppointmentAsync(
         DateTimeOffset start)
     {
         using var scope =
@@ -254,11 +252,10 @@ public class ScheduleRepositoryTests
 
         var appointment = new Appointment
         {
-            AppointmentId = Guid.NewGuid(),
             ClientId = _fixture.ClientId,
-            StartTime = start,
-            EndTime = start.AddHours(1),
-            Status = AppointmentStatus.Confirmed,
+            AppointmentStartTime = start,
+            Duration = 60,
+            Status = AppointmentStatus.Paid,
             TotalPrice = 85,
 
             Services = new List<

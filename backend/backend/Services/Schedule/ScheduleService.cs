@@ -68,11 +68,17 @@ public class ScheduleService : IScheduleService
                 endExclusive,
                 cancellationToken);
 
-        var timeSlots =
-            await _scheduleRepository.GetTimeSlotsAsync(
+        var blockedPeriods =
+            await _scheduleRepository.GetBlockedPeriodsAsync(
                 startInclusive,
                 endExclusive,
                 cancellationToken);
+
+        var timeSlots = ScheduleAvailabilityCalculator.Calculate(
+            startInclusive,
+            endExclusive,
+            appointments,
+            blockedPeriods);
 
         return new ScheduleResponseDTO
         {

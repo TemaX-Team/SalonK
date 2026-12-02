@@ -1,9 +1,8 @@
-
 namespace backend.Models.Clients;
 
 public class Client
 {
-    public Guid ClientId { get; set; } = Guid.NewGuid();
+    public ClientId ClientId { get; set; }
 
     public string FullName { get; set; } = string.Empty;
 

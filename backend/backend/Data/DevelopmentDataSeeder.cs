@@ -50,29 +50,29 @@ public static class DevelopmentDataSeeder
             {
                 NameFr = "Maquillage",
                 NameEn = "Makeup",
-                DurationMinutes = 60,
-                Price = 85.00m
+                Duration = new ServiceDuration(60),
+                Price = new ServicePrice(85.00m)
             },
             new()
             {
                 NameFr = "Coiffure",
                 NameEn = "Hairstyling",
-                DurationMinutes = 45,
-                Price = 65.00m
+                Duration = new ServiceDuration(45),
+                Price = new ServicePrice(65.00m)
             },
             new()
             {
                 NameFr = "Extensions de cils",
                 NameEn = "Eyelash Extensions",
-                DurationMinutes = 90,
-                Price = 120.00m
+                Duration = new ServiceDuration(90),
+                Price = new ServicePrice(120.00m)
             },
             new()
             {
                 NameFr = "Manucure",
                 NameEn = "Manicure",
-                DurationMinutes = 45,
-                Price = 50.00m
+                Duration = new ServiceDuration(45),
+                Price = new ServicePrice(50.00m)
             }
         };
 
@@ -110,9 +110,9 @@ public static class DevelopmentDataSeeder
                 {
                     services[0]
                 },
-                StartTime = At(tuesday, 9, 0),
-                EndTime = At(tuesday, 10, 0),
-                Status = AppointmentStatus.Confirmed,
+                AppointmentStartTime = At(tuesday, 9, 0),
+                Duration = 60,
+                Status = AppointmentStatus.Paid,
                 TotalPrice = 85.00m
             },
             new()
@@ -122,9 +122,9 @@ public static class DevelopmentDataSeeder
                 {
                     services[2]
                 },
-                StartTime = At(tuesday, 10, 30),
-                EndTime = At(tuesday, 12, 0),
-                Status = AppointmentStatus.Pending,
+                AppointmentStartTime = At(tuesday, 10, 30),
+                Duration = 90,
+                Status = AppointmentStatus.Booked,
                 TotalPrice = 120.00m
             },
             new()
@@ -134,8 +134,8 @@ public static class DevelopmentDataSeeder
                 {
                     services[3]
                 },
-                StartTime = At(tuesday, 13, 0),
-                EndTime = At(tuesday, 13, 45),
+                AppointmentStartTime = At(tuesday, 13, 0),
+                Duration = 45,
                 Status = AppointmentStatus.Cancelled,
                 TotalPrice = 50.00m
             },
@@ -147,9 +147,9 @@ public static class DevelopmentDataSeeder
                     services[0],
                     services[1]
                 },
-                StartTime = At(tuesday, 14, 0),
-                EndTime = At(tuesday, 15, 45),
-                Status = AppointmentStatus.Confirmed,
+                AppointmentStartTime = At(tuesday, 14, 0),
+                Duration = 105,
+                Status = AppointmentStatus.Paid,
                 TotalPrice = 150.00m,
                 Notes = "Development appointment with multiple services."
             },
@@ -160,9 +160,9 @@ public static class DevelopmentDataSeeder
                 {
                     services[1]
                 },
-                StartTime = At(tuesday.AddDays(1), 11, 0),
-                EndTime = At(tuesday.AddDays(1), 11, 45),
-                Status = AppointmentStatus.Confirmed,
+                AppointmentStartTime = At(tuesday.AddDays(1), 11, 0),
+                Duration = 45,
+                Status = AppointmentStatus.Paid,
                 TotalPrice = 65.00m
             },
             new()
@@ -172,9 +172,9 @@ public static class DevelopmentDataSeeder
                 {
                     services[3]
                 },
-                StartTime = At(tuesday.AddDays(3), 10, 0),
-                EndTime = At(tuesday.AddDays(3), 10, 45),
-                Status = AppointmentStatus.Pending,
+                AppointmentStartTime = At(tuesday.AddDays(3), 10, 0),
+                Duration = 45,
+                Status = AppointmentStatus.Booked,
                 TotalPrice = 50.00m
             }
         };

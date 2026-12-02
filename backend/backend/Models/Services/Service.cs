@@ -1,9 +1,8 @@
-
 namespace backend.Models.Services;
 
 public class Service
 {
-    public Guid ServiceId { get; set; } = Guid.NewGuid();
+    public ServiceId ServiceId { get; set; }
 
     public string NameFr { get; set; } = string.Empty;
 
@@ -13,9 +12,9 @@ public class Service
 
     public string? DescriptionEn { get; set; }
 
-    public int DurationMinutes { get; set; }
+    public ServiceDuration Duration { get; set; }
 
-    public decimal Price { get; set; }
+    public ServicePrice Price { get; set; }
 
-    public bool IsActive { get; set; } = true;
+    public bool Active { get; set; } = true;
 }

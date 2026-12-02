@@ -21,17 +21,13 @@ public class ScheduleIntegrationFixture : IAsyncLifetime
     public ScheduleWebApplicationFactory Factory
         { get; private set; } = null!;
 
-    public Guid AppointmentId { get; } =
-        Guid.NewGuid();
+    public uint AppointmentId { get; private set; }
 
-    public Guid CancelledAppointmentId { get; } =
-        Guid.NewGuid();
+    public uint CancelledAppointmentId { get; private set; }
 
-    public Guid ClientId { get; } =
-        Guid.NewGuid();
+    public ClientId ClientId { get; private set; }
 
-    public Guid ServiceId { get; } =
-        Guid.NewGuid();
+    public ServiceId ServiceId { get; private set; }
 
     public async Task InitializeAsync()
     {
@@ -95,7 +91,6 @@ public class ScheduleIntegrationFixture : IAsyncLifetime
     {
         var client = new Client
         {
-            ClientId = ClientId,
             FullName = "Integration Test Client",
             Email = "integration@example.com",
             PhoneNumber = "514-555-0100"
@@ -103,29 +98,24 @@ public class ScheduleIntegrationFixture : IAsyncLifetime
 
         var service = new Service
         {
-            ServiceId = ServiceId,
             NameFr = "Maquillage",
             NameEn = "Makeup",
-            DurationMinutes = 60,
-            Price = 85,
-            IsActive = true
+            Duration = new ServiceDuration(60),
+            Price = new ServicePrice(85),
+            Active = true
         };
 
         var confirmed = new Appointment
         {
-            AppointmentId = AppointmentId,
-            ClientId = ClientId,
             Client = client,
 
-            StartTime = new DateTimeOffset(
+            AppointmentStartTime = new DateTimeOffset(
                 2026, 12, 1, 14, 0, 0,
                 TimeSpan.Zero),
 
-            EndTime = new DateTimeOffset(
-                2026, 12, 1, 15, 0, 0,
-                TimeSpan.Zero),
+            Duration = 60,
 
-            Status = AppointmentStatus.Confirmed,
+            Status = AppointmentStatus.Paid,
             TotalPrice = 85,
             Notes = "Integration test appointment",
 
@@ -137,17 +127,13 @@ public class ScheduleIntegrationFixture : IAsyncLifetime
 
         var cancelled = new Appointment
         {
-            AppointmentId = CancelledAppointmentId,
-            ClientId = ClientId,
             Client = client,
 
-            StartTime = new DateTimeOffset(
+            AppointmentStartTime = new DateTimeOffset(
                 2026, 12, 1, 18, 0, 0,
                 TimeSpan.Zero),
 
-            EndTime = new DateTimeOffset(
-                2026, 12, 1, 19, 0, 0,
-                TimeSpan.Zero),
+            Duration = 60,
 
             Status = AppointmentStatus.Cancelled,
             TotalPrice = 85,
@@ -166,6 +152,11 @@ public class ScheduleIntegrationFixture : IAsyncLifetime
             cancelled);
 
         await context.SaveChangesAsync();
+
+        AppointmentId = confirmed.AppointmentId.Value;
+        CancelledAppointmentId = cancelled.AppointmentId.Value;
+        ClientId = client.ClientId;
+        ServiceId = service.ServiceId;
     }
 
     public async Task DisposeAsync()

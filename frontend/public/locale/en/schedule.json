@@ -44,9 +44,8 @@
   "noNotes": "No notes for this appointment.",
   "notProvided": "Not provided",
   "statuses": {
-    "Pending": "Pending",
-    "Confirmed": "Confirmed",
-    "Completed": "Completed",
+    "Booked": "Booked",
+    "Paid": "Paid",
     "Cancelled": "Cancelled",
     "NoShow": "No-show"
   },

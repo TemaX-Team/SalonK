@@ -14,7 +14,7 @@ export const appointments = [
         serviceNamesEn: ['Makeup'],
         startTime: '2026-12-01T09:00:00-05:00',
         endTime: '2026-12-01T10:00:00-05:00',
-        status: 'Confirmed',
+        status: 'Paid',
     },
     {
         appointmentId: 'appointment-2',
@@ -25,7 +25,7 @@ export const appointments = [
         serviceNamesEn: ['Manicure'],
         startTime: '2026-12-01T10:30:00-05:00',
         endTime: '2026-12-01T11:15:00-05:00',
-        status: 'Pending',
+        status: 'Booked',
     },
     {
         appointmentId: 'appointment-3',
@@ -43,7 +43,6 @@ export const appointments = [
 export const appointmentDetails = {
     ...appointments[0],
     clientPhoneNumber: '514-555-0100',
-    assignedArtistName: null,
     durationMinutes: 60,
     totalPrice: 85,
     notes: 'Integration test appointment',
