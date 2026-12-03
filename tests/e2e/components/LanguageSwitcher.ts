@@ -39,15 +39,20 @@ export class LanguageSwitcher {
       .click();
   }
 
+  // Scoped to the navbar: the footer (US-12.1) repeats the same tabs.
   async expectEnglish() {
     await expect(
-      this.page.getByRole('link', { name: 'Home', exact: true })
+      this.page
+        .getByRole('banner')
+        .getByRole('link', { name: 'Home', exact: true })
     ).toBeVisible();
   }
 
   async expectFrench() {
     await expect(
-      this.page.getByRole('link', { name: 'Accueil', exact: true })
+      this.page
+        .getByRole('banner')
+        .getByRole('link', { name: 'Accueil', exact: true })
     ).toBeVisible();
   }
 }

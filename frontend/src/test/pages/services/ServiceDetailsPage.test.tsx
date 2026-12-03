@@ -1,0 +1,154 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { I18nextProvider } from 'react-i18next';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import ServiceDetailsPage from '@/pages/services/ServiceDetailsPage';
+import {
+  getServiceDetails,
+  ServiceNotFoundError,
+  type SalonService,
+} from '@/shared/api/servicesApi';
+import { expectNoAxeViolations } from '@/test/axe';
+import { createTestI18n } from '@/test/i18nTestInstance';
+
+// US-12.1: "clients can select a service to view more details" and
+// "unavailable services cannot be booked" (Table 8-12, p.126; decision D5).
+
+vi.mock('@/shared/api/servicesApi', async importOriginal => {
+  const actual =
+    await importOriginal<typeof import('@/shared/api/servicesApi')>();
+  return { ...actual, getServices: vi.fn(), getServiceDetails: vi.fn() };
+});
+
+const makeup: SalonService = {
+  serviceId: 1,
+  name: 'Maquillage complet',
+  description: 'Maquillage pour toute occasion',
+  duration: 60,
+  price: 45,
+};
+
+async function renderDetailsPage(serviceId = '1', language = 'fr') {
+  const i18n = await createTestI18n(language);
+  const router = createMemoryRouter(
+    [
+      { path: '/services', element: <p>services-list-route</p> },
+      { path: '/services/:serviceId', element: <ServiceDetailsPage /> },
+    ],
+    { initialEntries: [`/services/${serviceId}`] }
+  );
+
+  const view = render(
+    <I18nextProvider i18n={i18n}>
+      <RouterProvider router={router} />
+    </I18nextProvider>
+  );
+
+  return { ...view, i18n };
+}
+
+describe('ServiceDetailsPage', () => {
+  beforeEach(() => {
+    vi.mocked(getServiceDetails).mockReset();
+  });
+
+  it('F5: shows the name, description, price and duration of the selected service', async () => {
+    vi.mocked(getServiceDetails).mockResolvedValue(makeup);
+
+    await renderDetailsPage('1');
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Maquillage complet' })
+    ).toBeInTheDocument();
+    expect(screen.getByText('Maquillage pour toute occasion')).toBeInTheDocument();
+    expect(screen.getByText('Prix')).toBeInTheDocument();
+    // "45,00 $" uses a no-break space, which Testing Library normalises to a space.
+    expect(screen.getByText('45,00 $')).toBeInTheDocument();
+    expect(screen.getByText('Durée')).toBeInTheDocument();
+    expect(screen.getByText('60 min')).toBeInTheDocument();
+    expect(getServiceDetails).toHaveBeenCalledWith('1');
+  });
+
+  it('F5b: lets the client go back to the catalogue', async () => {
+    vi.mocked(getServiceDetails).mockResolvedValue(makeup);
+    const user = userEvent.setup();
+    await renderDetailsPage('1');
+
+    await user.click(
+      await screen.findByRole('link', { name: 'Retour aux services' })
+    );
+
+    expect(await screen.findByText('services-list-route')).toBeInTheDocument();
+  });
+
+  it('F6: an unavailable service is reported and offers no way to book it', async () => {
+    vi.mocked(getServiceDetails).mockRejectedValue(new ServiceNotFoundError('2'));
+
+    await renderDetailsPage('2');
+
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'Service non disponible',
+      })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Ce service n'est pas disponible. Veuillez choisir un autre service."
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Retour aux services' })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: /réserv|rendez-vous|book/i })
+    ).not.toBeInTheDocument();
+  });
+
+  it('F6b: shows an error message when the service cannot be loaded', async () => {
+    vi.mocked(getServiceDetails).mockRejectedValue(new Error('network'));
+
+    await renderDetailsPage('1');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Impossible de charger ce service. Veuillez réessayer plus tard.'
+    );
+  });
+
+  it('F9b: shows the details in English when English is selected', async () => {
+    vi.mocked(getServiceDetails).mockResolvedValue(makeup);
+
+    await renderDetailsPage('1', 'en');
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Maquillage complet' })
+    ).toBeInTheDocument();
+    expect(screen.getByText('Price')).toBeInTheDocument();
+    expect(screen.getByText('$45.00')).toBeInTheDocument();
+    expect(screen.getByText('Duration')).toBeInTheDocument();
+    expect(screen.getByText('60 min')).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Back to services' })
+    ).toBeInTheDocument();
+  });
+
+  it('F11b: details and unavailable views have no WCAG 2.1 A/AA violations', async () => {
+    vi.mocked(getServiceDetails).mockResolvedValueOnce(makeup);
+    const details = await renderDetailsPage('1');
+    await screen.findByRole('heading', { level: 1, name: 'Maquillage complet' });
+    await expectNoAxeViolations(details.container);
+    details.unmount();
+
+    vi.mocked(getServiceDetails).mockRejectedValueOnce(
+      new ServiceNotFoundError('2')
+    );
+    const unavailable = await renderDetailsPage('2');
+    await screen.findByRole('heading', {
+      level: 1,
+      name: 'Service non disponible',
+    });
+    await expectNoAxeViolations(unavailable.container);
+  });
+});

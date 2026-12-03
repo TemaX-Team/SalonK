@@ -1,0 +1,14 @@
+{
+  "title": "Our services",
+  "loading": "Loading services…",
+  "empty": "No services are available at the moment.",
+  "error": "We couldn't load the services. Please try again later.",
+  "price": "Price",
+  "duration": "Duration",
+  "durationMinutes": "{{count}} min",
+  "backToServices": "Back to services",
+  "detailsLoading": "Loading service…",
+  "detailsError": "We couldn't load this service. Please try again later.",
+  "notFoundTitle": "Service unavailable",
+  "notFound": "This service is not available. Please choose another service."
+}

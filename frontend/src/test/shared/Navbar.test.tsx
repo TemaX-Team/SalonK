@@ -67,8 +67,9 @@ describe('NavBar', () => {
     expect(screen.getByRole('link', { name: 'Home' }))
       .toHaveAttribute('href', '#home');
 
+    // US-12.1: the Services tab navigates to the services page (decision D4).
     expect(screen.getByRole('link', { name: 'Services' }))
-      .toHaveAttribute('href', '#services');
+      .toHaveAttribute('href', '/services');
 
     expect(screen.getByRole('link', { name: 'Book' }))
       .toHaveAttribute('href', '#booking');

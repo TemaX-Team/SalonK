@@ -1,0 +1,14 @@
+{
+  "title": "Nos services",
+  "loading": "Chargement des services…",
+  "empty": "Aucun service n'est disponible pour le moment.",
+  "error": "Impossible de charger les services. Veuillez réessayer plus tard.",
+  "price": "Prix",
+  "duration": "Durée",
+  "durationMinutes": "{{count}} min",
+  "backToServices": "Retour aux services",
+  "detailsLoading": "Chargement du service…",
+  "detailsError": "Impossible de charger ce service. Veuillez réessayer plus tard.",
+  "notFoundTitle": "Service non disponible",
+  "notFound": "Ce service n'est pas disponible. Veuillez choisir un autre service."
+}

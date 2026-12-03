@@ -1,0 +1,186 @@
+import { act, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { I18nextProvider } from 'react-i18next';
+import {
+  createMemoryRouter,
+  RouterProvider,
+  useParams,
+} from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import ServicesPage from '@/pages/services/ServicesPage';
+import { getServices, type SalonService } from '@/shared/api/servicesApi';
+import { expectNoAxeViolations } from '@/test/axe';
+import { createTestI18n } from '@/test/i18nTestInstance';
+
+// US-12.1 Browse Services (Table 8-12, p.126) - services catalogue page.
+
+vi.mock('@/shared/api/servicesApi', async importOriginal => {
+  const actual =
+    await importOriginal<typeof import('@/shared/api/servicesApi')>();
+  return { ...actual, getServices: vi.fn(), getServiceDetails: vi.fn() };
+});
+
+const services: SalonService[] = [
+  {
+    serviceId: 1,
+    name: 'Maquillage complet',
+    description: 'Maquillage pour toute occasion',
+    duration: 60,
+    price: 45,
+  },
+  {
+    serviceId: 2,
+    name: 'Pose de cils',
+    description: 'Extensions classiques',
+    duration: 120,
+    price: 150.5,
+  },
+  {
+    serviceId: 3,
+    name: 'Rehaussement de cils',
+    description: 'Lash lift',
+    duration: 75,
+    price: 90,
+  },
+];
+
+function DetailsRouteMarker() {
+  const { serviceId } = useParams();
+  return <p>details:{serviceId}</p>;
+}
+
+async function renderServicesPage(language = 'fr') {
+  const i18n = await createTestI18n(language);
+  const router = createMemoryRouter(
+    [
+      { path: '/services', element: <ServicesPage /> },
+      { path: '/services/:serviceId', element: <DetailsRouteMarker /> },
+    ],
+    { initialEntries: ['/services'] }
+  );
+
+  const view = render(
+    <I18nextProvider i18n={i18n}>
+      <RouterProvider router={router} />
+    </I18nextProvider>
+  );
+
+  return { ...view, i18n };
+}
+
+describe('ServicesPage', () => {
+  beforeEach(() => {
+    vi.mocked(getServices).mockReset();
+  });
+
+  it('F1: lists every available service with its name, description and price', async () => {
+    vi.mocked(getServices).mockResolvedValue(services);
+
+    await renderServicesPage();
+
+    const catalogue = await screen.findByRole('list', { name: 'Nos services' });
+    const items = within(catalogue).getAllByRole('listitem');
+    expect(items).toHaveLength(3);
+
+    const lashes = items[1];
+    expect(
+      within(lashes).getByRole('heading', { level: 2, name: 'Pose de cils' })
+    ).toBeInTheDocument();
+    expect(within(lashes).getByText('Extensions classiques')).toBeInTheDocument();
+    // Testing Library normalises the no-break space of "150,50 $" in the DOM to a
+    // regular space; the exact characters are checked in formatPrice.test.ts.
+    expect(within(lashes).getByText('150,50 $')).toBeInTheDocument();
+  });
+
+  it('F2: tells the client when no services are available', async () => {
+    vi.mocked(getServices).mockResolvedValue([]);
+
+    await renderServicesPage();
+
+    expect(
+      await screen.findByText("Aucun service n'est disponible pour le moment.")
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
+  });
+
+  it('F3: shows an error message when the catalogue cannot be loaded', async () => {
+    vi.mocked(getServices).mockRejectedValue(new Error('network'));
+
+    await renderServicesPage();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Impossible de charger les services. Veuillez réessayer plus tard.'
+    );
+  });
+
+  it('F3b: announces that the catalogue is loading', async () => {
+    vi.mocked(getServices).mockReturnValue(new Promise(() => {}));
+
+    await renderServicesPage();
+
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Chargement des services…'
+    );
+  });
+
+  it('F4: selecting a service opens its details', async () => {
+    vi.mocked(getServices).mockResolvedValue(services);
+    const user = userEvent.setup();
+    await renderServicesPage();
+
+    await user.click(await screen.findByRole('link', { name: 'Pose de cils' }));
+
+    expect(await screen.findByText('details:2')).toBeInTheDocument();
+  });
+
+  it('F8: is displayed in French first', async () => {
+    vi.mocked(getServices).mockResolvedValue(services);
+
+    await renderServicesPage();
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Nos services' })
+    ).toBeInTheDocument();
+    expect(await screen.findByText('45,00 $')).toBeInTheDocument();
+  });
+
+  it('F9: switches to English without reloading the catalogue', async () => {
+    vi.mocked(getServices).mockResolvedValue(services);
+    const { i18n } = await renderServicesPage();
+    await screen.findByRole('list', { name: 'Nos services' });
+
+    await act(async () => {
+      await i18n.changeLanguage('en');
+    });
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Our services' })
+    ).toBeInTheDocument();
+    expect(screen.getByText('$45.00')).toBeInTheDocument();
+    expect(getServices).toHaveBeenCalledTimes(1);
+  });
+
+  it('F11: has no WCAG 2.1 A/AA violations and a single page heading', async () => {
+    vi.mocked(getServices).mockResolvedValue(services);
+    const { container } = await renderServicesPage();
+    await screen.findByRole('list', { name: 'Nos services' });
+
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    await expectNoAxeViolations(container);
+  });
+
+  it('F12: a service can be opened with the keyboard alone', async () => {
+    vi.mocked(getServices).mockResolvedValue(services);
+    const user = userEvent.setup();
+    await renderServicesPage();
+    const firstService = await screen.findByRole('link', {
+      name: 'Maquillage complet',
+    });
+
+    await user.tab();
+    expect(firstService).toHaveFocus();
+    await user.keyboard('{Enter}');
+
+    expect(await screen.findByText('details:1')).toBeInTheDocument();
+  });
+});
