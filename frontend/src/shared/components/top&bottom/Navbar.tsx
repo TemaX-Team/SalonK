@@ -1,0 +1,229 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
+import logo from '@/assets/logo.png';
+import { useAuth0 } from '@auth0/auth0-react';
+import './Navbar.css';
+
+export function NavBar() {
+  const { t, i18n } = useTranslation('navbar');
+
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+
+  const changeLanguage = (lng: string): void => {
+    void i18n.changeLanguage(lng);
+  };
+
+  const closeMenu = (): void => {
+    setMenuOpen(false);
+    setProfileMenuOpen(false);
+  };
+
+  const {
+    isLoading,
+    isAuthenticated,
+    loginWithRedirect,
+    logout: auth0Logout,
+  } = useAuth0();
+
+  const login = () => {
+    closeMenu();
+    void loginWithRedirect();
+  };
+
+  const logout = () => {
+    closeMenu();
+
+    void auth0Logout({
+      logoutParams: {
+        returnTo: window.location.origin,
+      },
+    });
+  };
+
+  const currentLang =
+    i18n.resolvedLanguage || i18n.language || 'en';
+
+  const navLinks = [
+    { label: t('Home'), href: '#home' },
+    { label: t('Services'), href: '#services' },
+    { label: t('Book'), href: '#booking' },
+    { label: t('Events'), href: '#events' },
+    { label: t('Gallery'), href: '#gallery' },
+    { label: t('Contact'), href: '#contact' },
+  ];
+
+  return (
+    <header className="navbar-container">
+      <nav className="salonk-navbar">
+
+        {/* Logo */}
+        <Link
+          to="/"
+          className="navbar-logo"
+          onClick={closeMenu}
+        >
+          <img src={logo} alt="SalonK" />
+        </Link>
+
+        {/* Navigation links */}
+        <div
+          className={`navbar-links ${menuOpen ? 'open' : ''}`}
+          id="navbar-links"
+        >
+          {navLinks.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              onClick={closeMenu}
+            >
+              {link.label}
+            </a>
+          ))}
+        </div>
+              <Link to="/auth-test">Auth Test</Link>
+        {/* Language switcher */}
+        <div className="language-switcher">
+          <button
+            type="button"
+            className={
+              currentLang.startsWith('en') ? 'active' : ''
+            }
+            aria-pressed={currentLang.startsWith('en')}
+            onClick={() => changeLanguage('en')}
+          >
+            EN
+          </button>
+
+          <button
+            type="button"
+            className={
+              currentLang.startsWith('fr') ? 'active' : ''
+            }
+            aria-pressed={currentLang.startsWith('fr')}
+            onClick={() => changeLanguage('fr')}
+          >
+            FR
+          </button>
+        </div>
+
+        {/* Authentication */}
+        <div
+          className={`navbar-actions ${menuOpen ? 'open' : ''}`}
+          id="navbar-actions"
+        >
+          {!isLoading && (
+            isAuthenticated ? (
+
+              /* Authenticated profile button */
+              <div className="navbar-profile">
+                <button
+                  type="button"
+                  className="profile-button"
+                  onClick={() =>
+                    setProfileMenuOpen((previous) => !previous)
+                  }
+                  aria-label="Profile menu"
+                  aria-expanded={profileMenuOpen}
+                  aria-controls={
+                    profileMenuOpen ? 'profile-dropdown' : undefined
+                  }
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle
+                      cx="12"
+                      cy="8"
+                      r="4"
+                      stroke="#c7356e"
+                    />
+
+                    <path
+                      d="M4 21v-2a8 8 0 0 1 16 0v2"
+                      stroke="#252125"
+                    />
+                  </svg>
+                </button>
+
+                {/* Profile dropdown */}
+                {profileMenuOpen && (
+                  <div
+                    className="profile-dropdown"
+                    id="profile-dropdown"
+                  >
+                    <button
+                      type="button"
+                      className="signout-button"
+                      onClick={logout}
+                    >
+                      {t('Signout')}
+                    </button>
+                  </div>
+                )}
+              </div>
+
+            ) : (
+
+              /* Unauthenticated sign-in button */
+              <button
+                type="button"
+                className="signin-button"
+                onClick={login}
+              >
+                <span>{t('Signin')}</span>
+
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
+                </svg>
+              </button>
+            )
+          )}
+        </div>
+
+        {/* Mobile navigation hamburger */}
+        <button
+          type="button"
+          className={`hamburger-button ${menuOpen ? 'active' : ''}`}
+          onClick={() => {
+            setProfileMenuOpen(false);
+            setMenuOpen((previous) => !previous);
+          }}
+          aria-label={
+            menuOpen
+              ? 'Close navigation menu'
+              : 'Open navigation menu'
+          }
+          aria-expanded={menuOpen}
+          aria-controls="navbar-links navbar-actions"
+        >
+          <span />
+          <span />
+          <span />
+        </button>
+
+      </nav>
+    </header>
+  );
+}

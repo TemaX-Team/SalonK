@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 [ApiController]
 [Route("api/[controller]")]
@@ -20,7 +21,7 @@ public class TestController : ControllerBase
         {
             Message = "Authentication successful!",
             IsAuthenticated = User.Identity?.IsAuthenticated,
-            Subject = User.FindFirst("sub")?.Value
+            Subject = User.FindFirst("sub")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value
         });
     }
 }
