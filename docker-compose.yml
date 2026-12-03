@@ -1,3 +1,4 @@
+
 services:
   frontend:
     build:
@@ -18,3 +19,26 @@ services:
       ASPNETCORE_ENVIRONMENT: Development
       Auth0__Domain: "dev-5ptb57sxn8rrqe58.us.auth0.com"
       Auth0__Audience: "https://salonk/api/v2/"
+      ConnectionStrings__DefaultConnection: "Host=database;Port=5432;Database=salonk;Username=salonk;Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}"
+    depends_on:
+      database:
+        condition: service_healthy
+
+  database:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: salonk
+      POSTGRES_USER: salonk
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - salonk_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U salonk -d salonk"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  salonk_postgres_data:

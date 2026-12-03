@@ -1,11 +1,43 @@
+
+using backend.Data;
+using backend.Repositories.Schedule;
+using backend.Services.Schedule;
+using Microsoft.EntityFrameworkCore;
 using Auth0.AspNetCore.Authentication.Api;
+
+#if DEBUG
+using backend.Authentication;
+using Microsoft.AspNetCore.Authentication;
+#endif
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Register controllers and OpenAPI
+// API configuration
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
+// Database configuration
+builder.Services.AddDbContext<SalonKDbContext>(options =>
+{
+    var connectionString =
+        builder.Configuration.GetConnectionString(
+            "DefaultConnection")
+        ?? throw new InvalidOperationException(
+            "DefaultConnection is not configured.");
+
+    options.UseNpgsql(connectionString);
+});
+
+// Schedule dependency injection
+builder.Services.AddScoped<
+    IScheduleRepository,
+    ScheduleRepository>();
+
+builder.Services.AddScoped<
+    IScheduleService,
+    ScheduleService>();
+
+// Authentication and authorization
 // Auth0 authentication
 builder.Services.AddAuth0ApiAuthentication(options =>
 {
@@ -13,11 +45,43 @@ builder.Services.AddAuth0ApiAuthentication(options =>
     options.Audience = builder.Configuration["Auth0:Audience"];
 });
 
-// Authorization
 builder.Services.AddAuthorization();
 
-// Register your existing database, repositories
-// and business services here.
+var localOwnerPreview = false;
+
+#if DEBUG
+localOwnerPreview =
+    builder.Environment.IsDevelopment() &&
+    builder.Configuration.GetValue<bool>(
+        "EnableLocalOwnerPreview");
+
+if (localOwnerPreview)
+{
+    builder.Services
+        .AddAuthentication(
+            LocalOwnerAuthenticationHandler.SchemeName)
+        .AddScheme<
+            AuthenticationSchemeOptions,
+            LocalOwnerAuthenticationHandler>(
+                LocalOwnerAuthenticationHandler.SchemeName,
+                options => { });
+
+    builder.WebHost.UseUrls(
+        "http://127.0.0.1:8081");
+
+    builder.Services.AddCors(options =>
+    {
+        options.AddPolicy("LocalFrontend", policy =>
+        {
+            policy.WithOrigins(
+                    "http://localhost:5173",
+                    "http://127.0.0.1:5173")
+                .AllowAnyHeader()
+                .AllowAnyMethod();
+        });
+    });
+}
+#endif
 
 var app = builder.Build();
 
@@ -31,6 +95,37 @@ else
     app.UseHttpsRedirection();
 }
 
+// Development configuration
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+
+    if (app.Configuration.GetValue<bool>(
+        "SeedDevelopmentData"))
+    {
+        using var scope = app.Services.CreateScope();
+
+        var context = scope.ServiceProvider
+            .GetRequiredService<SalonKDbContext>();
+
+        await DevelopmentDataSeeder.SeedAsync(context);
+    }
+}
+
+if (localOwnerPreview)
+{
+    app.UseCors("LocalFrontend");
+
+    app.Logger.LogWarning(
+        "Temporary local owner preview is enabled.");
+}
+else
+{
+    app.UseHttpsRedirection();
+}
+
+app.UseAuthentication();
+
 // Middleware
 app.UseRouting();
 app.UseAuthentication();
@@ -40,3 +135,5 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+public partial class Program { }

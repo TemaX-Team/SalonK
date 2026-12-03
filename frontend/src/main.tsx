@@ -5,8 +5,6 @@ import { Auth0Provider } from "@auth0/auth0-react";
 import './index.css';
 import './utils/i18n';
 import 'bootstrap/dist/css/bootstrap.min.css';
-import AuthTestPage from './pages/AuthTestPage';
-import ProtectedRoute from './shared/components/ProtectedRoute';
 import router from './app/Router';
 
 createRoot(document.getElementById('root')!).render(
