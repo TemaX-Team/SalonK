@@ -4,7 +4,6 @@ export interface AppointmentSummary {
   appointmentId: string;
   clientName: string;
   clientEmail: string;
-  serviceNames: string[];
   serviceNamesFr: string[];
   serviceNamesEn: string[];
   startTime: string;

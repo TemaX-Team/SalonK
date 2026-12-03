@@ -241,7 +241,7 @@ export default function OwnerSchedule() {
     return (
       names?.length
         ? names
-        : appointment.serviceNames
+        : appointment.serviceNamesEn
     ).join(', ');
   }
 

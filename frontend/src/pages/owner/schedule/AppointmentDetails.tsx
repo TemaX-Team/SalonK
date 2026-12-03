@@ -155,7 +155,7 @@ export default function AppointmentDetails() {
                 <h2>{t('services')}</h2>
 
                 <ul>
-                  {(names?.length ? names : appointment.serviceNames).map(
+                  {(names?.length ? names : appointment.serviceNamesEn).map(
                     (name, index) => (
                       <li key={`${name}-${index}`}>{name}</li>
                     )

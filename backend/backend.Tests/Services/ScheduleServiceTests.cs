@@ -31,7 +31,6 @@ public class ScheduleServiceTests
             AppointmentId = id,
             ClientName = "Test Client",
             ClientEmail = "client@example.com",
-            ServiceNames = new List<string> { "Makeup" },
             StartTime = start,
             EndTime = start.AddHours(1),
             Status = "Paid",

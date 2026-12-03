@@ -82,7 +82,6 @@ public class ScheduleRepository : IScheduleRepository
             ClientPhoneNumber =
                 appointment.Client.PhoneNumber,
 
-            ServiceNames = summary.ServiceNames,
 
             ServiceNamesFr = summary.ServiceNamesFr,
 
@@ -150,9 +149,6 @@ public class ScheduleRepository : IScheduleRepository
             ClientEmail = appointment.Client.Email
                 ?? string.Empty,
 
-            ServiceNames = appointment.Services
-                .Select(s => s.NameFr)
-                .ToList(),
 
             ServiceNamesFr = appointment.Services
                 .Select(s => s.NameFr)

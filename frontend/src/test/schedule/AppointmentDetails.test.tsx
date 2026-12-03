@@ -26,7 +26,6 @@ const appointment: AppointmentDetailsData = {
   clientEmail: 'sophie@example.com',
   clientPhoneNumber: '514-555-0100',
 
-  serviceNames: ['Maquillage'],
   serviceNamesFr: ['Maquillage'],
   serviceNamesEn: ['Makeup'],
 

@@ -9,7 +9,7 @@ public class AppointmentSummaryDTO
 
     public string ClientEmail { get; set; } = string.Empty;
 
-    public List<string> ServiceNames { get; set; } = new();
+
 
     public List<string> ServiceNamesFr { get; set; } = new();
 
