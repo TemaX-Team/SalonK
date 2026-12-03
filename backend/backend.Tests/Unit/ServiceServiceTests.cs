@@ -1,4 +1,4 @@
-using backend.Domain;
+using backend.Models.Services;
 using backend.Repositories;
 using backend.Services;
 
@@ -42,7 +42,7 @@ public class ServiceServiceTests
     [Fact]
     public async Task GetServiceDetails_ForActiveService_ReturnsThatService()
     {
-        var makeup = TestServices.Active("Makeup", "Full makeup", 60, 45.00m, id: 1);
+        var makeup = TestServices.Active("Maquillage", "Makeup", "Maquillage complet", "Full makeup", 60, 45.00m, id: 1);
         var sut = new ServiceService(new InMemoryServiceRepository(makeup));
 
         var result = await sut.GetServiceDetailsAsync(new ServiceId(1));

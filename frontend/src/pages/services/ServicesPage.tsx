@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { getServices, type SalonService } from '@/shared/api/servicesApi';
+import {
+  getServices,
+  serviceDescription,
+  serviceName,
+  type SalonService,
+} from '@/shared/api/servicesApi';
 import { formatPrice } from '@/shared/utils/formatPrice';
 import './services.css';
 
@@ -13,6 +18,7 @@ type CatalogueState =
 /**
  * US-12.1 Browse Services (Table 8-12): every available service with its
  * name, description and price; each name opens the service's details.
+ * Service names and descriptions follow the FR/EN toggle (US-12.5).
  */
 export default function ServicesPage() {
   const { t, i18n } = useTranslation('services');
@@ -48,19 +54,23 @@ export default function ServicesPage() {
 
       {state.status === 'loaded' && state.services.length > 0 && (
         <ul className="services-list" aria-labelledby="services-title">
-          {state.services.map(service => (
-            <li key={service.serviceId} className="service-card">
-              <h2>
-                <Link to={`/services/${service.serviceId}`}>
-                  {service.name}
-                </Link>
-              </h2>
-              <p>{service.description}</p>
-              <p className="service-price">
-                {formatPrice(service.price, i18n.language)}
-              </p>
-            </li>
-          ))}
+          {state.services.map(service => {
+            const description = serviceDescription(service, i18n.language);
+
+            return (
+              <li key={service.serviceId} className="service-card">
+                <h2>
+                  <Link to={`/services/${service.serviceId}`}>
+                    {serviceName(service, i18n.language)}
+                  </Link>
+                </h2>
+                {description && <p>{description}</p>}
+                <p className="service-price">
+                  {formatPrice(service.price, i18n.language)}
+                </p>
+              </li>
+            );
+          })}
         </ul>
       )}
     </main>

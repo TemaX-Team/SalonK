@@ -1,55 +1,131 @@
+
 using backend.Data;
 using backend.Repositories;
+using backend.Repositories.Schedule;
 using backend.Services;
+using backend.Services.Schedule;
 using Microsoft.EntityFrameworkCore;
+
+#if DEBUG
+using backend.Authentication;
+using Microsoft.AspNetCore.Authentication;
+#endif
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// API configuration
+builder.Services.AddControllers();
+builder.Services.AddOpenApi();
 
-// Data Access Tier: PostgreSQL through Entity Framework Core (Figure 4-5, section 7.2.3).
-builder.Services.AddDbContext<SalonKDbContext>((services, options) =>
-    options.UseNpgsql(services.GetRequiredService<IConfiguration>().GetConnectionString("SalonK")));
+// Database configuration
+builder.Services.AddDbContext<SalonKDbContext>(options =>
+{
+    var connectionString =
+        builder.Configuration.GetConnectionString(
+            "DefaultConnection")
+        ?? throw new InvalidOperationException(
+            "DefaultConnection is not configured.");
+
+    options.UseNpgsql(connectionString);
+});
+
+// Service catalogue dependency injection (US-12.1 Browse Services)
 builder.Services.AddScoped<IServiceRepository, ServiceRepository>();
 builder.Services.AddScoped<ServiceService>();
 
-// The React frontend is hosted separately (Figure 4-6), so it calls the API cross-origin.
-// Allowed origins come from configuration: Cors:AllowedOrigins.
-builder.Services.AddCors();
-builder.Services.AddOptions<Microsoft.AspNetCore.Cors.Infrastructure.CorsOptions>()
-    .Configure<IConfiguration>((options, configuration) =>
-    {
-        var allowedOrigins = configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
-        options.AddDefaultPolicy(policy => policy
-            .WithOrigins(allowedOrigins)
-            .WithMethods("GET")
-            .WithHeaders("Accept", "Content-Type"));
-    });
+// Schedule dependency injection
+builder.Services.AddScoped<
+    IScheduleRepository,
+    ScheduleRepository>();
 
-builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+builder.Services.AddScoped<
+    IScheduleService,
+    ScheduleService>();
+
+// Authentication and authorization
+builder.Services.AddAuthentication();
+builder.Services.AddAuthorization();
+
+var localOwnerPreview = false;
+
+#if DEBUG
+localOwnerPreview =
+    builder.Environment.IsDevelopment() &&
+    builder.Configuration.GetValue<bool>(
+        "EnableLocalOwnerPreview");
+
+if (localOwnerPreview)
+{
+    builder.Services
+        .AddAuthentication(
+            LocalOwnerAuthenticationHandler.SchemeName)
+        .AddScheme<
+            AuthenticationSchemeOptions,
+            LocalOwnerAuthenticationHandler>(
+                LocalOwnerAuthenticationHandler.SchemeName,
+                options => { });
+
+    builder.WebHost.UseUrls(
+        "http://127.0.0.1:8081");
+
+    builder.Services.AddCors(options =>
+    {
+        options.AddPolicy("LocalFrontend", policy =>
+        {
+            policy.WithOrigins(
+                    "http://localhost:5173",
+                    "http://127.0.0.1:5173")
+                .AllowAnyHeader()
+                .AllowAnyMethod();
+        });
+    });
+}
+#endif
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// Development configuration
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+
+    // Creates or updates the schema before any sample data is loaded
+    // (set by docker-compose.yml so the local stack starts ready to browse).
+    if (app.Configuration.GetValue<bool>(
+        "Database:MigrateOnStartup"))
+    {
+        using var migrationScope = app.Services.CreateScope();
+
+        await migrationScope.ServiceProvider
+            .GetRequiredService<SalonKDbContext>()
+            .Database.MigrateAsync();
+    }
+
+    if (app.Configuration.GetValue<bool>(
+        "SeedDevelopmentData"))
+    {
+        using var scope = app.Services.CreateScope();
+
+        var context = scope.ServiceProvider
+            .GetRequiredService<SalonKDbContext>();
+
+        await DevelopmentDataSeeder.SeedAsync(context);
+    }
 }
 
-// Development only (appsettings.Development.json): create the schema and placeholder services.
-if (app.Configuration.GetValue<bool>("Database:MigrateAndSeedOnStartup"))
+if (localOwnerPreview)
 {
-    using var scope = app.Services.CreateScope();
-    var db = scope.ServiceProvider.GetRequiredService<SalonKDbContext>();
-    await db.Database.MigrateAsync();
-    await DevelopmentCatalogueSeeder.SeedAsync(db);
+    app.UseCors("LocalFrontend");
+
+    app.Logger.LogWarning(
+        "Temporary local owner preview is enabled.");
+}
+else
+{
+    app.UseHttpsRedirection();
 }
 
-app.UseHttpsRedirection();
-
-app.UseCors();
+app.UseAuthentication();
 
 app.UseAuthorization();
 
@@ -57,5 +133,4 @@ app.MapControllers();
 
 app.Run();
 
-// Exposes the entry point to WebApplicationFactory in backend.Tests.
-public partial class Program;
+public partial class Program { }

@@ -23,22 +23,28 @@ vi.mock('@/shared/api/servicesApi', async importOriginal => {
 const services: SalonService[] = [
   {
     serviceId: 1,
-    name: 'Maquillage complet',
-    description: 'Maquillage pour toute occasion',
+    nameFr: 'Maquillage complet',
+    nameEn: 'Full makeup',
+    descriptionFr: 'Maquillage pour toute occasion',
+    descriptionEn: 'Makeup for any occasion',
     duration: 60,
     price: 45,
   },
   {
     serviceId: 2,
-    name: 'Pose de cils',
-    description: 'Extensions classiques',
+    nameFr: 'Pose de cils',
+    nameEn: 'Lash extensions',
+    descriptionFr: 'Extensions classiques',
+    descriptionEn: 'Classic extensions',
     duration: 120,
     price: 150.5,
   },
   {
     serviceId: 3,
-    name: 'Rehaussement de cils',
-    description: 'Lash lift',
+    nameFr: 'Rehaussement de cils',
+    nameEn: 'Lash lift',
+    descriptionFr: 'Rehaussement et teinture',
+    descriptionEn: 'Lift and tint',
     duration: 75,
     price: 90,
   },
@@ -144,7 +150,7 @@ describe('ServicesPage', () => {
     expect(await screen.findByText('45,00 $')).toBeInTheDocument();
   });
 
-  it('F9: switches to English without reloading the catalogue', async () => {
+  it('F9: switches the page and the service content to English without reloading the catalogue', async () => {
     vi.mocked(getServices).mockResolvedValue(services);
     const { i18n } = await renderServicesPage();
     await screen.findByRole('list', { name: 'Nos services' });
@@ -157,7 +163,31 @@ describe('ServicesPage', () => {
       screen.getByRole('heading', { level: 1, name: 'Our services' })
     ).toBeInTheDocument();
     expect(screen.getByText('$45.00')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Lash extensions' })
+    ).toBeInTheDocument();
+    expect(screen.getByText('Classic extensions')).toBeInTheDocument();
+    expect(screen.queryByText('Pose de cils')).not.toBeInTheDocument();
     expect(getServices).toHaveBeenCalledTimes(1);
+  });
+
+  it('F13: shows no description for a service that has none in the current language', async () => {
+    vi.mocked(getServices).mockResolvedValue([
+      { ...services[0], descriptionFr: null, descriptionEn: 'Makeup for any occasion' },
+    ]);
+
+    await renderServicesPage();
+
+    const catalogue = await screen.findByRole('list', { name: 'Nos services' });
+    const item = within(catalogue).getByRole('listitem');
+    expect(within(item).getByRole('heading', { level: 2 })).toHaveTextContent(
+      'Maquillage complet'
+    );
+    expect(within(item).queryByText('Makeup for any occasion')).not.toBeInTheDocument();
+    // Only the price paragraph remains: no empty description is rendered.
+    const paragraphs = item.querySelectorAll('p');
+    expect(paragraphs).toHaveLength(1);
+    expect(paragraphs[0]).toHaveTextContent('45,00 $');
   });
 
   it('F11: has no WCAG 2.1 A/AA violations and a single page heading', async () => {

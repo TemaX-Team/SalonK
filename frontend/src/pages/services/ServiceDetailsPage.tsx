@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import {
   getServiceDetails,
+  serviceDescription,
+  serviceName,
   ServiceNotFoundError,
   type SalonService,
 } from '@/shared/api/servicesApi';
@@ -44,6 +46,11 @@ export default function ServiceDetailsPage() {
     };
   }, [serviceId]);
 
+  const description =
+    state.status === 'loaded'
+      ? serviceDescription(state.service, i18n.language)
+      : null;
+
   return (
     <main className="services-page service-details">
       {state.status === 'loading' && (
@@ -61,8 +68,8 @@ export default function ServiceDetailsPage() {
 
       {state.status === 'loaded' && (
         <>
-          <h1>{state.service.name}</h1>
-          <p>{state.service.description}</p>
+          <h1>{serviceName(state.service, i18n.language)}</h1>
+          {description && <p>{description}</p>}
           <dl>
             <dt>{t('price')}</dt>
             <dd>{formatPrice(state.service.price, i18n.language)}</dd>

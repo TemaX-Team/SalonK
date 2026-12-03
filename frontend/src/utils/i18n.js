@@ -13,7 +13,7 @@ void i18n
     fallbackLng: 'fr',
     lng: 'fr',
 
-    ns: ['common', 'home', 'services', 'users'],
+    ns: ['common', 'home', 'services', 'users', 'schedule'],
     defaultNS: 'common',
 
     backend: {
@@ -28,6 +28,6 @@ void i18n
       useSuspense: false,
     },
   })
-  .catch((err) => console.error('Failed to initialize i18n:', err));
+  .catch(err => console.error('Failed to initialize i18n:', err));
 
 export default i18n;

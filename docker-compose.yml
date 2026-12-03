@@ -1,11 +1,9 @@
+
 services:
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-      args:
-        # The browser calls the API directly, as with the separately hosted frontend (Figure 4-6).
-        VITE_API_BASE_URL: http://localhost:8080
     ports:
       - "3000:80"
     depends_on:
@@ -20,26 +18,35 @@ services:
       - "8080:8080"
     environment:
       ASPNETCORE_ENVIRONMENT: Development
-      # Local development database only; not a production credential.
-      ConnectionStrings__SalonK: Host=database;Port=5432;Database=salonk;Username=salonk;Password=salonk_dev_only
+      ConnectionStrings__DefaultConnection: "Host=database;Port=5432;Database=salonk;Username=salonk;Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}"
+      # Development only: create the schema, then load the sample data.
+      Database__MigrateOnStartup: "true"
+      SeedDevelopmentData: "true"
     depends_on:
       database:
         condition: service_healthy
     healthcheck:
-      # Kestrel listens only after migrations and the Development seed have run.
+      # Kestrel listens only after the migrations and the sample data have run.
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080"]
       interval: 2s
       timeout: 5s
       retries: 60
 
   database:
-    image: postgres:17-alpine
+    image: postgres:17
     environment:
       POSTGRES_DB: salonk
       POSTGRES_USER: salonk
-      POSTGRES_PASSWORD: salonk_dev_only
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - salonk_postgres_data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U salonk -d salonk"]
-      interval: 2s
+      interval: 5s
       timeout: 5s
-      retries: 30
+      retries: 10
+
+volumes:
+  salonk_postgres_data:

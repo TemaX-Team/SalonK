@@ -23,8 +23,10 @@ vi.mock('@/shared/api/servicesApi', async importOriginal => {
 
 const makeup: SalonService = {
   serviceId: 1,
-  name: 'Maquillage complet',
-  description: 'Maquillage pour toute occasion',
+  nameFr: 'Maquillage complet',
+  nameEn: 'Full makeup',
+  descriptionFr: 'Maquillage pour toute occasion',
+  descriptionEn: 'Makeup for any occasion',
   duration: 60,
   price: 45,
 };
@@ -117,14 +119,16 @@ describe('ServiceDetailsPage', () => {
     );
   });
 
-  it('F9b: shows the details in English when English is selected', async () => {
+  it('F9b: shows the details, including the service name and description, in English when English is selected', async () => {
     vi.mocked(getServiceDetails).mockResolvedValue(makeup);
 
     await renderDetailsPage('1', 'en');
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Maquillage complet' })
+      await screen.findByRole('heading', { level: 1, name: 'Full makeup' })
     ).toBeInTheDocument();
+    expect(screen.getByText('Makeup for any occasion')).toBeInTheDocument();
+    expect(screen.queryByText('Maquillage complet')).not.toBeInTheDocument();
     expect(screen.getByText('Price')).toBeInTheDocument();
     expect(screen.getByText('$45.00')).toBeInTheDocument();
     expect(screen.getByText('Duration')).toBeInTheDocument();
@@ -132,6 +136,24 @@ describe('ServiceDetailsPage', () => {
     expect(
       screen.getByRole('link', { name: 'Back to services' })
     ).toBeInTheDocument();
+  });
+
+  it('F14: shows no description when the service has none in the current language', async () => {
+    vi.mocked(getServiceDetails).mockResolvedValue({
+      ...makeup,
+      descriptionFr: null,
+    });
+
+    await renderDetailsPage('1');
+
+    const heading = await screen.findByRole('heading', {
+      level: 1,
+      name: 'Maquillage complet',
+    });
+    expect(screen.queryByText('Makeup for any occasion')).not.toBeInTheDocument();
+    // No empty description paragraph: the price and duration follow the name directly.
+    expect(heading.nextElementSibling?.tagName).toBe('DL');
+    expect(screen.getByText('45,00 $')).toBeInTheDocument();
   });
 
   it('F11b: details and unavailable views have no WCAG 2.1 A/AA violations', async () => {

@@ -20,8 +20,10 @@ vi.mock('@/shared/api/servicesApi', async importOriginal => {
 const services: SalonService[] = [
   {
     serviceId: 1,
-    name: 'Maquillage complet',
-    description: 'Maquillage pour toute occasion',
+    nameFr: 'Maquillage complet',
+    nameEn: 'Full makeup',
+    descriptionFr: 'Maquillage pour toute occasion',
+    descriptionEn: 'Makeup for any occasion',
     duration: 60,
     price: 45,
   },

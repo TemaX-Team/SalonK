@@ -1,12 +1,11 @@
-using backend.Domain;
 using backend.Repositories;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace backend.Tests.Integration;
 
 /// <summary>
-/// ServiceRepository (Figure 4-4) persists the Service aggregate (Figure 5-11)
-/// in the PostgreSQL services table (Figure 4-5).
+/// ServiceRepository (Figure 4-4) persists the bilingual Service aggregate
+/// (Figure 5-11 plus the approved FR/EN fields) in PostgreSQL (Figure 4-5).
 /// </summary>
 [Collection(SalonKApiCollection.Name)]
 public class ServiceRepositoryTests(SalonKApiFactory factory)
@@ -16,8 +15,7 @@ public class ServiceRepositoryTests(SalonKApiFactory factory)
     public async Task FindById_ReturnsStoredServiceWithAllAttributes()
     {
         var saved = await factory.ReplaceCatalogAsync(
-            new Service(default, "Rehaussement de cils", "Lash lift",
-                new ServiceDuration(75), new ServicePrice(45.50m), active: false));
+            TestServices.Inactive("Rehaussement de cils", "Lash lift", "Rehaussement et teinture", "Lift and tint", 75, 45.50m));
         Assert.NotEqual(0u, saved[0].ServiceId.Value);
 
         using var scope = factory.Services.CreateScope();
@@ -27,9 +25,11 @@ public class ServiceRepositoryTests(SalonKApiFactory factory)
 
         Assert.NotNull(loaded);
         Assert.Equal(saved[0].ServiceId, loaded.ServiceId);
-        Assert.Equal("Rehaussement de cils", loaded.Name);
-        Assert.Equal("Lash lift", loaded.Description);
-        Assert.Equal(75, loaded.Duration.Minutes);
+        Assert.Equal("Rehaussement de cils", loaded.NameFr);
+        Assert.Equal("Lash lift", loaded.NameEn);
+        Assert.Equal("Rehaussement et teinture", loaded.DescriptionFr);
+        Assert.Equal("Lift and tint", loaded.DescriptionEn);
+        Assert.Equal(75, loaded.Duration.Duration);
         Assert.Equal(45.50m, loaded.Price.Amount);
         Assert.False(loaded.Active);
     }
@@ -48,7 +48,7 @@ public class ServiceRepositoryTests(SalonKApiFactory factory)
         var all = await repository.GetAllAsync();
 
         Assert.Equal(2, all.Count);
-        Assert.Contains(all, s => s.Name == "Maquillage" && s.Active);
-        Assert.Contains(all, s => s.Name == "Ancien service" && !s.Active);
+        Assert.Contains(all, s => s.NameFr == "Maquillage" && s.Active);
+        Assert.Contains(all, s => s.NameFr == "Ancien service" && !s.Active);
     }
 }

@@ -6,12 +6,15 @@ import {
   type SalonService,
 } from '@/shared/api/servicesApi';
 
-// API Client (Figure 4-3) calling ServiceController (Table 4-4).
+// API Client (Figure 4-3) calling ServiceController (Table 4-4), under the team's
+// versioned prefix /api/v1 (Routing/ApiRoutes.cs, approved departure).
 
 const makeup: SalonService = {
   serviceId: 1,
-  name: 'Maquillage complet',
-  description: 'Maquillage pour toute occasion',
+  nameFr: 'Maquillage complet',
+  nameEn: 'Full makeup',
+  descriptionFr: 'Maquillage pour toute occasion',
+  descriptionEn: 'Makeup for any occasion',
   duration: 60,
   price: 45,
 };
@@ -33,29 +36,29 @@ afterEach(() => {
 });
 
 describe('servicesApi', () => {
-  it('A1: getServices requests GET /api/services and returns the services', async () => {
+  it('A1: getServices requests GET /api/v1/services and returns the services', async () => {
     const fetchMock = mockFetch(200, [makeup]);
 
     await expect(getServices()).resolves.toEqual([makeup]);
-    expect(fetchMock.mock.calls[0][0]).toBe('/api/services');
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/v1/services');
   });
 
-  it('A2: prefixes requests with the configured API base URL', async () => {
-    vi.stubEnv('VITE_API_BASE_URL', 'http://api.salonk.test/');
+  it('A2: uses the configured API base URL, which includes the version', async () => {
+    vi.stubEnv('VITE_API_BASE_URL', 'http://api.salonk.test/api/v1/');
     const fetchMock = mockFetch(200, []);
 
     await getServices();
 
     expect(fetchMock.mock.calls[0][0]).toBe(
-      'http://api.salonk.test/api/services'
+      'http://api.salonk.test/api/v1/services'
     );
   });
 
-  it('A3: getServiceDetails requests GET /api/services/{serviceId}', async () => {
+  it('A3: getServiceDetails requests GET /api/v1/services/{serviceId}', async () => {
     const fetchMock = mockFetch(200, makeup);
 
     await expect(getServiceDetails('1')).resolves.toEqual(makeup);
-    expect(fetchMock.mock.calls[0][0]).toBe('/api/services/1');
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/v1/services/1');
   });
 
   it('A4: getServiceDetails rejects with ServiceNotFoundError on 404', async () => {

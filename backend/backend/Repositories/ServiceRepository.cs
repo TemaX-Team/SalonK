@@ -1,5 +1,5 @@
 using backend.Data;
-using backend.Domain;
+using backend.Models.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace backend.Repositories;
