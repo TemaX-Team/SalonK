@@ -6,17 +6,17 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom';
 
 import { useTranslation } from 'react-i18next';
 
-import AppointmentDetails from '@/pages/owner/schedule/AppointmentDetails';
+import AppointmentDetails from '@/pages/schedule/owner/AppointmentDetails';
 
-import { getAppointmentDetails } from '@/pages/owner/schedule/scheduleApi';
+import { getAppointmentDetails } from '@/pages/schedule/owner/scheduleApi';
 
-import type { AppointmentDetails as AppointmentDetailsData } from '@/pages/owner/schedule/scheduleTypes';
+import type { AppointmentDetails as AppointmentDetailsData } from '@/pages/schedule/owner/scheduleTypes';
 
 vi.mock('react-i18next', () => ({
   useTranslation: vi.fn(),
 }));
 
-vi.mock('@/pages/owner/schedule/scheduleApi', () => ({
+vi.mock('@/pages/schedule/owner/scheduleApi', () => ({
   getAppointmentDetails: vi.fn(),
 }));
 

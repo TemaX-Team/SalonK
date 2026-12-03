@@ -1,8 +1,8 @@
 import { createBrowserRouter } from 'react-router-dom';
 import App from './App';
 import Home from '@/pages/home/Home';
-import OwnerSchedule from '@/pages/owner/schedule/OwnerSchedule';
-import AppointmentDetails from '@/pages/owner/schedule/AppointmentDetails';
+import OwnerSchedule from '@/pages/schedule/owner/OwnerSchedule';
+import AppointmentDetails from '@/pages/schedule/owner/AppointmentDetails';
 
 const router = createBrowserRouter([
   {

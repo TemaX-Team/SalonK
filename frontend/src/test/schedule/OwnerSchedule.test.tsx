@@ -20,22 +20,22 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
-import OwnerSchedule from '@/pages/owner/schedule/OwnerSchedule';
+import OwnerSchedule from '@/pages/schedule/owner/OwnerSchedule';
 
 import {
     getSchedule,
-} from '@/pages/owner/schedule/scheduleApi';
+} from '@/pages/schedule/owner/scheduleApi';
 
 import type {
     ScheduleResponse,
-} from '@/pages/owner/schedule/scheduleTypes';
+} from '@/pages/schedule/owner/scheduleTypes';
 
 vi.mock('react-i18next', () => ({
     useTranslation: vi.fn(),
 }));
 
 vi.mock(
-    '@/pages/owner/schedule/scheduleApi',
+    '@/pages/schedule/owner/scheduleApi',
     () => ({
         getSchedule: vi.fn(),
     }),

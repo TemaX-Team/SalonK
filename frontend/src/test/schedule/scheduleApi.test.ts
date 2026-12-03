@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
   getSchedule,
   getAppointmentDetails,
-} from '@/pages/owner/schedule/scheduleApi';
+} from '@/pages/schedule/owner/scheduleApi';
 
 const fetchMock = vi.fn();
 
