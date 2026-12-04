@@ -28,12 +28,15 @@ public sealed class DefaultClientRoleTransformation : IClaimsTransformation
             return Task.FromResult(principal);
         }
 
-        // TransformAsync can run more than once per request,
-        // so add the role on a copy instead of the original.
-        var clone = principal.Clone();
-        var cloneIdentity = (ClaimsIdentity)clone.Identity!;
-        cloneIdentity.AddClaim(new Claim(cloneIdentity.RoleClaimType, Roles.Client));
+        // Never change the original user: ClaimsPrincipal.Clone() still shares
+        // its identities, so copy the identity and build a new principal.
+        var clientIdentity = identity.Clone();
+        clientIdentity.AddClaim(new Claim(clientIdentity.RoleClaimType, Roles.Client));
 
-        return Task.FromResult(clone);
+        var result = new ClaimsPrincipal(
+            principal.Identities.Select(i =>
+                ReferenceEquals(i, identity) ? clientIdentity : i));
+
+        return Task.FromResult(result);
     }
 }
