@@ -3,6 +3,8 @@ import App from './App';
 import Home from '@/pages/home/Home';
 import OwnerSchedule from '@/pages/schedule/owner/OwnerSchedule';
 import AppointmentDetails from '@/pages/schedule/owner/AppointmentDetails';
+import AuthTestPage from '@/pages/home/AuthTestPage';
+import ProtectedRoute from '@/shared/components/Auth/ProtectedRoute';
 
 const router = createBrowserRouter([
   {
@@ -20,6 +22,15 @@ const router = createBrowserRouter([
       {
         path: 'owner/schedule/appointments/:appointmentId',
         element: <AppointmentDetails />,
+        },
+      {
+          element: <ProtectedRoute />,
+          children: [
+              {
+                  path: 'auth-test',
+                  element: <AuthTestPage />,
+              },
+          ],
       },
     ],
   },

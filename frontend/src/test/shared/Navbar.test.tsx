@@ -1,4 +1,3 @@
-
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -7,130 +6,364 @@ import { useTranslation } from 'react-i18next';
 import { NavBar } from '@/shared/components/top&bottom/Navbar';
 
 vi.mock('react-i18next', () => ({
-  useTranslation: vi.fn(),
+    useTranslation: vi.fn(),
+}));
+
+const auth = vi.hoisted(() => ({
+    isAuthenticated: false,
+    isLoading: false,
+    loginWithRedirect: vi.fn().mockResolvedValue(undefined),
+    logout: vi.fn().mockResolvedValue(undefined),
+}));
+
+vi.mock('@auth0/auth0-react', () => ({
+    useAuth0: () => auth,
 }));
 
 const changeLanguageMock = vi.fn();
 
 function mockLanguage(language: string) {
-  vi.mocked(useTranslation).mockReturnValue({
-      t: (key: string) => key,
-      i18n: {
-          language,
-          changeLanguage: changeLanguageMock,
-      },
-  } as unknown as ReturnType<typeof useTranslation>);
+    vi.mocked(useTranslation).mockReturnValue({
+        t: (key: string) => key,
+        i18n: {
+            language,
+            changeLanguage: changeLanguageMock,
+        },
+    } as unknown as ReturnType<typeof useTranslation>);
 }
 
 function renderNavBar() {
-  return render(
-    <MemoryRouter>
-      <NavBar />
-    </MemoryRouter>
-  );
+    return render(
+        <MemoryRouter>
+            <NavBar />
+        </MemoryRouter>
+    );
 }
 
 describe('NavBar', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    mockLanguage('en');
-  });
+    beforeEach(() => {
+        vi.clearAllMocks();
 
-  it('renders the SalonK logo', () => {
-    renderNavBar();
+        auth.isAuthenticated = false;
+        auth.isLoading = false;
 
-    expect(screen.getByRole('img', { name: 'SalonK' }))
-      .toBeInTheDocument();
-  });
-
-  it('renders all navigation links', () => {
-    renderNavBar();
-
-    const links = [
-      'Home',
-      'Services',
-      'Book',
-      'Events',
-      'Gallery',
-      'Contact',
-    ];
-
-    links.forEach((label) => {
-      expect(screen.getByRole('link', { name: label }))
-        .toBeInTheDocument();
+        mockLanguage('en');
     });
-  });
 
-  it('renders the correct navigation destinations', () => {
-    renderNavBar();
 
-    expect(screen.getByRole('link', { name: 'Home' }))
-      .toHaveAttribute('href', '#home');
+    it('renders the SalonK logo', () => {
+        renderNavBar();
 
-    expect(screen.getByRole('link', { name: 'Services' }))
-      .toHaveAttribute('href', '#services');
+        expect(screen.getByRole('img', { name: 'SalonK' }))
+            .toBeInTheDocument();
+    });
 
-    expect(screen.getByRole('link', { name: 'Book' }))
-      .toHaveAttribute('href', '#booking');
+    it('renders all navigation links', () => {
+        renderNavBar();
 
-    expect(screen.getByRole('link', { name: 'Events' }))
-      .toHaveAttribute('href', '#events');
+        const links = [
+            'Home',
+            'Services',
+            'Book',
+            'Events',
+            'Gallery',
+            'Contact',
+        ];
 
-    expect(screen.getByRole('link', { name: 'Gallery' }))
-      .toHaveAttribute('href', '#gallery');
+        links.forEach((label) => {
+            expect(screen.getByRole('link', { name: label }))
+                .toBeInTheDocument();
+        });
+    });
 
-    expect(screen.getByRole('link', { name: 'Contact' }))
-      .toHaveAttribute('href', '#contact');
-  });
+    it('renders the correct navigation destinations', () => {
+        renderNavBar();
 
-  it('renders the sign-in link', () => {
-    renderNavBar();
+        expect(screen.getByRole('link', { name: 'Home' }))
+            .toHaveAttribute('href', '#home');
 
-    expect(screen.getByRole('link', { name: 'Signin' }))
-      .toHaveAttribute('href', '/login');
-  });
+        expect(screen.getByRole('link', { name: 'Services' }))
+            .toHaveAttribute('href', '#services');
 
-  it('highlights EN when English is active', () => {
-    mockLanguage('en');
+        expect(screen.getByRole('link', { name: 'Book' }))
+            .toHaveAttribute('href', '#booking');
 
-    renderNavBar();
+        expect(screen.getByRole('link', { name: 'Events' }))
+            .toHaveAttribute('href', '#events');
 
-    expect(screen.getByRole('button', { name: 'EN' }))
-      .toHaveClass('active');
+        expect(screen.getByRole('link', { name: 'Gallery' }))
+            .toHaveAttribute('href', '#gallery');
 
-    expect(screen.getByRole('button', { name: 'FR' }))
-      .not.toHaveClass('active');
-  });
+        expect(screen.getByRole('link', { name: 'Contact' }))
+            .toHaveAttribute('href', '#contact');
+    });
 
-  it('highlights FR when French is active', () => {
-    mockLanguage('fr');
 
-    renderNavBar();
 
-    expect(screen.getByRole('button', { name: 'FR' }))
-      .toHaveClass('active');
+    it('highlights EN when English is active', () => {
+        mockLanguage('en');
 
-    expect(screen.getByRole('button', { name: 'EN' }))
-      .not.toHaveClass('active');
-  });
+        renderNavBar();
 
-  it('changes the language to English when EN is clicked', async () => {
-    const user = userEvent.setup();
+        expect(screen.getByRole('button', { name: 'EN' }))
+            .toHaveClass('active');
 
-    renderNavBar();
+        expect(screen.getByRole('button', { name: 'FR' }))
+            .not.toHaveClass('active');
+    });
 
-    await user.click(screen.getByRole('button', { name: 'EN' }));
+    it('highlights FR when French is active', () => {
+        mockLanguage('fr');
 
-    expect(changeLanguageMock).toHaveBeenCalledWith('en');
-  });
+        renderNavBar();
 
-  it('changes the language to French when FR is clicked', async () => {
-    const user = userEvent.setup();
+        expect(screen.getByRole('button', { name: 'FR' }))
+            .toHaveClass('active');
 
-    renderNavBar();
+        expect(screen.getByRole('button', { name: 'EN' }))
+            .not.toHaveClass('active');
+    });
 
-    await user.click(screen.getByRole('button', { name: 'FR' }));
+    it('changes the language to English when EN is clicked', async () => {
+        const user = userEvent.setup();
 
-    expect(changeLanguageMock).toHaveBeenCalledWith('fr');
-  });
+        renderNavBar();
+
+        await user.click(
+            screen.getByRole('button', { name: 'EN' })
+        );
+
+        expect(changeLanguageMock).toHaveBeenCalledWith('en');
+    });
+
+    it('changes the language to French when FR is clicked', async () => {
+        const user = userEvent.setup();
+
+        renderNavBar();
+
+        await user.click(
+            screen.getByRole('button', { name: 'FR' })
+        );
+
+        expect(changeLanguageMock).toHaveBeenCalledWith('fr');
+    });
+
+    //auth tests
+
+    it('renders the sign-in button when unauthenticated', () => {
+        renderNavBar();
+
+        expect(screen.getByRole('button', { name: 'Signin' }))
+            .toBeInTheDocument();
+    });
+
+    it('calls Auth0 login when the sign-in button is clicked', async () => {
+        const user = userEvent.setup();
+
+        renderNavBar();
+
+        await user.click(
+            screen.getByRole('button', { name: 'Signin' })
+        );
+
+        expect(auth.loginWithRedirect)
+            .toHaveBeenCalledTimes(1);
+    });
+
+    it('does not display the profile button when unauthenticated', () => {
+        renderNavBar();
+
+        expect(screen.queryByRole('button', { name: 'Profile menu' }))
+            .not.toBeInTheDocument();
+    });
+
+    it('displays the profile button when authenticated', () => {
+        auth.isAuthenticated = true;
+
+        renderNavBar();
+
+        expect(screen.getByRole('button', { name: 'Profile menu' }))
+            .toBeInTheDocument();
+    });
+
+    it('does not display the sign-in button when authenticated', () => {
+        auth.isAuthenticated = true;
+
+        renderNavBar();
+
+        expect(screen.queryByRole('button', { name: 'Signin' }))
+            .not.toBeInTheDocument();
+    });
+
+    it('hides authentication controls while loading', () => {
+        auth.isLoading = true;
+
+        renderNavBar();
+
+        expect(screen.queryByRole('button', { name: 'Signin' }))
+            .not.toBeInTheDocument();
+
+        expect(screen.queryByRole('button', { name: 'Profile menu' }))
+            .not.toBeInTheDocument();
+    });
+
+    it('hides the profile button while authentication is loading', () => {
+        auth.isAuthenticated = true;
+        auth.isLoading = true;
+
+        renderNavBar();
+
+        expect(screen.queryByRole('button', { name: 'Profile menu' }))
+            .not.toBeInTheDocument();
+    });
+
+    // Profile dropdown tests
+
+    it('keeps the profile dropdown closed by default', () => {
+        auth.isAuthenticated = true;
+
+        renderNavBar();
+
+        expect(screen.queryByRole('button', { name: 'Signout' }))
+            .not.toBeInTheDocument();
+
+        expect(screen.getByRole('button', { name: 'Profile menu' }))
+            .toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('opens the profile dropdown when clicked', async () => {
+        auth.isAuthenticated = true;
+
+        const user = userEvent.setup();
+
+        renderNavBar();
+
+        const profileButton = screen.getByRole('button', {
+            name: 'Profile menu',
+        });
+
+        await user.click(profileButton);
+
+        expect(screen.getByRole('button', { name: 'Signout' }))
+            .toBeInTheDocument();
+
+        expect(profileButton)
+            .toHaveAttribute('aria-expanded', 'true');
+    });
+
+    it('closes the profile dropdown when clicked again', async () => {
+        auth.isAuthenticated = true;
+
+        const user = userEvent.setup();
+
+        renderNavBar();
+
+        const profileButton = screen.getByRole('button', {
+            name: 'Profile menu',
+        });
+
+        await user.click(profileButton);
+        await user.click(profileButton);
+
+        expect(screen.queryByRole('button', { name: 'Signout' }))
+            .not.toBeInTheDocument();
+
+        expect(profileButton)
+            .toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('closes the profile dropdown when a navigation link is clicked', async () => {
+        auth.isAuthenticated = true;
+
+        const user = userEvent.setup();
+
+        renderNavBar();
+
+        await user.click(
+            screen.getByRole('button', { name: 'Profile menu' })
+        );
+
+        await user.click(
+            screen.getByRole('link', { name: 'Home' })
+        );
+
+        expect(screen.queryByRole('button', { name: 'Signout' }))
+            .not.toBeInTheDocument();
+    });
+
+    //Logout tests
+
+    it('calls Auth0 logout when sign-out is clicked', async () => {
+        auth.isAuthenticated = true;
+
+        const user = userEvent.setup();
+
+        renderNavBar();
+
+        await user.click(
+            screen.getByRole('button', { name: 'Profile menu' })
+        );
+
+        await user.click(
+            screen.getByRole('button', { name: 'Signout' })
+        );
+
+        expect(auth.logout)
+            .toHaveBeenCalledTimes(1);
+
+        expect(auth.logout).toHaveBeenCalledWith({
+            logoutParams: {
+                returnTo: window.location.origin,
+            },
+        });
+    });
+
+    it('closes the profile dropdown after signing out', async () => {
+        auth.isAuthenticated = true;
+
+        const user = userEvent.setup();
+
+        renderNavBar();
+
+        await user.click(
+            screen.getByRole('button', { name: 'Profile menu' })
+        );
+
+        await user.click(
+            screen.getByRole('button', { name: 'Signout' })
+        );
+
+        expect(screen.queryByRole('button', { name: 'Signout' }))
+            .not.toBeInTheDocument();
+    });
+
+    it('does not display sign-out when unauthenticated', () => {
+        renderNavBar();
+
+        expect(screen.queryByRole('button', { name: 'Signout' }))
+            .not.toBeInTheDocument();
+    });
+
+    it('displays the sign-in button when authentication state changes to signed out', () => {
+        auth.isAuthenticated = true;
+
+        const { rerender } = renderNavBar();
+
+        expect(screen.getByRole('button', { name: 'Profile menu' }))
+            .toBeInTheDocument();
+
+        auth.isAuthenticated = false;
+
+        rerender(
+            <MemoryRouter>
+                <NavBar />
+            </MemoryRouter>
+        );
+
+        expect(screen.getByRole('button', { name: 'Signin' }))
+            .toBeInTheDocument();
+
+        expect(screen.queryByRole('button', { name: 'Profile menu' }))
+            .not.toBeInTheDocument();
+    });
 });
