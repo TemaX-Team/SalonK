@@ -9,4 +9,10 @@ public class Client
     public string? Email { get; set; }
 
     public string PhoneNumber { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The signed-in user's id ("sub" claim) that owns this client profile.
+    /// Null until the client has an account.
+    /// </summary>
+    public string? AuthUserId { get; set; }
 }

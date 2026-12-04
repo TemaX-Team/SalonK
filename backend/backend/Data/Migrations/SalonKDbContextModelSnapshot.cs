@@ -95,6 +95,10 @@ namespace backend.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("ClientId"));
 
+                    b.Property<string>("AuthUserId")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
                     b.Property<string>("Email")
                         .HasMaxLength(254)
                         .HasColumnType("character varying(254)");
@@ -110,6 +114,9 @@ namespace backend.Data.Migrations
                         .HasColumnType("character varying(30)");
 
                     b.HasKey("ClientId");
+
+                    b.HasIndex("AuthUserId")
+                        .IsUnique();
 
                     b.ToTable("Clients");
                 });

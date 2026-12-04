@@ -46,6 +46,12 @@ public class SalonKDbContext : DbContext
             entity.Property(c => c.Email)
                 .HasMaxLength(254);
 
+            entity.Property(c => c.AuthUserId)
+                .HasMaxLength(128);
+
+            entity.HasIndex(c => c.AuthUserId)
+                .IsUnique();
+
             entity.Property(c => c.PhoneNumber)
                 .IsRequired()
                 .HasMaxLength(30);
