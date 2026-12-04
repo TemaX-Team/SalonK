@@ -13,7 +13,7 @@ from STM-SLK-62 (Xavier). This page lists exactly what is left.
   branch, so the merge will not conflict on it.
 - `Client.AuthUserId` links a Client to the logged-in user (`sub` claim), with a
   unique index (migration `AddClientAuthUserId`).
-- `ClientsController` (`/api/v1` and `/api/v2`):
+- `ClientsControllerBase` holds the actions; `Controllers/V1/ClientsController` and `Controllers/V2/ClientsController` only add the `/api/v1` and `/api/v2` routes:
 
   | Endpoint | Who |
   |---|---|
