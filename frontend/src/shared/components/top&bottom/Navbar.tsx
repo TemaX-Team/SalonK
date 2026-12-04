@@ -2,11 +2,14 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink } from 'react-router-dom';
 import logo from '@/assets/logo.png';
+import { useAuth0 } from '@auth0/auth0-react';
 import './Navbar.css';
 
 export function NavBar() {
   const { t, i18n } = useTranslation('navbar');
+
   const [menuOpen, setMenuOpen] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
 
   const changeLanguage = (lng: string): void => {
     void i18n.changeLanguage(lng);
@@ -14,6 +17,29 @@ export function NavBar() {
 
   const closeMenu = (): void => {
     setMenuOpen(false);
+    setProfileMenuOpen(false);
+  };
+
+  const {
+    isLoading,
+    isAuthenticated,
+    loginWithRedirect,
+    logout: auth0Logout,
+  } = useAuth0();
+
+  const login = () => {
+    closeMenu();
+    void loginWithRedirect();
+  };
+
+  const logout = () => {
+    closeMenu();
+
+    void auth0Logout({
+      logoutParams: {
+        returnTo: window.location.origin,
+      },
+    });
   };
 
   const currentLang =
@@ -63,7 +89,7 @@ export function NavBar() {
             )
           )}
         </div>
-
+              <Link to="/auth-test">Auth Test</Link>
         {/* Language switcher */}
         <div className="language-switcher">
           <button
@@ -89,41 +115,100 @@ export function NavBar() {
           </button>
         </div>
 
-        {/* Sign-in button */}
+        {/* Authentication */}
         <div
           className={`navbar-actions ${menuOpen ? 'open' : ''}`}
           id="navbar-actions"
         >
-          <Link
-            to="/login"
-            className="signin-button"
-            onClick={closeMenu}
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="8" r="4" />
-              <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
-            </svg>
+          {!isLoading && (
+            isAuthenticated ? (
 
-            <span>{t('Signin')}</span>
-          </Link>
+              /* Authenticated profile button */
+              <div className="navbar-profile">
+                <button
+                  type="button"
+                  className="profile-button"
+                  onClick={() =>
+                    setProfileMenuOpen((previous) => !previous)
+                  }
+                  aria-label="Profile menu"
+                  aria-expanded={profileMenuOpen}
+                  aria-controls={
+                    profileMenuOpen ? 'profile-dropdown' : undefined
+                  }
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
+                  </svg>
+                </button>
+
+                {/* Profile dropdown */}
+                {profileMenuOpen && (
+                  <div
+                    className="profile-dropdown"
+                    id="profile-dropdown"
+                  >
+                    <button
+                      type="button"
+                      className="signout-button"
+                      onClick={logout}
+                    >
+                      {t('Signout')}
+                    </button>
+                  </div>
+                )}
+              </div>
+
+            ) : (
+
+              /* Unauthenticated sign-in button */
+              <button
+                type="button"
+                className="signin-button"
+                onClick={login}
+              >
+                <span>{t('Signin')}</span>
+
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
+                </svg>
+              </button>
+            )
+          )}
         </div>
 
-        {/* Hamburger button */}
+        {/* Mobile navigation hamburger */}
         <button
           type="button"
           className={`hamburger-button ${menuOpen ? 'active' : ''}`}
-          onClick={() => setMenuOpen((previous) => !previous)}
+          onClick={() => {
+            setProfileMenuOpen(false);
+            setMenuOpen((previous) => !previous);
+          }}
           aria-label={
             menuOpen
               ? 'Close navigation menu'

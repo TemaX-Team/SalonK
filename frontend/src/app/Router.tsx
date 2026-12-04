@@ -6,6 +6,8 @@ import ServiceDetailsPage from '@/pages/services/ServiceDetailsPage';
 import ServicesPage from '@/pages/services/ServicesPage';
 import OwnerSchedule from '@/pages/schedule/owner/OwnerSchedule';
 import AppointmentDetails from '@/pages/schedule/owner/AppointmentDetails';
+import AuthTestPage from '@/pages/home/AuthTestPage';
+import ProtectedRoute from '@/shared/components/Auth/ProtectedRoute';
 
 export const routes: RouteObject[] = [
   {
@@ -36,6 +38,15 @@ export const routes: RouteObject[] = [
       {
         path: 'owner/schedule/appointments/:appointmentId',
         element: <AppointmentDetails />,
+        },
+      {
+          element: <ProtectedRoute />,
+          children: [
+              {
+                  path: 'auth-test',
+                  element: <AuthTestPage />,
+              },
+          ],
       },
     ],
   },

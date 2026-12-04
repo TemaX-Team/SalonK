@@ -5,6 +5,7 @@ using backend.Repositories.Schedule;
 using backend.Services;
 using backend.Services.Schedule;
 using Microsoft.EntityFrameworkCore;
+using Auth0.AspNetCore.Authentication.Api;
 
 #if DEBUG
 using backend.Authentication;
@@ -43,7 +44,13 @@ builder.Services.AddScoped<
     ScheduleService>();
 
 // Authentication and authorization
-builder.Services.AddAuthentication();
+// Auth0 authentication
+builder.Services.AddAuth0ApiAuthentication(options =>
+{
+    options.Domain = builder.Configuration["Auth0:Domain"];
+    options.Audience = builder.Configuration["Auth0:Audience"];
+});
+
 builder.Services.AddAuthorization();
 
 var localOwnerPreview = false;
@@ -83,6 +90,16 @@ if (localOwnerPreview)
 #endif
 
 var app = builder.Build();
+
+// OpenAPI documentation
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+}
+else
+{
+    app.UseHttpsRedirection();
+}
 
 // Development configuration
 if (app.Environment.IsDevelopment())
@@ -127,8 +144,12 @@ else
 
 app.UseAuthentication();
 
+// Middleware
+app.UseRouting();
+app.UseAuthentication();
 app.UseAuthorization();
 
+// Controller routing
 app.MapControllers();
 
 app.Run();

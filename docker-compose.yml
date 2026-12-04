@@ -22,6 +22,8 @@ services:
       # Development only: create the schema, then load the sample data.
       Database__MigrateOnStartup: "true"
       SeedDevelopmentData: "true"
+      Auth0__Domain: "dev-5ptb57sxn8rrqe58.us.auth0.com"
+      Auth0__Audience: "https://salonk/api/v2/"
     depends_on:
       database:
         condition: service_healthy
