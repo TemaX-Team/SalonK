@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import logo from '@/assets/logo.png';
 import { useAuth0 } from '@auth0/auth0-react';
+import { Can } from '@/auth/Can';
 import './Navbar.css';
 
 export function NavBar() {
@@ -153,6 +154,17 @@ export function NavBar() {
                     className="profile-dropdown"
                     id="profile-dropdown"
                   >
+                    {/* Client-only links (SLK-65): hidden for other roles */}
+                    <Can permission="viewOwnSchedule">
+                      <Link
+                        to="/client/schedule"
+                        className="profile-dropdown-link"
+                        onClick={closeMenu}
+                      >
+                        {t('MyAppointments')}
+                      </Link>
+                    </Can>
+
                     <button
                       type="button"
                       className="signout-button"

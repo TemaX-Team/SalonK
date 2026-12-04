@@ -6,6 +6,7 @@ import './index.css';
 import './utils/i18n';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import router from './app/Router';
+import { Auth0AuthBridge } from './auth/Auth0AuthBridge';
 
 createRoot(document.getElementById('root')!).render(
     <StrictMode>
@@ -17,7 +18,9 @@ createRoot(document.getElementById('root')!).render(
                 audience: import.meta.env.VITE_AUTH0_AUDIENCE
 }}
         >
-            <RouterProvider router={router} />
+            <Auth0AuthBridge>
+                <RouterProvider router={router} />
+            </Auth0AuthBridge>
         </Auth0Provider>
   </StrictMode>,
 );

@@ -1,6 +1,9 @@
 
+using backend.Authorization;
 using backend.Data;
+using backend.Repositories.Clients;
 using backend.Repositories.Schedule;
+using backend.Services.Clients;
 using backend.Services.Schedule;
 using Microsoft.EntityFrameworkCore;
 using Auth0.AspNetCore.Authentication.Api;
@@ -37,6 +40,15 @@ builder.Services.AddScoped<
     IScheduleService,
     ScheduleService>();
 
+// Client dependency injection (SLK-65)
+builder.Services.AddScoped<
+    IClientRepository,
+    ClientRepository>();
+
+builder.Services.AddScoped<
+    IClientService,
+    ClientService>();
+
 // Authentication and authorization
 // Auth0 authentication
 builder.Services.AddAuth0ApiAuthentication(options =>
@@ -46,6 +58,16 @@ builder.Services.AddAuth0ApiAuthentication(options =>
 });
 
 builder.Services.AddAuthorization();
+
+// SLK-65: signed-in users without a role are Clients, and 401/403
+// responses carry an error code the frontend can translate.
+builder.Services.AddTransient<
+    Microsoft.AspNetCore.Authentication.IClaimsTransformation,
+    DefaultClientRoleTransformation>();
+
+builder.Services.AddSingleton<
+    Microsoft.AspNetCore.Authorization.IAuthorizationMiddlewareResultHandler,
+    JsonAuthorizationResultHandler>();
 
 var localOwnerPreview = false;
 
@@ -108,7 +130,9 @@ if (app.Environment.IsDevelopment())
         var context = scope.ServiceProvider
             .GetRequiredService<SalonKDbContext>();
 
-        await DevelopmentDataSeeder.SeedAsync(context);
+        await DevelopmentDataSeeder.SeedAsync(
+            context,
+            app.Configuration["DevelopmentData:MariaAuthUserId"]);
     }
 }
 

@@ -11,8 +11,7 @@ public interface IScheduleRepository
         CancellationToken cancellationToken = default);
 
     Task<AppointmentDetailsDTO?> GetAppointmentByIdAsync(
-        string appointmentId,
-        CancellationToken cancellationToken = default);
+        string appointmentId);
 
     Task<IReadOnlyList<BlockedPeriod>> GetBlockedPeriodsAsync(
         DateTimeOffset startInclusive,
