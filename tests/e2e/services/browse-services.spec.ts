@@ -12,10 +12,10 @@ test('a visitor browses the catalogue in French, opens a service and switches to
 
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Nos services' })
+    page.getByRole('heading', { level: 1, name: 'Services' })
   ).toBeVisible();
 
-  const catalogue = page.getByRole('list', { name: 'Nos services' });
+  const catalogue = page.getByRole('list', { name: 'Services' });
   await expect(catalogue.getByRole('listitem')).toHaveCount(4);
   await expect(catalogue).not.toContainText('Service retiré');
 
@@ -43,9 +43,9 @@ test('a visitor browses the catalogue in French, opens a service and switches to
     .click();
 
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Our services' })
+    page.getByText('Browse every makeup, lash and brow service with prices.')
   ).toBeVisible();
-  const englishCatalogue = page.getByRole('list', { name: 'Our services' });
+  const englishCatalogue = page.getByRole('list', { name: 'Services' });
   await expect(
     englishCatalogue.getByRole('link', { name: 'Eyelash Extensions' })
   ).toBeVisible();
@@ -62,5 +62,29 @@ test('a service that is not available cannot be opened for booking', async ({
   ).toBeVisible();
   await expect(
     page.getByRole('link', { name: 'Retour aux services' })
+  ).toBeVisible();
+});
+
+test('an available service offers booking, which is announced as coming soon', async ({
+  page,
+}) => {
+  await page.goto('/services');
+  await page
+    .getByRole('list', { name: 'Services' })
+    .getByRole('link', { name: 'Maquillage', exact: true })
+    .click();
+
+  // Scoped to the page content: the navbar and footer also have a booking tab.
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: 'Prendre rendez-vous' })
+    .click();
+
+  await expect(page).toHaveURL(/\/book\?serviceId=\d+$/);
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Prendre rendez-vous' })
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { level: 2, name: 'Bientôt disponible' })
   ).toBeVisible();
 });

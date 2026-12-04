@@ -72,6 +72,16 @@ describe('ServiceDetailsPage', () => {
     expect(getServiceDetails).toHaveBeenCalledWith('1');
   });
 
+  it('F17: an available service offers a Book appointment button that starts booking for it', async () => {
+    vi.mocked(getServiceDetails).mockResolvedValue(makeup);
+
+    await renderDetailsPage('1');
+
+    expect(
+      await screen.findByRole('link', { name: 'Prendre rendez-vous' })
+    ).toHaveAttribute('href', '/book?serviceId=1');
+  });
+
   it('F5b: lets the client go back to the catalogue', async () => {
     vi.mocked(getServiceDetails).mockResolvedValue(makeup);
     const user = userEvent.setup();
@@ -136,6 +146,9 @@ describe('ServiceDetailsPage', () => {
     expect(
       screen.getByRole('link', { name: 'Back to services' })
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Book appointment' })
+    ).toHaveAttribute('href', '/book?serviceId=1');
   });
 
   it('F14: shows no description when the service has none in the current language', async () => {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import logo from '@/assets/logo.png';
 import './Navbar.css';
 
@@ -48,9 +48,10 @@ export function NavBar() {
         >
           {navLinks.map((link) =>
             link.to ? (
-              <Link key={link.to} to={link.to} onClick={closeMenu}>
+              // NavLink marks the current page (aria-current="page", Figma active tab).
+              <NavLink key={link.to} to={link.to} onClick={closeMenu}>
                 {link.label}
-              </Link>
+              </NavLink>
             ) : (
               <a
                 key={link.href}

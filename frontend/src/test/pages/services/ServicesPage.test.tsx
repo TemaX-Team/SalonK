@@ -84,7 +84,7 @@ describe('ServicesPage', () => {
 
     await renderServicesPage();
 
-    const catalogue = await screen.findByRole('list', { name: 'Nos services' });
+    const catalogue = await screen.findByRole('list', { name: 'Services' });
     const items = within(catalogue).getAllByRole('listitem');
     expect(items).toHaveLength(3);
 
@@ -139,28 +139,54 @@ describe('ServicesPage', () => {
     expect(await screen.findByText('details:2')).toBeInTheDocument();
   });
 
-  it('F8: is displayed in French first', async () => {
+  it('F8: is displayed in French first, with the Figma page hero', async () => {
     vi.mocked(getServices).mockResolvedValue(services);
 
     await renderServicesPage();
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Nos services' })
+      await screen.findByRole('heading', { level: 1, name: 'Services' })
+    ).toBeInTheDocument();
+    expect(screen.getByText('Maquillage Kelly-Sue')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Découvrez tous nos services de maquillage, de cils et de sourcils, avec leurs prix.'
+      )
     ).toBeInTheDocument();
     expect(await screen.findByText('45,00 $')).toBeInTheDocument();
+  });
+
+  it('F18: the page header offers a Book appointment button', async () => {
+    vi.mocked(getServices).mockResolvedValue(services);
+
+    await renderServicesPage();
+
+    expect(
+      await screen.findByRole('link', { name: 'Prendre rendez-vous' })
+    ).toHaveAttribute('href', '/book');
+  });
+
+  it('F16: each service card also shows its duration (Figma service card)', async () => {
+    vi.mocked(getServices).mockResolvedValue(services);
+
+    await renderServicesPage();
+
+    const catalogue = await screen.findByRole('list', { name: 'Services' });
+    const lashes = within(catalogue).getAllByRole('listitem')[1];
+    expect(within(lashes).getByText('120 min')).toBeInTheDocument();
   });
 
   it('F9: switches the page and the service content to English without reloading the catalogue', async () => {
     vi.mocked(getServices).mockResolvedValue(services);
     const { i18n } = await renderServicesPage();
-    await screen.findByRole('list', { name: 'Nos services' });
+    await screen.findByRole('list', { name: 'Services' });
 
     await act(async () => {
       await i18n.changeLanguage('en');
     });
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Our services' })
+      screen.getByText('Browse every makeup, lash and brow service with prices.')
     ).toBeInTheDocument();
     expect(screen.getByText('$45.00')).toBeInTheDocument();
     expect(
@@ -178,7 +204,7 @@ describe('ServicesPage', () => {
 
     await renderServicesPage();
 
-    const catalogue = await screen.findByRole('list', { name: 'Nos services' });
+    const catalogue = await screen.findByRole('list', { name: 'Services' });
     const item = within(catalogue).getByRole('listitem');
     expect(within(item).getByRole('heading', { level: 2 })).toHaveTextContent(
       'Maquillage complet'
@@ -193,7 +219,7 @@ describe('ServicesPage', () => {
   it('F11: has no WCAG 2.1 A/AA violations and a single page heading', async () => {
     vi.mocked(getServices).mockResolvedValue(services);
     const { container } = await renderServicesPage();
-    await screen.findByRole('list', { name: 'Nos services' });
+    await screen.findByRole('list', { name: 'Services' });
 
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     await expectNoAxeViolations(container);
@@ -207,6 +233,11 @@ describe('ServicesPage', () => {
       name: 'Maquillage complet',
     });
 
+    // The header's Book appointment button comes first, then the services.
+    await user.tab();
+    expect(
+      screen.getByRole('link', { name: 'Prendre rendez-vous' })
+    ).toHaveFocus();
     await user.tab();
     expect(firstService).toHaveFocus();
     await user.keyboard('{Enter}');

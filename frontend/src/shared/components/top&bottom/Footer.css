@@ -1,26 +1,155 @@
+/* Figma "Footer" component (node 5:217). */
 .site-footer {
   margin-top: auto;
-  border-top: 1px solid var(--border);
-  padding: 1.5rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding: 56px var(--page-gutter) 32px;
+  background: var(--color-bg-subtle);
+  color: var(--color-text-default);
+  font-family: var(--font-body);
+  font-size: var(--size-body-sm);
+  line-height: 1.5;
+  text-align: left;
 }
 
-.site-footer ul {
-  list-style: none;
+.site-footer p {
   margin: 0;
-  padding: 0;
+}
+
+.site-footer__columns {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.75rem 1.5rem;
+  justify-content: space-between;
+  gap: 32px 40px;
+}
+
+.site-footer__brand,
+.site-footer__column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.site-footer__logo {
+  display: inline-block;
+  width: 132px;
+  height: 70px;
+}
+
+.site-footer__logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.site-footer__tagline {
+  max-width: 280px;
+  color: var(--color-text-muted);
+}
+
+.site-footer__title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: var(--size-overline);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 1.68px;
+  text-transform: uppercase;
+  /* Darker than Figma's #c94677, which is below 4.5:1 on the pink footer (WCAG AA). */
+  color: var(--color-text-link);
+}
+
+.site-footer__address {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  font-style: normal;
+}
+
+.site-footer__line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+/* Second line of a group lines up with the text, not the icon. */
+.site-footer__line--indent {
+  padding-left: 30px;
+}
+
+.site-footer__line img {
+  flex-shrink: 0;
 }
 
 .site-footer a {
-  color: var(--text-h);
+  color: var(--color-text-default);
+  text-decoration: none;
+}
+
+.site-footer a:hover {
+  color: var(--color-text-link);
   text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 .site-footer a:focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--color-primary);
   outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.site-footer__social {
+  display: flex;
+  gap: 12px;
+}
+
+.site-footer__social a {
+  display: flex;
+  padding: 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-surface);
+}
+
+.site-footer__social a:focus-visible {
+  border-radius: var(--radius-full);
+}
+
+/* Tabs required by US-12.1; not part of the Figma footer. */
+.site-footer__nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer__nav a {
+  font-family: var(--font-title);
+  font-weight: 500;
+}
+
+.site-footer__divider {
+  height: 1px;
+  background: var(--color-border-default);
+}
+
+.site-footer__copyright {
+  font-size: var(--size-caption);
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 768px) {
+  .site-footer {
+    padding-top: 40px;
+  }
+
+  .site-footer__columns {
+    flex-direction: column;
+  }
 }

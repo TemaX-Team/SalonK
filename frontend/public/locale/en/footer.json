@@ -1,3 +1,12 @@
 {
-  "navigationLabel": "Footer navigation"
+  "navigationLabel": "Footer navigation",
+  "tagline": "Makeup, lashes & brows in Laval since 2005.",
+  "visit": "Visit us",
+  "contact": "Contact",
+  "hours": "Hours",
+  "hoursWeekdays": "Tue–Fri 9:00–18:00",
+  "hoursSaturday": "Sat 9:00–15:00",
+  "follow": "Follow us",
+  "copyright": "© {{year}} Maquillage Kelly-Sue. All rights reserved.",
+  "logoAlt": "Maquillage Kelly-Sue – Home"
 }

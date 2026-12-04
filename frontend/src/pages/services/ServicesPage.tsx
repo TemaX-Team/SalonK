@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import arrowRightIcon from '@/assets/icons/arrow-right.svg';
+import clockIcon from '@/assets/icons/clock-muted.svg';
 import {
   getServices,
   serviceDescription,
@@ -17,8 +19,11 @@ type CatalogueState =
 
 /**
  * US-12.1 Browse Services (Table 8-12): every available service with its
- * name, description and price; each name opens the service's details.
+ * name, description and price; each card opens the service's details.
  * Service names and descriptions follow the FR/EN toggle (US-12.5).
+ * Layout: Figma "Services" page (Page Hero) and "Service Card" component,
+ * without the booking select control and waiver badge (booking is out of
+ * scope; the waiver icon is deferred to US-11.2, decision D1).
  */
 export default function ServicesPage() {
   const { t, i18n } = useTranslation('services');
@@ -42,37 +47,68 @@ export default function ServicesPage() {
 
   return (
     <main className="services-page">
-      <h1 id="services-title">{t('title')}</h1>
+      <section className="page-hero">
+        <p className="page-hero__overline">{t('overline')}</p>
+        <h1 id="services-title" className="page-hero__title">
+          {t('title')}
+        </h1>
+        <p className="page-hero__subtitle">{t('subtitle')}</p>
+        <Link to="/book" className="button-primary page-hero__action">
+          {t('bookAppointment')}
+          <img src={arrowRightIcon} alt="" width={24} height={24} />
+        </Link>
+      </section>
 
-      {state.status === 'loading' && <p role="status">{t('loading')}</p>}
+      <div className="services-content">
+        {state.status === 'loading' && (
+          <p role="status" className="services-message">
+            {t('loading')}
+          </p>
+        )}
 
-      {state.status === 'error' && <p role="alert">{t('error')}</p>}
+        {state.status === 'error' && (
+          <p role="alert" className="services-message services-message--error">
+            {t('error')}
+          </p>
+        )}
 
-      {state.status === 'loaded' && state.services.length === 0 && (
-        <p>{t('empty')}</p>
-      )}
+        {state.status === 'loaded' && state.services.length === 0 && (
+          <p className="services-message">{t('empty')}</p>
+        )}
 
-      {state.status === 'loaded' && state.services.length > 0 && (
-        <ul className="services-list" aria-labelledby="services-title">
-          {state.services.map(service => {
-            const description = serviceDescription(service, i18n.language);
+        {state.status === 'loaded' && state.services.length > 0 && (
+          <ul className="services-grid" aria-labelledby="services-title">
+            {state.services.map(service => {
+              const description = serviceDescription(service, i18n.language);
 
-            return (
-              <li key={service.serviceId} className="service-card">
-                <h2>
-                  <Link to={`/services/${service.serviceId}`}>
-                    {serviceName(service, i18n.language)}
-                  </Link>
-                </h2>
-                {description && <p>{description}</p>}
-                <p className="service-price">
-                  {formatPrice(service.price, i18n.language)}
-                </p>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+              return (
+                <li key={service.serviceId} className="service-card">
+                  <div className="service-card__image" aria-hidden="true" />
+                  <div className="service-card__body">
+                    <h2 className="service-card__name">
+                      <Link to={`/services/${service.serviceId}`}>
+                        {serviceName(service, i18n.language)}
+                      </Link>
+                    </h2>
+                    {description && (
+                      <p className="service-card__description">{description}</p>
+                    )}
+                    <div className="service-card__meta">
+                      <span className="service-card__duration">
+                        <img src={clockIcon} alt="" width={18} height={18} />
+                        {t('durationMinutes', { count: service.duration })}
+                      </span>
+                      <p className="service-card__price">
+                        {formatPrice(service.price, i18n.language)}
+                      </p>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
     </main>
   );
 }

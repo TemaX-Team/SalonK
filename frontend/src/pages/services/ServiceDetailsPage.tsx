@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
+import arrowRightIcon from '@/assets/icons/arrow-right.svg';
+import clockIcon from '@/assets/icons/clock-muted.svg';
 import {
   getServiceDetails,
   serviceDescription,
@@ -51,37 +53,71 @@ export default function ServiceDetailsPage() {
       ? serviceDescription(state.service, i18n.language)
       : null;
 
+  // No Figma screen exists for service details; it reuses the Figma Page Hero
+  // and the Service Card meta styling so it matches the services page.
   return (
     <main className="services-page service-details">
-      {state.status === 'loading' && (
-        <p role="status">{t('detailsLoading')}</p>
+      {(state.status === 'loading' || state.status === 'error') && (
+        <section className="page-hero">
+          <p className="page-hero__overline">{t('overline')}</p>
+          {state.status === 'loading' ? (
+            <p role="status" className="page-hero__subtitle">
+              {t('detailsLoading')}
+            </p>
+          ) : (
+            <p role="alert" className="page-hero__subtitle services-message--error">
+              {t('detailsError')}
+            </p>
+          )}
+        </section>
       )}
 
-      {state.status === 'error' && <p role="alert">{t('detailsError')}</p>}
-
       {state.status === 'notFound' && (
-        <>
-          <h1>{t('notFoundTitle')}</h1>
-          <p>{t('notFound')}</p>
-        </>
+        <section className="page-hero">
+          <p className="page-hero__overline">{t('overline')}</p>
+          <h1 className="page-hero__title">{t('notFoundTitle')}</h1>
+          <p className="page-hero__subtitle">{t('notFound')}</p>
+        </section>
       )}
 
       {state.status === 'loaded' && (
-        <>
-          <h1>{serviceName(state.service, i18n.language)}</h1>
-          {description && <p>{description}</p>}
-          <dl>
-            <dt>{t('price')}</dt>
-            <dd>{formatPrice(state.service.price, i18n.language)}</dd>
-            <dt>{t('duration')}</dt>
-            <dd>{t('durationMinutes', { count: state.service.duration })}</dd>
+        <section className="page-hero">
+          <p className="page-hero__overline">{t('overline')}</p>
+          <h1 className="page-hero__title">
+            {serviceName(state.service, i18n.language)}
+          </h1>
+          {description && <p className="page-hero__subtitle">{description}</p>}
+          <dl className="service-details__facts">
+            <div>
+              <dt>{t('price')}</dt>
+              <dd className="service-details__price">
+                {formatPrice(state.service.price, i18n.language)}
+              </dd>
+            </div>
+            <div>
+              <dt>{t('duration')}</dt>
+              <dd className="service-details__duration">
+                <img src={clockIcon} alt="" width={18} height={18} />
+                {t('durationMinutes', { count: state.service.duration })}
+              </dd>
+            </div>
           </dl>
-        </>
+          {/* Only an available service can be booked (D5); booking is US-1.3. */}
+          <Link
+            to={`/book?serviceId=${state.service.serviceId}`}
+            className="button-primary page-hero__action"
+          >
+            {t('bookAppointment')}
+            <img src={arrowRightIcon} alt="" width={24} height={24} />
+          </Link>
+        </section>
       )}
 
-      <p>
-        <Link to="/services">{t('backToServices')}</Link>
-      </p>
+      <div className="services-content">
+        <Link to="/services" className="button-outline">
+          {t('backToServices')}
+        </Link>
+      </div>
     </main>
   );
 }
