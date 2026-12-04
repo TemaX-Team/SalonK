@@ -74,6 +74,15 @@
             color: #cb4778;
         }
 
+/* Current page (Figma Nav Item "Active"): pink label with a pink underline. */
+.navbar-links a[aria-current='page'] {
+  color: var(--color-primary, #c94677);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 8px;
+}
+
 /* ==============================
    Language switcher
    ============================== */

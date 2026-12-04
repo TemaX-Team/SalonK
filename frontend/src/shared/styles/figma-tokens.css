@@ -1,0 +1,45 @@
+/*
+ * Design tokens from the team's Figma UI prototype ("SalonK – Task2.4 UI
+ * Prototype", Foundations page). Names match the Figma variables so values can
+ * be checked against the design. Light theme only, as in Figma.
+ */
+:root {
+  --color-primary: #c94677;
+  --color-text-default: #1c1719;
+  --color-text-muted: #6e6066;
+  --color-text-link: #a8335f;
+  --color-bg-page: #ffffff;
+  --color-bg-surface: #ffffff;
+  --color-bg-subtle: #fff6f9;
+  --color-border-default: #e6dfe2;
+  --color-border-strong: #a99ca2;
+  --color-bow: #f5b3c8;
+  --color-blush: #fde8ef;
+
+  --font-title: 'Montserrat', system-ui, sans-serif;
+  --font-body: 'Lato', system-ui, sans-serif;
+
+  --size-h1: 44px;
+  --size-h3: 26px;
+  --size-h4: 20px;
+  --size-body-lg: 20px;
+  --size-body: 18px;
+  --size-body-sm: 16px;
+  --size-caption: 14px;
+  --size-overline: 14px;
+  --size-button: 18px;
+  --size-nav: 17px;
+
+  --radius-card: 20px;
+  --radius-full: 999px;
+  --shadow-small: 0 2px 6px rgba(79, 20, 48, 0.08);
+
+  --page-gutter: 64px;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --size-h1: 34px;
+    --page-gutter: 16px;
+  }
+}

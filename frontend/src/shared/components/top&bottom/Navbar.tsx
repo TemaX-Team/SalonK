@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import logo from '@/assets/logo.png';
 import { useAuth0 } from '@auth0/auth0-react';
 import './Navbar.css';
@@ -45,9 +45,9 @@ export function NavBar() {
   const currentLang =
     i18n.resolvedLanguage || i18n.language || 'en';
 
-  const navLinks = [
+  const navLinks: { label: string; href?: string; to?: string }[] = [
     { label: t('Home'), href: '#home' },
-    { label: t('Services'), href: '#services' },
+    { label: t('Services'), to: '/services' },
     { label: t('Book'), href: '#booking' },
     { label: t('Events'), href: '#events' },
     { label: t('Gallery'), href: '#gallery' },
@@ -72,15 +72,22 @@ export function NavBar() {
           className={`navbar-links ${menuOpen ? 'open' : ''}`}
           id="navbar-links"
         >
-          {navLinks.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              onClick={closeMenu}
-            >
-              {link.label}
-            </a>
-          ))}
+          {navLinks.map((link) =>
+            link.to ? (
+              // NavLink marks the current page (aria-current="page", Figma active tab).
+              <NavLink key={link.to} to={link.to} onClick={closeMenu}>
+                {link.label}
+              </NavLink>
+            ) : (
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={closeMenu}
+              >
+                {link.label}
+              </a>
+            )
+          )}
         </div>
               <Link to="/auth-test">Auth Test</Link>
         {/* Language switcher */}

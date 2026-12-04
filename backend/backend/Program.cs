@@ -1,6 +1,8 @@
 
 using backend.Data;
+using backend.Repositories;
 using backend.Repositories.Schedule;
+using backend.Services;
 using backend.Services.Schedule;
 using Microsoft.EntityFrameworkCore;
 using Auth0.AspNetCore.Authentication.Api;
@@ -27,6 +29,10 @@ builder.Services.AddDbContext<SalonKDbContext>(options =>
 
     options.UseNpgsql(connectionString);
 });
+
+// Service catalogue dependency injection (US-12.1 Browse Services)
+builder.Services.AddScoped<IServiceRepository, ServiceRepository>();
+builder.Services.AddScoped<ServiceService>();
 
 // Schedule dependency injection
 builder.Services.AddScoped<
@@ -99,6 +105,18 @@ else
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+
+    // Creates or updates the schema before any sample data is loaded
+    // (set by docker-compose.yml so the local stack starts ready to browse).
+    if (app.Configuration.GetValue<bool>(
+        "Database:MigrateOnStartup"))
+    {
+        using var migrationScope = app.Services.CreateScope();
+
+        await migrationScope.ServiceProvider
+            .GetRequiredService<SalonKDbContext>()
+            .Database.MigrateAsync();
+    }
 
     if (app.Configuration.GetValue<bool>(
         "SeedDevelopmentData"))

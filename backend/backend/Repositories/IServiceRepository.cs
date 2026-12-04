@@ -1,0 +1,11 @@
+using backend.Models.Services;
+
+namespace backend.Repositories;
+
+/// <summary>Persistence port for the Service aggregate (Figure 4-4: ServiceRepository).</summary>
+public interface IServiceRepository
+{
+    Task<IReadOnlyList<Service>> GetAllAsync(CancellationToken cancellationToken = default);
+
+    Task<Service?> FindByIdAsync(ServiceId serviceId, CancellationToken cancellationToken = default);
+}

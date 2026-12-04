@@ -2,6 +2,9 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import HttpApi from 'i18next-http-backend';
+import { bindDocumentLanguage } from './documentLanguage';
+
+i18n.on('initialized', () => bindDocumentLanguage(i18n));
 
 void i18n
   .use(HttpApi)

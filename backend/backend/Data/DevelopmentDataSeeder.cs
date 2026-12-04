@@ -50,6 +50,8 @@ public static class DevelopmentDataSeeder
             {
                 NameFr = "Maquillage",
                 NameEn = "Makeup",
+                DescriptionFr = "Maquillage complet pour toute occasion (exemple).",
+                DescriptionEn = "Full makeup for any occasion (example).",
                 Duration = new ServiceDuration(60),
                 Price = new ServicePrice(85.00m)
             },
@@ -57,6 +59,8 @@ public static class DevelopmentDataSeeder
             {
                 NameFr = "Coiffure",
                 NameEn = "Hairstyling",
+                DescriptionFr = "Mise en plis et coiffure (exemple).",
+                DescriptionEn = "Styling and blow-dry (example).",
                 Duration = new ServiceDuration(45),
                 Price = new ServicePrice(65.00m)
             },
@@ -64,6 +68,8 @@ public static class DevelopmentDataSeeder
             {
                 NameFr = "Extensions de cils",
                 NameEn = "Eyelash Extensions",
+                DescriptionFr = "Pose d'extensions de cils classiques (exemple).",
+                DescriptionEn = "Classic eyelash extensions (example).",
                 Duration = new ServiceDuration(90),
                 Price = new ServicePrice(120.00m)
             },
@@ -71,8 +77,21 @@ public static class DevelopmentDataSeeder
             {
                 NameFr = "Manucure",
                 NameEn = "Manicure",
+                DescriptionFr = "Soin des ongles et vernis (exemple).",
+                DescriptionEn = "Nail care and polish (example).",
                 Duration = new ServiceDuration(45),
                 Price = new ServicePrice(50.00m)
+            },
+            // Unavailable service: not listed and cannot be opened (US-12.1).
+            new()
+            {
+                NameFr = "Service retiré",
+                NameEn = "Retired service",
+                DescriptionFr = "Service qui n'est plus offert (exemple).",
+                DescriptionEn = "Service no longer offered (example).",
+                Duration = new ServiceDuration(30),
+                Price = new ServicePrice(40.00m),
+                Active = false
             }
         };
 

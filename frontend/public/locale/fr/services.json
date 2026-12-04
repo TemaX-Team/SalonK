@@ -1,0 +1,24 @@
+{
+  "title": "Services",
+  "loading": "Chargement des services…",
+  "empty": "Aucun service n'est disponible pour le moment.",
+  "error": "Impossible de charger les services. Veuillez réessayer plus tard.",
+  "price": "Prix",
+  "duration": "Durée",
+  "durationMinutes": "{{count}} min",
+  "backToServices": "Retour aux services",
+  "detailsLoading": "Chargement du service…",
+  "detailsError": "Impossible de charger ce service. Veuillez réessayer plus tard.",
+  "notFoundTitle": "Service non disponible",
+  "notFound": "Ce service n'est pas disponible. Veuillez choisir un autre service.",
+  "overline": "Maquillage Kelly-Sue",
+  "subtitle": "Découvrez tous nos services de maquillage, de cils et de sourcils, avec leurs prix.",
+  "bookAppointment": "Prendre rendez-vous",
+  "booking": {
+    "title": "Prendre rendez-vous",
+    "subtitle": "Choisissez vos services, votre date et votre heure.",
+    "comingSoonTitle": "Bientôt disponible",
+    "comingSoon": "La réservation en ligne arrive bientôt.",
+    "callUs": "En attendant, appelez-nous au"
+  }
+}
