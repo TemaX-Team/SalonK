@@ -17,9 +17,10 @@ services:
       - "8080:8080"
     environment:
       ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Host=database;Port=5432;Database=salonk;Username=salonk;Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}"
       Auth0__Domain: "dev-5ptb57sxn8rrqe58.us.auth0.com"
       Auth0__Audience: "https://salonk/api/v2/"
-      ConnectionStrings__DefaultConnection: "Host=database;Port=5432;Database=salonk;Username=salonk;Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}"
+     
     depends_on:
       database:
         condition: service_healthy
