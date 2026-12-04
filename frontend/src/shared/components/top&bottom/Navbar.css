@@ -175,23 +175,24 @@
     width: 64px;
     height: 43px;
     padding: 0;
-    border: 1.5px solid #c7356e;
+    border: 1.5px solid #e83e78;
     border-radius: 30px;
     background-color: #ffffff;
+    color: #c7356e;
     cursor: pointer;
-    transition: background-color 0.2s ease, border-color 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
     .profile-button svg {
-        width: 24px;
-        height: 24px;
+        width: 20px;
+        height: 20px;
         flex-shrink: 0;
     }
 
     .profile-button:hover,
     .profile-button[aria-expanded="true"] {
-        background-color: #fff0f5;
-        border-color: #c7356e;
+        background-color: #e83e78;
+        color: #ffffff;
     }
 
 /* ==============================
