@@ -17,7 +17,9 @@ public class ArtistService : IArtistService
         CancellationToken cancellationToken = default)
     {
         var artist = await _artistRepository
-            .GetByAuthUserIdAsync(authUserId, cancellationToken);
+            .GetByAuthUserIdAsync(
+                authUserId,
+                cancellationToken);
 
         return artist is not null;
     }
@@ -25,14 +27,21 @@ public class ArtistService : IArtistService
     public async Task CreateArtistAsync(
         string authUserId,
         string name,
-        string phoneNumber,
+        string email,
+        string? phoneNumber,
         CancellationToken cancellationToken = default)
     {
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            throw new ArgumentException("Email is required.");
+        }
+
         var artist = new Artist
         {
             AuthUserId = authUserId,
             Name = name.Trim(),
-            PhoneNumber = phoneNumber.Trim(),
+            Email = email.Trim(),
+            PhoneNumber = phoneNumber?.Trim() ?? string.Empty,
             IsAuthorized = false
         };
 

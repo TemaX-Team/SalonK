@@ -124,7 +124,7 @@ public class RegistrationControllerTests
             "auth0|client",
             "client",
             "Test Client",
-            "5145551234",
+            "+15145551234",
             "client@example.com");
 
         await _controller.Register(CancellationToken.None);
@@ -133,7 +133,7 @@ public class RegistrationControllerTests
 
         Assert.Equal("auth0|client", client.AuthUserId);
         Assert.Equal("Test Client", client.FullName);
-        Assert.Equal("5145551234", client.PhoneNumber);
+        Assert.Equal("+15145551234", client.PhoneNumber);
         Assert.Equal("client@example.com", client.Email);
     }
 
@@ -144,7 +144,8 @@ public class RegistrationControllerTests
             "auth0|artist",
             "artist",
             "Test Artist",
-            "5145551234");
+            "+15145551234",
+            "artist@example.com");
 
         await _controller.Register(CancellationToken.None);
 
@@ -152,7 +153,8 @@ public class RegistrationControllerTests
 
         Assert.Equal("auth0|artist", artist.AuthUserId);
         Assert.Equal("Test Artist", artist.Name);
-        Assert.Equal("5145551234", artist.PhoneNumber);
+        Assert.Equal("+15145551234", artist.PhoneNumber);
+        Assert.Equal("artist@example.com", artist.Email);
     }
 
     [Fact]
@@ -237,13 +239,56 @@ public class RegistrationControllerTests
     [Theory]
     [InlineData("client", null)]
     [InlineData("client", "")]
-    [InlineData("client", " ")]
     [InlineData("artist", null)]
     [InlineData("artist", "")]
-    [InlineData("artist", " ")]
-    public async Task Register_MissingPhoneNumber_Returns400(
+    public async Task Register_MissingPhoneNumber_Returns201(
         string accountType,
         string? phoneNumber)
+    {
+        SetUser(
+            "auth0|user",
+            accountType,
+            phoneNumber: phoneNumber);
+
+        var result = await _controller.Register(
+            CancellationToken.None);
+
+        var response = Assert.IsType<ObjectResult>(result);
+
+        Assert.Equal(201, response.StatusCode);
+
+        if (accountType == "client")
+        {
+            var client = Assert.Single(_clientRepository.Clients);
+
+            Assert.Equal(string.Empty, client.PhoneNumber);
+            Assert.Empty(_artistRepository.Artists);
+        }
+        else
+        {
+            var artist = Assert.Single(_artistRepository.Artists);
+
+            Assert.Equal(string.Empty, artist.PhoneNumber);
+            Assert.Empty(_clientRepository.Clients);
+        }
+    }
+
+    [Theory]
+    [InlineData("client", "abc")]
+    [InlineData("client", "123")]
+    [InlineData("client", "1234567890123456")]
+    [InlineData("client", "514-555-1234")]
+    [InlineData("client", "514 555 1234")]
+    [InlineData("client", "++15145551234")]
+    [InlineData("artist", "abc")]
+    [InlineData("artist", "123")]
+    [InlineData("artist", "1234567890123456")]
+    [InlineData("artist", "514-555-1234")]
+    [InlineData("artist", "514 555 1234")]
+    [InlineData("artist", "++15145551234")]
+    public async Task Register_InvalidPhoneNumber_Returns400(
+        string accountType,
+        string phoneNumber)
     {
         SetUser(
             "auth0|user",
@@ -259,49 +304,42 @@ public class RegistrationControllerTests
     }
 
     [Theory]
-    [InlineData("abc")]
-    [InlineData("123")]
-    [InlineData("1234567890123456")]
-    [InlineData("514-555-1234")]
-    [InlineData("514 555 1234")]
-    [InlineData("++15145551234")]
-    public async Task Register_InvalidPhoneNumber_Returns400(
-        string phoneNumber)
-    {
-        SetUser(
-            "auth0|user",
-            "client",
-            phoneNumber: phoneNumber);
-
-        var result = await _controller.Register(
-            CancellationToken.None);
-
-        Assert.IsType<BadRequestObjectResult>(result);
-        Assert.Empty(_clientRepository.Clients);
-        Assert.Empty(_artistRepository.Artists);
-    }
-
-    [Theory]
-    [InlineData("5145551234")]
-    [InlineData("+15145551234")]
-    [InlineData("1234567")]
-    [InlineData("123456789012345")]
+    [InlineData("client", "5145551234")]
+    [InlineData("client", "+15145551234")]
+    [InlineData("client", "1234567")]
+    [InlineData("client", "123456789012345")]
+    [InlineData("artist", "5145551234")]
+    [InlineData("artist", "+15145551234")]
+    [InlineData("artist", "1234567")]
+    [InlineData("artist", "123456789012345")]
     public async Task Register_ValidPhoneNumber_Returns201(
+        string accountType,
         string phoneNumber)
     {
         SetUser(
             "auth0|user",
-            "client",
+            accountType,
             phoneNumber: phoneNumber);
 
         var result = await _controller.Register(
             CancellationToken.None);
 
         var response = Assert.IsType<ObjectResult>(result);
-        var client = Assert.Single(_clientRepository.Clients);
 
         Assert.Equal(201, response.StatusCode);
-        Assert.Equal(phoneNumber, client.PhoneNumber);
+
+        if (accountType == "client")
+        {
+            var client = Assert.Single(_clientRepository.Clients);
+
+            Assert.Equal(phoneNumber, client.PhoneNumber);
+        }
+        else
+        {
+            var artist = Assert.Single(_artistRepository.Artists);
+
+            Assert.Equal(phoneNumber, artist.PhoneNumber);
+        }
     }
 
     [Fact]
@@ -339,37 +377,50 @@ public class RegistrationControllerTests
         Assert.Equal(fullName, client.FullName);
     }
 
-    [Fact]
-    public async Task Register_InvalidEmail_Returns400()
+    [Theory]
+    [InlineData("client", "invalid-email")]
+    [InlineData("client", "test")]
+    [InlineData("artist", "invalid-email")]
+    [InlineData("artist", "test")]
+    public async Task Register_InvalidEmail_Returns400(
+        string accountType,
+        string email)
     {
         SetUser(
             "auth0|user",
-            "client",
-            email: "invalid-email");
+            accountType,
+            email: email);
 
         var result = await _controller.Register(
             CancellationToken.None);
 
         Assert.IsType<BadRequestObjectResult>(result);
         Assert.Empty(_clientRepository.Clients);
+        Assert.Empty(_artistRepository.Artists);
     }
 
-    [Fact]
-    public async Task Register_MissingEmail_IsAccepted()
+    [Theory]
+    [InlineData("client", null)]
+    [InlineData("client", "")]
+    [InlineData("client", " ")]
+    [InlineData("artist", null)]
+    [InlineData("artist", "")]
+    [InlineData("artist", " ")]
+    public async Task Register_MissingEmail_Returns400(
+        string accountType,
+        string? email)
     {
         SetUser(
             "auth0|user",
-            "client",
-            email: null);
+            accountType,
+            email: email);
 
         var result = await _controller.Register(
             CancellationToken.None);
 
-        var response = Assert.IsType<ObjectResult>(result);
-        var client = Assert.Single(_clientRepository.Clients);
-
-        Assert.Equal(201, response.StatusCode);
-        Assert.Null(client.Email);
+        Assert.IsType<BadRequestObjectResult>(result);
+        Assert.Empty(_clientRepository.Clients);
+        Assert.Empty(_artistRepository.Artists);
     }
 
     [Theory]

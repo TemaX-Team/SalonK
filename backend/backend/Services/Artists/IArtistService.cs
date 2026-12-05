@@ -9,6 +9,7 @@ public interface IArtistService
     Task CreateArtistAsync(
         string authUserId,
         string name,
-        string phoneNumber,
+        string email,
+        string? phoneNumber,
         CancellationToken cancellationToken = default);
 }

@@ -27,16 +27,21 @@ public class ClientService : IClientService
     public async Task CreateClientAsync(
         string authUserId,
         string fullName,
-        string? email,
-        string phoneNumber,
+        string email,
+        string? phoneNumber,
         CancellationToken cancellationToken = default)
     {
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            throw new ArgumentException("Email is required.");
+        }
+
         var client = new Client
         {
             AuthUserId = authUserId,
             FullName = fullName.Trim(),
-            Email = email?.Trim(),
-            PhoneNumber = phoneNumber.Trim()
+            Email = email.Trim(),
+            PhoneNumber = phoneNumber?.Trim() ?? string.Empty
         };
 
         await _clientRepository.CreateAsync(

@@ -72,8 +72,10 @@ builder.Services.AddScoped<
 // Auth0 authentication
 builder.Services.AddAuth0ApiAuthentication(options =>
 {
-    options.Domain = builder.Configuration["Auth0:Domain"];
-    options.Audience = builder.Configuration["Auth0:Audience"];
+    options.Domain = builder.Configuration["Auth0:Domain"]
+    ?? throw new InvalidOperationException("Auth0:Domain is missing.");
+    options.Audience = builder.Configuration["Auth0:Audience"]
+    ?? throw new InvalidOperationException("Auth0:Audience is missing.");
 });
 
 builder.Services.AddAuthorization();

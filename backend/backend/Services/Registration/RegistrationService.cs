@@ -37,12 +37,20 @@ public class RegistrationService : IRegistrationService
                 "Invalid account type.");
         }
 
-        if (string.IsNullOrWhiteSpace(request.FullName) ||
-            string.IsNullOrWhiteSpace(request.PhoneNumber))
+        if (string.IsNullOrWhiteSpace(request.FullName))
         {
             throw new ArgumentException(
-                "Registration details are missing.");
+                "Full name is required.");
         }
+
+        if (string.IsNullOrWhiteSpace(request.Email))
+        {
+            throw new ArgumentException(
+                "Email is required.");
+        }
+
+        var phoneNumber =
+            request.PhoneNumber ?? string.Empty;
 
         var clientExists = await _clientService
             .ExistsAsync(authUserId, cancellationToken);
@@ -63,7 +71,7 @@ public class RegistrationService : IRegistrationService
                     authUserId,
                     request.FullName,
                     request.Email,
-                    request.PhoneNumber,
+                    phoneNumber,
                     cancellationToken);
                 break;
 
@@ -71,7 +79,8 @@ public class RegistrationService : IRegistrationService
                 await _artistService.CreateArtistAsync(
                     authUserId,
                     request.FullName,
-                    request.PhoneNumber,
+                    request.Email,
+                    phoneNumber,
                     cancellationToken);
                 break;
         }

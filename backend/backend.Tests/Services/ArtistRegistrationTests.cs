@@ -22,12 +22,14 @@ public class ArtistRegistrationTests
         await _service.CreateArtistAsync(
             "auth0|artist",
             "Test Artist",
+            "artist@example.com",
             "5145551234");
 
         var artist = Assert.Single(_repository.Artists);
 
         Assert.Equal("auth0|artist", artist.AuthUserId);
         Assert.Equal("Test Artist", artist.Name);
+        Assert.Equal("artist@example.com", artist.Email);
         Assert.Equal("5145551234", artist.PhoneNumber);
     }
 
@@ -37,6 +39,7 @@ public class ArtistRegistrationTests
         await _service.CreateArtistAsync(
             "auth0|artist",
             "Test Artist",
+            "artist@example.com",
             "5145551234");
 
         var artist = Assert.Single(_repository.Artists);
@@ -50,12 +53,52 @@ public class ArtistRegistrationTests
         await _service.CreateArtistAsync(
             "auth0|artist",
             "  Test Artist  ",
+            "  artist@example.com  ",
             "  5145551234  ");
 
         var artist = Assert.Single(_repository.Artists);
 
         Assert.Equal("Test Artist", artist.Name);
+        Assert.Equal("artist@example.com", artist.Email);
         Assert.Equal("5145551234", artist.PhoneNumber);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    public async Task CreateArtistAsync_WithoutPhoneNumber_CreatesArtist(
+        string phoneNumber)
+    {
+        await _service.CreateArtistAsync(
+            "auth0|artist",
+            "Test Artist",
+            "artist@example.com",
+            phoneNumber);
+
+        var artist = Assert.Single(_repository.Artists);
+
+        Assert.Equal("auth0|artist", artist.AuthUserId);
+        Assert.Equal("Test Artist", artist.Name);
+        Assert.Equal("artist@example.com", artist.Email);
+        Assert.Equal(string.Empty, artist.PhoneNumber);
+        Assert.False(artist.IsAuthorized);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData(" ")]
+    public async Task CreateArtistAsync_MissingEmail_ThrowsException(
+        string? email)
+    {
+        await Assert.ThrowsAsync<ArgumentException>(
+            () => _service.CreateArtistAsync(
+                "auth0|artist",
+                "Test Artist",
+                email!,
+                "5145551234"));
+
+        Assert.Empty(_repository.Artists);
     }
 
     [Fact]

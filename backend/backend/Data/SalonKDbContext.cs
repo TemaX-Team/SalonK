@@ -46,11 +46,11 @@ public class SalonKDbContext : DbContext
                 .HasMaxLength(150);
 
             entity.Property(c => c.Email)
+                .IsRequired()
                 .HasMaxLength(254);
 
             entity.Property(c => c.PhoneNumber)
-                .IsRequired()
-                .HasMaxLength(15);
+                .HasMaxLength(16);
 
             entity.Property(c => c.AuthUserId)
             .HasMaxLength(128);
@@ -79,7 +79,11 @@ public class SalonKDbContext : DbContext
 
             entity.Property(a => a.PhoneNumber)
                 .IsRequired()
-                .HasMaxLength(30);
+                .HasMaxLength(16);
+
+            entity.Property(c => c.Email)
+                .IsRequired()
+                .HasMaxLength(254);
 
             entity.Property(a => a.IsAuthorized)
                 .IsRequired();

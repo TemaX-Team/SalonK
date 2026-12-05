@@ -19,6 +19,7 @@ const signOutButton =
 
 const accounts = [
     {
+        label: 'Client with phone',
         type: 'client',
         email: 'surelythisclients@gmail.com',
         password: 'clientclientclient',
@@ -26,11 +27,28 @@ const accounts = [
         phoneNumber: '1234567890',
     },
     {
+        label: 'Artist with phone',
         type: 'artist',
         email: 'surelythisarist@gmail.com',
         password: 'artistartistartist',
-        fullName: 'John Smith' ,
+        fullName: 'John Smith',
         phoneNumber: '0987654321',
+    },
+    {
+        label: 'Client without phone',
+        type: 'client',
+        email: 'nophoneclient@gmail.com',
+        password: 'N0phonec',
+        fullName: 'Test Client',
+        phoneNumber: '',
+    },
+    {
+        label: 'Artist without phone',
+        type: 'artist',
+        email: 'nophoneartist@gmail.com',
+        password: 'N0phonea',
+        fullName: 'Test Artist',
+        phoneNumber: '',
     },
 ] as const;
 
@@ -120,10 +138,35 @@ async function verifyFullName(
     });
 }
 
+async function verifyEmail(
+    page: Page,
+    email: string
+) {
+    await expect(
+        page.getByText(`Email: ${email}`, {
+            exact: true,
+        })
+    ).toBeVisible({
+        timeout: 30_000,
+    });
+}
+
 async function verifyPhoneNumber(
     page: Page,
     phoneNumber: string
 ) {
+    if (phoneNumber === '') {
+        await expect(
+            page.getByText(
+                /^Phone number:\s*(Not provided)?$/
+            )
+        ).toBeVisible({
+            timeout: 30_000,
+        });
+
+        return;
+    }
+
     await expect(
         page.getByText(`Phone number: ${phoneNumber}`, {
             exact: true,
@@ -134,129 +177,209 @@ async function verifyPhoneNumber(
 }
 
 for (const account of accounts) {
-    test.describe(`${account.type} account registration`, () => {
-        test.skip(
-            !account.email || !account.password,
-            `${account.type} test credentials are missing`
-        );
-
-        test.beforeEach(async ({ page }) => {
-            await login(
-                page,
-                account.email!,
-                account.password!
-            );
-
-            await openAuthTestPage(page);
-        });
-
-        test('receives the correct account type', async ({ page }) => {
-            await verifyAccountType(
-                page,
-                account.type
-            );
-        });
-
-        test('account type persists after refresh', async ({ page }) => {
-            await verifyAccountType(
-                page,
-                account.type
-            );
-
-            await page.reload();
-
-            await verifyAccountType(
-                page,
-                account.type
-            );
-        });
-
-        test('account type persists after signing in again', async ({ page }) => {
-            await verifyAccountType(
-                page,
-                account.type
-            );
-
-            await logout(page);
-
-            await login(
-                page,
-                account.email!,
-                account.password!
-            );
-
-            await openAuthTestPage(page);
-
-            await verifyAccountType(
-                page,
-                account.type
-            );
-        });
-
-        test('receives the correct full name', async ({ page }) => {
+    test.describe(
+        `${account.label} account registration`,
+        () => {
             test.skip(
-                !account.fullName,
-                'Expected full name is missing'
+                !account.email ||
+                !account.password ||
+                account.phoneNumber === undefined,
+                `${account.label} test configuration is missing`
             );
 
-            await verifyFullName(
-                page,
-                account.fullName!
-            );
-        });
+            test.beforeEach(async ({ page }) => {
+                await login(
+                    page,
+                    account.email!,
+                    account.password!
+                );
 
-        test('receives the correct phone number', async ({ page }) => {
-            test.skip(
-                !account.phoneNumber,
-                'Expected phone number is missing'
-            );
+                await openAuthTestPage(page);
+            });
 
-            await verifyPhoneNumber(
-                page,
-                account.phoneNumber!
-            );
-        });
-
-        test('registration details persist after refresh', async ({ page }) => {
-            test.skip(
-                !account.fullName || !account.phoneNumber,
-                'Expected registration details are missing'
+            test(
+                'receives the correct account type',
+                async ({ page }) => {
+                    await verifyAccountType(
+                        page,
+                        account.type
+                    );
+                }
             );
 
-            await verifyAccountType(page, account.type);
-            await verifyFullName(page, account.fullName!);
-            await verifyPhoneNumber(page, account.phoneNumber!);
+            test(
+                'account type persists after refresh',
+                async ({ page }) => {
+                    await verifyAccountType(
+                        page,
+                        account.type
+                    );
 
-            await page.reload();
+                    await page.reload();
 
-            await verifyAccountType(page, account.type);
-            await verifyFullName(page, account.fullName!);
-            await verifyPhoneNumber(page, account.phoneNumber!);
-        });
-
-        test('registration details persist after signing in again', async ({ page }) => {
-            test.skip(
-                !account.fullName || !account.phoneNumber,
-                'Expected registration details are missing'
+                    await verifyAccountType(
+                        page,
+                        account.type
+                    );
+                }
             );
 
-            await verifyAccountType(page, account.type);
-            await verifyFullName(page, account.fullName!);
-            await verifyPhoneNumber(page, account.phoneNumber!);
+            test(
+                'account type persists after signing in again',
+                async ({ page }) => {
+                    await verifyAccountType(
+                        page,
+                        account.type
+                    );
 
-            await logout(page);
+                    await logout(page);
 
-            await login(
-                page,
-                account.email!,
-                account.password!
+                    await login(
+                        page,
+                        account.email!,
+                        account.password!
+                    );
+
+                    await openAuthTestPage(page);
+
+                    await verifyAccountType(
+                        page,
+                        account.type
+                    );
+                }
             );
 
-            await openAuthTestPage(page);
+            test(
+                'receives the correct full name',
+                async ({ page }) => {
+                    await verifyFullName(
+                        page,
+                        account.fullName
+                    );
+                }
+            );
 
-            await verifyAccountType(page, account.type);
-            await verifyFullName(page, account.fullName!);
-            await verifyPhoneNumber(page, account.phoneNumber!);
-        });
-    });
+            test(
+                'receives the correct email',
+                async ({ page }) => {
+                    await verifyEmail(
+                        page,
+                        account.email!
+                    );
+                }
+            );
+
+            test(
+                'receives the correct phone number',
+                async ({ page }) => {
+                    await verifyPhoneNumber(
+                        page,
+                        account.phoneNumber!
+                    );
+                }
+            );
+
+            test(
+                'registration details persist after refresh',
+                async ({ page }) => {
+                    await verifyAccountType(
+                        page,
+                        account.type
+                    );
+
+                    await verifyFullName(
+                        page,
+                        account.fullName
+                    );
+
+                    await verifyEmail(
+                        page,
+                        account.email!
+                    );
+
+                    await verifyPhoneNumber(
+                        page,
+                        account.phoneNumber!
+                    );
+
+                    await page.reload();
+
+                    await verifyAccountType(
+                        page,
+                        account.type
+                    );
+
+                    await verifyFullName(
+                        page,
+                        account.fullName
+                    );
+
+                    await verifyEmail(
+                        page,
+                        account.email!
+                    );
+
+                    await verifyPhoneNumber(
+                        page,
+                        account.phoneNumber!
+                    );
+                }
+            );
+
+            test(
+                'registration details persist after signing in again',
+                async ({ page }) => {
+                    await verifyAccountType(
+                        page,
+                        account.type
+                    );
+
+                    await verifyFullName(
+                        page,
+                        account.fullName
+                    );
+
+                    await verifyEmail(
+                        page,
+                        account.email!
+                    );
+
+                    await verifyPhoneNumber(
+                        page,
+                        account.phoneNumber!
+                    );
+
+                    await logout(page);
+
+                    await login(
+                        page,
+                        account.email!,
+                        account.password!
+                    );
+
+                    await openAuthTestPage(page);
+
+                    await verifyAccountType(
+                        page,
+                        account.type
+                    );
+
+                    await verifyFullName(
+                        page,
+                        account.fullName
+                    );
+
+                    await verifyEmail(
+                        page,
+                        account.email!
+                    );
+
+                    await verifyPhoneNumber(
+                        page,
+                        account.phoneNumber!
+                    );
+                }
+            );
+        }
+    );
 }

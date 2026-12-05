@@ -32,6 +32,9 @@ public class RegistrationIntegrationTests : IAsyncLifetime
     private readonly string _authUserId =
         $"auth0|integration-{Guid.NewGuid():N}";
 
+    private readonly string _secondAuthUserId =
+        $"auth0|integration-{Guid.NewGuid():N}";
+
     public RegistrationIntegrationTests()
     {
         var connectionString =
@@ -84,8 +87,8 @@ public class RegistrationIntegrationTests : IAsyncLifetime
         return new RegistrationRequestDTO
         {
             FullName = "Integration Test User",
-            Email = "integration@example.com",
-            PhoneNumber = "5145551234"
+            Email = $"integration-{Guid.NewGuid():N}@example.com",
+            PhoneNumber = "+15145551234"
         };
     }
 
@@ -112,11 +115,15 @@ public class RegistrationIntegrationTests : IAsyncLifetime
 
         // Only delete records created by this test.
         await context.Artists
-            .Where(a => a.AuthUserId == _authUserId)
+            .Where(a =>
+                a.AuthUserId == _authUserId ||
+                a.AuthUserId == _secondAuthUserId)
             .ExecuteDeleteAsync();
 
         await context.Clients
-            .Where(c => c.AuthUserId == _authUserId)
+            .Where(c =>
+                c.AuthUserId == _authUserId ||
+                c.AuthUserId == _secondAuthUserId)
             .ExecuteDeleteAsync();
     }
 
@@ -176,6 +183,7 @@ public class RegistrationIntegrationTests : IAsyncLifetime
 
         Assert.Equal(_authUserId, artist.AuthUserId);
         Assert.Equal(request.FullName, artist.Name);
+        Assert.Equal(request.Email, artist.Email);
         Assert.Equal(request.PhoneNumber, artist.PhoneNumber);
 
         Assert.True(artist.ArtistId.Value > 0);
@@ -205,6 +213,170 @@ public class RegistrationIntegrationTests : IAsyncLifetime
             .SingleAsync(a => a.AuthUserId == _authUserId);
 
         Assert.False(artist.IsAuthorized);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData(" ")]
+    public async Task Register_Client_WithoutPhoneNumber_PersistsAccount(
+        string? phoneNumber)
+    {
+        var request = ValidRequest();
+        request.PhoneNumber = phoneNumber!;
+
+        await using (var context = CreateContext())
+        {
+            var service = CreateService(context);
+
+            await service.RegisterAsync(
+                _authUserId,
+                "client",
+                request);
+        }
+
+        await using var verificationContext = CreateContext();
+
+        var client = await verificationContext.Clients
+            .AsNoTracking()
+            .SingleAsync(c => c.AuthUserId == _authUserId);
+
+        Assert.Equal(request.FullName, client.FullName);
+        Assert.Equal(request.Email, client.Email);
+        Assert.Equal(string.Empty, client.PhoneNumber);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData(" ")]
+    public async Task Register_Artist_WithoutPhoneNumber_PersistsAccount(
+        string? phoneNumber)
+    {
+        var request = ValidRequest();
+        request.PhoneNumber = phoneNumber!;
+
+        await using (var context = CreateContext())
+        {
+            var service = CreateService(context);
+
+            await service.RegisterAsync(
+                _authUserId,
+                "artist",
+                request);
+        }
+
+        await using var verificationContext = CreateContext();
+
+        var artist = await verificationContext.Artists
+            .AsNoTracking()
+            .SingleAsync(a => a.AuthUserId == _authUserId);
+
+        Assert.Equal(request.FullName, artist.Name);
+        Assert.Equal(request.Email, artist.Email);
+        Assert.Equal(string.Empty, artist.PhoneNumber);
+        Assert.False(artist.IsAuthorized);
+    }
+
+    [Theory]
+    [InlineData("client", null)]
+    [InlineData("client", "")]
+    [InlineData("client", " ")]
+    [InlineData("artist", null)]
+    [InlineData("artist", "")]
+    [InlineData("artist", " ")]
+    public async Task Register_MissingEmail_DoesNotPersistAccount(
+        string accountType,
+        string? email)
+    {
+        var request = ValidRequest();
+        request.Email = email!;
+
+        await using (var context = CreateContext())
+        {
+            var service = CreateService(context);
+
+            await Assert.ThrowsAsync<ArgumentException>(
+                () => service.RegisterAsync(
+                    _authUserId,
+                    accountType,
+                    request));
+        }
+
+        await using var verificationContext = CreateContext();
+
+        Assert.False(
+            await verificationContext.Clients.AnyAsync(
+                c => c.AuthUserId == _authUserId));
+
+        Assert.False(
+            await verificationContext.Artists.AnyAsync(
+                a => a.AuthUserId == _authUserId));
+    }
+
+    [Theory]
+    [InlineData("client")]
+    [InlineData("artist")]
+    public async Task Register_MultipleUsersWithoutPhoneNumbers_PersistsBoth(
+        string accountType)
+    {
+        var firstRequest = ValidRequest();
+        firstRequest.PhoneNumber = string.Empty;
+
+        var secondRequest = ValidRequest();
+        secondRequest.PhoneNumber = string.Empty;
+
+        await using (var context = CreateContext())
+        {
+            var service = CreateService(context);
+
+            await service.RegisterAsync(
+                _authUserId,
+                accountType,
+                firstRequest);
+
+            await service.RegisterAsync(
+                _secondAuthUserId,
+                accountType,
+                secondRequest);
+        }
+
+        await using var verificationContext = CreateContext();
+
+        if (accountType == "client")
+        {
+            var clients = await verificationContext.Clients
+                .AsNoTracking()
+                .Where(c =>
+                    c.AuthUserId == _authUserId ||
+                    c.AuthUserId == _secondAuthUserId)
+                .ToListAsync();
+
+            Assert.Equal(2, clients.Count);
+
+            Assert.All(
+                clients,
+                client => Assert.Equal(
+                    string.Empty,
+                    client.PhoneNumber));
+        }
+        else
+        {
+            var artists = await verificationContext.Artists
+                .AsNoTracking()
+                .Where(a =>
+                    a.AuthUserId == _authUserId ||
+                    a.AuthUserId == _secondAuthUserId)
+                .ToListAsync();
+
+            Assert.Equal(2, artists.Count);
+
+            Assert.All(
+                artists,
+                artist => Assert.Equal(
+                    string.Empty,
+                    artist.PhoneNumber));
+        }
     }
 
     [Theory]

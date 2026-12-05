@@ -101,6 +101,7 @@ public class RegistrationServiceTests
 
         Assert.Equal(AuthUserId, artist.AuthUserId);
         Assert.Equal(request.FullName, artist.Name);
+        Assert.Equal(request.Email, artist.Email);
         Assert.Equal(request.PhoneNumber, artist.PhoneNumber);
     }
 
@@ -235,13 +236,16 @@ public class RegistrationServiceTests
     }
 
     [Theory]
-    [InlineData("client")]
-    [InlineData("artist")]
+    [InlineData("client", "")]
+    [InlineData("client", " ")]
+    [InlineData("artist", "")]
+    [InlineData("artist", " ")]
     public async Task RegisterAsync_MissingName_ThrowsException(
-        string accountType)
+        string accountType,
+        string fullName)
     {
         var request = ValidRequest();
-        request.FullName = "";
+        request.FullName = fullName;
 
         await Assert.ThrowsAsync<ArgumentException>(
             () => _service.RegisterAsync(
@@ -254,13 +258,55 @@ public class RegistrationServiceTests
     }
 
     [Theory]
-    [InlineData("client")]
-    [InlineData("artist")]
-    public async Task RegisterAsync_MissingPhoneNumber_ThrowsException(
-        string accountType)
+    [InlineData("client", null)]
+    [InlineData("client", "")]
+    [InlineData("client", " ")]
+    [InlineData("artist", null)]
+    [InlineData("artist", "")]
+    [InlineData("artist", " ")]
+    public async Task RegisterAsync_MissingPhoneNumber_CreatesAccount(
+        string accountType,
+        string? phoneNumber)
     {
         var request = ValidRequest();
-        request.PhoneNumber = "";
+        request.PhoneNumber = phoneNumber!;
+
+        await _service.RegisterAsync(
+            AuthUserId,
+            accountType,
+            request);
+
+        if (accountType == "client")
+        {
+            var client = Assert.Single(
+                _clientRepository.Clients);
+
+            Assert.Equal(string.Empty, client.PhoneNumber);
+            Assert.Empty(_artistRepository.Artists);
+        }
+        else
+        {
+            var artist = Assert.Single(
+                _artistRepository.Artists);
+
+            Assert.Equal(string.Empty, artist.PhoneNumber);
+            Assert.Empty(_clientRepository.Clients);
+        }
+    }
+
+    [Theory]
+    [InlineData("client", null)]
+    [InlineData("client", "")]
+    [InlineData("client", " ")]
+    [InlineData("artist", null)]
+    [InlineData("artist", "")]
+    [InlineData("artist", " ")]
+    public async Task RegisterAsync_MissingEmail_ThrowsException(
+        string accountType,
+        string? email)
+    {
+        var request = ValidRequest();
+        request.Email = email!;
 
         await Assert.ThrowsAsync<ArgumentException>(
             () => _service.RegisterAsync(

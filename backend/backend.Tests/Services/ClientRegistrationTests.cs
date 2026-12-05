@@ -49,18 +49,41 @@ public class ClientRegistrationTests
         Assert.Equal("5145551234", client.PhoneNumber);
     }
 
-    [Fact]
-    public async Task CreateClientAsync_NullEmail_IsAccepted()
+    [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    public async Task CreateClientAsync_WithoutPhoneNumber_CreatesClient(
+        string phoneNumber)
     {
         await _service.CreateClientAsync(
             "auth0|client",
             "Test Client",
-            null,
-            "5145551234");
+            "client@example.com",
+            phoneNumber);
 
         var client = Assert.Single(_repository.Clients);
 
-        Assert.Null(client.Email);
+        Assert.Equal("auth0|client", client.AuthUserId);
+        Assert.Equal("Test Client", client.FullName);
+        Assert.Equal("client@example.com", client.Email);
+        Assert.Equal(string.Empty, client.PhoneNumber);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData(" ")]
+    public async Task CreateClientAsync_MissingEmail_ThrowsException(
+        string? email)
+    {
+        await Assert.ThrowsAsync<ArgumentException>(
+            () => _service.CreateClientAsync(
+                "auth0|client",
+                "Test Client",
+                email!,
+                "5145551234"));
+
+        Assert.Empty(_repository.Clients);
     }
 
     [Fact]

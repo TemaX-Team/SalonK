@@ -9,7 +9,7 @@ public interface IClientService
     Task CreateClientAsync(
         string authUserId,
         string fullName,
-        string? email,
-        string phoneNumber,
+        string email,
+        string? phoneNumber,
         CancellationToken cancellationToken = default);
 }
