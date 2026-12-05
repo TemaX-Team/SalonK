@@ -3,6 +3,7 @@ using backend.Models.Clients;
 using backend.Models.Services;
 using backend.Models.Schedule;
 using Microsoft.EntityFrameworkCore;
+using backend.Models.Artists;
 
 namespace backend.Data;
 
@@ -18,6 +19,7 @@ public class SalonKDbContext : DbContext
 
     public DbSet<Service> Services => Set<Service>();
 
+    public DbSet<Artist> Artists => Set<Artist>();
     public DbSet<Appointment> Appointments => Set<Appointment>();
 
     public DbSet<BlockedPeriod> BlockedPeriods => Set<BlockedPeriod>();
@@ -48,7 +50,45 @@ public class SalonKDbContext : DbContext
 
             entity.Property(c => c.PhoneNumber)
                 .IsRequired()
+                .HasMaxLength(15);
+
+            entity.Property(c => c.AuthUserId)
+            .HasMaxLength(128);
+
+            entity.HasIndex(c => c.AuthUserId)
+                .IsUnique();
+        });
+
+        modelBuilder.Entity<Artist>(entity =>
+        {
+            entity.HasKey(a => a.ArtistId);
+
+            entity.Property(a => a.ArtistId)
+                .HasConversion(
+                    id => (long)id.Value,
+                    value => new ArtistId(
+                        checked((uint)value)))
+                .ValueGeneratedOnAdd()
+                .HasValueGenerator((_, _) =>
+                    new TemporaryUIntIdGenerator<ArtistId>(
+                        value => new ArtistId(value)));
+
+            entity.Property(a => a.Name)
+                .IsRequired()
+                .HasMaxLength(150);
+
+            entity.Property(a => a.PhoneNumber)
+                .IsRequired()
                 .HasMaxLength(30);
+
+            entity.Property(a => a.IsAuthorized)
+                .IsRequired();
+
+            entity.Property(a => a.AuthUserId)
+                .HasMaxLength(128);
+
+            entity.HasIndex(a => a.AuthUserId)
+                .IsUnique();
         });
 
         modelBuilder.Entity<Service>(entity =>

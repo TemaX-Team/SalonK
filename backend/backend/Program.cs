@@ -4,6 +4,13 @@ using backend.Repositories.Schedule;
 using backend.Services.Schedule;
 using Microsoft.EntityFrameworkCore;
 using Auth0.AspNetCore.Authentication.Api;
+using backend.Repositories.Artists;
+using backend.Services.Artists;
+using backend.Services.Registration;
+using backend.Repositories.Clients;
+using backend.Services.Clients;
+
+
 
 #if DEBUG
 using backend.Authentication;
@@ -36,6 +43,30 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     IScheduleService,
     ScheduleService>();
+
+builder.Services.AddScoped<
+    IRegistrationService,
+    RegistrationService
+>();
+
+builder.Services.AddScoped<
+    IClientRepository,
+    ClientRepository
+ >();
+builder.Services.AddScoped<
+    IClientService,
+    ClientService
+>();
+
+
+// Artist dependency injection
+builder.Services.AddScoped<
+    IArtistRepository,
+    ArtistRepository>();
+
+builder.Services.AddScoped<
+    IArtistService,
+    ArtistService>();
 
 // Authentication and authorization
 // Auth0 authentication
@@ -82,6 +113,8 @@ if (localOwnerPreview)
     });
 }
 #endif
+
+
 
 var app = builder.Build();
 
