@@ -34,23 +34,19 @@ public class RegistrationIntegrationTests : IAsyncLifetime
 
     public RegistrationIntegrationTests()
     {
-        _connectionString =
+        var connectionString =
             Environment.GetEnvironmentVariable(
                 "SALONK_TEST_CONNECTION_STRING")
             ?? throw new InvalidOperationException(
                 "SALONK_TEST_CONNECTION_STRING is missing.");
 
         var builder = new NpgsqlConnectionStringBuilder(
-            _connectionString);
-
-        if (!string.Equals(
-                builder.Database,
-                "salonk_test",
-                StringComparison.OrdinalIgnoreCase))
+            connectionString)
         {
-            throw new InvalidOperationException(
-                "Registration integration tests must use salonk_test.");
-        }
+            Database = "salonk_test"
+        };
+
+        _connectionString = builder.ConnectionString;
     }
 
     private SalonKDbContext CreateContext()
