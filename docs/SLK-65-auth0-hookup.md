@@ -47,9 +47,13 @@ still done by hand.
 - `src/auth/Auth0AuthBridge.tsx` feeds `useAuth0()` into `AuthContext`, and
   `main.tsx` wraps the router in it. The role comes from the same
   `https://salonk.app/account_type` claim as on the backend.
-- API calls use `getAccessTokenSilently()`, so the token's audience comes from
-  `VITE_AUTH0_AUDIENCE` (frontend `.env`). It must match `Auth0:Audience` on the
-  backend (`https://salonk/api/v2/`), or the API answers 401.
+- API calls use `getAccessTokenSilently()`. The token's audience is
+  `VITE_AUTH0_AUDIENCE` if set, otherwise `https://salonk/api/v2/` (set in
+  `main.tsx`, so the Docker build works too). It must match `Auth0:Audience` on
+  the backend, or the API answers 401.
+- In Auth0, the frontend app needs user access to the SalonK API (Applications →
+  APIs → SalonK API → Application Access). Otherwise sign-in fails with "client
+  not authorized to access resource server".
 - The navbar profile menu shows **Mes rendez-vous / My appointments** to clients
   only (`<Can permission="viewOwnSchedule">`).
 - Signed-in e2e tests in `tests/e2e/auth/client-privileges.spec.ts` reuse the
