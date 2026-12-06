@@ -6,6 +6,13 @@ using backend.Services;
 using backend.Services.Schedule;
 using Microsoft.EntityFrameworkCore;
 using Auth0.AspNetCore.Authentication.Api;
+using backend.Repositories.Artists;
+using backend.Services.Artists;
+using backend.Services.Registration;
+using backend.Repositories.Clients;
+using backend.Services.Clients;
+
+
 
 #if DEBUG
 using backend.Authentication;
@@ -43,12 +50,38 @@ builder.Services.AddScoped<
     IScheduleService,
     ScheduleService>();
 
+builder.Services.AddScoped<
+    IRegistrationService,
+    RegistrationService
+>();
+
+builder.Services.AddScoped<
+    IClientRepository,
+    ClientRepository
+ >();
+builder.Services.AddScoped<
+    IClientService,
+    ClientService
+>();
+
+
+// Artist dependency injection
+builder.Services.AddScoped<
+    IArtistRepository,
+    ArtistRepository>();
+
+builder.Services.AddScoped<
+    IArtistService,
+    ArtistService>();
+
 // Authentication and authorization
 // Auth0 authentication
 builder.Services.AddAuth0ApiAuthentication(options =>
 {
-    options.Domain = builder.Configuration["Auth0:Domain"];
-    options.Audience = builder.Configuration["Auth0:Audience"];
+    options.Domain = builder.Configuration["Auth0:Domain"]
+    ?? throw new InvalidOperationException("Auth0:Domain is missing.");
+    options.Audience = builder.Configuration["Auth0:Audience"]
+    ?? throw new InvalidOperationException("Auth0:Audience is missing.");
 });
 
 builder.Services.AddAuthorization();
@@ -88,6 +121,8 @@ if (localOwnerPreview)
     });
 }
 #endif
+
+
 
 var app = builder.Build();
 
