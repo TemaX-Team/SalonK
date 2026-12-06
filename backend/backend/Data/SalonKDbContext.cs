@@ -3,6 +3,7 @@ using backend.Models.Clients;
 using backend.Models.Services;
 using backend.Models.Schedule;
 using Microsoft.EntityFrameworkCore;
+using backend.Models.Artists;
 
 namespace backend.Data;
 
@@ -18,6 +19,7 @@ public class SalonKDbContext : DbContext
 
     public DbSet<Service> Services => Set<Service>();
 
+    public DbSet<Artist> Artists => Set<Artist>();
     public DbSet<Appointment> Appointments => Set<Appointment>();
 
     public DbSet<BlockedPeriod> BlockedPeriods => Set<BlockedPeriod>();
@@ -44,17 +46,63 @@ public class SalonKDbContext : DbContext
                 .HasMaxLength(150);
 
             entity.Property(c => c.Email)
+                .IsRequired()
                 .HasMaxLength(254);
 
+            entity.Property(c => c.PhoneNumber)
+                .HasMaxLength(16);
+
+            entity.Property(c => c.Status)
+                .HasConversion<string>()
+                .HasMaxLength(30)
+                .IsRequired();
+
+            entity.Property(c => c.NotificationPreference)
+                .HasConversion<string>()
+                .HasMaxLength(30)
+                .IsRequired();
+
             entity.Property(c => c.AuthUserId)
-                .HasMaxLength(128);
+            .HasMaxLength(128);
 
             entity.HasIndex(c => c.AuthUserId)
                 .IsUnique();
+        });
 
-            entity.Property(c => c.PhoneNumber)
+        modelBuilder.Entity<Artist>(entity =>
+        {
+            entity.HasKey(a => a.ArtistId);
+
+            entity.Property(a => a.ArtistId)
+                .HasConversion(
+                    id => (long)id.Value,
+                    value => new ArtistId(
+                        checked((uint)value)))
+                .ValueGeneratedOnAdd()
+                .HasValueGenerator((_, _) =>
+                    new TemporaryUIntIdGenerator<ArtistId>(
+                        value => new ArtistId(value)));
+
+            entity.Property(a => a.Name)
                 .IsRequired()
-                .HasMaxLength(30);
+                .HasMaxLength(150);
+
+            entity.Property(a => a.PhoneNumber)
+                .IsRequired()
+                .HasMaxLength(16);
+
+            entity.Property(c => c.Email)
+                .IsRequired()
+                .HasMaxLength(254);
+
+            entity.Property(a => a.IsAuthorized)
+                .IsRequired();
+
+            entity.Property(a => a.AuthUserId)
+                .HasMaxLength(128);
+
+            entity.HasIndex(a => a.AuthUserId)
+                .IsUnique();
         });
 
         modelBuilder.Entity<Service>(entity =>

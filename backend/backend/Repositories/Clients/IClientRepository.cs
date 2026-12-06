@@ -5,15 +5,20 @@ namespace backend.Repositories.Clients;
 
 public interface IClientRepository
 {
+    // Registration (STM-SLK-12)
+
     Task<Client?> GetByAuthUserIdAsync(
         string authUserId,
         CancellationToken cancellationToken = default);
 
-    Task<Client?> GetByIdAsync(
-        ClientId clientId,
+    Task CreateAsync(
+        Client client,
         CancellationToken cancellationToken = default);
 
+    // Client privileges (STM-SLK-65)
+
+    Task<Client?> GetByIdAsync(ClientId clientId);
+
     Task<IReadOnlyList<Appointment>> GetAppointmentsForClientAsync(
-        ClientId clientId,
-        CancellationToken cancellationToken = default);
+        ClientId clientId);
 }

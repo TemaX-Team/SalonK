@@ -71,6 +71,9 @@ public class ClientsApiTests
         var profile = await http.GetFromJsonAsync<ClientProfileDTO>($"/api/{version}/clients/me");
 
         Assert.Equal(_fixture.ClientId.Value.ToString(), profile!.ClientId);
+        Assert.Equal("Active", profile.Status);
+        Assert.Equal("Email", profile.NotificationPreference);
+        Assert.False(profile.CanBookRecurring);
     }
 
     [Fact]

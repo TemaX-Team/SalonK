@@ -18,7 +18,9 @@ public class ClientServiceTests
         FullName = "Maria Garcia",
         Email = "maria@example.com",
         PhoneNumber = "514-555-0105",
-        AuthUserId = "auth0|maria"
+        AuthUserId = "auth0|maria",
+        CanBookRecurring = true,
+        NotificationPreference = NotificationPreference.Phone
     };
 
     private readonly Client _otherClient = new()
@@ -76,6 +78,9 @@ public class ClientServiceTests
 
         Assert.Equal("1", profile!.ClientId);
         Assert.Equal("Maria Garcia", profile.FullName);
+        Assert.Equal("Active", profile.Status);
+        Assert.True(profile.CanBookRecurring);
+        Assert.Equal("Phone", profile.NotificationPreference);
     }
 
     [Fact]

@@ -1,18 +1,28 @@
-# SLK-65 – Set client privileges: hooking up the login
+# SLK-65 – Set client privileges
 
-Everything for SLK-65 is in place except the parts that need the Auth0 login
-from STM-SLK-62 (Xavier). This page lists exactly what is left.
+How the Client role and permissions work, and the few setup steps that are
+still done by hand.
 
-## What is already done
+## What is in place
 
 **Backend**
-- `Authorization/DefaultClientRoleTransformation.cs`: any signed-in user with no
-  role becomes a **Client** (team rule: current login = client login). Users with
-  an Owner/Artist role claim are left alone.
-- `Authorization/Roles.cs` is byte-for-byte the same file as on the STM-SLK-62
-  branch, so the merge will not conflict on it.
-- `Client.AuthUserId` links a Client to the logged-in user (`sub` claim), with a
-  unique index (migration `AddClientAuthUserId`).
+- `Authorization/AccountTypeRoleTransformation.cs`: gives each signed-in user a
+  role from the account type chosen at registration (Auth0 claim
+  `https://salonk.app/account_type`, from STM-SLK-12): `artist` → **Artist**,
+  anything else → **Client**. Users who already have a role claim (Owner) are
+  left alone.
+- `Client.AuthUserId` (added by STM-SLK-12 registration) links a Client to the
+  logged-in user, and is how the "me" endpoints find the caller's own record.
+- `IClientRepository` / `IClientService` hold both the registration methods
+  (`ExistsAsync`, `CreateAsync`, `CreateClientAsync`) and the SLK-65 ones.
+- The Client entity has every DDD attribute: `Status` (`ClientStatus`: Active,
+  Inactive, Flagged, Banned), `CanBookRecurring` and `NotificationPreference`
+  (Email, Phone), added by migration `AddClientStatusAndPreferences`. They are
+  stored now and returned by `GET clients/me`; the use cases that act on them
+  come later.
+- Shared helpers live in `Utils/`: `ClientUtils` (id parsing, DTO mapping) and
+  `SalonTime` (Montréal time zone).
+- No `CancellationToken` parameters, per the team decision.
 - `ClientsControllerBase` holds the actions; `Controllers/V1/ClientsController` and `Controllers/V2/ClientsController` only add the `/api/v1` and `/api/v2` routes:
 
   | Endpoint | Who |
@@ -25,22 +35,18 @@ from STM-SLK-62 (Xavier). This page lists exactly what is left.
 - Development seed: **Maria Garcia** (`maria@example.com`), a test client with one
   past and one upcoming appointment.
 - The `CancellationToken` was removed from the get-appointment path
-  (`ScheduleController` → `ScheduleService` → `ScheduleRepository`). The new
-  Client queries take a `CancellationToken` instead.
+  (`ScheduleController` → `ScheduleService` → `ScheduleRepository`).
 
 **Frontend**
 - `src/auth/`: `AuthContext` (`useAuth()`), `RequireRole`, `Can`, `permissions.ts`.
 - `/client/schedule` page, guarded by `RequireRole roles={[ROLES.Client]}`.
 - FR/EN access-denied page and error messages (`auth.json`, `client.json`).
-- Until the login is plugged in, everyone is treated as signed out, so
-  `/client/schedule` shows "Accès refusé".
 
-## Hooked up to the Auth0 login (after STM-SLK-62 was merged)
+## Auth0 login
 
 - `src/auth/Auth0AuthBridge.tsx` feeds `useAuth0()` into `AuthContext`, and
-  `main.tsx` wraps the router in it. A signed-in user with no role claim is a
-  Client. When Owner/Artist accounts exist, put their role in the
-  `https://salonk/roles` claim and they are picked up automatically.
+  `main.tsx` wraps the router in it. The role comes from the same
+  `https://salonk.app/account_type` claim as on the backend.
 - API calls use `getAccessTokenSilently()`, so the token's audience comes from
   `VITE_AUTH0_AUDIENCE` (frontend `.env`). It must match `Auth0:Audience` on the
   backend (`https://salonk/api/v2/`), or the API answers 401.
@@ -63,13 +69,14 @@ from STM-SLK-62 (Xavier). This page lists exactly what is left.
 3. Start the backend with `SeedDevelopmentData=true`. If Maria already exists,
    the seeder only sets her `AuthUserId`.
 
-Until this is done, a signed-in user sees "We could not find your client
-profile" on the client pages. That is expected: the role checks pass, but no
-Client record is linked yet.
+Accounts created through sign-up (STM-SLK-12) get their Client record
+automatically, so this is only needed to see Maria's seeded appointments. A
+signed-in user with no Client record sees "We could not find your client
+profile" on the client pages.
 
 ### Check the migrations
 
-The migrations were written by hand (no .NET SDK was available). Run once:
+The `AddClientStatusAndPreferences` migration was written by hand (no .NET SDK was available). Run once:
 
 ```bash
 cd backend/backend

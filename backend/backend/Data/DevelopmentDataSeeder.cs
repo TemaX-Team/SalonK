@@ -50,6 +50,8 @@ public static class DevelopmentDataSeeder
             FullName = "Maria Garcia",
             Email = MariaEmail,
             PhoneNumber = "514-555-0105",
+            Status = ClientStatus.Active,
+            NotificationPreference = NotificationPreference.Email,
             AuthUserId = string.IsNullOrWhiteSpace(mariaAuthUserId)
                 ? null
                 : mariaAuthUserId

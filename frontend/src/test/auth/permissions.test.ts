@@ -27,12 +27,19 @@ describe('resolveRole', () => {
     expect(resolveRole(true, undefined)).toBe(ROLES.Client);
   });
 
-  it('keeps a known role from the account', () => {
-    expect(resolveRole(true, 'Owner')).toBe(ROLES.Owner);
+  it('uses the account type chosen at registration', () => {
+    expect(resolveRole(true, 'artist')).toBe(ROLES.Artist);
+    expect(resolveRole(true, 'client')).toBe(ROLES.Client);
   });
 
-  it('ignores unknown role values', () => {
+  it('accepts role names in any case', () => {
+    expect(resolveRole(true, 'Owner')).toBe(ROLES.Owner);
+    expect(resolveRole(true, ' ARTIST ')).toBe(ROLES.Artist);
+  });
+
+  it('ignores unknown values', () => {
     expect(resolveRole(true, 'Admin')).toBe(ROLES.Client);
+    expect(resolveRole(true, 42)).toBe(ROLES.Client);
   });
 
   it('returns no role when signed out', () => {

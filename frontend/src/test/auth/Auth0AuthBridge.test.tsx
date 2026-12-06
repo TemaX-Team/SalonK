@@ -4,7 +4,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Auth0AuthBridge, ROLE_CLAIM } from '@/auth/Auth0AuthBridge';
+import { Auth0AuthBridge, ACCOUNT_TYPE_CLAIM } from '@/auth/Auth0AuthBridge';
 import { useAuth } from '@/auth/AuthContext';
 import { NavBar } from '@/shared/components/top&bottom/Navbar';
 
@@ -76,12 +76,20 @@ describe('Auth0AuthBridge', () => {
     expect(screen.getByText('role: Client')).toBeInTheDocument();
   });
 
-  it('keeps a role claim from Auth0 once one exists', () => {
-    auth0State = { isLoading: false, isAuthenticated: true, user: { [ROLE_CLAIM]: ['Owner'] } };
+  it('makes a user registered as an artist an Artist', () => {
+    auth0State = { isLoading: false, isAuthenticated: true, user: { [ACCOUNT_TYPE_CLAIM]: 'artist' } };
 
     renderWithBridge(<ShowAuth />);
 
-    expect(screen.getByText('role: Owner')).toBeInTheDocument();
+    expect(screen.getByText('role: Artist')).toBeInTheDocument();
+  });
+
+  it('makes a user registered as a client a Client', () => {
+    auth0State = { isLoading: false, isAuthenticated: true, user: { [ACCOUNT_TYPE_CLAIM]: 'client' } };
+
+    renderWithBridge(<ShowAuth />);
+
+    expect(screen.getByText('role: Client')).toBeInTheDocument();
   });
 
   it('gets the access token from Auth0 when signed in', async () => {
@@ -114,8 +122,8 @@ describe('Auth0AuthBridge', () => {
     expect(screen.getByRole('link', { name: 'MyAppointments' })).toHaveAttribute('href', '/client/schedule');
   });
 
-  it('hides "My appointments" for an Owner', async () => {
-    auth0State = { isLoading: false, isAuthenticated: true, user: { [ROLE_CLAIM]: 'Owner' } };
+  it('hides "My appointments" for an artist', async () => {
+    auth0State = { isLoading: false, isAuthenticated: true, user: { [ACCOUNT_TYPE_CLAIM]: 'artist' } };
     const user = userEvent.setup();
 
     renderWithBridge(<NavBar />);

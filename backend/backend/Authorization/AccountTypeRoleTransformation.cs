@@ -4,12 +4,16 @@ using Microsoft.AspNetCore.Authentication;
 namespace backend.Authorization;
 
 /// <summary>
-/// Team decision for now: anyone who logs in is a Client. Owner and Artist
-/// accounts will come later with their own role claim, and those are left as-is.
-/// Only users who are signed in and have no role at all get the Client role.
+/// Gives each signed-in user a role from the account type chosen at registration
+/// (the Auth0 claim <see cref="AccountTypeClaim"/>, set up in STM-SLK-12):
+/// "artist" becomes <see cref="Roles.Artist"/>, anything else becomes
+/// <see cref="Roles.Client"/>. Users who already have a role claim (e.g. Owner)
+/// are left as they are.
 /// </summary>
-public sealed class DefaultClientRoleTransformation : IClaimsTransformation
+public sealed class AccountTypeRoleTransformation : IClaimsTransformation
 {
+    public const string AccountTypeClaim = "https://salonk.app/account_type";
+
     public Task<ClaimsPrincipal> TransformAsync(ClaimsPrincipal principal)
     {
         if (principal.Identity is not ClaimsIdentity identity ||
@@ -28,14 +32,19 @@ public sealed class DefaultClientRoleTransformation : IClaimsTransformation
             return Task.FromResult(principal);
         }
 
+        var accountType = principal.FindFirst(AccountTypeClaim)?.Value;
+        var role = string.Equals(accountType, "artist", StringComparison.OrdinalIgnoreCase)
+            ? Roles.Artist
+            : Roles.Client;
+
         // Never change the original user: ClaimsPrincipal.Clone() still shares
         // its identities, so copy the identity and build a new principal.
-        var clientIdentity = identity.Clone();
-        clientIdentity.AddClaim(new Claim(clientIdentity.RoleClaimType, Roles.Client));
+        var roleIdentity = identity.Clone();
+        roleIdentity.AddClaim(new Claim(roleIdentity.RoleClaimType, role));
 
         var result = new ClaimsPrincipal(
             principal.Identities.Select(i =>
-                ReferenceEquals(i, identity) ? clientIdentity : i));
+                ReferenceEquals(i, identity) ? roleIdentity : i));
 
         return Task.FromResult(result);
     }

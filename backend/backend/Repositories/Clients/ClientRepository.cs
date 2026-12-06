@@ -24,25 +24,29 @@ public class ClientRepository : IClientRepository
                 cancellationToken);
     }
 
-    public Task<Client?> GetByIdAsync(
-        ClientId clientId,
+    public async Task CreateAsync(
+        Client client,
         CancellationToken cancellationToken = default)
     {
+        _context.Clients.Add(client);
+
+        await _context.SaveChangesAsync(cancellationToken);
+    }
+
+    public Task<Client?> GetByIdAsync(ClientId clientId)
+    {
         return _context.Clients
-            .FirstOrDefaultAsync(
-                c => c.ClientId == clientId,
-                cancellationToken);
+            .FirstOrDefaultAsync(c => c.ClientId == clientId);
     }
 
     public async Task<IReadOnlyList<Appointment>> GetAppointmentsForClientAsync(
-        ClientId clientId,
-        CancellationToken cancellationToken = default)
+        ClientId clientId)
     {
         return await _context.Appointments
             .AsNoTracking()
             .Include(a => a.Services)
             .Where(a => a.ClientId == clientId)
             .OrderBy(a => a.AppointmentStartTime)
-            .ToListAsync(cancellationToken);
+            .ToListAsync();
     }
 }

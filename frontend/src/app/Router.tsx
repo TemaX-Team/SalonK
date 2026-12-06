@@ -1,7 +1,7 @@
 import { createBrowserRouter } from 'react-router-dom';
 import App from './App';
 import Home from '@/pages/home/Home';
-import ClientSchedule from '@/pages/client/schedule/ClientSchedule';
+import ClientSchedule from '@/pages/schedule/client/ClientSchedule';
 import { RequireRole } from '@/auth/RequireRole';
 import { ROLES } from '@/auth/roles';
 import OwnerSchedule from '@/pages/schedule/owner/OwnerSchedule';

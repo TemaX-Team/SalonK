@@ -3,17 +3,42 @@ using backend.Authorization;
 
 namespace backend.Tests.Services;
 
-public class DefaultClientRoleTransformationTests
+public class AccountTypeRoleTransformationTests
 {
-    private readonly DefaultClientRoleTransformation _transformation = new();
+    private readonly AccountTypeRoleTransformation _transformation = new();
 
     private static ClaimsPrincipal SignedIn(params Claim[] claims) =>
         new(new ClaimsIdentity(
             new[] { new Claim("sub", "auth0|maria") }.Concat(claims),
             authenticationType: "Test"));
 
+    private static Claim AccountType(string value) =>
+        new(AccountTypeRoleTransformation.AccountTypeClaim, value);
+
+    [Theory]
+    [InlineData("client")]
+    [InlineData("CLIENT")]
+    public async Task ClientAccount_BecomesClient(string accountType)
+    {
+        var result = await _transformation.TransformAsync(SignedIn(AccountType(accountType)));
+
+        Assert.True(result.IsInRole(Roles.Client));
+        Assert.False(result.IsInRole(Roles.Artist));
+    }
+
+    [Theory]
+    [InlineData("artist")]
+    [InlineData("Artist")]
+    public async Task ArtistAccount_BecomesArtist_NotClient(string accountType)
+    {
+        var result = await _transformation.TransformAsync(SignedIn(AccountType(accountType)));
+
+        Assert.True(result.IsInRole(Roles.Artist));
+        Assert.False(result.IsInRole(Roles.Client));
+    }
+
     [Fact]
-    public async Task SignedInUserWithoutRole_BecomesClient()
+    public async Task UserWithoutAccountType_BecomesClient()
     {
         var result = await _transformation.TransformAsync(SignedIn());
 
@@ -23,10 +48,10 @@ public class DefaultClientRoleTransformationTests
     [Theory]
     [InlineData(Roles.Owner)]
     [InlineData(Roles.Artist)]
-    public async Task UserWithAnotherRole_IsNotMadeClient(string role)
+    public async Task UserWithARoleClaim_IsLeftAlone(string role)
     {
         var result = await _transformation.TransformAsync(
-            SignedIn(new Claim(ClaimTypes.Role, role)));
+            SignedIn(new Claim(ClaimTypes.Role, role), AccountType("client")));
 
         Assert.True(result.IsInRole(role));
         Assert.False(result.IsInRole(Roles.Client));
@@ -63,10 +88,10 @@ public class DefaultClientRoleTransformationTests
     [Fact]
     public async Task OriginalPrincipal_IsNotModified()
     {
-        var original = SignedIn();
+        var original = SignedIn(AccountType("artist"));
 
         await _transformation.TransformAsync(original);
 
-        Assert.False(original.IsInRole(Roles.Client));
+        Assert.False(original.IsInRole(Roles.Artist));
     }
 }

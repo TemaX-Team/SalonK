@@ -17,25 +17,30 @@ public class TestClientRepository : IClientRepository
         cancellationToken.ThrowIfCancellationRequested();
 
         return Task.FromResult(
-            Clients.FirstOrDefault(c => c.AuthUserId == authUserId));
+            Clients.FirstOrDefault(
+                c => c.AuthUserId == authUserId));
     }
 
-    public Task<Client?> GetByIdAsync(
-        ClientId clientId,
+    public Task CreateAsync(
+        Client client,
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
+        Clients.Add(client);
+
+        return Task.CompletedTask;
+    }
+
+    public Task<Client?> GetByIdAsync(ClientId clientId)
+    {
         return Task.FromResult(
             Clients.FirstOrDefault(c => c.ClientId == clientId));
     }
 
     public Task<IReadOnlyList<Appointment>> GetAppointmentsForClientAsync(
-        ClientId clientId,
-        CancellationToken cancellationToken = default)
+        ClientId clientId)
     {
-        cancellationToken.ThrowIfCancellationRequested();
-
         IReadOnlyList<Appointment> result = Appointments
             .Where(a => a.ClientId == clientId)
             .OrderBy(a => a.AppointmentStartTime)

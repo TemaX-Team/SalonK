@@ -25,10 +25,9 @@ public abstract class ClientsControllerBase : ControllerBase
     /// <summary>GET clients/me: the signed-in client's own profile.</summary>
     [HttpGet("me")]
     [Authorize(Roles = Roles.Client)]
-    public async Task<ActionResult<ClientProfileDTO>> GetMyProfile(
-        CancellationToken cancellationToken = default)
+    public async Task<ActionResult<ClientProfileDTO>> GetMyProfile()
     {
-        var profile = await _clientService.GetMyProfileAsync(User, cancellationToken);
+        var profile = await _clientService.GetMyProfileAsync(User);
 
         return profile is null
             ? NotFound(new { code = ErrorCodes.ClientProfileNotFound })
@@ -38,10 +37,9 @@ public abstract class ClientsControllerBase : ControllerBase
     /// <summary>GET clients/me/appointments: the signed-in client's own schedule.</summary>
     [HttpGet("me/appointments")]
     [Authorize(Roles = Roles.Client)]
-    public async Task<ActionResult<IReadOnlyList<ClientAppointmentDTO>>> GetMyAppointments(
-        CancellationToken cancellationToken = default)
+    public async Task<ActionResult<IReadOnlyList<ClientAppointmentDTO>>> GetMyAppointments()
     {
-        var appointments = await _clientService.GetMyAppointmentsAsync(User, cancellationToken);
+        var appointments = await _clientService.GetMyAppointmentsAsync(User);
 
         return appointments is null
             ? NotFound(new { code = ErrorCodes.ClientProfileNotFound })
@@ -54,15 +52,14 @@ public abstract class ClientsControllerBase : ControllerBase
     /// </summary>
     [HttpGet("{clientId}")]
     public async Task<ActionResult<ClientProfileDTO>> GetClient(
-        string clientId,
-        CancellationToken cancellationToken = default)
+        string clientId)
     {
-        if (!await _clientService.CanViewClientAsync(User, clientId, cancellationToken))
+        if (!await _clientService.CanViewClientAsync(User, clientId))
         {
             return StatusCode(StatusCodes.Status403Forbidden, new { code = ErrorCodes.AccessDenied });
         }
 
-        var client = await _clientService.GetClientAsync(clientId, cancellationToken);
+        var client = await _clientService.GetClientAsync(clientId);
 
         return client is null ? NotFound(new { code = ErrorCodes.ClientProfileNotFound }) : Ok(client);
     }

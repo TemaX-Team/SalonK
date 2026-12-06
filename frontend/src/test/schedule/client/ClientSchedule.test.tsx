@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { useTranslation } from 'react-i18next';
 import { AuthContext, type AuthState } from '@/auth/AuthContext';
-import ClientSchedule from '@/pages/client/schedule/ClientSchedule';
+import ClientSchedule from '@/pages/schedule/client/ClientSchedule';
 
 vi.mock('react-i18next', () => ({
   useTranslation: vi.fn(),

@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import { ROLES, isRole, type Role } from './roles';
+import { ROLES, type Role } from './roles';
 
 /**
  * What the rest of the app needs to know about the signed-in user.
@@ -28,16 +28,26 @@ export function useAuth(): AuthState {
 }
 
 /**
- * Team rule for now: anyone who is signed in is a Client unless their account
- * carries another role. Matches DefaultClientRoleTransformation on the backend.
+ * The signed-in user's role, from the account type chosen at registration
+ * ("client" or "artist") or an explicit role name. Anyone signed in without
+ * either is a Client. Matches AccountTypeRoleTransformation on the backend.
  */
 export function resolveRole(
   isAuthenticated: boolean,
-  roleClaim: unknown
+  accountType: unknown
 ): Role | null {
   if (!isAuthenticated) {
     return null;
   }
 
-  return isRole(roleClaim) ? roleClaim : ROLES.Client;
+  if (typeof accountType === 'string') {
+    const match = Object.values(ROLES).find(
+      role => role.toLowerCase() === accountType.trim().toLowerCase()
+    );
+    if (match) {
+      return match;
+    }
+  }
+
+  return ROLES.Client;
 }

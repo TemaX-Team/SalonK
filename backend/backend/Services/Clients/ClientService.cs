@@ -3,14 +3,12 @@ using backend.Authorization;
 using backend.DTOs.Clients;
 using backend.Models.Clients;
 using backend.Repositories.Clients;
+using backend.Utils;
 
 namespace backend.Services.Clients;
 
 public class ClientService : IClientService
 {
-    private static readonly TimeZoneInfo SalonTimeZone =
-        TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
-
     private readonly IClientRepository _clientRepository;
 
     public ClientService(IClientRepository clientRepository)
@@ -18,103 +16,109 @@ public class ClientService : IClientService
         _clientRepository = clientRepository;
     }
 
-    public async Task<ClientProfileDTO?> GetMyProfileAsync(
-        ClaimsPrincipal user,
+    // ---- Registration (STM-SLK-12) ----
+
+    public async Task<bool> ExistsAsync(
+        string authUserId,
         CancellationToken cancellationToken = default)
     {
-        var client = await FindSignedInClientAsync(user, cancellationToken);
+        var client = await _clientRepository
+            .GetByAuthUserIdAsync(
+                authUserId,
+                cancellationToken);
 
-        return client is null ? null : MapProfile(client);
+        return client is not null;
+    }
+
+    public async Task CreateClientAsync(
+        string authUserId,
+        string fullName,
+        string email,
+        string? phoneNumber,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            throw new ArgumentException("Email is required.");
+        }
+
+        var client = new Client
+        {
+            AuthUserId = authUserId,
+            FullName = fullName.Trim(),
+            Email = email.Trim(),
+            PhoneNumber = phoneNumber?.Trim() ?? string.Empty
+        };
+
+        await _clientRepository.CreateAsync(
+            client,
+            cancellationToken);
+    }
+
+    // ---- Client privileges (STM-SLK-65) ----
+
+    public async Task<ClientProfileDTO?> GetMyProfileAsync(ClaimsPrincipal user)
+    {
+        var client = await FindSignedInClientAsync(user);
+
+        return client is null ? null : ClientUtils.ToProfileDTO(client);
     }
 
     public async Task<IReadOnlyList<ClientAppointmentDTO>?> GetMyAppointmentsAsync(
-        ClaimsPrincipal user,
-        CancellationToken cancellationToken = default)
+        ClaimsPrincipal user)
     {
-        var client = await FindSignedInClientAsync(user, cancellationToken);
+        var client = await FindSignedInClientAsync(user);
         if (client is null)
         {
             return null;
         }
 
         var appointments = await _clientRepository
-            .GetAppointmentsForClientAsync(client.ClientId, cancellationToken);
+            .GetAppointmentsForClientAsync(client.ClientId);
 
         return appointments
-            .Select(a => new ClientAppointmentDTO
-            {
-                AppointmentId = a.AppointmentId.Value.ToString(),
-                ServiceNamesFr = a.Services.Select(s => s.NameFr).ToList(),
-                ServiceNamesEn = a.Services.Select(s => s.NameEn).ToList(),
-                StartTime = TimeZoneInfo.ConvertTime(a.AppointmentStartTime, SalonTimeZone),
-                EndTime = TimeZoneInfo.ConvertTime(a.AppointmentEndTime, SalonTimeZone),
-                Status = a.Status.ToString()
-            })
+            .Select(ClientUtils.ToAppointmentDTO)
             .ToList();
     }
 
     public async Task<bool> CanViewClientAsync(
         ClaimsPrincipal user,
-        string clientId,
-        CancellationToken cancellationToken = default)
+        string clientId)
     {
         if (user.IsInRole(Roles.Owner))
         {
             return true;
         }
 
-        if (!user.IsInRole(Roles.Client) || !TryParseClientId(clientId, out var id))
+        if (!user.IsInRole(Roles.Client) ||
+            !ClientUtils.TryParseClientId(clientId, out var id))
         {
             return false;
         }
 
-        var ownClient = await FindSignedInClientAsync(user, cancellationToken);
+        var ownClient = await FindSignedInClientAsync(user);
 
         return ownClient is not null && ownClient.ClientId == id;
     }
 
-    public async Task<ClientProfileDTO?> GetClientAsync(
-        string clientId,
-        CancellationToken cancellationToken = default)
+    public async Task<ClientProfileDTO?> GetClientAsync(string clientId)
     {
-        if (!TryParseClientId(clientId, out var id))
+        if (!ClientUtils.TryParseClientId(clientId, out var id))
         {
             return null;
         }
 
-        var client = await _clientRepository.GetByIdAsync(id, cancellationToken);
+        var client = await _clientRepository.GetByIdAsync(id);
 
-        return client is null ? null : MapProfile(client);
+        return client is null ? null : ClientUtils.ToProfileDTO(client);
     }
 
-    private Task<Client?> FindSignedInClientAsync(
-        ClaimsPrincipal user,
-        CancellationToken cancellationToken)
+    private Task<Client?> FindSignedInClientAsync(ClaimsPrincipal user)
     {
         var authUserId = user.GetAuthUserId();
 
         return string.IsNullOrWhiteSpace(authUserId)
             ? Task.FromResult<Client?>(null)
-            : _clientRepository.GetByAuthUserIdAsync(authUserId, cancellationToken);
+            : _clientRepository.GetByAuthUserIdAsync(authUserId);
     }
-
-    private static bool TryParseClientId(string value, out ClientId clientId)
-    {
-        clientId = default;
-        if (!uint.TryParse(value, out uint raw) || raw == 0)
-        {
-            return false;
-        }
-
-        clientId = new ClientId(raw);
-        return true;
-    }
-
-    private static ClientProfileDTO MapProfile(Client client) => new()
-    {
-        ClientId = client.ClientId.Value.ToString(),
-        FullName = client.FullName,
-        Email = client.Email,
-        PhoneNumber = client.PhoneNumber
-    };
 }
