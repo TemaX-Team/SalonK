@@ -62,6 +62,16 @@ test.describe('signed in as a client', () => {
     await expect(
       page.getByRole('heading', { name: 'Accès refusé' })
     ).toHaveCount(0);
+
+    // The backend answered: no error, and the list (or the empty message) shows.
+    const main = page.getByRole('main');
+    await expect(main.getByRole('status')).toHaveCount(0, { timeout: 30_000 });
+    await expect(main.getByRole('alert')).toHaveCount(0);
+    await expect(
+      main
+        .getByRole('list', { name: 'Mes rendez-vous' })
+        .or(main.getByText("Vous n'avez aucun rendez-vous."))
+    ).toBeVisible();
   });
 });
 
@@ -95,5 +105,12 @@ test.describe('SLK-39 signed in as a client', () => {
     await expect(
       page.getByRole('button', { name: /réserver|book/i })
     ).toHaveCount(0);
+
+    // The backend answered with real slots: no error, and the week has a slot table.
+    const main = page.getByRole('main');
+    await main.getByRole('button', { name: 'Semaine', exact: true }).click();
+    await expect(main.getByRole('status')).toHaveCount(0, { timeout: 30_000 });
+    await expect(main.getByRole('alert')).toHaveCount(0);
+    await expect(main.getByRole('table').first()).toBeVisible();
   });
 });
