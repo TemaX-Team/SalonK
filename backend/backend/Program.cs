@@ -10,15 +10,31 @@ using backend.Services.Clients;
 using backend.Services.Reservations.Artists;
 using backend.Repositories.Reservations.Artists;
 
-
-
-
-
-
 #if DEBUG
 using backend.Authentication;
 using Microsoft.AspNetCore.Authentication;
 #endif
+
+
+// Automatically load .env during local development.
+// Environment variables already provided by Docker or the OS
+// take priority over values in .env.
+var directory = new DirectoryInfo(
+    Directory.GetCurrentDirectory());
+
+while (directory != null)
+{
+    var envPath = Path.Combine(
+        directory.FullName, ".env");
+
+    if (File.Exists(envPath))
+    {
+        DotNetEnv.Env.NoClobber().Load(envPath);
+        break;
+    }
+
+    directory = directory.Parent;
+}
 
 var builder = WebApplication.CreateBuilder(args);
 

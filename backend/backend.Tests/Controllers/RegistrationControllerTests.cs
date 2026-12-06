@@ -1,7 +1,7 @@
 ﻿using System.Security.Claims;
 using backend.Controllers;
 using backend.Services.Clients;
-using backend.Services.Artists;
+using backend.Services.Reservations.Artists;
 using backend.Services.Registration;
 using backend.Tests.TestDoubles;
 using Microsoft.AspNetCore.Http;

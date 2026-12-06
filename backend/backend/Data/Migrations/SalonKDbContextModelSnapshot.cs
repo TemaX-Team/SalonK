@@ -87,7 +87,42 @@ namespace backend.Data.Migrations
                         });
                 });
 
-            modelBuilder.Entity("backend.Models.Artists.Artist", b =>
+            modelBuilder.Entity("backend.Models.Clients.Client", b =>
+                {
+                    b.Property<long>("ClientId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("ClientId"));
+
+                    b.Property<string>("AuthUserId")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("PhoneNumber")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.HasKey("ClientId");
+
+                    b.HasIndex("AuthUserId")
+                        .IsUnique();
+
+                    b.ToTable("Clients");
+                });
+
+            modelBuilder.Entity("backend.Models.Reservations.Artists.Artist", b =>
                 {
                     b.Property<long>("ArtistId")
                         .ValueGeneratedOnAdd()
@@ -125,39 +160,73 @@ namespace backend.Data.Migrations
                     b.ToTable("Artists");
                 });
 
-            modelBuilder.Entity("backend.Models.Clients.Client", b =>
+            modelBuilder.Entity("backend.Models.Reservations.Reservation.Reservation", b =>
                 {
-                    b.Property<long>("ClientId")
+                    b.Property<long>("reservationId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("ClientId"));
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("reservationId"));
 
-                    b.Property<string>("AuthUserId")
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
+                    b.Property<long>("artistId")
+                        .HasColumnType("bigint");
 
-                    b.Property<string>("Email")
+                    b.Property<DateTime>("endDateTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("note")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<DateTime>("reservationDateTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("resourceId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("status")
                         .IsRequired()
-                        .HasMaxLength(254)
-                        .HasColumnType("character varying(254)");
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
 
-                    b.Property<string>("FullName")
+                    b.HasKey("reservationId");
+
+                    b.HasIndex("artistId");
+
+                    b.HasIndex("endDateTime");
+
+                    b.HasIndex("reservationDateTime");
+
+                    b.HasIndex("resourceId");
+
+                    b.ToTable("Reservations");
+                });
+
+            modelBuilder.Entity("backend.Models.Reservations.Resources.Resource", b =>
+                {
+                    b.Property<long>("resourceId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("resourceId"));
+
+                    b.Property<string>("availabilityStatus")
                         .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("character varying(150)");
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
 
-                    b.Property<string>("PhoneNumber")
+                    b.Property<string>("resourceType")
                         .IsRequired()
-                        .HasMaxLength(16)
-                        .HasColumnType("character varying(16)");
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
 
-                    b.HasKey("ClientId");
+                    b.HasKey("resourceId");
 
-                    b.HasIndex("AuthUserId")
-                        .IsUnique();
+                    b.HasIndex("availabilityStatus");
 
-                    b.ToTable("Clients");
+                    b.HasIndex("resourceType");
+
+                    b.ToTable("Resources");
                 });
 
             modelBuilder.Entity("backend.Models.Schedule.BlockedPeriod", b =>
@@ -258,6 +327,21 @@ namespace backend.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Client");
+                });
+
+            modelBuilder.Entity("backend.Models.Reservations.Reservation.Reservation", b =>
+                {
+                    b.HasOne("backend.Models.Reservations.Artists.Artist", null)
+                        .WithMany()
+                        .HasForeignKey("artistId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("backend.Models.Reservations.Resources.Resource", null)
+                        .WithMany()
+                        .HasForeignKey("resourceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

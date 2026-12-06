@@ -1,3 +1,5 @@
+using System.Security.AccessControl;
+
 namespace backend.Models.Services;
 
 public class Service
@@ -17,4 +19,6 @@ public class Service
     public ServicePrice Price { get; set; }
 
     public bool Active { get; set; } = true;
+
+    public ResourceType resourceNeeded { get; set; }
 }

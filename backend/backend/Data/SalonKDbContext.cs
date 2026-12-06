@@ -4,6 +4,8 @@ using backend.Models.Services;
 using backend.Models.Schedule;
 using Microsoft.EntityFrameworkCore;
 using backend.Models.Reservations.Artists;
+using backend.Models.Reservations.Reservation;
+using backend.Models.Reservations.Resources;
 
 namespace backend.Data;
 
@@ -23,6 +25,9 @@ public class SalonKDbContext : DbContext
     public DbSet<Appointment> Appointments => Set<Appointment>();
 
     public DbSet<BlockedPeriod> BlockedPeriods => Set<BlockedPeriod>();
+
+    public DbSet<Reservation> Reservations => Set<Reservation>();
+    public DbSet<Resource> Resources => Set<Resource>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -237,5 +242,93 @@ public class SalonKDbContext : DbContext
                     "\"EndDate\" >= \"StartDate\"");
             });
         });
+
+
+        modelBuilder.Entity<Reservation>(entity =>
+        {
+            entity.HasKey(r => r.reservationId);
+
+            entity.Property(r => r.reservationId)
+                .HasConversion(
+                    id => (long)id.Value,
+                    value => new ReservationId(checked((uint)value)))
+                .ValueGeneratedOnAdd()
+                .HasValueGenerator((_, _) =>
+                    new TemporaryUIntIdGenerator<ReservationId>(
+                        value => new ReservationId(value)));
+
+            entity.Property(r => r.artistId)
+                .HasConversion(
+                    id => (long)id.Value,
+                    value => new ArtistId(checked((uint)value)))
+                .IsRequired();
+
+            entity.Property(r => r.resourceId)
+                .HasConversion(
+                    id => (long)id.Value,
+                    value => new ResourceId(checked((uint)value)))
+                .IsRequired();
+
+            entity.HasOne<Artist>()
+                .WithMany()
+                .HasForeignKey(r => r.artistId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne<Resource>()
+                .WithMany()
+                .HasForeignKey(r => r.resourceId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.Property(r => r.reservationDateTime)
+                .IsRequired();
+
+            entity.Property(r => r.endDateTime)
+                .IsRequired();
+
+            //Will be changed when I will do my owned use-case - Thomas
+            entity.Property(r => r.note)
+                .HasMaxLength(2000);
+
+            entity.Property(r => r.status)
+                .HasConversion<string>()
+                .HasMaxLength(30)
+                .IsRequired();
+
+            entity.HasIndex(r => r.resourceId);
+            entity.HasIndex(r => r.artistId);
+            entity.HasIndex(r => r.reservationDateTime);
+            entity.HasIndex(r => r.endDateTime);
+        });
+
+
+
+        modelBuilder.Entity<Resource>(entity =>
+        {
+            entity.HasKey(r => r.resourceId);
+
+            entity.Property(r => r.resourceId)
+                .HasConversion(
+                    id => (long)id.Value,
+                    value => new ResourceId(checked((uint)value)))
+                .ValueGeneratedOnAdd()
+                .HasValueGenerator((_, _) =>
+                    new TemporaryUIntIdGenerator<ResourceId>(
+                        value => new ResourceId(value)));
+
+            entity.Property(r => r.resourceType)
+                .HasConversion<string>()
+                .HasMaxLength(30)
+                .IsRequired();
+
+            entity.Property(r => r.availabilityStatus)
+                .HasConversion<string>()
+                .HasMaxLength(30)
+                .IsRequired();
+
+            entity.HasIndex(r => r.resourceType);
+            entity.HasIndex(r => r.availabilityStatus);
+        });
+
+
     }
 }

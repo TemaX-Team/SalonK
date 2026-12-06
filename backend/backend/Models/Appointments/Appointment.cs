@@ -1,4 +1,5 @@
 using backend.Models.Clients;
+using backend.Models.Reservations.Resources;
 using backend.Models.Services;
 
 namespace backend.Models.Appointments;
@@ -8,6 +9,8 @@ public class Appointment
     public AppointmentId AppointmentId { get; set; }
 
     public ClientId ClientId { get; set; }
+
+    public ResourceId ResourceId { get; set; }
 
     public Client Client { get; set; } = null!;
 

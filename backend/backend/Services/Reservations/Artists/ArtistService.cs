@@ -1,4 +1,4 @@
-﻿using backend.Models.Artists;
+﻿using backend.Models.Reservations.Artists;
 using backend.Repositories.Reservations.Artists;
 
 namespace backend.Services.Reservations.Artists;
