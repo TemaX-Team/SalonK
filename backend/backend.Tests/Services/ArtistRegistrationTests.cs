@@ -1,5 +1,5 @@
 ﻿using backend.Models.Artists;
-using backend.Services.Artists;
+using backend.Services.Reservations.Artists;
 using backend.Tests.TestDoubles;
 using Xunit;
 

@@ -4,11 +4,14 @@ using backend.Repositories.Schedule;
 using backend.Services.Schedule;
 using Microsoft.EntityFrameworkCore;
 using Auth0.AspNetCore.Authentication.Api;
-using backend.Repositories.Artists;
-using backend.Services.Artists;
 using backend.Services.Registration;
 using backend.Repositories.Clients;
 using backend.Services.Clients;
+using backend.Services.Reservations.Artists;
+using backend.Repositories.Reservations.Artists;
+
+
+
 
 
 

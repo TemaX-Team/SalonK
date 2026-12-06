@@ -1,6 +1,6 @@
 ﻿using backend.DTOs.Registration;
 using backend.Services.Clients;
-using backend.Services.Artists;
+using backend.Services.Reservations.Artists;
 
 namespace backend.Services.Registration;
 

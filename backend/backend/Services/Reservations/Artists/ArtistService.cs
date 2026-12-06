@@ -1,7 +1,7 @@
 ﻿using backend.Models.Artists;
-using backend.Repositories.Artists;
+using backend.Repositories.Reservations.Artists;
 
-namespace backend.Services.Artists;
+namespace backend.Services.Reservations.Artists;
 
 public class ArtistService : IArtistService
 {

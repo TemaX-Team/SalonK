@@ -1,8 +1,8 @@
 ﻿using backend.Data;
-using backend.Models.Artists;
+using backend.Models.Reservations.Artists;
 using Microsoft.EntityFrameworkCore;
 
-namespace backend.Repositories.Artists;
+namespace backend.Repositories.Reservations.Artists;
 
 public class ArtistRepository : IArtistRepository
 {

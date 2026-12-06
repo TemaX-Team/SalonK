@@ -3,7 +3,7 @@ using backend.Models.Clients;
 using backend.Models.Services;
 using backend.Models.Schedule;
 using Microsoft.EntityFrameworkCore;
-using backend.Models.Artists;
+using backend.Models.Reservations.Artists;
 
 namespace backend.Data;
 

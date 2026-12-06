@@ -1,6 +1,6 @@
-﻿using backend.Models.Artists;
+﻿using backend.Models.Reservations.Artists;
 
-namespace backend.Repositories.Artists;
+namespace backend.Repositories.Reservations.Artists;
 
 public interface IArtistRepository
 {
