@@ -8,9 +8,10 @@ still done by hand.
 **Backend**
 - `Authorization/AccountTypeRoleTransformation.cs`: gives each signed-in user a
   role from the account type chosen at registration (Auth0 claim
-  `https://salonk.app/account_type`, from STM-SLK-12): `artist` → **Artist**,
-  anything else → **Client**. Users who already have a role claim (Owner) are
-  left alone.
+  `https://salonk.app/account_type`, from STM-SLK-12): `owner` → **Owner**,
+  `artist` → **Artist**, anything else → **Client**. Users who already have a
+  role claim are left alone. The Owner's Auth0 account only needs
+  `account_type: owner`; no Owner entity is needed for these checks.
 - `Client.AuthUserId` (added by STM-SLK-12 registration) links a Client to the
   logged-in user, and is how the "me" endpoints find the caller's own record.
 - `IClientRepository` / `IClientService` hold both the registration methods
@@ -20,9 +21,11 @@ still done by hand.
   (Email, Phone), added by migration `AddClientStatusAndPreferences`. They are
   stored now and returned by `GET clients/me`; the use cases that act on them
   come later.
-- Shared helpers live in `Utils/`: `ClientUtils` (id parsing, DTO mapping) and
-  `SalonTime` (Montréal time zone).
-- `ClientsControllerBase` holds the actions; `Controllers/V1/ClientsController` and `Controllers/V2/ClientsController` only add the `/api/v1` and `/api/v2` routes:
+- `Mappers/ClientMapper` parses the client id from the URL and maps entities to
+  DTOs (named like the Mappers in the DLCDs). `Utils/SalonTime` holds the
+  Montréal time zone.
+- `Controllers/ClientsController` answers on `/api/v1/clients` and
+  `/api/v2/clients`, like `ScheduleController`:
 
   | Endpoint | Who |
   |---|---|
@@ -84,6 +87,7 @@ It should report no pending changes.
 
 ### Owner pages
 
-`/owner/schedule` is still not guarded in the frontend, because no one can log
-in as an Owner yet. The backend already returns 403 to clients. Once Owner
-accounts exist, wrap those routes in `<RequireRole roles={[ROLES.Owner]}>`.
+`/owner/schedule` is still not guarded in the frontend. An account with
+`account_type: owner` now gets the Owner role (frontend and backend), so once
+the salon owner's Auth0 account has it, wrap those routes in
+`<RequireRole roles={[ROLES.Owner]}>`.

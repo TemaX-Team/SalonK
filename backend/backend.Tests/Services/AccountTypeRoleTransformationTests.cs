@@ -37,6 +37,17 @@ public class AccountTypeRoleTransformationTests
         Assert.False(result.IsInRole(Roles.Client));
     }
 
+    [Theory]
+    [InlineData("owner")]
+    [InlineData("Owner")]
+    public async Task OwnerAccount_BecomesOwner_NotClient(string accountType)
+    {
+        var result = await _transformation.TransformAsync(SignedIn(AccountType(accountType)));
+
+        Assert.True(result.IsInRole(Roles.Owner));
+        Assert.False(result.IsInRole(Roles.Client));
+    }
+
     [Fact]
     public async Task UserWithoutAccountType_BecomesClient()
     {

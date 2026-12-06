@@ -6,6 +6,7 @@ using backend.Repositories.Clients;
 using backend.Repositories.Reservations;
 using backend.Repositories.Schedule;
 using backend.Services.Schedule;
+using backend.Mappers;
 using backend.Utils;
 
 namespace backend.Services.Clients;
@@ -102,11 +103,11 @@ public class ClientScheduleService : IClientScheduleService
 
             MyAppointments = myAppointments
                 .OrderBy(a => a.AppointmentStartTime)
-                .Select(ClientUtils.ToAppointmentDTO)
+                .Select(ClientMapper.ToAppointmentDTO)
                 .ToList(),
 
             ArtistReservations = reservations
-                .Select(ClientUtils.ToArtistReservationDTO)
+                .Select(ReservationMapper.ToArtistReservationDTO)
                 .ToList()
         };
     }

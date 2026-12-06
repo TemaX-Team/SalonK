@@ -1,24 +1,22 @@
 using backend.Authorization;
 using backend.DTOs.Clients;
+using backend.Routing;
 using backend.Services.Clients;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace backend.Controllers;
 
-/// <summary>
-/// Client endpoints shared by every API version. The routes live in the
-/// versioned controllers (Controllers/V1, Controllers/V2); when a version needs
-/// different behaviour, override or add actions there.
-/// </summary>
 [ApiController]
 [Authorize]
-public abstract class ClientsControllerBase : ControllerBase
+[Route(ApiRoutes.V1 + "/clients")]
+[Route(ApiRoutes.V2 + "/clients")]
+public class ClientsController : ControllerBase
 {
     private readonly IClientService _clientService;
     private readonly IClientScheduleService _clientScheduleService;
 
-    protected ClientsControllerBase(
+    public ClientsController(
         IClientService clientService,
         IClientScheduleService clientScheduleService)
     {

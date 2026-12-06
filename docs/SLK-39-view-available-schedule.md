@@ -21,8 +21,8 @@ Builds on SLK-65 (Client role, `AuthContext`, `RequireRole`).
     (cancelled reservations excluded). Information only.
 - Artist reservations do not change the client's availability. They are shown
   separately, because artists book chairs and beds, not client services.
-- Uses the shared helpers in `Utils/` (`SalonTime.GetDateRange`,
-  `ClientUtils.ToAppointmentDTO` / `ToArtistReservationDTO`).
+- Uses `Utils/SalonTime.GetDateRange` and the mappers in `Mappers/`
+  (`ClientMapper.ToAppointmentDTO`, `ReservationMapper.ToArtistReservationDTO`).
 - Development seed: two authorized artists, chairs A and B, bed C, and
   reservations for the coming week (only when no resources exist yet).
 
