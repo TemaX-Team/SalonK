@@ -1,11 +1,11 @@
 using backend.Models.Appointments;
 using backend.Models.Clients;
 using backend.Models.Services;
-using backend.Utils;
+using backend.Mappers;
 
 namespace backend.Tests.Services;
 
-public class ClientUtilsTests
+public class ClientMapperTests
 {
     [Theory]
     [InlineData("1", true)]
@@ -17,13 +17,13 @@ public class ClientUtilsTests
     [InlineData(null, false)]
     public void TryParseClientId_AcceptsOnlyPositiveNumbers(string? value, bool expected)
     {
-        Assert.Equal(expected, ClientUtils.TryParseClientId(value, out _));
+        Assert.Equal(expected, ClientMapper.TryParseClientId(value, out _));
     }
 
     [Fact]
     public void ToProfileDTO_MapsStatusAndPreferences()
     {
-        var dto = ClientUtils.ToProfileDTO(new Client
+        var dto = ClientMapper.ToProfileDTO(new Client
         {
             ClientId = new ClientId(7),
             FullName = "Maria Garcia",
@@ -42,7 +42,7 @@ public class ClientUtilsTests
     [Fact]
     public void ToAppointmentDTO_UsesSalonTime()
     {
-        var dto = ClientUtils.ToAppointmentDTO(new Appointment
+        var dto = ClientMapper.ToAppointmentDTO(new Appointment
         {
             AppointmentId = new AppointmentId(3),
             AppointmentStartTime = new DateTimeOffset(2026, 12, 8, 15, 0, 0, TimeSpan.Zero),

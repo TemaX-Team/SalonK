@@ -3,7 +3,7 @@ using backend.Authorization;
 using backend.DTOs.Clients;
 using backend.Models.Clients;
 using backend.Repositories.Clients;
-using backend.Utils;
+using backend.Mappers;
 
 namespace backend.Services.Clients;
 
@@ -63,7 +63,7 @@ public class ClientService : IClientService
     {
         var client = await FindSignedInClientAsync(user, cancellationToken);
 
-        return client is null ? null : ClientUtils.ToProfileDTO(client);
+        return client is null ? null : ClientMapper.ToProfileDTO(client);
     }
 
     public async Task<IReadOnlyList<ClientAppointmentDTO>?> GetMyAppointmentsAsync(
@@ -80,7 +80,7 @@ public class ClientService : IClientService
             .GetAppointmentsForClientAsync(client.ClientId, cancellationToken);
 
         return appointments
-            .Select(ClientUtils.ToAppointmentDTO)
+            .Select(ClientMapper.ToAppointmentDTO)
             .ToList();
     }
 
@@ -95,7 +95,7 @@ public class ClientService : IClientService
         }
 
         if (!user.IsInRole(Roles.Client) ||
-            !ClientUtils.TryParseClientId(clientId, out var id))
+            !ClientMapper.TryParseClientId(clientId, out var id))
         {
             return false;
         }
@@ -109,14 +109,14 @@ public class ClientService : IClientService
         string clientId,
         CancellationToken cancellationToken = default)
     {
-        if (!ClientUtils.TryParseClientId(clientId, out var id))
+        if (!ClientMapper.TryParseClientId(clientId, out var id))
         {
             return null;
         }
 
         var client = await _clientRepository.GetByIdAsync(id, cancellationToken);
 
-        return client is null ? null : ClientUtils.ToProfileDTO(client);
+        return client is null ? null : ClientMapper.ToProfileDTO(client);
     }
 
     private Task<Client?> FindSignedInClientAsync(

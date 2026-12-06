@@ -6,9 +6,9 @@ namespace backend.Authorization;
 /// <summary>
 /// Gives each signed-in user a role from the account type chosen at registration
 /// (the Auth0 claim <see cref="AccountTypeClaim"/>, set up in STM-SLK-12):
-/// "artist" becomes <see cref="Roles.Artist"/>, anything else becomes
-/// <see cref="Roles.Client"/>. Users who already have a role claim (e.g. Owner)
-/// are left as they are.
+/// "owner" becomes <see cref="Roles.Owner"/>, "artist" becomes
+/// <see cref="Roles.Artist"/>, anything else becomes <see cref="Roles.Client"/>.
+/// Users who already have a role claim are left as they are.
 /// </summary>
 public sealed class AccountTypeRoleTransformation : IClaimsTransformation
 {
@@ -33,9 +33,12 @@ public sealed class AccountTypeRoleTransformation : IClaimsTransformation
         }
 
         var accountType = principal.FindFirst(AccountTypeClaim)?.Value;
-        var role = string.Equals(accountType, "artist", StringComparison.OrdinalIgnoreCase)
-            ? Roles.Artist
-            : Roles.Client;
+        var role = accountType?.ToLowerInvariant() switch
+        {
+            "owner" => Roles.Owner,
+            "artist" => Roles.Artist,
+            _ => Roles.Client
+        };
 
         // Never change the original user: ClaimsPrincipal.Clone() still shares
         // its identities, so copy the identity and build a new principal.

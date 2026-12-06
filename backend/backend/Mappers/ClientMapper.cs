@@ -2,10 +2,12 @@ using backend.DTOs.Clients;
 using backend.Models.Appointments;
 using backend.Models.Clients;
 
-namespace backend.Utils;
+using backend.Utils;
 
-/// <summary>Shared helpers for Client data: id parsing and DTO mapping.</summary>
-public static class ClientUtils
+namespace backend.Mappers;
+
+/// <summary>Maps Client data: the client id from the URL, and entities to DTOs.</summary>
+public static class ClientMapper
 {
     /// <summary>Parses a client id from the URL. Rejects non-numbers and 0.</summary>
     public static bool TryParseClientId(string? value, out ClientId clientId)
