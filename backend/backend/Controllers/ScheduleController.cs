@@ -66,7 +66,8 @@ public class ScheduleController : ControllerBase
     [HttpGet("appointments/{appointmentId}")]
     public async Task<ActionResult<AppointmentDetailsDTO>>
         GetAppointmentDetails(
-            string appointmentId)
+            string appointmentId,
+            CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(appointmentId))
         {
@@ -78,7 +79,8 @@ public class ScheduleController : ControllerBase
 
         var appointment =
             await _scheduleService.GetAppointmentDetailsAsync(
-                appointmentId);
+                appointmentId,
+                cancellationToken);
 
         if (appointment is null)
         {

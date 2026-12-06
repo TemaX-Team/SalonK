@@ -22,7 +22,6 @@ still done by hand.
   come later.
 - Shared helpers live in `Utils/`: `ClientUtils` (id parsing, DTO mapping) and
   `SalonTime` (Montréal time zone).
-- No `CancellationToken` parameters, per the team decision.
 - `ClientsControllerBase` holds the actions; `Controllers/V1/ClientsController` and `Controllers/V2/ClientsController` only add the `/api/v1` and `/api/v2` routes:
 
   | Endpoint | Who |
@@ -34,8 +33,6 @@ still done by hand.
 - 401/403 responses carry `{ "code": "NOT_AUTHENTICATED" | "ACCESS_DENIED" }`.
 - Development seed: **Maria Garcia** (`maria@example.com`), a test client with one
   past and one upcoming appointment.
-- The `CancellationToken` was removed from the get-appointment path
-  (`ScheduleController` → `ScheduleService` → `ScheduleRepository`).
 
 **Frontend**
 - `src/auth/`: `AuthContext` (`useAuth()`), `RequireRole`, `Can`, `permissions.ts`.

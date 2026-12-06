@@ -45,7 +45,8 @@ public class ScheduleRepository : IScheduleRepository
 
     public async Task<AppointmentDetailsDTO?>
         GetAppointmentByIdAsync(
-            string appointmentId)
+            string appointmentId,
+            CancellationToken cancellationToken = default)
     {
         if (!uint.TryParse(appointmentId, out uint value) ||
             value == 0)
@@ -60,7 +61,8 @@ public class ScheduleRepository : IScheduleRepository
             .Include(a => a.Client)
             .Include(a => a.Services)
             .FirstOrDefaultAsync(
-                a => a.AppointmentId == id);
+                a => a.AppointmentId == id,
+                cancellationToken);
 
         if (appointment is null)
         {

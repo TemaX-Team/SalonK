@@ -11,5 +11,6 @@ public interface IScheduleService
         CancellationToken cancellationToken = default);
 
     Task<AppointmentDetailsDTO?> GetAppointmentDetailsAsync(
-        string appointmentId);
+        string appointmentId,
+        CancellationToken cancellationToken = default);
 }

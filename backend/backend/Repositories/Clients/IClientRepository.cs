@@ -17,8 +17,11 @@ public interface IClientRepository
 
     // Client privileges (STM-SLK-65)
 
-    Task<Client?> GetByIdAsync(ClientId clientId);
+    Task<Client?> GetByIdAsync(
+        ClientId clientId,
+        CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<Appointment>> GetAppointmentsForClientAsync(
-        ClientId clientId);
+        ClientId clientId,
+        CancellationToken cancellationToken = default);
 }

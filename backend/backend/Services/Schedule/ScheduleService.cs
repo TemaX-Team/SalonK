@@ -97,7 +97,8 @@ public class ScheduleService : IScheduleService
     }
 
     public async Task<AppointmentDetailsDTO?> GetAppointmentDetailsAsync(
-        string appointmentId)
+        string appointmentId,
+        CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(appointmentId))
         {
@@ -107,7 +108,8 @@ public class ScheduleService : IScheduleService
         }
 
         return await _scheduleRepository.GetAppointmentByIdAsync(
-            appointmentId.Trim());
+            appointmentId.Trim(),
+            cancellationToken);
     }
 
     private static DateTimeOffset ToSalonDateTimeOffset(DateOnly date)

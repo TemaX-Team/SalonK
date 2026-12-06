@@ -28,8 +28,11 @@ public class TestScheduleRepository : IScheduleRepository
     }
 
     public Task<AppointmentDetailsDTO?> GetAppointmentByIdAsync(
-        string appointmentId)
+        string appointmentId,
+        CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var appointment = Appointments.FirstOrDefault(
             appointment => appointment.AppointmentId == appointmentId);
 

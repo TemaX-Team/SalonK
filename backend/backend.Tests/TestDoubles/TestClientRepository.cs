@@ -32,15 +32,22 @@ public class TestClientRepository : IClientRepository
         return Task.CompletedTask;
     }
 
-    public Task<Client?> GetByIdAsync(ClientId clientId)
+    public Task<Client?> GetByIdAsync(
+        ClientId clientId,
+        CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         return Task.FromResult(
             Clients.FirstOrDefault(c => c.ClientId == clientId));
     }
 
     public Task<IReadOnlyList<Appointment>> GetAppointmentsForClientAsync(
-        ClientId clientId)
+        ClientId clientId,
+        CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         IReadOnlyList<Appointment> result = Appointments
             .Where(a => a.ClientId == clientId)
             .OrderBy(a => a.AppointmentStartTime)
