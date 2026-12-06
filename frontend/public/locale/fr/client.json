@@ -9,5 +9,44 @@
       "Cancelled": "Annulé",
       "NoShow": "Absence"
     }
+  },
+  "browse": {
+    "title": "Horaire du salon",
+    "intro": "Consultez les disponibilités du salon. Aucune réservation ne se fait à partir de cette page.",
+    "toolbar": "Contrôles de l'horaire",
+    "view": "Affichage",
+    "views": {
+      "day": "Jour",
+      "week": "Semaine"
+    },
+    "previous": {
+      "day": "Jour précédent",
+      "week": "Semaine précédente"
+    },
+    "next": {
+      "day": "Jour suivant",
+      "week": "Semaine suivante"
+    },
+    "today": "Aujourd'hui",
+    "date": "Date",
+    "legend": "Légende",
+    "loading": "Chargement de l'horaire…",
+    "status": {
+      "AVAILABLE": "Disponible",
+      "UNAVAILABLE": "Non disponible",
+      "MINE": "Votre rendez-vous",
+      "CLOSED": "Fermé"
+    },
+    "closedAllDay": "Le salon est fermé cette journée.",
+    "slotsCaption": "Disponibilités",
+    "time": "Heure",
+    "availability": "Disponibilité",
+    "reservationsCaption": "Chaises et lits réservés par des artistes (à titre informatif)",
+    "artist": "Artiste",
+    "resource": "Ressource",
+    "resourceType": {
+      "Chair": "Chaise",
+      "Bed": "Lit"
+    }
   }
 }

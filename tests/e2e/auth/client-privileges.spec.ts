@@ -64,3 +64,36 @@ test.describe('signed in as a client', () => {
     ).toHaveCount(0);
   });
 });
+
+test.describe('SLK-39 view available schedule', () => {
+  test('the salon schedule is only for signed-in clients', async ({ page }) => {
+    await page.goto('/client/available-schedule');
+
+    await expect(
+      page.getByRole('heading', { name: 'Accès refusé' })
+    ).toBeVisible();
+  });
+});
+
+test.describe('SLK-39 signed in as a client', () => {
+  test.skip(!email || !password, 'Auth0 test credentials are not set.');
+  test.describe.configure({ timeout: 90_000 });
+
+  test('the profile menu links to the salon schedule', async ({ page }) => {
+    await signInAsClient(page);
+
+    await page.getByRole('button', { name: 'Profile menu' }).click();
+    await page.getByRole('link', { name: 'Horaire du salon' }).click();
+
+    await expect(page).toHaveURL(/\/client\/available-schedule$/);
+    await expect(
+      page.getByRole('heading', { name: 'Horaire du salon' })
+    ).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Accès refusé' })
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole('button', { name: /réserver|book/i })
+    ).toHaveCount(0);
+  });
+});

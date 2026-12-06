@@ -1,5 +1,6 @@
 using backend.Authorization;
 using backend.Data;
+using backend.Repositories.Reservations;
 using backend.Repositories.Schedule;
 using backend.Services.Schedule;
 using Microsoft.EntityFrameworkCore;
@@ -67,6 +68,15 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     IArtistService,
     ArtistService>();
+
+// Client schedule (SLK-39)
+builder.Services.AddScoped<
+    IReservationRepository,
+    ReservationRepository>();
+
+builder.Services.AddScoped<
+    IClientScheduleService,
+    ClientScheduleService>();
 
 // Authentication and authorization
 // Auth0 authentication

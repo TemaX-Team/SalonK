@@ -163,6 +163,13 @@ export function NavBar() {
                       >
                         {t('MyAppointments')}
                       </Link>
+                      <Link
+                        to="/client/available-schedule"
+                        className="profile-dropdown-link"
+                        onClick={closeMenu}
+                      >
+                        {t('SalonSchedule')}
+                      </Link>
                     </Can>
 
                     <button

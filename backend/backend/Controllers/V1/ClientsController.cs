@@ -9,8 +9,9 @@ namespace backend.Controllers.V1;
 public class ClientsController : ClientsControllerBase
 {
     public ClientsController(
-        IClientService clientService)
-        : base(clientService)
+        IClientService clientService,
+        IClientScheduleService clientScheduleService)
+        : base(clientService, clientScheduleService)
     {
     }
 }

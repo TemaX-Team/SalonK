@@ -1,6 +1,7 @@
 using backend.DTOs.Clients;
 using backend.Models.Appointments;
 using backend.Models.Clients;
+using backend.Models.Reservations;
 
 namespace backend.Utils;
 
@@ -40,5 +41,16 @@ public static class ClientUtils
         StartTime = SalonTime.ToSalonTime(appointment.AppointmentStartTime),
         EndTime = SalonTime.ToSalonTime(appointment.AppointmentEndTime),
         Status = appointment.Status.ToString()
+    };
+
+    /// <summary>Which artist reserved which chair/bed, in salon time. Notes stay private.</summary>
+    public static ArtistReservationDTO ToArtistReservationDTO(Reservation reservation) => new()
+    {
+        ReservationId = reservation.ReservationId.Value.ToString(),
+        ArtistName = reservation.Artist.Name,
+        ResourceName = reservation.Resource.Name,
+        ResourceType = reservation.Resource.Type.ToString(),
+        StartTime = SalonTime.ToSalonTime(reservation.ReservationDateTime),
+        EndTime = SalonTime.ToSalonTime(reservation.EndDateTime)
     };
 }

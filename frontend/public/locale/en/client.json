@@ -9,5 +9,44 @@
       "Cancelled": "Cancelled",
       "NoShow": "No-show"
     }
+  },
+  "browse": {
+    "title": "Salon schedule",
+    "intro": "See when the salon is available. Booking is not done from this page.",
+    "toolbar": "Schedule controls",
+    "view": "View",
+    "views": {
+      "day": "Day",
+      "week": "Week"
+    },
+    "previous": {
+      "day": "Previous day",
+      "week": "Previous week"
+    },
+    "next": {
+      "day": "Next day",
+      "week": "Next week"
+    },
+    "today": "Today",
+    "date": "Date",
+    "legend": "Legend",
+    "loading": "Loading the schedule…",
+    "status": {
+      "AVAILABLE": "Available",
+      "UNAVAILABLE": "Unavailable",
+      "MINE": "Your appointment",
+      "CLOSED": "Closed"
+    },
+    "closedAllDay": "The salon is closed this day.",
+    "slotsCaption": "Availability",
+    "time": "Time",
+    "availability": "Availability",
+    "reservationsCaption": "Chairs and beds reserved by artists (for information only)",
+    "artist": "Artist",
+    "resource": "Resource",
+    "resourceType": {
+      "Chair": "Chair",
+      "Bed": "Bed"
+    }
   }
 }
