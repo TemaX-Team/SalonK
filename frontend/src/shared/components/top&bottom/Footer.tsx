@@ -37,7 +37,7 @@ export function Footer() {
       <div className="site-footer__columns">
         <div className="site-footer__brand">
           <Link to="/" className="site-footer__logo">
-            <img src={logo} alt={t('footer:logoAlt')} width={132} height={70} />
+            <img src={logo} alt={t('footer:logoAlt')} width={104} height={55} />
           </Link>
           <p className="site-footer__tagline">{t('footer:tagline')}</p>
         </div>
@@ -81,35 +81,51 @@ export function Footer() {
         <div className="site-footer__column">
           <h2 className="site-footer__title">{t('footer:follow')}</h2>
           <div className="site-footer__social">
-            <a href={INSTAGRAM_URL} aria-label="Instagram" target="_blank" rel="noreferrer">
+            <a
+              href={INSTAGRAM_URL}
+              aria-label="Instagram"
+              target="_blank"
+              rel="noreferrer"
+            >
               <img src={instagramIcon} alt="" width={24} height={24} />
             </a>
-            <a href={FACEBOOK_URL} aria-label="Facebook" target="_blank" rel="noreferrer">
+            <a
+              href={FACEBOOK_URL}
+              aria-label="Facebook"
+              target="_blank"
+              rel="noreferrer"
+            >
               <img src={facebookIcon} alt="" width={24} height={24} />
             </a>
           </div>
         </div>
       </div>
 
-      <nav className="site-footer__nav" aria-label={t('footer:navigationLabel')}>
-        <ul>
-          {links.map(link => (
-            <li key={link.to ?? link.href}>
-              {link.to ? (
-                <Link to={link.to}>{link.label}</Link>
-              ) : (
-                <a href={link.href}>{link.label}</a>
-              )}
-            </li>
-          ))}
-        </ul>
-      </nav>
-
       <div className="site-footer__divider" />
 
-      <p className="site-footer__copyright">
-        {t('footer:copyright', { year: new Date().getFullYear() })}
-      </p>
+      {/* Tabs and copyright share one row to keep the footer compact (PR #10 review). */}
+      <div className="site-footer__bottom">
+        <nav
+          className="site-footer__nav"
+          aria-label={t('footer:navigationLabel')}
+        >
+          <ul>
+            {links.map(link => (
+              <li key={link.to ?? link.href}>
+                {link.to ? (
+                  <Link to={link.to}>{link.label}</Link>
+                ) : (
+                  <a href={link.href}>{link.label}</a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <p className="site-footer__copyright">
+          {t('footer:copyright', { year: new Date().getFullYear() })}
+        </p>
+      </div>
     </footer>
   );
 }

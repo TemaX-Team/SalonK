@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
 
 // E1: US-12.1 Browse Services end to end (Table 8-12, p.126), against the shared
@@ -87,4 +87,49 @@ test('an available service offers booking, which is announced as coming soon', a
   await expect(
     page.getByRole('heading', { level: 2, name: 'Bientôt disponible' })
   ).toBeVisible();
+});
+
+// PR #10 review (approved by the user): the details sit beside a picture
+// placeholder on wide screens and below it on phones, without sideways scrolling.
+async function openMakeupDetails(page: Page) {
+  await page.goto('/services');
+  await page
+    .getByRole('list', { name: 'Services' })
+    .getByRole('link', { name: 'Maquillage', exact: true })
+    .click();
+  const heading = page.getByRole('heading', { level: 1, name: 'Maquillage' });
+  await expect(heading).toBeVisible();
+  return {
+    heading,
+    placeholder: page.getByTestId('service-picture-placeholder'),
+  };
+}
+
+test('on a wide screen the service details sit beside its picture placeholder', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const { heading, placeholder } = await openMakeupDetails(page);
+
+  const picture = (await placeholder.boundingBox())!;
+  const title = (await heading.boundingBox())!;
+  expect(picture.width).toBeGreaterThan(200);
+  expect(picture.x + picture.width).toBeLessThanOrEqual(title.x);
+  expect(Math.abs(picture.y - title.y)).toBeLessThan(picture.height);
+});
+
+test('on a phone the picture placeholder sits above the details and nothing scrolls sideways', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const { heading, placeholder } = await openMakeupDetails(page);
+
+  const picture = (await placeholder.boundingBox())!;
+  const title = (await heading.boundingBox())!;
+  expect(picture.y + picture.height).toBeLessThanOrEqual(title.y);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth
+    )
+  ).toBe(true);
 });

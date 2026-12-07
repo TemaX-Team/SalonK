@@ -54,9 +54,17 @@ export default function ServiceDetailsPage() {
       : null;
 
   // No Figma screen exists for service details; it reuses the Figma Page Hero
-  // and the Service Card meta styling so it matches the services page.
+  // and the Service Card styling so it matches the services page. Layout per the
+  // PR #10 review: the way back first, then a picture placeholder beside the details.
   return (
     <main className="services-page service-details">
+      <div className="service-details__back">
+        <Link to="/services" className="button-outline">
+          <img src={arrowRightIcon} alt="" width={18} height={18} />
+          {t('backToServices')}
+        </Link>
+      </div>
+
       {(state.status === 'loading' || state.status === 'error') && (
         <section className="page-hero">
           <p className="page-hero__overline">{t('overline')}</p>
@@ -65,7 +73,10 @@ export default function ServiceDetailsPage() {
               {t('detailsLoading')}
             </p>
           ) : (
-            <p role="alert" className="page-hero__subtitle services-message--error">
+            <p
+              role="alert"
+              className="page-hero__subtitle services-message--error"
+            >
               {t('detailsError')}
             </p>
           )}
@@ -81,43 +92,48 @@ export default function ServiceDetailsPage() {
       )}
 
       {state.status === 'loaded' && (
-        <section className="page-hero">
-          <p className="page-hero__overline">{t('overline')}</p>
-          <h1 className="page-hero__title">
-            {serviceName(state.service, i18n.language)}
-          </h1>
-          {description && <p className="page-hero__subtitle">{description}</p>}
-          <dl className="service-details__facts">
-            <div>
-              <dt>{t('price')}</dt>
-              <dd className="service-details__price">
-                {formatPrice(state.service.price, i18n.language)}
-              </dd>
-            </div>
-            <div>
-              <dt>{t('duration')}</dt>
-              <dd className="service-details__duration">
-                <img src={clockIcon} alt="" width={18} height={18} />
-                {t('durationMinutes', { count: state.service.duration })}
-              </dd>
-            </div>
-          </dl>
-          {/* Only an available service can be booked (D5); booking is US-1.3. */}
-          <Link
-            to={`/book?serviceId=${state.service.serviceId}`}
-            className="button-primary page-hero__action"
-          >
-            {t('bookAppointment')}
-            <img src={arrowRightIcon} alt="" width={24} height={24} />
-          </Link>
+        <section className="page-hero service-details__layout">
+          {/* Room for the service's photo, like the service cards; photos come
+              with adding and editing services (US-12.2, US-12.4). */}
+          <div
+            className="service-details__picture"
+            data-testid="service-picture-placeholder"
+            aria-hidden="true"
+          />
+          <div className="service-details__body">
+            <p className="page-hero__overline">{t('overline')}</p>
+            <h1 className="page-hero__title">
+              {serviceName(state.service, i18n.language)}
+            </h1>
+            {description && (
+              <p className="page-hero__subtitle">{description}</p>
+            )}
+            <dl className="service-details__facts">
+              <div>
+                <dt>{t('price')}</dt>
+                <dd className="service-details__price">
+                  {formatPrice(state.service.price, i18n.language)}
+                </dd>
+              </div>
+              <div>
+                <dt>{t('duration')}</dt>
+                <dd className="service-details__duration">
+                  <img src={clockIcon} alt="" width={18} height={18} />
+                  {t('durationMinutes', { count: state.service.duration })}
+                </dd>
+              </div>
+            </dl>
+            {/* Only an available service can be booked (D5); booking is US-1.3. */}
+            <Link
+              to={`/book?serviceId=${state.service.serviceId}`}
+              className="button-primary page-hero__action"
+            >
+              {t('bookAppointment')}
+              <img src={arrowRightIcon} alt="" width={24} height={24} />
+            </Link>
+          </div>
         </section>
       )}
-
-      <div className="services-content">
-        <Link to="/services" className="button-outline">
-          {t('backToServices')}
-        </Link>
-      </div>
     </main>
   );
 }

@@ -1,10 +1,12 @@
-/* Figma "Footer" component (node 5:217). */
+/* Figma "Footer" component (node 5:217), made more compact per the PR #10 review. */
 .site-footer {
   margin-top: auto;
   display: flex;
   flex-direction: column;
-  gap: 32px;
-  padding: 56px var(--page-gutter) 32px;
+  gap: 24px;
+  padding: 40px var(--page-gutter) 24px;
+  /* Separates the footer from pink page bands such as the service details. */
+  border-top: 1px solid var(--color-border-default);
   background: var(--color-bg-subtle);
   color: var(--color-text-default);
   font-family: var(--font-body);
@@ -21,20 +23,20 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 32px 40px;
+  gap: 24px 40px;
 }
 
 .site-footer__brand,
 .site-footer__column {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 }
 
 .site-footer__logo {
   display: inline-block;
-  width: 132px;
-  height: 70px;
+  width: 104px;
+  height: 55px;
 }
 
 .site-footer__logo img {
@@ -65,7 +67,7 @@
 .site-footer__address {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
   margin: 0;
   font-style: normal;
 }
@@ -118,7 +120,15 @@
   border-radius: var(--radius-full);
 }
 
-/* Tabs required by US-12.1; not part of the Figma footer. */
+/* Tabs (required by US-12.1, not in the Figma footer) and the copyright on one row. */
+.site-footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 32px;
+}
+
 .site-footer__nav ul {
   display: flex;
   flex-wrap: wrap;
@@ -146,7 +156,7 @@
 
 @media (max-width: 768px) {
   .site-footer {
-    padding-top: 40px;
+    padding-top: 32px;
   }
 
   .site-footer__columns {
