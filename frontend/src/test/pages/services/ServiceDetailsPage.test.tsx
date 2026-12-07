@@ -169,6 +169,44 @@ describe('ServiceDetailsPage', () => {
     expect(screen.getByText('45,00 $')).toBeInTheDocument();
   });
 
+  // PR #10 review (approved by the user): a picture placeholder beside the
+  // details, like the service cards, and the way back placed before them.
+  it('F18: shows a decorative picture placeholder for the service, hidden from assistive technology', async () => {
+    vi.mocked(getServiceDetails).mockResolvedValue(makeup);
+
+    await renderDetailsPage('1');
+
+    await screen.findByRole('heading', { level: 1, name: 'Maquillage complet' });
+    const placeholder = screen.getByTestId('service-picture-placeholder');
+    expect(placeholder).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('F18b: an unavailable service shows no picture placeholder', async () => {
+    vi.mocked(getServiceDetails).mockRejectedValue(new ServiceNotFoundError('2'));
+
+    await renderDetailsPage('2');
+
+    await screen.findByRole('heading', { level: 1, name: 'Service non disponible' });
+    expect(
+      screen.queryByTestId('service-picture-placeholder')
+    ).not.toBeInTheDocument();
+  });
+
+  it('F19: the way back to the services comes before the service details', async () => {
+    vi.mocked(getServiceDetails).mockResolvedValue(makeup);
+
+    await renderDetailsPage('1');
+
+    const heading = await screen.findByRole('heading', {
+      level: 1,
+      name: 'Maquillage complet',
+    });
+    const back = screen.getByRole('link', { name: 'Retour aux services' });
+    expect(
+      back.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+  });
+
   it('F11b: details and unavailable views have no WCAG 2.1 A/AA violations', async () => {
     vi.mocked(getServiceDetails).mockResolvedValueOnce(makeup);
     const details = await renderDetailsPage('1');

@@ -190,6 +190,63 @@
 
 /* ---------- Service details ---------- */
 
+/* The way back sits at the top of the pink band, before the details. */
+.service-details__back {
+  padding: 32px var(--page-gutter) 0;
+  background: var(--color-bg-subtle);
+}
+
+.service-details__back img {
+  transform: rotate(180deg);
+}
+
+.service-details .page-hero {
+  padding-top: 32px;
+  padding-bottom: 72px;
+}
+
+/* Picture placeholder beside the details (PR #10 review). */
+.services-page .service-details__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: 56px;
+}
+
+.service-details__picture {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-card);
+  background-image: linear-gradient(
+    155deg,
+    var(--color-blush) 0%,
+    var(--color-bow) 71%
+  );
+  box-shadow: var(--shadow-small);
+}
+
+.service-details__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.service-details__body .page-hero__subtitle {
+  max-width: 65ch;
+}
+
+@media (max-width: 768px) {
+  .services-page .service-details__layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .service-details__picture {
+    aspect-ratio: 16 / 9;
+  }
+}
+
 .service-details__facts {
   display: flex;
   flex-wrap: wrap;
