@@ -101,6 +101,36 @@ describe('access control', () => {
     ).toBeInTheDocument();
   });
 
+  const ownerGuarded = (
+    <RequireRole roles={[ROLES.Owner]}>
+      <p>owner content</p>
+    </RequireRole>
+  );
+
+  it('shows Owner pages to the Owner', () => {
+    renderWith(signedInAs(ROLES.Owner), ownerGuarded);
+
+    expect(screen.getByText('owner content')).toBeInTheDocument();
+  });
+
+  it.each([ROLES.Client, ROLES.Artist])('denies Owner pages to %s', role => {
+    renderWith(signedInAs(role), ownerGuarded);
+
+    expect(screen.queryByText('owner content')).not.toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'accessDenied.forbidden'
+    );
+  });
+
+  it('asks a signed-out visitor to sign in before Owner pages', () => {
+    renderWith(signedOut, ownerGuarded);
+
+    expect(screen.queryByText('owner content')).not.toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'accessDenied.notSignedIn'
+    );
+  });
+
   it('links back to the home page when access is denied', () => {
     renderWith(signedInAs(ROLES.Owner), guarded);
 

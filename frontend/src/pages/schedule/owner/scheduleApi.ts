@@ -1,3 +1,4 @@
+import { getApiAccessToken } from '@/auth/accessToken';
 import type {
   AppointmentDetails,
   ScheduleResponse,
@@ -10,11 +11,19 @@ const API_BASE = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(
 );
 
 async function request<T>(endpoint: string, signal?: AbortSignal): Promise<T> {
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+  };
+
+  // The schedule endpoints are Owner-only, so send the Auth0 token.
+  const token = await getApiAccessToken();
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
   const response = await fetch(`${API_BASE}${endpoint}`, {
     method: 'GET',
-    headers: {
-      Accept: 'application/json',
-    },
+    headers,
     cache: 'no-store',
     signal,
   });

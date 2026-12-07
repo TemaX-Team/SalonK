@@ -153,6 +153,10 @@ if (app.Environment.IsDevelopment())
         var context = scope.ServiceProvider
             .GetRequiredService<SalonKDbContext>();
 
+        // A fresh development database (Docker, codespaces) has no tables
+        // yet, so bring it up to date before seeding.
+        await context.Database.MigrateAsync();
+
         await DevelopmentDataSeeder.SeedAsync(
             context,
             app.Configuration["DevelopmentData:MariaAuthUserId"]);

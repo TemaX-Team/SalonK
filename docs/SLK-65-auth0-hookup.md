@@ -59,39 +59,38 @@ still done by hand.
 - Signed-in e2e tests in `tests/e2e/auth/client-privileges.spec.ts` reuse the
   `E2E_AUTH_EMAIL` / `E2E_AUTH_PASSWORD` account and are skipped without them.
 
-## Still to do by hand
+## Owner pages
 
-### Link Maria to the test login
+- `/owner/schedule` and `/owner/schedule/appointments/:id` are wrapped in
+  `<RequireRole roles={[ROLES.Owner]}>`. Clients and artists get the FR/EN
+  access-denied page; the backend already answers 403.
+- The owner schedule API (`scheduleApi.ts`) now sends the Auth0 token, through
+  `src/auth/accessToken.ts` (the bridge registers it), so a signed-in Owner sees
+  the schedule. The function signatures did not change.
+- The owner e2e tests sign in with the owner test login and keep their mocked
+  API. They open pages with `openInApp` (no full reload) so the login stays.
 
-1. Sign in with the test account and open `/auth-test`. Copy the **User ID**
-   (for example `auth0|1234…`).
-2. Give it to the backend, either in `appsettings.Development.json`:
-   ```json
-   "DevelopmentData": { "MariaAuthUserId": "auth0|1234…" }
-   ```
-   or as `DevelopmentData__MariaAuthUserId` in `docker-compose.yml`.
-3. Start the backend with `SeedDevelopmentData=true`. If Maria already exists,
-   the seeder only sets her `AuthUserId`.
+## Test logins (Auth0, development only)
 
-Accounts created through sign-up (STM-SLK-12) get their Client record
-automatically, so this is only needed to see Maria's seeded appointments. A
-signed-in user with no Client record sees "We could not find your client
-profile" on the client pages.
+| Login | `account_type` | Used for |
+|---|---|---|
+| Owner test user | `owner` | Owner pages, owner e2e tests (`E2E_OWNER_EMAIL` / `E2E_OWNER_PASSWORD`) |
+| Maria test user | none (Client by default) | Seeded client data (`DevelopmentData__MariaAuthUserId`) |
+| Client test user | `client` | Client e2e tests (`E2E_AUTH_EMAIL` / `E2E_AUTH_PASSWORD`) |
 
-### Check the migrations
+Passwords are shared in the team chat, not in the repo. To run the signed-in
+tests in CI, add the four `E2E_*` values as GitHub repository secrets
+(Settings → Secrets and variables → Actions). Without them those tests skip.
 
-The `AddClientStatusAndPreferences` migration was written by hand (no .NET SDK was available). Run once:
+## Development data
 
-```bash
-cd backend/backend
-dotnet ef migrations has-pending-model-changes
-```
+`docker-compose.yml` sets `SeedDevelopmentData=true`, so on start the backend
+applies the migrations (no manual `dotnet ef database update` needed in Docker
+or codespaces) and seeds the test data: services, clients and appointments,
+**Maria Garcia** with two appointments, and two artists with chairs A/B, bed C
+and their reservations. Maria is linked to the Maria test login through
+`DevelopmentData__MariaAuthUserId`; sign in with it to see her data.
 
-It should report no pending changes.
-
-### Owner pages
-
-`/owner/schedule` is still not guarded in the frontend. An account with
-`account_type: owner` now gets the Owner role (frontend and backend), so once
-the salon owner's Auth0 account has it, wrap those routes in
-`<RequireRole roles={[ROLES.Owner]}>`.
+A signed-in user with no Client record sees "We could not find your client
+profile" on the client pages. Accounts created through sign-up get their record
+automatically (refresh once after the first sign-in).

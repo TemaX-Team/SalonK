@@ -1,24 +1,13 @@
 import { test, expect, type Page } from '@playwright/test';
+import { clientLogin, openInApp, signIn } from './signIn';
 
-// Signed-in tests use the same Auth0 test account as
-// tests/e2e/authentication/authentication.spec.ts (E2E_AUTH_EMAIL /
+// Signed-in tests use the Auth0 client test account (E2E_AUTH_EMAIL /
 // E2E_AUTH_PASSWORD). They are skipped when those are not set.
-const email = process.env.E2E_AUTH_EMAIL;
-const password = process.env.E2E_AUTH_PASSWORD;
+const email = clientLogin.email;
+const password = clientLogin.password;
 
 async function signInAsClient(page: Page) {
-  await page.goto('/');
-  await page
-    .getByRole('button', { name: /sign\s*in|connexion|se connecter/i })
-    .click();
-  await page.locator('input[name="username"]').fill(email!);
-  await page.locator('input[name="password"]').fill(password!);
-  await page
-    .getByRole('button', { name: /^continue$|^continuer$|^log in$/i })
-    .click();
-  await expect(page.getByRole('button', { name: 'Profile menu' })).toBeVisible({
-    timeout: 30_000,
-  });
+  await signIn(page, clientLogin);
 }
 
 test.describe('SLK-65 client privileges', () => {
@@ -45,6 +34,19 @@ test.describe('SLK-65 client privileges', () => {
   });
 });
 
+test.describe('owner pages', () => {
+  test('a signed-out visitor cannot open the owner schedule', async ({
+    page,
+  }) => {
+    await page.goto('/owner/schedule');
+
+    await expect(
+      page.getByRole('heading', { name: 'Accès refusé' })
+    ).toBeVisible();
+    await expect(page.locator('.owner-schedule')).toHaveCount(0);
+  });
+});
+
 test.describe('signed in as a client', () => {
   test.skip(!email || !password, 'Auth0 test credentials are not set.');
   test.describe.configure({ timeout: 90_000 });
@@ -62,5 +64,15 @@ test.describe('signed in as a client', () => {
     await expect(
       page.getByRole('heading', { name: 'Accès refusé' })
     ).toHaveCount(0);
+  });
+
+  test('a client cannot open the owner schedule', async ({ page }) => {
+    await signInAsClient(page);
+    await openInApp(page, '/owner/schedule');
+
+    await expect(
+      page.getByRole('heading', { name: 'Accès refusé' })
+    ).toBeVisible();
+    await expect(page.locator('.owner-schedule')).toHaveCount(0);
   });
 });
