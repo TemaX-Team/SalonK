@@ -37,12 +37,20 @@ const router = createBrowserRouter([
       },
       {
         path: 'owner/schedule',
-        element: <OwnerSchedule />,
+        element: (
+          <RequireRole roles={[ROLES.Owner]}>
+            <OwnerSchedule />
+          </RequireRole>
+        ),
       },
       {
         path: 'owner/schedule/appointments/:appointmentId',
-        element: <AppointmentDetails />,
-        },
+        element: (
+          <RequireRole roles={[ROLES.Owner]}>
+            <AppointmentDetails />
+          </RequireRole>
+        ),
+      },
       {
           element: <ProtectedRoute />,
           children: [

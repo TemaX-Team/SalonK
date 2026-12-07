@@ -1,6 +1,7 @@
 import { useCallback, useMemo, type ReactNode } from 'react';
 import { useAuth0 } from '@auth0/auth0-react';
 import { AuthContext, resolveRole, type AuthState } from './AuthContext';
+import { setAccessTokenProvider } from './accessToken';
 
 /**
  * Account type chosen at registration ("client" or "artist"), added to the
@@ -23,6 +24,10 @@ export function Auth0AuthBridge({ children }: { children: ReactNode }) {
       return null;
     }
   }, [isAuthenticated, getAccessTokenSilently]);
+
+  // Set during render (not in an effect) so pages rendered below already
+  // get the token on their first request. Setting it again is harmless.
+  setAccessTokenProvider(getAccessToken);
 
   const value = useMemo<AuthState>(() => {
     const claim: unknown = user?.[ACCOUNT_TYPE_CLAIM];

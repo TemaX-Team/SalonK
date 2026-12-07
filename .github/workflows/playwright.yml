@@ -13,6 +13,12 @@ jobs:
 
     env:
       POSTGRES_PASSWORD: ci_test_password
+      # Auth0 test logins for the signed-in e2e tests. Those tests are
+      # skipped until these repository secrets are added.
+      E2E_AUTH_EMAIL: ${{ secrets.E2E_AUTH_EMAIL }}
+      E2E_AUTH_PASSWORD: ${{ secrets.E2E_AUTH_PASSWORD }}
+      E2E_OWNER_EMAIL: ${{ secrets.E2E_OWNER_EMAIL }}
+      E2E_OWNER_PASSWORD: ${{ secrets.E2E_OWNER_PASSWORD }}
 
     defaults:
       run:
