@@ -15,22 +15,12 @@ const FACEBOOK_URL = 'https://www.facebook.com/Kellysuemakeup/';
 
 /**
  * Site footer, laid out like the Figma "Footer" component (brand, address,
- * contact, hours, social links, copyright). It also keeps the row of tabs that
- * US-12.1 requires ("a navbar and a footer to navigate through tabs", D8),
- * which the Figma footer does not show (approved addition).
+ * contact, hours, social links, copyright). The row of tabs was removed at the
+ * user's request (approved departure).
  * Address and phone: system document, business information.
  */
 export function Footer() {
-  const { t } = useTranslation(['footer', 'navbar']);
-
-  const links: { label: string; href?: string; to?: string }[] = [
-    { label: t('navbar:Home'), to: '/' },
-    { label: t('navbar:Services'), to: '/services' },
-    { label: t('navbar:Book'), href: '#booking' },
-    { label: t('navbar:Events'), href: '#events' },
-    { label: t('navbar:Gallery'), href: '#gallery' },
-    { label: t('navbar:Contact'), href: '#contact' },
-  ];
+  const { t } = useTranslation('footer');
 
   return (
     <footer className="site-footer">
@@ -103,29 +93,9 @@ export function Footer() {
 
       <div className="site-footer__divider" />
 
-      {/* Tabs and copyright share one row to keep the footer compact (PR #10 review). */}
-      <div className="site-footer__bottom">
-        <nav
-          className="site-footer__nav"
-          aria-label={t('footer:navigationLabel')}
-        >
-          <ul>
-            {links.map(link => (
-              <li key={link.to ?? link.href}>
-                {link.to ? (
-                  <Link to={link.to}>{link.label}</Link>
-                ) : (
-                  <a href={link.href}>{link.label}</a>
-                )}
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <p className="site-footer__copyright">
-          {t('footer:copyright', { year: new Date().getFullYear() })}
-        </p>
-      </div>
+      <p className="site-footer__copyright">
+        {t('footer:copyright', { year: new Date().getFullYear() })}
+      </p>
     </footer>
   );
 }

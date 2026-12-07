@@ -66,26 +66,17 @@ describe('Services page layout', () => {
     ).toBeInTheDocument();
   });
 
-  it('F7c: the footer offers the same tabs and its Services tab opens the services page', async () => {
-    const user = userEvent.setup();
-    await renderApp('/');
+  // Approved departure from D8: the user removed the footer's row of tabs, so
+  // only the navbar navigates between tabs.
+  it('F7c: the footer has no row of tabs', async () => {
+    await renderApp('/services');
+    await screen.findByRole('heading', { level: 1, name: 'Services' });
 
-    const footerNav = within(screen.getByRole('contentinfo')).getByRole(
-      'navigation',
-      { name: 'Navigation du pied de page' }
-    );
-    expect(
-      within(footerNav).getByRole('link', { name: 'Accueil' })
-    ).toHaveAttribute('href', '/');
-    expect(
-      within(footerNav).getByRole('link', { name: 'Services' })
-    ).toHaveAttribute('href', '/services');
-
-    await user.click(within(footerNav).getByRole('link', { name: 'Services' }));
-
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Services' })
-    ).toBeInTheDocument();
+    const footer = screen.getByRole('contentinfo');
+    expect(within(footer).queryByRole('navigation')).not.toBeInTheDocument();
+    for (const tab of ['Accueil', 'Services', 'Prendre Rendez-Vous', 'Évenement', 'Gallerie', 'Contacte']) {
+      expect(within(footer).queryByRole('link', { name: tab })).not.toBeInTheDocument();
+    }
   });
 
   it('N1: the navbar marks Services as the current tab on the services page', async () => {

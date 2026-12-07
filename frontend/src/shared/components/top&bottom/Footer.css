@@ -120,29 +120,6 @@
   border-radius: var(--radius-full);
 }
 
-/* Tabs (required by US-12.1, not in the Figma footer) and the copyright on one row. */
-.site-footer__bottom {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 32px;
-}
-
-.site-footer__nav ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.site-footer__nav a {
-  font-family: var(--font-title);
-  font-weight: 500;
-}
-
 .site-footer__divider {
   height: 1px;
   background: var(--color-border-default);

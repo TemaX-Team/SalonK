@@ -38,7 +38,7 @@ test('a visitor browses the catalogue in French, opens a service and switches to
   await expect(page.getByText('$85.00')).toBeVisible();
 
   await page
-    .getByRole('contentinfo')
+    .getByRole('banner')
     .getByRole('link', { name: 'Services' })
     .click();
 
