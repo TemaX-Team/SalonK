@@ -10,7 +10,8 @@ public class Appointment
 
     public ClientId ClientId { get; set; }
 
-    public ResourceId ResourceId { get; set; }
+    public ICollection<Resource> Resources { get; set; }
+    = new List<Resource>();
 
     public Client Client { get; set; } = null!;
 

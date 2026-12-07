@@ -1,15 +1,48 @@
-﻿using backend.Routing;
+﻿
+using backend.DTOs.Reservations;
+using backend.Routing;
+using backend.Services.Reservations.Reservation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
+namespace backend.Controllers.Reservations;
 
-namespace backend.Controllers.Reservations
+[ApiController]
+[Authorize(Roles = "Owner,Artist")]
+[Route($"{ApiRoutes.V1}/reservation")]
+public class ReservationController : ControllerBase
 {
-    [ApiController]
-    [Authorize(Roles = "Artist")]
-    [Route($"api/{ApiRoutes.V1}/[controller]")]
-    public class ReservationController : ControllerBase
-    {
+    private readonly IReservationService _reservationService;
 
+    public ReservationController(
+        IReservationService reservationService)
+    {
+        _reservationService = reservationService;
+    }
+
+    [HttpGet("schedule")]
+    public async Task<ActionResult<IReadOnlyList<ResourceScheduleDTO>>>
+        GetSchedule(
+            [FromQuery] DateTime start,
+            [FromQuery] DateTime end,
+            CancellationToken cancellationToken)
+    {
+        if (start.Kind != DateTimeKind.Utc ||
+            end.Kind != DateTimeKind.Utc ||
+            end <= start)
+        {
+            return BadRequest(new
+            {
+                code = "INVALID_SCHEDULE_RANGE"
+            });
+        }
+
+        var schedule = await _reservationService
+            .GetResourceScheduleAsync(
+                start,
+                end,
+                cancellationToken);
+
+        return Ok(schedule);
     }
 }

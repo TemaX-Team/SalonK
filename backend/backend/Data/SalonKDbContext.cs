@@ -138,6 +138,10 @@ public class SalonKDbContext : DbContext
                     value => new ServicePrice(value))
                 .HasPrecision(10, 2);
 
+            entity.Property(s => s.resourceNeeded)
+                .HasColumnType("integer[]")
+                .IsRequired();
+
             entity.ToTable(table =>
             {
                 table.HasCheckConstraint(
@@ -206,6 +210,21 @@ public class SalonKDbContext : DbContext
 
             entity.HasIndex(a => a.Status);
 
+
+            entity.HasMany(a => a.Resources)
+                .WithMany()
+                .UsingEntity<Dictionary<string, object>>(
+                    "AppointmentResources",
+                    resource => resource.HasOne<Resource>()
+                        .WithMany()
+                        .HasForeignKey("ResourceId")
+                        .OnDelete(DeleteBehavior.Restrict),
+                    appointment => appointment.HasOne<Appointment>()
+                        .WithMany()
+                        .HasForeignKey("AppointmentId")
+                        .OnDelete(DeleteBehavior.Cascade));
+
+
             entity.ToTable(table =>
             {
                 table.HasCheckConstraint(
@@ -242,7 +261,6 @@ public class SalonKDbContext : DbContext
                     "\"EndDate\" >= \"StartDate\"");
             });
         });
-
 
         modelBuilder.Entity<Reservation>(entity =>
         {
@@ -299,8 +317,6 @@ public class SalonKDbContext : DbContext
             entity.HasIndex(r => r.reservationDateTime);
             entity.HasIndex(r => r.endDateTime);
         });
-
-
 
         modelBuilder.Entity<Resource>(entity =>
         {

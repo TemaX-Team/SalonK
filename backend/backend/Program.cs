@@ -9,6 +9,9 @@ using backend.Repositories.Clients;
 using backend.Services.Clients;
 using backend.Services.Reservations.Artists;
 using backend.Repositories.Reservations.Artists;
+using backend.Repositories.Reservations.Reservation;
+using backend.Repositories.Reservations.Resource;
+using backend.Services.Reservations.Reservation;
 
 #if DEBUG
 using backend.Authentication;
@@ -87,6 +90,19 @@ builder.Services.AddScoped<
     IArtistService,
     ArtistService>();
 
+// Reservation schedule dependencies
+builder.Services.AddScoped<
+    IReservationRepository,
+    ReservationRepository>();
+
+builder.Services.AddScoped<
+    IResourceRepository,
+    ResourceRepository>();
+
+builder.Services.AddScoped<
+    IReservationService,
+    ReservationService>();
+
 // Authentication and authorization
 // Auth0 authentication
 builder.Services.AddAuth0ApiAuthentication(options =>
@@ -140,19 +156,25 @@ if (localOwnerPreview)
 var app = builder.Build();
 
 // OpenAPI documentation
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint(
+            "/openapi/v1.json",
+            "SalonK API v1");
+
+        options.RoutePrefix = "swagger";
+    });
 }
-else
-{
-    app.UseHttpsRedirection();
-}
+
 
 // Development configuration
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
 
     if (app.Configuration.GetValue<bool>(
         "SeedDevelopmentData"))

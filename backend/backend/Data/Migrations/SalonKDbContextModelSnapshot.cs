@@ -22,6 +22,21 @@ namespace backend.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("AppointmentResources", b =>
+                {
+                    b.Property<long>("AppointmentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("ResourceId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("AppointmentId", "ResourceId");
+
+                    b.HasIndex("ResourceId");
+
+                    b.ToTable("AppointmentResources");
+                });
+
             modelBuilder.Entity("AppointmentServices", b =>
                 {
                     b.Property<long>("AppointmentId")
@@ -293,6 +308,10 @@ namespace backend.Data.Migrations
                         .HasPrecision(10, 2)
                         .HasColumnType("numeric(10,2)");
 
+                    b.PrimitiveCollection<int[]>("resourceNeeded")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
+
                     b.HasKey("ServiceId");
 
                     b.ToTable("Services", t =>
@@ -301,6 +320,21 @@ namespace backend.Data.Migrations
 
                             t.HasCheckConstraint("CK_Service_Price", "\"Price\" >= 0");
                         });
+                });
+
+            modelBuilder.Entity("AppointmentResources", b =>
+                {
+                    b.HasOne("backend.Models.Appointments.Appointment", null)
+                        .WithMany()
+                        .HasForeignKey("AppointmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("backend.Models.Reservations.Resources.Resource", null)
+                        .WithMany()
+                        .HasForeignKey("ResourceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("AppointmentServices", b =>
