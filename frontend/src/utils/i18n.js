@@ -10,7 +10,7 @@ void i18n
     fallbackLng: 'fr',
     lng: 'fr',
 
-    ns: ['common', 'home', 'services', 'users', 'schedule'],
+    ns: ['common', 'home', 'services', 'users', 'schedule', 'auth', 'client'],
     defaultNS: 'common',
 
     backend: {

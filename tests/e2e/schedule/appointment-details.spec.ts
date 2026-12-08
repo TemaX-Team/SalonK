@@ -5,16 +5,26 @@ import {
     mockScheduleApi,
     scheduleUrl,
 } from './scheduleFixtures';
+import { openInApp, ownerLogin, signIn } from '../auth/signIn';
 
 test.describe('Owner appointment details', () => {
+    // The owner pages need an Owner login (E2E_OWNER_EMAIL /
+    // E2E_OWNER_PASSWORD); skipped when it is not set.
+    test.skip(
+        !ownerLogin.email || !ownerLogin.password,
+        'Auth0 owner test credentials are not set.',
+    );
+    test.describe.configure({ timeout: 90_000 });
+
     test.beforeEach(async ({ page }) => {
         await mockScheduleApi(page);
+        await signIn(page, ownerLogin);
     });
 
     test('opens saved appointment details from the schedule', async ({
                                                                          page,
                                                                      }) => {
-        await page.goto(scheduleUrl);
+        await openInApp(page, scheduleUrl);
 
         const schedule = page.locator('.owner-schedule');
 
@@ -55,8 +65,7 @@ test.describe('Owner appointment details', () => {
     test('opens appointment details from the weekly calendar', async ({
                                                                           page,
                                                                       }) => {
-        await page.goto(
-            '/owner/schedule?date=2026-12-01&view=week',
+        await openInApp(page, '/owner/schedule?date=2026-12-01&view=week',
         );
 
         await page.locator(
@@ -77,8 +86,7 @@ test.describe('Owner appointment details', () => {
     test('returns to the original date and weekly view', async ({
                                                                     page,
                                                                 }) => {
-        await page.goto(
-            '/owner/schedule?date=2026-12-01&view=week',
+        await openInApp(page, '/owner/schedule?date=2026-12-01&view=week',
         );
 
         await page.locator(
@@ -105,8 +113,7 @@ test.describe('Owner appointment details', () => {
     test('handles a missing appointment', async ({
                                                      page,
                                                  }) => {
-        await page.goto(
-            '/owner/schedule/appointments/missing-appointment',
+        await openInApp(page, '/owner/schedule/appointments/missing-appointment',
         );
 
         await expect(

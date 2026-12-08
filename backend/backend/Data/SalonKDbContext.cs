@@ -52,6 +52,16 @@ public class SalonKDbContext : DbContext
             entity.Property(c => c.PhoneNumber)
                 .HasMaxLength(16);
 
+            entity.Property(c => c.Status)
+                .HasConversion<string>()
+                .HasMaxLength(30)
+                .IsRequired();
+
+            entity.Property(c => c.NotificationPreference)
+                .HasConversion<string>()
+                .HasMaxLength(30)
+                .IsRequired();
+
             entity.Property(c => c.AuthUserId)
             .HasMaxLength(128);
 

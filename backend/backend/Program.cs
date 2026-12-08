@@ -1,4 +1,4 @@
-
+using backend.Authorization;
 using backend.Data;
 using backend.Repositories.Schedule;
 using backend.Services.Schedule;
@@ -80,6 +80,16 @@ builder.Services.AddAuth0ApiAuthentication(options =>
 
 builder.Services.AddAuthorization();
 
+// SLK-65: signed-in users get a role from their account type, and 401/403
+// responses carry an error code the frontend can translate.
+builder.Services.AddTransient<
+    Microsoft.AspNetCore.Authentication.IClaimsTransformation,
+    AccountTypeRoleTransformation>();
+
+builder.Services.AddSingleton<
+    Microsoft.AspNetCore.Authorization.IAuthorizationMiddlewareResultHandler,
+    JsonAuthorizationResultHandler>();
+
 var localOwnerPreview = false;
 
 #if DEBUG
@@ -143,7 +153,13 @@ if (app.Environment.IsDevelopment())
         var context = scope.ServiceProvider
             .GetRequiredService<SalonKDbContext>();
 
-        await DevelopmentDataSeeder.SeedAsync(context);
+        // A fresh development database (Docker, codespaces) has no tables
+        // yet, so bring it up to date before seeding.
+        await context.Database.MigrateAsync();
+
+        await DevelopmentDataSeeder.SeedAsync(
+            context,
+            app.Configuration["DevelopmentData:MariaAuthUserId"]);
     }
 }
 

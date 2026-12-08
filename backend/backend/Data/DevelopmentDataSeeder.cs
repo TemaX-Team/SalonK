@@ -8,7 +8,109 @@ namespace backend.Data;
 
 public static class DevelopmentDataSeeder
 {
+    public const string MariaEmail = "maria@example.com";
+
+    /// <param name="mariaAuthUserId">
+    /// Auth0 user id ("sub") of the test login to link to Maria, from the
+    /// DevelopmentData:MariaAuthUserId setting. Null leaves her unlinked.
+    /// </param>
     public static async Task SeedAsync(
+        SalonKDbContext context,
+        string? mariaAuthUserId = null)
+    {
+        await SeedScheduleDataAsync(context);
+        await SeedMariaAsync(context, mariaAuthUserId);
+    }
+
+    /// <summary>
+    /// Maria is the test Client used for the client login (SLK-65).
+    /// Seeded on its own so existing development databases get her too.
+    /// </summary>
+    private static async Task SeedMariaAsync(
+        SalonKDbContext context,
+        string? mariaAuthUserId)
+    {
+        var maria = await context.Clients
+            .FirstOrDefaultAsync(c => c.Email == MariaEmail);
+
+        if (maria is not null)
+        {
+            if (!string.IsNullOrWhiteSpace(mariaAuthUserId) &&
+                maria.AuthUserId != mariaAuthUserId)
+            {
+                maria.AuthUserId = mariaAuthUserId;
+                await context.SaveChangesAsync();
+            }
+
+            return;
+        }
+
+        maria = new Client
+        {
+            FullName = "Maria Garcia",
+            Email = MariaEmail,
+            PhoneNumber = "514-555-0105",
+            Status = ClientStatus.Active,
+            NotificationPreference = NotificationPreference.Email,
+            AuthUserId = string.IsNullOrWhiteSpace(mariaAuthUserId)
+                ? null
+                : mariaAuthUserId
+        };
+
+        var services = await context.Services.ToListAsync();
+
+        var hairstyling = services.FirstOrDefault(s => s.NameEn == "Hairstyling")
+            ?? services.FirstOrDefault();
+        var manicure = services.FirstOrDefault(s => s.NameEn == "Manicure")
+            ?? services.FirstOrDefault();
+
+        context.Clients.Add(maria);
+
+        if (hairstyling is not null && manicure is not null)
+        {
+            var timeZone = TimeZoneInfo.FindSystemTimeZoneById(
+                "America/Toronto");
+
+            var today = DateOnly.FromDateTime(
+                TimeZoneInfo.ConvertTime(
+                    DateTimeOffset.UtcNow,
+                    timeZone).DateTime);
+
+            DateTimeOffset At(DateOnly date, int hour, int minute)
+            {
+                var local = date.ToDateTime(new TimeOnly(hour, minute));
+
+                return new DateTimeOffset(
+                    TimeZoneInfo.ConvertTimeToUtc(local, timeZone),
+                    TimeSpan.Zero);
+            }
+
+            context.Appointments.AddRange(
+                new Appointment
+                {
+                    Client = maria,
+                    Services = new List<Service> { hairstyling },
+                    AppointmentStartTime = At(today.AddDays(-7), 15, 0),
+                    Duration = hairstyling.Duration.Duration,
+                    Status = AppointmentStatus.Paid,
+                    TotalPrice = hairstyling.Price.Amount
+                },
+                new Appointment
+                {
+                    Client = maria,
+                    Services = new List<Service> { manicure },
+                    AppointmentStartTime = At(today.AddDays(5), 13, 30),
+                    Duration = manicure.Duration.Duration,
+                    Status = AppointmentStatus.Booked,
+                    TotalPrice = manicure.Price.Amount,
+                    Notes = "Development appointment for Maria (client login)."
+                });
+        }
+
+        await context.SaveChangesAsync();
+    }
+
+    private static async Task SeedScheduleDataAsync(
         SalonKDbContext context)
     {
         if (await context.Appointments.AnyAsync())

@@ -1,4 +1,5 @@
-﻿using backend.Data;
+using backend.Data;
+using backend.Models.Appointments;
 using backend.Models.Clients;
 using Microsoft.EntityFrameworkCore;
 
@@ -30,5 +31,27 @@ public class ClientRepository : IClientRepository
         _context.Clients.Add(client);
 
         await _context.SaveChangesAsync(cancellationToken);
+    }
+
+    public Task<Client?> GetByIdAsync(
+        ClientId clientId,
+        CancellationToken cancellationToken = default)
+    {
+        return _context.Clients
+            .FirstOrDefaultAsync(
+                c => c.ClientId == clientId,
+                cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<Appointment>> GetAppointmentsForClientAsync(
+        ClientId clientId,
+        CancellationToken cancellationToken = default)
+    {
+        return await _context.Appointments
+            .AsNoTracking()
+            .Include(a => a.Services)
+            .Where(a => a.ClientId == clientId)
+            .OrderBy(a => a.AppointmentStartTime)
+            .ToListAsync(cancellationToken);
     }
 }

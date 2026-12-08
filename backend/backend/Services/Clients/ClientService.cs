@@ -1,5 +1,9 @@
-﻿using backend.Models.Clients;
+using System.Security.Claims;
+using backend.Authorization;
+using backend.DTOs.Clients;
+using backend.Models.Clients;
 using backend.Repositories.Clients;
+using backend.Mappers;
 
 namespace backend.Services.Clients;
 
@@ -11,6 +15,8 @@ public class ClientService : IClientService
     {
         _clientRepository = clientRepository;
     }
+
+    // ---- Registration (STM-SLK-12) ----
 
     public async Task<bool> ExistsAsync(
         string authUserId,
@@ -47,5 +53,80 @@ public class ClientService : IClientService
         await _clientRepository.CreateAsync(
             client,
             cancellationToken);
+    }
+
+    // ---- Client privileges (STM-SLK-65) ----
+
+    public async Task<ClientProfileDTO?> GetMyProfileAsync(
+        ClaimsPrincipal user,
+        CancellationToken cancellationToken = default)
+    {
+        var client = await FindSignedInClientAsync(user, cancellationToken);
+
+        return client is null ? null : ClientMapper.ToProfileDTO(client);
+    }
+
+    public async Task<IReadOnlyList<ClientAppointmentDTO>?> GetMyAppointmentsAsync(
+        ClaimsPrincipal user,
+        CancellationToken cancellationToken = default)
+    {
+        var client = await FindSignedInClientAsync(user, cancellationToken);
+        if (client is null)
+        {
+            return null;
+        }
+
+        var appointments = await _clientRepository
+            .GetAppointmentsForClientAsync(client.ClientId, cancellationToken);
+
+        return appointments
+            .Select(ClientMapper.ToAppointmentDTO)
+            .ToList();
+    }
+
+    public async Task<bool> CanViewClientAsync(
+        ClaimsPrincipal user,
+        string clientId,
+        CancellationToken cancellationToken = default)
+    {
+        if (user.IsInRole(Roles.Owner))
+        {
+            return true;
+        }
+
+        if (!user.IsInRole(Roles.Client) ||
+            !ClientMapper.TryParseClientId(clientId, out var id))
+        {
+            return false;
+        }
+
+        var ownClient = await FindSignedInClientAsync(user, cancellationToken);
+
+        return ownClient is not null && ownClient.ClientId == id;
+    }
+
+    public async Task<ClientProfileDTO?> GetClientAsync(
+        string clientId,
+        CancellationToken cancellationToken = default)
+    {
+        if (!ClientMapper.TryParseClientId(clientId, out var id))
+        {
+            return null;
+        }
+
+        var client = await _clientRepository.GetByIdAsync(id, cancellationToken);
+
+        return client is null ? null : ClientMapper.ToProfileDTO(client);
+    }
+
+    private Task<Client?> FindSignedInClientAsync(
+        ClaimsPrincipal user,
+        CancellationToken cancellationToken)
+    {
+        var authUserId = user.GetAuthUserId();
+
+        return string.IsNullOrWhiteSpace(authUserId)
+            ? Task.FromResult<Client?>(null)
+            : _clientRepository.GetByAuthUserIdAsync(authUserId, cancellationToken);
     }
 }

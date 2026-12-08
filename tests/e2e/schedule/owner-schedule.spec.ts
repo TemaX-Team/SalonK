@@ -6,12 +6,22 @@ import {
     mockScheduleApi,
     scheduleUrl,
 } from './scheduleFixtures';
+import { openInApp, ownerLogin, signIn } from '../auth/signIn';
 
 test.describe('Owner salon schedule', () => {
+    // The owner pages need an Owner login (E2E_OWNER_EMAIL /
+    // E2E_OWNER_PASSWORD); skipped when it is not set.
+    test.skip(
+        !ownerLogin.email || !ownerLogin.password,
+        'Auth0 owner test credentials are not set.',
+    );
+    test.describe.configure({ timeout: 90_000 });
+
     test.beforeEach(async ({ page }) => {
         await mockScheduleApi(page);
+        await signIn(page, ownerLogin);
 
-        await page.goto(scheduleUrl);
+        await openInApp(page, scheduleUrl);
     });
 
     test('displays the daily schedule', async ({ page }) => {
@@ -173,7 +183,9 @@ test.describe('Owner salon schedule', () => {
                                                                }) => {
         const api = await mockScheduleApi(page);
 
-        await page.reload();
+        await page.locator('.owner-schedule')
+            .getByRole('button', { name: /actualiser|refresh/i })
+            .click();
 
         await expect(
             page.getByText('Sophie Tremblay', {
@@ -276,7 +288,9 @@ test.describe('Owner salon schedule', () => {
             },
         );
 
-        await page.reload();
+        await page.locator('.owner-schedule')
+            .getByRole('button', { name: /actualiser|refresh/i })
+            .click();
 
         await expect(
             page.locator('.owner-schedule')

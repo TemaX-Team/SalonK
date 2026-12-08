@@ -451,3 +451,34 @@
         width: 32px;
     }
 }
+
+/* ==============================
+   Profile dropdown links (SLK-65)
+   ============================== */
+
+.profile-dropdown-link {
+    display: block;
+    padding: 12px 16px;
+    border-radius: 8px;
+    color: #333333;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+@media (max-width: 850px) {
+    .profile-dropdown-link {
+        font-size: 15px;
+        text-align: center;
+    }
+}
+
+.profile-dropdown-link:hover {
+    background-color: #fff0f5;
+}
+
+.profile-dropdown-link:focus-visible {
+    outline: 2px solid #c7356e;
+    outline-offset: 3px;
+}

@@ -1,0 +1,13 @@
+{
+  "schedule": {
+    "title": "Mes rendez-vous",
+    "loading": "Chargement de vos rendez-vous…",
+    "empty": "Vous n'avez aucun rendez-vous.",
+    "status": {
+      "Booked": "Réservé",
+      "Paid": "Payé",
+      "Cancelled": "Annulé",
+      "NoShow": "Absence"
+    }
+  }
+}
