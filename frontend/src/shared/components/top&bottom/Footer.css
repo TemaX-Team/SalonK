@@ -1,0 +1,142 @@
+/* Figma "Footer" component (node 5:217), made more compact per the PR #10 review. */
+.site-footer {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 40px var(--page-gutter) 24px;
+  /* Separates the footer from pink page bands such as the service details. */
+  border-top: 1px solid var(--color-border-default);
+  background: var(--color-bg-subtle);
+  color: var(--color-text-default);
+  font-family: var(--font-body);
+  font-size: var(--size-body-sm);
+  line-height: 1.5;
+  text-align: left;
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+.site-footer__columns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 24px 40px;
+}
+
+.site-footer__brand,
+.site-footer__column {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.site-footer__logo {
+  display: inline-block;
+  width: 104px;
+  height: 55px;
+}
+
+.site-footer__logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.site-footer__tagline {
+  max-width: 280px;
+  color: var(--color-text-muted);
+}
+
+.site-footer__title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: var(--size-overline);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 1.68px;
+  text-transform: uppercase;
+  /* Darker than Figma's #c94677, which is below 4.5:1 on the pink footer (WCAG AA). */
+  color: var(--color-text-link);
+}
+
+.site-footer__address {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  font-style: normal;
+}
+
+.site-footer__line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+/* Second line of a group lines up with the text, not the icon. */
+.site-footer__line--indent {
+  padding-left: 30px;
+}
+
+.site-footer__line img {
+  flex-shrink: 0;
+}
+
+.site-footer a {
+  color: var(--color-text-default);
+  text-decoration: none;
+}
+
+.site-footer a:hover {
+  color: var(--color-text-link);
+  text-decoration: underline;
+}
+
+.site-footer a:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.site-footer__social {
+  display: flex;
+  gap: 12px;
+}
+
+.site-footer__social a {
+  display: flex;
+  padding: 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-surface);
+}
+
+.site-footer__social a:focus-visible {
+  border-radius: var(--radius-full);
+}
+
+.site-footer__divider {
+  height: 1px;
+  background: var(--color-border-default);
+}
+
+.site-footer__copyright {
+  font-size: var(--size-caption);
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 768px) {
+  .site-footer {
+    padding-top: 32px;
+  }
+
+  .site-footer__columns {
+    flex-direction: column;
+  }
+}

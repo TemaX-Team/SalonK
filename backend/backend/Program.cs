@@ -1,6 +1,8 @@
 using backend.Authorization;
 using backend.Data;
+using backend.Repositories.Services;
 using backend.Repositories.Schedule;
+using backend.Services.Services;
 using backend.Services.Schedule;
 using Microsoft.EntityFrameworkCore;
 using Auth0.AspNetCore.Authentication.Api;
@@ -34,6 +36,10 @@ builder.Services.AddDbContext<SalonKDbContext>(options =>
 
     options.UseNpgsql(connectionString);
 });
+
+// Service catalogue dependency injection (US-12.1 Browse Services)
+builder.Services.AddScoped<IServiceRepository, ServiceRepository>();
+builder.Services.AddScoped<ServiceService>();
 
 // Schedule dependency injection
 builder.Services.AddScoped<

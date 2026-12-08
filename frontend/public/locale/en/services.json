@@ -1,0 +1,24 @@
+{
+  "title": "Services",
+  "loading": "Loading services…",
+  "empty": "No services are available at the moment.",
+  "error": "We couldn't load the services. Please try again later.",
+  "price": "Price",
+  "duration": "Duration",
+  "durationMinutes": "{{count}} min",
+  "backToServices": "Back to services",
+  "detailsLoading": "Loading service…",
+  "detailsError": "We couldn't load this service. Please try again later.",
+  "notFoundTitle": "Service unavailable",
+  "notFound": "This service is not available. Please choose another service.",
+  "overline": "Maquillage Kelly-Sue",
+  "subtitle": "Browse every makeup, lash and brow service with prices.",
+  "bookAppointment": "Book appointment",
+  "booking": {
+    "title": "Book appointment",
+    "subtitle": "Choose your services, date and time.",
+    "comingSoonTitle": "Coming soon",
+    "comingSoon": "Online booking is coming soon.",
+    "callUs": "In the meantime, call us at"
+  }
+}
