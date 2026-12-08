@@ -5,6 +5,7 @@ import OwnerSchedule from '@/pages/schedule/owner/OwnerSchedule';
 import AppointmentDetails from '@/pages/schedule/owner/AppointmentDetails';
 import AuthTestPage from '@/pages/home/AuthTestPage';
 import ProtectedRoute from '@/shared/components/Auth/ProtectedRoute';
+import ResourceSchedule from '@/pages/schedule/artist/ResourceSchedule';
 
 const router = createBrowserRouter([
   {
@@ -32,6 +33,14 @@ const router = createBrowserRouter([
               },
           ],
       },
+        ...(import.meta.env.DEV
+    ? [
+        {
+          path: 'preview/resource-schedule',
+          element: <ResourceSchedule />,
+        },
+      ]
+    : []),
     ],
   },
 ]);

@@ -1,16 +1,30 @@
-import { useAuth0 } from '@auth0/auth0-react';
+
 import { Navigate, Outlet } from 'react-router-dom';
+import {
+  useAccountRole,
+  type AccountRole,
+} from './useAccountRole';
 
-export default function ProtectedRoute() {
-    const { isAuthenticated, isLoading } = useAuth0();
+interface ProtectedRouteProps {
+  allowedRoles?: AccountRole[];
+}
 
-    if (isLoading) {
-        return <p>Loading...</p>;
-    }
+export default function ProtectedRoute({
+  allowedRoles,
+}: ProtectedRouteProps) {
+  const { role, isAuthenticated, isLoading } = useAccountRole();
 
-    if (!isAuthenticated) {
-        return <Navigate to="/" replace />;
-    }
+  if (isLoading) {
+    return <p>Loading...</p>;
+  }
 
-    return <Outlet />;
+  if (!isAuthenticated) {
+    return <Navigate to="/" replace />;
+  }
+
+  if (allowedRoles && (!role || !allowedRoles.includes(role))) {
+    return <Navigate to="/" replace />;
+  }
+
+  return <Outlet />;
 }
