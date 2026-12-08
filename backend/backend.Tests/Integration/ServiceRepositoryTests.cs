@@ -1,4 +1,4 @@
-using backend.Repositories;
+using backend.Repositories.Services;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace backend.Tests.Integration;

@@ -4,6 +4,9 @@ import Home from '@/pages/home/Home';
 import BookingComingSoonPage from '@/pages/booking/BookingComingSoonPage';
 import ServiceDetailsPage from '@/pages/services/ServiceDetailsPage';
 import ServicesPage from '@/pages/services/ServicesPage';
+import ClientSchedule from '@/pages/schedule/client/ClientSchedule';
+import { RequireRole } from '@/auth/RequireRole';
+import { ROLES } from '@/auth/roles';
 import OwnerSchedule from '@/pages/schedule/owner/OwnerSchedule';
 import AppointmentDetails from '@/pages/schedule/owner/AppointmentDetails';
 import AuthTestPage from '@/pages/home/AuthTestPage';
@@ -32,13 +35,29 @@ export const routes: RouteObject[] = [
         element: <BookingComingSoonPage />,
       },
       {
+        path: 'client/schedule',
+        element: (
+          <RequireRole roles={[ROLES.Client]}>
+            <ClientSchedule />
+          </RequireRole>
+        ),
+      },
+      {
         path: 'owner/schedule',
-        element: <OwnerSchedule />,
+        element: (
+          <RequireRole roles={[ROLES.Owner]}>
+            <OwnerSchedule />
+          </RequireRole>
+        ),
       },
       {
         path: 'owner/schedule/appointments/:appointmentId',
-        element: <AppointmentDetails />,
-        },
+        element: (
+          <RequireRole roles={[ROLES.Owner]}>
+            <AppointmentDetails />
+          </RequireRole>
+        ),
+      },
       {
           element: <ProtectedRoute />,
           children: [

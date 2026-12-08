@@ -2,7 +2,7 @@ using backend.Data;
 using backend.Models.Services;
 using Microsoft.EntityFrameworkCore;
 
-namespace backend.Repositories;
+namespace backend.Repositories.Services;
 
 /// <summary>EF Core implementation of the ServiceRepository (Figure 4-4).</summary>
 public sealed class ServiceRepository(SalonKDbContext db) : IServiceRepository

@@ -1,8 +1,8 @@
-
+using backend.Authorization;
 using backend.Data;
-using backend.Repositories;
+using backend.Repositories.Services;
 using backend.Repositories.Schedule;
-using backend.Services;
+using backend.Services.Services;
 using backend.Services.Schedule;
 using Microsoft.EntityFrameworkCore;
 using Auth0.AspNetCore.Authentication.Api;
@@ -86,6 +86,16 @@ builder.Services.AddAuth0ApiAuthentication(options =>
 
 builder.Services.AddAuthorization();
 
+// SLK-65: signed-in users get a role from their account type, and 401/403
+// responses carry an error code the frontend can translate.
+builder.Services.AddTransient<
+    Microsoft.AspNetCore.Authentication.IClaimsTransformation,
+    AccountTypeRoleTransformation>();
+
+builder.Services.AddSingleton<
+    Microsoft.AspNetCore.Authorization.IAuthorizationMiddlewareResultHandler,
+    JsonAuthorizationResultHandler>();
+
 var localOwnerPreview = false;
 
 #if DEBUG
@@ -141,18 +151,6 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 
-    // Creates or updates the schema before any sample data is loaded
-    // (set by docker-compose.yml so the local stack starts ready to browse).
-    if (app.Configuration.GetValue<bool>(
-        "Database:MigrateOnStartup"))
-    {
-        using var migrationScope = app.Services.CreateScope();
-
-        await migrationScope.ServiceProvider
-            .GetRequiredService<SalonKDbContext>()
-            .Database.MigrateAsync();
-    }
-
     if (app.Configuration.GetValue<bool>(
         "SeedDevelopmentData"))
     {
@@ -161,7 +159,13 @@ if (app.Environment.IsDevelopment())
         var context = scope.ServiceProvider
             .GetRequiredService<SalonKDbContext>();
 
-        await DevelopmentDataSeeder.SeedAsync(context);
+        // A fresh development database (Docker, codespaces) has no tables
+        // yet, so bring it up to date before seeding.
+        await context.Database.MigrateAsync();
+
+        await DevelopmentDataSeeder.SeedAsync(
+            context,
+            app.Configuration["DevelopmentData:MariaAuthUserId"]);
     }
 }
 

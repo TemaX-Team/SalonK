@@ -1,0 +1,13 @@
+{
+  "schedule": {
+    "title": "My appointments",
+    "loading": "Loading your appointments…",
+    "empty": "You have no appointments.",
+    "status": {
+      "Booked": "Booked",
+      "Paid": "Paid",
+      "Cancelled": "Cancelled",
+      "NoShow": "No-show"
+    }
+  }
+}

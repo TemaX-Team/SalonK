@@ -1,7 +1,7 @@
 using backend.Models.Services;
 using backend.Routing;
 using backend.DTOs.Services;
-using backend.Services;
+using backend.Services.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

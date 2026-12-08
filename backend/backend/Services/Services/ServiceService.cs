@@ -1,7 +1,7 @@
 using backend.Models.Services;
-using backend.Repositories;
+using backend.Repositories.Services;
 
-namespace backend.Services;
+namespace backend.Services.Services;
 
 /// <summary>
 /// Business rules for browsing the service catalogue (Figure 4-4: ServiceService).

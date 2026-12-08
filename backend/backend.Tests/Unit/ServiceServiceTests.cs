@@ -1,6 +1,6 @@
 using backend.Models.Services;
-using backend.Repositories;
-using backend.Services;
+using backend.Repositories.Services;
+using backend.Services.Services;
 
 namespace backend.Tests.Unit;
 

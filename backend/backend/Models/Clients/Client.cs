@@ -10,5 +10,17 @@ public class Client
 
     public string PhoneNumber { get; set; } = string.Empty;
 
+    /// <summary>
+    /// The signed-in user's id ("sub" claim) that owns this client profile.
+    /// Null until the client has an account.
+    /// </summary>
     public string? AuthUserId { get; set; }
+
+    public ClientStatus Status { get; set; } = ClientStatus.Active;
+
+    /// <summary>Whether the owner allows this client to create recurring appointments.</summary>
+    public bool CanBookRecurring { get; set; }
+
+    public NotificationPreference NotificationPreference { get; set; }
+        = NotificationPreference.Email;
 }

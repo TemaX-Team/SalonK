@@ -1,6 +1,6 @@
 using backend.Models.Services;
 
-namespace backend.Repositories;
+namespace backend.Repositories.Services;
 
 /// <summary>Persistence port for the Service aggregate (Figure 4-4: ServiceRepository).</summary>
 public interface IServiceRepository

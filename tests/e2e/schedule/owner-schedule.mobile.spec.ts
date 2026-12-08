@@ -9,6 +9,7 @@ import {
     mockScheduleApi,
     scheduleUrl,
 } from './scheduleFixtures';
+import { openInApp, ownerLogin, signIn } from '../auth/signIn';
 
 test.use({
     ...devices['iPhone 13'],
@@ -16,14 +17,23 @@ test.use({
 });
 
 test.describe('Owner schedule on mobile', () => {
+    // The owner pages need an Owner login (E2E_OWNER_EMAIL /
+    // E2E_OWNER_PASSWORD); skipped when it is not set.
+    test.skip(
+        !ownerLogin.email || !ownerLogin.password,
+        'Auth0 owner test credentials are not set.',
+    );
+    test.describe.configure({ timeout: 90_000 });
+
     test.beforeEach(async ({ page }) => {
         await mockScheduleApi(page);
+        await signIn(page, ownerLogin);
     });
 
     test('displays the daily schedule on mobile', async ({
                                                              page,
                                                          }) => {
-        await page.goto(scheduleUrl);
+        await openInApp(page, scheduleUrl);
 
         await expect(
             page.getByText('Sophie Tremblay', {
@@ -39,7 +49,7 @@ test.describe('Owner schedule on mobile', () => {
     test('switches to the weekly calendar on mobile', async ({
                                                                  page,
                                                              }) => {
-        await page.goto(scheduleUrl);
+        await openInApp(page, scheduleUrl);
 
         await page.locator('.owner-schedule')
             .getByRole('button', {
@@ -67,7 +77,7 @@ test.describe('Owner schedule on mobile', () => {
     test('opens appointment details on mobile', async ({
                                                            page,
                                                        }) => {
-        await page.goto(scheduleUrl);
+        await openInApp(page, scheduleUrl);
 
         await page.locator(
             '.owner-schedule a[href*="/appointments/appointment-1"]',
