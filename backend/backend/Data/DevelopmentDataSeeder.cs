@@ -10,15 +10,120 @@ namespace backend.Data;
 
 public static class DevelopmentDataSeeder
 {
+    public const string MariaEmail = "maria@example.com";
+    private const string SeedArtistEmail = "seed.artist@salonk.test";
     private static readonly TimeZoneInfo SalonTimeZone =
         TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
 
-    private const string SeedArtistEmail = "seed.artist@salonk.test";
+    /// <param name="mariaAuthUserId">
+    /// Auth0 user id ("sub") of the test login to link to Maria, from the
+    /// DevelopmentData:MariaAuthUserId setting. Null leaves her unlinked.
+    /// </param>
+    public static async Task SeedAsync(
+        SalonKDbContext context,
+        string? mariaAuthUserId = null)
+    {
+        await SeedScheduleDataAsync(context);
+        await SeedMariaAsync(context, mariaAuthUserId);
+    }
 
-    public static async Task SeedAsync(SalonKDbContext context)
+    /// <summary>
+    /// Maria is the test Client used for the client login (SLK-65).
+    /// Seeded on its own so existing development databases get her too.
+    /// </summary>
+    private static async Task SeedMariaAsync(
+        SalonKDbContext context,
+        string? mariaAuthUserId)
+    {
+        var maria = await context.Clients
+            .FirstOrDefaultAsync(c => c.Email == MariaEmail);
+
+        if (maria is not null)
+        {
+            if (!string.IsNullOrWhiteSpace(mariaAuthUserId) &&
+                maria.AuthUserId != mariaAuthUserId)
+            {
+                maria.AuthUserId = mariaAuthUserId;
+                await context.SaveChangesAsync();
+            }
+
+            return;
+        }
+
+        maria = new Client
+        {
+            FullName = "Maria Garcia",
+            Email = MariaEmail,
+            PhoneNumber = "514-555-0105",
+            Status = ClientStatus.Active,
+            NotificationPreference = NotificationPreference.Email,
+            AuthUserId = string.IsNullOrWhiteSpace(mariaAuthUserId)
+                ? null
+                : mariaAuthUserId
+        };
+
+        var services = await context.Services.ToListAsync();
+
+        var hairstyling = services.FirstOrDefault(s => s.NameEn == "Hairstyling")
+            ?? services.FirstOrDefault();
+        var manicure = services.FirstOrDefault(s => s.NameEn == "Manicure")
+            ?? services.FirstOrDefault();
+
+        context.Clients.Add(maria);
+
+        if (hairstyling is not null && manicure is not null)
+        {
+            var timeZone = SalonTimeZone;
+
+            var today = DateOnly.FromDateTime(
+                TimeZoneInfo.ConvertTime(
+                    DateTimeOffset.UtcNow,
+                    timeZone).DateTime);
+
+            DateTimeOffset At(DateOnly date, int hour, int minute)
+            {
+                var local = date.ToDateTime(new TimeOnly(hour, minute));
+
+                return new DateTimeOffset(
+                    TimeZoneInfo.ConvertTimeToUtc(local, timeZone),
+                    TimeSpan.Zero);
+            }
+
+            var chair = await context.Resources
+                .FirstOrDefaultAsync(r => r.resourceType == ResourceType.Chair)
+                ?? throw new InvalidOperationException(
+                    "Development seed requires one chair for Maria's appointments.");
+
+            context.Appointments.AddRange(
+                new Appointment
+                {
+                    Client = maria,
+                    Services = new List<Service> { hairstyling },
+                    Resources = new List<Resource> { chair },
+                    AppointmentStartTime = At(today.AddDays(-7), 15, 0),
+                    Duration = hairstyling.Duration.Duration,
+                    Status = AppointmentStatus.Paid,
+                    TotalPrice = hairstyling.Price.Amount
+                },
+                new Appointment
+                {
+                    Client = maria,
+                    Services = new List<Service> { manicure },
+                    Resources = new List<Resource> { chair },
+                    AppointmentStartTime = At(today.AddDays(5), 13, 30),
+                    Duration = manicure.Duration.Duration,
+                    Status = AppointmentStatus.Booked,
+                    TotalPrice = manicure.Price.Amount,
+                    Notes = "Development appointment for Maria (client login)."
+                });
+        }
+
+        await context.SaveChangesAsync();
+    }
+
+    private static async Task SeedScheduleDataAsync(SalonKDbContext context)
     {
         var tuesday = GetNextTuesday();
-
         await SeedResourcesAsync(context);
         var artist = await SeedArtistAsync(context);
         await SeedAppointmentsAsync(context, tuesday);
@@ -144,53 +249,64 @@ public static class DevelopmentDataSeeder
     };
 
         var services = new List<Service>
-    {
-        new()
         {
-            NameFr = "Maquillage",
-            NameEn = "Makeup",
-            Duration = new ServiceDuration(60),
-            Price = new ServicePrice(85.00m),
-            resourceNeeded = new List<ResourceType>
+            new()
             {
-                ResourceType.Chair
-            }
-        },
-        new()
-        {
-            NameFr = "Coiffure",
-            NameEn = "Hairstyling",
-            Duration = new ServiceDuration(45),
-            Price = new ServicePrice(65.00m),
-            resourceNeeded = new List<ResourceType>
+                NameFr = "Maquillage",
+                NameEn = "Makeup",
+                DescriptionFr = "Maquillage complet pour toute occasion (exemple).",
+                DescriptionEn = "Full makeup for any occasion (example).",
+                Duration = new ServiceDuration(60),
+                Price = new ServicePrice(85.00m),
+                resourceNeeded = new List<ResourceType> { ResourceType.Chair }
+            },
+            new()
             {
-                ResourceType.Chair
-            }
-        },
-        new()
-        {
-            NameFr = "Extensions de cils",
-            NameEn = "Eyelash Extensions",
-            Duration = new ServiceDuration(90),
-            Price = new ServicePrice(120.00m),
-            resourceNeeded = new List<ResourceType>
+                NameFr = "Coiffure",
+                NameEn = "Hairstyling",
+                DescriptionFr = "Mise en plis et coiffure (exemple).",
+                DescriptionEn = "Styling and blow-dry (example).",
+                Duration = new ServiceDuration(45),
+                Price = new ServicePrice(65.00m),
+                resourceNeeded = new List<ResourceType> { ResourceType.Chair }
+            },
+            new()
             {
-                ResourceType.Chair,
-                ResourceType.Bed
-            }
-        },
-        new()
-        {
-            NameFr = "Manucure",
-            NameEn = "Manicure",
-            Duration = new ServiceDuration(45),
-            Price = new ServicePrice(50.00m),
-            resourceNeeded = new List<ResourceType>
+                NameFr = "Extensions de cils",
+                NameEn = "Eyelash Extensions",
+                DescriptionFr = "Pose d'extensions de cils classiques (exemple).",
+                DescriptionEn = "Classic eyelash extensions (example).",
+                Duration = new ServiceDuration(90),
+                Price = new ServicePrice(120.00m),
+                resourceNeeded = new List<ResourceType>
+                {
+                    ResourceType.Chair,
+                    ResourceType.Bed
+                }
+            },
+            new()
             {
-                ResourceType.Chair
+                NameFr = "Manucure",
+                NameEn = "Manicure",
+                DescriptionFr = "Soin des ongles et vernis (exemple).",
+                DescriptionEn = "Nail care and polish (example).",
+                Duration = new ServiceDuration(45),
+                Price = new ServicePrice(50.00m),
+                resourceNeeded = new List<ResourceType> { ResourceType.Chair }
+            },
+            // Preserve SLK-65 inactive service for catalogue tests.
+            new()
+            {
+                NameFr = "Service retiré",
+                NameEn = "Retired service",
+                DescriptionFr = "Service qui n'est plus offert (exemple).",
+                DescriptionEn = "Service no longer offered (example).",
+                Duration = new ServiceDuration(30),
+                Price = new ServicePrice(40.00m),
+                Active = false,
+                resourceNeeded = new List<ResourceType>()
             }
-        }
-    };
+        };
 
         List<Resource> GetRequiredResources(
             IEnumerable<Service> appointmentServices)
@@ -317,8 +433,8 @@ public static class DevelopmentDataSeeder
             {
                 artistId = artist.ArtistId,
                 resourceId = chairs[0].resourceId,
-                reservationDateTime = AtUtc(tuesday, 10),
-                endDateTime = AtUtc(tuesday, 11),
+                reservationDateTime = AtUtc(tuesday, 12),
+                endDateTime = AtUtc(tuesday, 13),
                 status = ReservationStatus.Active,
                 note = "Sample chair reservation"
             },
@@ -326,16 +442,16 @@ public static class DevelopmentDataSeeder
             {
                 artistId = artist.ArtistId,
                 resourceId = beds[0].resourceId,
-                reservationDateTime = AtUtc(tuesday, 11),
-                endDateTime = AtUtc(tuesday, 12, 30),
+                reservationDateTime = AtUtc(tuesday, 12),
+                endDateTime = AtUtc(tuesday, 13, 30),
                 status = ReservationStatus.Active
             },
             new()
             {
                 artistId = artist.ArtistId,
                 resourceId = chairs[0].resourceId,
-                reservationDateTime = AtUtc(tuesday, 13),
-                endDateTime = AtUtc(tuesday, 14),
+                reservationDateTime = AtUtc(tuesday, 16),
+                endDateTime = AtUtc(tuesday, 17),
                 status = ReservationStatus.Active
             },
             new()

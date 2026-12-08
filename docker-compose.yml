@@ -7,7 +7,8 @@ services:
     ports:
       - "3000:80"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
 
   backend:
     build:
@@ -20,10 +21,20 @@ services:
       ConnectionStrings__DefaultConnection: "Host=database;Port=5432;Database=salonk;Username=salonk;Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}"
       Auth0__Domain: "dev-5ptb57sxn8rrqe58.us.auth0.com"
       Auth0__Audience: "https://salonk/api/v2/"
-     
+      # Development data: applies the migrations and seeds test data
+      # (clients, Maria, artists, chairs/beds). Maria is linked to the shared
+      # Auth0 test login so anyone can sign in as her.
+      SeedDevelopmentData: "true"
+      DevelopmentData__MariaAuthUserId: "${MARIA_AUTH_USER_ID:-auth0|6b174396262a2cd095074444}"
     depends_on:
       database:
         condition: service_healthy
+    healthcheck:
+      # Kestrel listens only after the migrations and the sample data have run.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
 
   database:
     image: postgres:17
