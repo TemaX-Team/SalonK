@@ -51,16 +51,23 @@ public class ClientsController : ControllerBase
     }
 
     /// <summary>
-    /// GET clients/me/schedule?date=YYYY-MM-DD&amp;view=day|week: the salon schedule as
-    /// the signed-in client sees it (SLK-39). Browse only; nothing can be booked here.
+    /// GET clients/{clientId}/appointments?date=YYYY-MM-DD&amp;view=day|week: the salon
+    /// schedule as this client sees it (SLK-39). Only the client themself may ask;
+    /// anyone else gets 403. Browse only; nothing can be booked here.
     /// </summary>
-    [HttpGet("me/schedule")]
+    [HttpGet("{clientId}/appointments")]
     [Authorize(Roles = Roles.Client)]
-    public async Task<ActionResult<ClientScheduleResponseDTO>> GetMySchedule(
+    public async Task<ActionResult<ClientScheduleResponseDTO>> GetClientSchedule(
+        string clientId,
         [FromQuery] DateOnly? date,
         [FromQuery] string view = "week",
         CancellationToken cancellationToken = default)
     {
+        if (!await _clientService.CanViewClientAsync(User, clientId, cancellationToken))
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new { code = ErrorCodes.AccessDenied });
+        }
+
         if (date is null)
         {
             return BadRequest(new { code = "SCHEDULE_DATE_REQUIRED" });

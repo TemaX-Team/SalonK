@@ -3,7 +3,6 @@ using backend.Authorization;
 using backend.DTOs.Clients;
 using backend.Models.Appointments;
 using backend.Repositories.Clients;
-using backend.Repositories.Reservations;
 using backend.Repositories.Schedule;
 using backend.Services.Schedule;
 using backend.Mappers;
@@ -15,16 +14,13 @@ public class ClientScheduleService : IClientScheduleService
 {
     private readonly IClientRepository _clientRepository;
     private readonly IScheduleRepository _scheduleRepository;
-    private readonly IReservationRepository _reservationRepository;
 
     public ClientScheduleService(
         IClientRepository clientRepository,
-        IScheduleRepository scheduleRepository,
-        IReservationRepository reservationRepository)
+        IScheduleRepository scheduleRepository)
     {
         _clientRepository = clientRepository;
         _scheduleRepository = scheduleRepository;
-        _reservationRepository = reservationRepository;
     }
 
     public async Task<ClientScheduleResponseDTO?> GetScheduleAsync(
@@ -64,9 +60,6 @@ public class ClientScheduleService : IClientScheduleService
                 a.AppointmentEndTime > startInclusive)
             .ToList();
 
-        var reservations = await _reservationRepository.GetReservationsAsync(
-            startInclusive, endExclusive, cancellationToken);
-
         // Same opening hours, blocked days and bookings as the Owner's schedule.
         var slots = ScheduleAvailabilityCalculator.Calculate(
             startInclusive, endExclusive, allAppointments, blockedPeriods);
@@ -75,7 +68,6 @@ public class ClientScheduleService : IClientScheduleService
         {
             StartDate = startDate,
             EndDate = endDate,
-            TimeZone = SalonTime.TimeZoneId,
 
             TimeSlots = slots
                 .OrderBy(s => s.StartTime)
@@ -104,10 +96,6 @@ public class ClientScheduleService : IClientScheduleService
             MyAppointments = myAppointments
                 .OrderBy(a => a.AppointmentStartTime)
                 .Select(ClientMapper.ToAppointmentDTO)
-                .ToList(),
-
-            ArtistReservations = reservations
-                .Select(ReservationMapper.ToArtistReservationDTO)
                 .ToList()
         };
     }

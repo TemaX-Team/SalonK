@@ -32,7 +32,6 @@ function slot(time: string, status: string, appointmentId: string | null = null)
 const schedule: ClientScheduleResponse = {
   startDate: '2026-12-08',
   endDate: '2026-12-08',
-  timeZone: 'America/Toronto',
   timeSlots: [
     slot('08:45', 'CLOSED'),
     slot('09:00', 'AVAILABLE'),
@@ -50,24 +49,19 @@ const schedule: ClientScheduleResponse = {
       status: 'Booked',
     },
   ],
-  artistReservations: [
-    {
-      reservationId: '5',
-      artistName: 'Jade Martin',
-      resourceName: 'A',
-      resourceType: 'Chair',
-      startTime: '2026-12-08T10:00:00-05:00',
-      endTime: '2026-12-08T16:00:00-05:00',
-    },
-  ],
 };
 
 function mockFetch(status: number, body: unknown) {
-  const fetchMock = vi.fn().mockResolvedValue({
-    ok: status >= 200 && status < 300,
-    status,
-    json: () => Promise.resolve(body),
-  });
+  const ok = status >= 200 && status < 300;
+  // GET clients/me gives the client's id; everything else gets `body`.
+  const fetchMock = vi.fn().mockImplementation((url: string) =>
+    Promise.resolve({
+      ok,
+      status,
+      json: () =>
+        Promise.resolve(ok && /\/clients\/me$/.test(url) ? { clientId: '42' } : body),
+    })
+  );
   vi.stubGlobal('fetch', fetchMock);
   return fetchMock;
 }
@@ -99,9 +93,9 @@ describe('ClientAvailableSchedule', () => {
 
     renderPage();
 
-    await screen.findByText('Jade Martin');
-    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(url).toMatch(/\/clients\/me\/schedule\?date=\d{4}-\d{2}-\d{2}&view=week$/);
+    await screen.findByRole('table', { name: 'browse.slotsCaption' });
+    const [url, init] = fetchMock.mock.calls.at(-1) as [string, RequestInit];
+    expect(url).toMatch(/\/clients\/42\/appointments\?date=\d{4}-\d{2}-\d{2}&view=week$/);
     expect((init.headers as Record<string, string>).Authorization).toBe('Bearer client-token');
   });
 
@@ -132,21 +126,18 @@ describe('ClientAvailableSchedule', () => {
     expect(mine).toHaveTextContent('Manucure');
   });
 
-  it('lists which artist reserved which resource, with no way to book', async () => {
+  it('is browse only: the slot table has no way to book', async () => {
     mockFetch(200, schedule);
 
     renderPage();
 
-    const table = await screen.findByRole('table', { name: 'browse.reservationsCaption' });
-    expect(table).toHaveTextContent('Jade Martin');
-    expect(table).toHaveTextContent('browse.resourceType.Chair A');
-    expect(table).toHaveTextContent('10:00 – 16:00');
+    const [table] = await screen.findAllByRole('table');
     expect(within(table).queryByRole('button')).not.toBeInTheDocument();
     expect(within(table).queryByRole('link')).not.toBeInTheDocument();
   });
 
   it('says when the salon is closed all day', async () => {
-    mockFetch(200, { ...schedule, timeSlots: [slot('08:00', 'CLOSED')], artistReservations: [] });
+    mockFetch(200, { ...schedule, timeSlots: [slot('08:00', 'CLOSED')] });
 
     renderPage();
 
@@ -158,16 +149,16 @@ describe('ClientAvailableSchedule', () => {
     const fetchMock = mockFetch(200, schedule);
 
     renderPage();
-    await screen.findByText('Jade Martin');
+    await screen.findByRole('table', { name: 'browse.slotsCaption' });
 
     await user.click(screen.getByRole('button', { name: 'browse.views.day' }));
-    await screen.findByText('Jade Martin');
+    await screen.findByRole('table', { name: 'browse.slotsCaption' });
     expect(fetchMock.mock.calls.at(-1)?.[0]).toMatch(/view=day$/);
     expect(screen.getByRole('button', { name: 'browse.views.day' })).toHaveAttribute('aria-pressed', 'true');
 
     const before = new URL(fetchMock.mock.calls.at(-1)?.[0] as string, 'http://x').searchParams.get('date')!;
     await user.click(screen.getByRole('button', { name: 'browse.next.day' }));
-    await screen.findByText('Jade Martin');
+    await screen.findByRole('table', { name: 'browse.slotsCaption' });
     const after = new URL(fetchMock.mock.calls.at(-1)?.[0] as string, 'http://x').searchParams.get('date')!;
 
     expect(new Date(after).getTime() - new Date(before).getTime()).toBe(24 * 60 * 60 * 1000);
@@ -193,7 +184,7 @@ describe('ClientAvailableSchedule', () => {
     mockFetch(200, schedule);
 
     renderPage();
-    await screen.findByText('Jade Martin');
+    await screen.findByRole('table', { name: 'browse.slotsCaption' });
 
     const buttons = screen.getAllByRole('button').map(b => b.textContent);
     expect(buttons).toEqual(['browse.views.day', 'browse.views.week', '‹', 'browse.today', '›']);

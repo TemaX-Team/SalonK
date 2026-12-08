@@ -18,20 +18,9 @@ export interface ClientTimeSlot {
   appointmentId: string | null;
 }
 
-export interface ArtistReservation {
-  reservationId: string;
-  artistName: string;
-  resourceName: string;
-  resourceType: 'Chair' | 'Bed';
-  startTime: string;
-  endTime: string;
-}
-
 export interface ClientScheduleResponse {
   startDate: string;
   endDate: string;
-  timeZone: string;
   timeSlots: ClientTimeSlot[];
   myAppointments: ClientAppointment[];
-  artistReservations: ArtistReservation[];
 }

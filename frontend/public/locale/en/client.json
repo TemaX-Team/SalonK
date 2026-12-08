@@ -40,13 +40,6 @@
     "closedAllDay": "The salon is closed this day.",
     "slotsCaption": "Availability",
     "time": "Time",
-    "availability": "Availability",
-    "reservationsCaption": "Chairs and beds reserved by artists (for information only)",
-    "artist": "Artist",
-    "resource": "Resource",
-    "resourceType": {
-      "Chair": "Chair",
-      "Bed": "Bed"
-    }
+    "availability": "Availability"
   }
 }

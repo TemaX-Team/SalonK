@@ -2,10 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using backend.Data;
 using backend.DTOs.Clients;
-using backend.Models.Artists;
 using backend.Models.Clients;
-using backend.Models.Reservations;
-using backend.Models.Resources;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -49,17 +46,6 @@ public class ClientsApiTests
                 AuthUserId = "someone-else"
             };
             context.Clients.Add(other);
-        }
-
-        if (!await context.Reservations.AnyAsync())
-        {
-            context.Reservations.Add(new Reservation
-            {
-                Artist = new Artist { Name = "Jade Martin", Email = "jade@example.com", PhoneNumber = "5145550201", IsAuthorized = true },
-                Resource = new Resource { Name = "A", Type = ResourceType.Chair },
-                ReservationDateTime = new DateTimeOffset(2026, 12, 1, 15, 0, 0, TimeSpan.Zero),
-                EndDateTime = new DateTimeOffset(2026, 12, 1, 19, 0, 0, TimeSpan.Zero)
-            });
         }
 
         await context.SaveChangesAsync();
@@ -187,31 +173,40 @@ public class ClientsApiTests
     // ---- SLK-39: view available schedule ----
 
     [Fact]
-    public async Task Client_CanBrowseSchedule_WithOwnAppointmentAndArtistReservations()
+    public async Task Client_CanBrowseSchedule_WithOwnAppointmentMarked()
     {
         using var http = _fixture.Factory.CreateRoleClient("Client");
 
         var schedule = await http.GetFromJsonAsync<ClientScheduleResponseDTO>(
-            "/api/v1/clients/me/schedule?date=2026-12-01&view=day");
+            $"/api/v1/clients/{_fixture.ClientId.Value}/appointments?date=2026-12-01&view=day");
 
         // The fixture's paid appointment is 14:00 UTC = 09:00 in Montréal, 60 minutes.
         var nineAm = schedule!.TimeSlots.Single(s =>
             s.StartTime == new DateTimeOffset(2026, 12, 1, 9, 0, 0, TimeSpan.FromHours(-5)));
         Assert.Equal(ClientSlotStatus.Mine, nineAm.Status);
         Assert.Equal(_fixture.AppointmentId.ToString(), nineAm.AppointmentId);
-
-        Assert.Contains(schedule.ArtistReservations, r =>
-            r.ArtistName == "Jade Martin" && r.ResourceType == "Chair");
     }
 
     [Theory]
-    [InlineData("/api/v1/clients/me/schedule?view=day", "SCHEDULE_DATE_REQUIRED")]
-    [InlineData("/api/v1/clients/me/schedule?date=2026-12-01&view=month", "INVALID_SCHEDULE_VIEW")]
-    public async Task Schedule_RejectsBadQueries(string url, string code)
+    [InlineData("?view=day", "SCHEDULE_DATE_REQUIRED")]
+    [InlineData("?date=2026-12-01&view=month", "INVALID_SCHEDULE_VIEW")]
+    public async Task Schedule_RejectsBadQueries(string query, string code)
     {
         using var http = _fixture.Factory.CreateRoleClient("Client");
 
+        var url = $"/api/v1/clients/{_fixture.ClientId.Value}/appointments{query}";
         await AssertCode(await http.GetAsync(url), HttpStatusCode.BadRequest, code);
+    }
+
+    [Fact]
+    public async Task Client_CannotBrowseAnotherClientsSchedule()
+    {
+        using var http = _fixture.Factory.CreateRoleClient("Client");
+
+        var response = await http.GetAsync(
+            $"/api/v1/clients/{_otherClientId.Value}/appointments?date=2026-12-01&view=day");
+
+        await AssertCode(response, HttpStatusCode.Forbidden, "ACCESS_DENIED");
     }
 
     [Theory]
@@ -221,7 +216,8 @@ public class ClientsApiTests
     {
         using var http = _fixture.Factory.CreateRoleClient(role);
 
-        var response = await http.GetAsync("/api/v1/clients/me/schedule?date=2026-12-01&view=day");
+        var response = await http.GetAsync(
+            $"/api/v1/clients/{_fixture.ClientId.Value}/appointments?date=2026-12-01&view=day");
 
         await AssertCode(response, HttpStatusCode.Forbidden, "ACCESS_DENIED");
     }

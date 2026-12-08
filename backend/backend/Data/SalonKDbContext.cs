@@ -1,11 +1,9 @@
 using backend.Models.Appointments;
-using backend.Models.Artists;
 using backend.Models.Clients;
-using backend.Models.Reservations;
-using backend.Models.Resources;
 using backend.Models.Services;
 using backend.Models.Schedule;
 using Microsoft.EntityFrameworkCore;
+using backend.Models.Artists;
 
 namespace backend.Data;
 
@@ -25,10 +23,6 @@ public class SalonKDbContext : DbContext
     public DbSet<Appointment> Appointments => Set<Appointment>();
 
     public DbSet<BlockedPeriod> BlockedPeriods => Set<BlockedPeriod>();
-
-    public DbSet<Resource> Resources => Set<Resource>();
-
-    public DbSet<Reservation> Reservations => Set<Reservation>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -251,87 +245,6 @@ public class SalonKDbContext : DbContext
                 table.HasCheckConstraint(
                     "CK_BlockedPeriod_DateRange",
                     "\"EndDate\" >= \"StartDate\"");
-            });
-        });
-
-        modelBuilder.Entity<Resource>(entity =>
-        {
-            entity.HasKey(r => r.ResourceId);
-
-            entity.Property(r => r.ResourceId)
-                .HasConversion(
-                    id => (long)id.Value,
-                    value => new ResourceId(checked((uint)value)))
-                .ValueGeneratedOnAdd()
-                .HasValueGenerator((_, _) =>
-                    new TemporaryUIntIdGenerator<ResourceId>(
-                        value => new ResourceId(value)));
-
-            entity.Property(r => r.Name)
-                .IsRequired()
-                .HasMaxLength(100);
-
-            entity.Property(r => r.Type)
-                .HasConversion<string>()
-                .HasMaxLength(30)
-                .IsRequired();
-
-            entity.Property(r => r.AvailabilityStatus)
-                .HasConversion<string>()
-                .HasMaxLength(30)
-                .IsRequired();
-        });
-
-        modelBuilder.Entity<Reservation>(entity =>
-        {
-            entity.HasKey(r => r.ReservationId);
-
-            entity.Property(r => r.ReservationId)
-                .HasConversion(
-                    id => (long)id.Value,
-                    value => new ReservationId(checked((uint)value)))
-                .ValueGeneratedOnAdd()
-                .HasValueGenerator((_, _) =>
-                    new TemporaryUIntIdGenerator<ReservationId>(
-                        value => new ReservationId(value)));
-
-            entity.Property(r => r.ArtistId)
-                .HasConversion(
-                    id => (long)id.Value,
-                    value => new ArtistId(checked((uint)value)));
-
-            entity.Property(r => r.ResourceId)
-                .HasConversion(
-                    id => (long)id.Value,
-                    value => new ResourceId(checked((uint)value)));
-
-            entity.HasOne(r => r.Artist)
-                .WithMany()
-                .HasForeignKey(r => r.ArtistId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            entity.HasOne(r => r.Resource)
-                .WithMany()
-                .HasForeignKey(r => r.ResourceId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            entity.Property(r => r.Notes)
-                .HasMaxLength(300);
-
-            entity.Property(r => r.Status)
-                .HasConversion<string>()
-                .HasMaxLength(30)
-                .IsRequired();
-
-            entity.HasIndex(r => r.ReservationDateTime);
-
-            entity.HasIndex(r => r.Status);
-
-            entity.ToTable(table =>
-            {
-                table.HasCheckConstraint(
-                    "CK_Reservation_TimeRange",
-                    "\"EndDateTime\" > \"ReservationDateTime\"");
             });
         });
     }

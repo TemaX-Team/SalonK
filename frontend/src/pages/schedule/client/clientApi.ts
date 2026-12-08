@@ -62,16 +62,34 @@ export function getMyAppointments(
   return request<ClientAppointment[]>('/clients/me/appointments', token, signal);
 }
 
-export function getMySchedule(
+/** The signed-in client's id, remembered per login so it is fetched once. */
+let cachedClientId: { token: string | null; clientId: string } | null = null;
+
+async function getMyClientId(
+  token: string | null,
+  signal?: AbortSignal
+): Promise<string> {
+  if (cachedClientId?.token === token) {
+    return cachedClientId.clientId;
+  }
+
+  const profile = await request<{ clientId: string }>('/clients/me', token, signal);
+  cachedClientId = { token, clientId: profile.clientId };
+  return profile.clientId;
+}
+
+/** The salon schedule as the signed-in client sees it: GET clients/{clientId}/appointments. */
+export async function getMySchedule(
   date: string,
   view: ScheduleView,
   token: string | null,
   signal?: AbortSignal
 ): Promise<ClientScheduleResponse> {
+  const clientId = await getMyClientId(token, signal);
   const query = new URLSearchParams({ date, view });
 
   return request<ClientScheduleResponse>(
-    `/clients/me/schedule?${query.toString()}`,
+    `/clients/${encodeURIComponent(clientId)}/appointments?${query.toString()}`,
     token,
     signal
   );

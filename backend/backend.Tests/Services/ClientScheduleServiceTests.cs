@@ -2,10 +2,7 @@ using System.Security.Claims;
 using backend.DTOs.Clients;
 using backend.DTOs.Schedule;
 using backend.Models.Appointments;
-using backend.Models.Artists;
 using backend.Models.Clients;
-using backend.Models.Reservations;
-using backend.Models.Resources;
 using backend.Models.Schedule;
 using backend.Models.Services;
 using backend.Services.Clients;
@@ -23,7 +20,6 @@ public class ClientScheduleServiceTests
 
     private readonly TestClientRepository _clients = new();
     private readonly TestScheduleRepository _schedule = new();
-    private readonly TestReservationRepository _reservations = new();
     private readonly ClientScheduleService _service;
 
     private readonly Client _maria = new()
@@ -45,7 +41,7 @@ public class ClientScheduleServiceTests
     public ClientScheduleServiceTests()
     {
         _clients.Clients.Add(_maria);
-        _service = new ClientScheduleService(_clients, _schedule, _reservations);
+        _service = new ClientScheduleService(_clients, _schedule);
     }
 
     private static DateTimeOffset At(DateOnly date, int hour, int minute = 0) =>
@@ -150,36 +146,6 @@ public class ClientScheduleServiceTests
 
         Assert.Equal(ClientSlotStatus.Available, SlotAt(schedule!, 15).Status);
         Assert.Empty(schedule!.MyAppointments);
-    }
-
-    [Fact]
-    public async Task ArtistReservations_ShowArtistAndResource()
-    {
-        _reservations.Reservations.Add(new Reservation
-        {
-            ReservationId = new ReservationId(5),
-            Artist = new Artist { Name = "Jade Martin" },
-            Resource = new Resource { Name = "A", Type = ResourceType.Chair },
-            ReservationDateTime = At(Tuesday, 10),
-            EndDateTime = At(Tuesday, 16)
-        });
-        _reservations.Reservations.Add(new Reservation
-        {
-            ReservationId = new ReservationId(6),
-            Artist = new Artist { Name = "Léa Côté" },
-            Resource = new Resource { Name = "C", Type = ResourceType.Bed },
-            ReservationDateTime = At(Tuesday, 12),
-            EndDateTime = At(Tuesday, 14),
-            Status = ReservationStatus.Cancelled
-        });
-
-        var schedule = await _service.GetScheduleAsync(ClientUser(), Tuesday, "day");
-
-        var reservation = Assert.Single(schedule!.ArtistReservations);
-        Assert.Equal("Jade Martin", reservation.ArtistName);
-        Assert.Equal("A", reservation.ResourceName);
-        Assert.Equal("Chair", reservation.ResourceType);
-        Assert.Equal(At(Tuesday, 10), reservation.StartTime);
     }
 
     [Fact]

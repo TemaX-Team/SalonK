@@ -1,9 +1,6 @@
 
 using backend.Models.Appointments;
-using backend.Models.Artists;
 using backend.Models.Clients;
-using backend.Models.Reservations;
-using backend.Models.Resources;
 using backend.Models.Services;
 using Microsoft.EntityFrameworkCore;
 
@@ -23,97 +20,6 @@ public static class DevelopmentDataSeeder
     {
         await SeedScheduleDataAsync(context);
         await SeedMariaAsync(context, mariaAuthUserId);
-        await SeedArtistReservationsAsync(context);
-    }
-
-    /// <summary>
-    /// Artists, chairs/beds and their reservations for the coming week, so the
-    /// client schedule (SLK-39) has something to show. Seeded once.
-    /// </summary>
-    private static async Task SeedArtistReservationsAsync(
-        SalonKDbContext context)
-    {
-        if (await context.Resources.AnyAsync())
-        {
-            return;
-        }
-
-        // Artists normally come from registration (STM-SLK-12); these two are
-        // development-only and already authorized by the owner.
-        var jade = new Artist
-        {
-            Name = "Jade Martin",
-            Email = "jade.martin@example.com",
-            PhoneNumber = "5145550201",
-            IsAuthorized = true
-        };
-
-        var lea = new Artist
-        {
-            Name = "Léa Côté",
-            Email = "lea.cote@example.com",
-            PhoneNumber = "5145550202",
-            IsAuthorized = true
-        };
-
-        var chairA = new Resource { Name = "A", Type = ResourceType.Chair };
-        var chairB = new Resource { Name = "B", Type = ResourceType.Chair };
-        var bedC = new Resource { Name = "C", Type = ResourceType.Bed };
-
-        var timeZone = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
-
-        var tuesday = DateOnly.FromDateTime(
-            TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, timeZone).DateTime);
-
-        while (tuesday.DayOfWeek != DayOfWeek.Tuesday)
-        {
-            tuesday = tuesday.AddDays(1);
-        }
-
-        DateTimeOffset At(DateOnly date, int hour, int minute)
-        {
-            var local = date.ToDateTime(new TimeOnly(hour, minute));
-
-            return new DateTimeOffset(
-                TimeZoneInfo.ConvertTimeToUtc(local, timeZone),
-                TimeSpan.Zero);
-        }
-
-        context.Artists.AddRange(jade, lea);
-        context.Resources.AddRange(chairA, chairB, bedC);
-        context.Reservations.AddRange(
-            new Reservation
-            {
-                Artist = jade,
-                Resource = chairA,
-                ReservationDateTime = At(tuesday, 10, 0),
-                EndDateTime = At(tuesday, 16, 0)
-            },
-            new Reservation
-            {
-                Artist = lea,
-                Resource = bedC,
-                ReservationDateTime = At(tuesday.AddDays(1), 12, 0),
-                EndDateTime = At(tuesday.AddDays(1), 17, 0)
-            },
-            new Reservation
-            {
-                Artist = jade,
-                Resource = chairB,
-                ReservationDateTime = At(tuesday.AddDays(3), 9, 0),
-                EndDateTime = At(tuesday.AddDays(3), 13, 0)
-            },
-            new Reservation
-            {
-                Artist = lea,
-                Resource = chairA,
-                ReservationDateTime = At(tuesday.AddDays(4), 9, 0),
-                EndDateTime = At(tuesday.AddDays(4), 12, 0),
-                Status = ReservationStatus.Cancelled,
-                Notes = "Cancelled: should not appear on the client schedule."
-            });
-
-        await context.SaveChangesAsync();
     }
 
     /// <summary>

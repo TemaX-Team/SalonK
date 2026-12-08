@@ -70,8 +70,7 @@
   margin-bottom: 2rem;
 }
 
-.client-schedule-table caption,
-.client-reservations-table caption {
+.client-schedule-table caption {
   caption-side: top;
   color: #333;
 }

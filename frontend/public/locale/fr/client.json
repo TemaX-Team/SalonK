@@ -40,13 +40,6 @@
     "closedAllDay": "Le salon est fermé cette journée.",
     "slotsCaption": "Disponibilités",
     "time": "Heure",
-    "availability": "Disponibilité",
-    "reservationsCaption": "Chaises et lits réservés par des artistes (à titre informatif)",
-    "artist": "Artiste",
-    "resource": "Ressource",
-    "resourceType": {
-      "Chair": "Chaise",
-      "Bed": "Lit"
-    }
+    "availability": "Disponibilité"
   }
 }

@@ -3,14 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/auth/AuthContext';
 import { ApiError, getMySchedule } from './clientApi';
 import type {
-  ArtistReservation,
   ClientAppointment,
   ClientScheduleResponse,
   ScheduleView,
 } from './clientTypes';
 import {
   addDays,
-  salonDate,
   salonTime,
   salonToday,
   toScheduleDays,
@@ -97,14 +95,6 @@ export default function ClientAvailableSchedule() {
     return (
       isFrench ? appointment.serviceNamesFr : appointment.serviceNamesEn
     ).join(', ');
-  }
-
-  function reservationsFor(day: string): ArtistReservation[] {
-    return state.status === 'loaded'
-      ? state.data.artistReservations.filter(
-          reservation => salonDate(reservation.startTime) === day
-        )
-      : [];
   }
 
   function appointmentById(id: string | null): ClientAppointment | undefined {
@@ -214,7 +204,6 @@ export default function ClientAvailableSchedule() {
         days.map(day => {
           const isClosedAllDay = day.blocks.every(b => b.status === 'CLOSED');
           const openBlocks = day.blocks.filter(b => b.status !== 'CLOSED');
-          const reservations = reservationsFor(day.date);
           const headingId = `day-${day.date}`;
 
           return (
@@ -265,39 +254,6 @@ export default function ClientAvailableSchedule() {
                               )}
                             </span>
                           )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
-
-              {reservations.length > 0 && (
-                <table className="table table-sm client-reservations-table">
-                  <caption>{t('browse.reservationsCaption')}</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">{t('browse.artist')}</th>
-                      <th scope="col">{t('browse.resource')}</th>
-                      <th scope="col">{t('browse.time')}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {reservations.map(reservation => (
-                      <tr key={reservation.reservationId}>
-                        <td>{reservation.artistName}</td>
-                        <td>
-                          {t(`browse.resourceType.${reservation.resourceType}`)}{' '}
-                          {reservation.resourceName}
-                        </td>
-                        <td>
-                          <time dateTime={reservation.startTime}>
-                            {salonTime(reservation.startTime)}
-                          </time>
-                          {' – '}
-                          <time dateTime={reservation.endTime}>
-                            {salonTime(reservation.endTime)}
-                          </time>
                         </td>
                       </tr>
                     ))}
