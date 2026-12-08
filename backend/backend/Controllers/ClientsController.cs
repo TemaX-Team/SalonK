@@ -14,10 +14,14 @@ namespace backend.Controllers;
 public class ClientsController : ControllerBase
 {
     private readonly IClientService _clientService;
+    private readonly IClientScheduleService _clientScheduleService;
 
-    public ClientsController(IClientService clientService)
+    public ClientsController(
+        IClientService clientService,
+        IClientScheduleService clientScheduleService)
     {
         _clientService = clientService;
+        _clientScheduleService = clientScheduleService;
     }
 
     /// <summary>GET clients/me: the signed-in client's own profile.</summary>
@@ -44,6 +48,49 @@ public class ClientsController : ControllerBase
         return appointments is null
             ? NotFound(new { code = ErrorCodes.ClientProfileNotFound })
             : Ok(appointments);
+    }
+
+    /// <summary>
+    /// GET clients/{clientId}/appointments?date=YYYY-MM-DD&amp;view=day|week: the salon
+    /// schedule as this client sees it (SLK-39). Only the client themself may ask;
+    /// anyone else gets 403. Browse only; nothing can be booked here.
+    /// </summary>
+    [HttpGet("{clientId}/appointments")]
+    [Authorize(Roles = Roles.Client)]
+    public async Task<ActionResult<ClientScheduleResponseDTO>> GetClientSchedule(
+        string clientId,
+        [FromQuery] DateOnly? date,
+        [FromQuery] string view = "week",
+        CancellationToken cancellationToken = default)
+    {
+        if (!await _clientService.CanViewClientAsync(User, clientId, cancellationToken))
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new { code = ErrorCodes.AccessDenied });
+        }
+
+        if (date is null)
+        {
+            return BadRequest(new { code = "SCHEDULE_DATE_REQUIRED" });
+        }
+
+        if (date.Value < DateOnly.MinValue.AddDays(7) ||
+            date.Value > DateOnly.MaxValue.AddDays(-7))
+        {
+            return BadRequest(new { code = "INVALID_SCHEDULE_DATE" });
+        }
+
+        var normalizedView = view?.Trim().ToLowerInvariant() ?? string.Empty;
+        if (normalizedView != "day" && normalizedView != "week")
+        {
+            return BadRequest(new { code = "INVALID_SCHEDULE_VIEW" });
+        }
+
+        var schedule = await _clientScheduleService.GetScheduleAsync(
+            User, date.Value, normalizedView, cancellationToken);
+
+        return schedule is null
+            ? NotFound(new { code = ErrorCodes.ClientProfileNotFound })
+            : Ok(schedule);
     }
 
     /// <summary>

@@ -68,6 +68,11 @@ builder.Services.AddScoped<
     IArtistService,
     ArtistService>();
 
+// Client schedule (SLK-39)
+builder.Services.AddScoped<
+    IClientScheduleService,
+    ClientScheduleService>();
+
 // Authentication and authorization
 // Auth0 authentication
 builder.Services.AddAuth0ApiAuthentication(options =>

@@ -120,6 +120,7 @@ describe('Auth0AuthBridge', () => {
     await user.click(screen.getByRole('button', { name: 'Profile menu' }));
 
     expect(screen.getByRole('link', { name: 'MyAppointments' })).toHaveAttribute('href', '/client/schedule');
+    expect(screen.getByRole('link', { name: 'SalonSchedule' })).toHaveAttribute('href', '/client/available-schedule');
   });
 
   it('hides "My appointments" for an artist', async () => {
@@ -130,5 +131,6 @@ describe('Auth0AuthBridge', () => {
     await user.click(screen.getByRole('button', { name: 'Profile menu' }));
 
     expect(screen.queryByRole('link', { name: 'MyAppointments' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'SalonSchedule' })).not.toBeInTheDocument();
   });
 });

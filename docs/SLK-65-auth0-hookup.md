@@ -87,8 +87,7 @@ tests in CI, add the four `E2E_*` values as GitHub repository secrets
 `docker-compose.yml` sets `SeedDevelopmentData=true`, so on start the backend
 applies the migrations (no manual `dotnet ef database update` needed in Docker
 or codespaces) and seeds the test data: services, clients and appointments,
-**Maria Garcia** with two appointments, and two artists with chairs A/B, bed C
-and their reservations. Maria is linked to the Maria test login through
+**Maria Garcia** with two appointments. Maria is linked to the Maria test login through
 `DevelopmentData__MariaAuthUserId`; sign in with it to see her data.
 
 A signed-in user with no Client record sees "We could not find your client

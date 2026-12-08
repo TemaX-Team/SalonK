@@ -1,7 +1,6 @@
 using backend.DTOs.Clients;
 using backend.Models.Appointments;
 using backend.Models.Clients;
-
 using backend.Utils;
 
 namespace backend.Mappers;

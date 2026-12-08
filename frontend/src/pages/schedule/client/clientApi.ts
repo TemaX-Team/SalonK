@@ -1,4 +1,8 @@
-import type { ClientAppointment } from './clientTypes';
+import type {
+  ClientAppointment,
+  ClientScheduleResponse,
+  ScheduleView,
+} from './clientTypes';
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(
   /\/$/,
@@ -56,4 +60,37 @@ export function getMyAppointments(
   signal?: AbortSignal
 ): Promise<ClientAppointment[]> {
   return request<ClientAppointment[]>('/clients/me/appointments', token, signal);
+}
+
+/** The signed-in client's id, remembered per login so it is fetched once. */
+let cachedClientId: { token: string | null; clientId: string } | null = null;
+
+async function getMyClientId(
+  token: string | null,
+  signal?: AbortSignal
+): Promise<string> {
+  if (cachedClientId?.token === token) {
+    return cachedClientId.clientId;
+  }
+
+  const profile = await request<{ clientId: string }>('/clients/me', token, signal);
+  cachedClientId = { token, clientId: profile.clientId };
+  return profile.clientId;
+}
+
+/** The salon schedule as the signed-in client sees it: GET clients/{clientId}/appointments. */
+export async function getMySchedule(
+  date: string,
+  view: ScheduleView,
+  token: string | null,
+  signal?: AbortSignal
+): Promise<ClientScheduleResponse> {
+  const clientId = await getMyClientId(token, signal);
+  const query = new URLSearchParams({ date, view });
+
+  return request<ClientScheduleResponse>(
+    `/clients/${encodeURIComponent(clientId)}/appointments?${query.toString()}`,
+    token,
+    signal
+  );
 }
