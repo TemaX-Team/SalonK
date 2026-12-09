@@ -1,4 +1,4 @@
-namespace backend.Models.Appointments;
+namespace backend.Models.AppointmentBooking.Appointments;
 
 public enum AppointmentStatus
 {

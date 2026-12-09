@@ -1,7 +1,7 @@
-﻿
-using backend.DTOs.Reservations;
 
-namespace backend.Services.Reservations.Reservation;
+using backend.DTOs.ArtistResourceRental.Reservation;
+
+namespace backend.Services.ArtistResourceRental.Reservation;
 
 public interface IReservationService
 {

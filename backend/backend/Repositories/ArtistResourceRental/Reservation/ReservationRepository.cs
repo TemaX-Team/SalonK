@@ -1,10 +1,10 @@
-﻿
+
 using backend.Data;
-using backend.Models.Reservations.Reservation;
-using backend.Models.Reservations.Resources;
+using backend.Models.ArtistResourceRental.Reservation;
+using backend.Models.ArtistResourceRental.Resource;
 using Microsoft.EntityFrameworkCore;
 
-namespace backend.Repositories.Reservations.Reservation;
+namespace backend.Repositories.ArtistResourceRental.Reservation;
 
 public class ReservationRepository : IReservationRepository
 {
@@ -15,7 +15,7 @@ public class ReservationRepository : IReservationRepository
         _context = context;
     }
 
-    public async Task<IReadOnlyList<Models.Reservations.Reservation.Reservation>> GetOverlappingReservationsAsync(
+    public async Task<IReadOnlyList<global::backend.Models.ArtistResourceRental.Reservation.Reservation>> GetOverlappingReservationsAsync(
         DateTime start,
         DateTime end,
         CancellationToken cancellationToken = default)
@@ -28,7 +28,7 @@ public class ReservationRepository : IReservationRepository
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<Models.Reservations.Reservation.Reservation>> GetByResourceIdAsync(
+    public async Task<IReadOnlyList<global::backend.Models.ArtistResourceRental.Reservation.Reservation>> GetByResourceIdAsync(
         ResourceId resourceId,
         DateTime start,
         DateTime end,

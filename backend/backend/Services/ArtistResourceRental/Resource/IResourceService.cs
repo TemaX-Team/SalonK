@@ -1,4 +1,4 @@
-﻿namespace backend.Services.Reservations.Resource
+namespace backend.Services.ArtistResourceRental.Resource
 {
     public interface IResourceService
     {

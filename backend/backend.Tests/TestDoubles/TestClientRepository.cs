@@ -1,6 +1,6 @@
-using backend.Models.Appointments;
-using backend.Models.Clients;
-using backend.Repositories.Clients;
+using backend.Models.AppointmentBooking.Appointments;
+using backend.Models.ClientManagement;
+using backend.Repositories.ClientManagement;
 
 namespace backend.Tests.TestDoubles;
 

@@ -1,6 +1,6 @@
-using backend.Models.Services;
+using backend.Models.AppointmentBooking.Services;
 
-namespace backend.DTOs.Services;
+namespace backend.DTOs.AppointmentBooking.Services;
 
 /// <summary>
 /// Public view of a Service (Figure 5-11) returned by ServiceController (Table 4-4).

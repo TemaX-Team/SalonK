@@ -1,40 +1,43 @@
-﻿
-using backend.Data;
-using backend.DTOs.Reservations;
-using backend.Models.Appointments;
-using backend.Models.Reservations.Reservation;
-using backend.Repositories.Reservations.Reservation;
-using backend.Repositories.Reservations.Resource;
-using Microsoft.EntityFrameworkCore;
-using backend.Authorization;
 
-namespace backend.Services.Reservations.Reservation;
+using backend.Authorization;
+using backend.DTOs.ArtistResourceRental.Reservation;
+using backend.Models.ArtistResourceRental.Reservation;
+using backend.Repositories.ArtistResourceRental.Artist;
+using backend.Repositories.ArtistResourceRental.Reservation;
+using backend.Repositories.ArtistResourceRental.Resource;
+using backend.Repositories.AppointmentBooking.Appointment;
+
+namespace backend.Services.ArtistResourceRental.Reservation;
 
 public class ReservationService : IReservationService
 {
     private readonly IReservationRepository _reservationRepository;
     private readonly IResourceRepository _resourceRepository;
-    private readonly SalonKDbContext _context;
+    private readonly IArtistRepository _artistRepository;
+    private readonly IAppointmentRepository _appointmentRepository;
     private readonly IHttpContextAccessor _httpContextAccessor;
 
     public ReservationService(
         IReservationRepository reservationRepository,
         IResourceRepository resourceRepository,
-        SalonKDbContext context,
+        IArtistRepository artistRepository,
+        IAppointmentRepository appointmentRepository,
         IHttpContextAccessor? httpContextAccessor = null)
     {
         _reservationRepository = reservationRepository;
         _resourceRepository = resourceRepository;
-        _context = context;
-        
-        _httpContextAccessor = httpContextAccessor
-            ?? new HttpContextAccessor();
+        _artistRepository = artistRepository;
+        _appointmentRepository = appointmentRepository;
+
+        _httpContextAccessor =
+            httpContextAccessor ?? new HttpContextAccessor();
     }
 
-    public async Task<IReadOnlyList<ResourceScheduleDTO>> GetResourceScheduleAsync(
-        DateTime start,
-        DateTime end,
-        CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<ResourceScheduleDTO>>
+        GetResourceScheduleAsync(
+            DateTime start,
+            DateTime end,
+            CancellationToken cancellationToken = default)
     {
         if (start.Kind != DateTimeKind.Utc ||
             end.Kind != DateTimeKind.Utc)
@@ -49,52 +52,57 @@ public class ReservationService : IReservationService
                 "End must be after start.");
         }
 
+        // Identify the currently authenticated artist.
         var authUserId = _httpContextAccessor.HttpContext?
             .User.GetAuthUserId();
 
-        var currentArtistId = string.IsNullOrEmpty(authUserId)
-            ? null
-            : await _context.Artists
-                .AsNoTracking()
-                .Where(a => a.AuthUserId == authUserId)
-                .Select(a => (uint?)a.ArtistId.Value)
-                .FirstOrDefaultAsync(cancellationToken);
+        uint? currentArtistId = null;
 
+        if (!string.IsNullOrEmpty(authUserId))
+        {
+            var artist = await _artistRepository
+                .GetByAuthUserIdAsync(
+                    authUserId,
+                    cancellationToken);
+
+            currentArtistId = artist?.ArtistId.Value;
+        }
+
+        // All database reads now go through repositories.
         var resources = await _resourceRepository
             .GetAllAsync(cancellationToken);
 
         var reservations = await _reservationRepository
             .GetOverlappingReservationsAsync(
-                start, end, cancellationToken);
+                start,
+                end,
+                cancellationToken);
 
-        var appointments = await _context.Appointments
-            .AsNoTracking()
-            .Include(a => a.Resources)
-            .Where(a =>
-                a.Status != AppointmentStatus.Cancelled &&
-                a.Status != AppointmentStatus.NoShow &&
-                a.AppointmentStartTime < new DateTimeOffset(end) &&
-                a.AppointmentStartTime.AddMinutes((double)a.Duration)
-                    > new DateTimeOffset(start))
-            .ToListAsync(cancellationToken);
+        var appointments = await _appointmentRepository
+            .GetOverlappingResourceAppointmentsAsync(
+                start,
+                end,
+                cancellationToken);
 
         var result = resources.Select(resource =>
             new ResourceScheduleDTO
             {
                 ResourceId = resource.resourceId.Value,
                 ResourceType = resource.resourceType,
-                AvailabilityStatus = resource.availabilityStatus
+                AvailabilityStatus = resource.availabilityStatus,
             }).ToList();
 
         var byId = result.ToDictionary(r => r.ResourceId);
 
+        // Add Artist resource reservations.
         foreach (var reservation in reservations)
         {
             if (reservation.status != ReservationStatus.Active)
                 continue;
 
             if (!byId.TryGetValue(
-                reservation.resourceId.Value, out var schedule))
+                reservation.resourceId.Value,
+                out var schedule))
                 continue;
 
             schedule.Occupancies.Add(new ResourceOccupancyDTO
@@ -103,28 +111,35 @@ public class ReservationService : IReservationService
                 Source = "Reservation",
                 StartTime = reservation.reservationDateTime,
                 EndTime = reservation.endDateTime,
-                IsMine = currentArtistId.HasValue && reservation.artistId.Value == currentArtistId.Value
+                IsMine =
+                    currentArtistId.HasValue &&
+                    reservation.artistId.Value == currentArtistId.Value,
             });
         }
 
+        // Add resource occupancy from Client appointments.
         foreach (var appointment in appointments)
         {
             foreach (var resource in appointment.Resources)
             {
                 if (!byId.TryGetValue(
-                    resource.resourceId.Value, out var schedule))
+                    resource.resourceId.Value,
+                    out var schedule))
                     continue;
 
                 schedule.Occupancies.Add(new ResourceOccupancyDTO
                 {
                     ReferenceId = appointment.AppointmentId.Value,
                     Source = "Appointment",
-                    StartTime = appointment.AppointmentStartTime.UtcDateTime,
-                    EndTime = appointment.AppointmentEndTime.UtcDateTime
+                    StartTime =
+                        appointment.AppointmentStartTime.UtcDateTime,
+                    EndTime =
+                        appointment.AppointmentEndTime.UtcDateTime,
                 });
             }
         }
 
+        // Keep occupancies ordered chronologically.
         foreach (var schedule in result)
         {
             schedule.Occupancies = schedule.Occupancies

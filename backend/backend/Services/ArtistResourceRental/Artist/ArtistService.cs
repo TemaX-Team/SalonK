@@ -1,7 +1,8 @@
-﻿using backend.Models.Reservations.Artists;
-using backend.Repositories.Reservations.Artists;
+using backend.Models.ArtistResourceRental.Artist;
+using backend.Repositories.ArtistResourceRental.Artist;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 
-namespace backend.Services.Reservations.Artists;
+namespace backend.Services.ArtistResourceRental.Artist;
 
 public class ArtistService : IArtistService
 {
@@ -36,7 +37,7 @@ public class ArtistService : IArtistService
             throw new ArgumentException("Email is required.");
         }
 
-        var artist = new Artist
+        var artist = new Models.ArtistResourceRental.Artist.Artist
         {
             AuthUserId = authUserId,
             Name = name.Trim(),

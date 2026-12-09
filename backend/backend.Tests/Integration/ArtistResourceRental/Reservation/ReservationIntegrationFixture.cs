@@ -1,17 +1,17 @@
-﻿
+
 using backend.Data;
-using backend.Models.Appointments;
-using backend.Models.Clients;
-using backend.Models.Reservations.Artists;
-using backend.Models.Reservations.Reservation;
-using backend.Models.Reservations.Resources;
-using backend.Models.Schedule;
-using backend.Models.Services;
+using backend.Models.AppointmentBooking.Appointments;
+using backend.Models.ClientManagement;
+using backend.Models.ArtistResourceRental.Artist;
+using backend.Models.ArtistResourceRental.Reservation;
+using backend.Models.ArtistResourceRental.Resource;
+using backend.Models.AppointmentBooking.Scheduling;
+using backend.Models.AppointmentBooking.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using ReservationModel =
-    backend.Models.Reservations.Reservation.Reservation;
+    backend.Models.ArtistResourceRental.Reservation.Reservation;
 using backend.Tests.Integration;
 
 namespace backend.Tests.Integration.Reservations;

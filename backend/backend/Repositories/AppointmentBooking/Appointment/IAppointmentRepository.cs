@@ -1,7 +1,7 @@
-using backend.DTOs.Schedule;
-using backend.Models.Schedule;
+using backend.DTOs.AppointmentBooking.Appointment.Owner;
+using backend.Models.AppointmentBooking.Scheduling;
 
-namespace backend.Repositories.Schedule;
+namespace backend.Repositories.AppointmentBooking.Appointment;
 
 public interface IAppointmentRepository
 {
@@ -18,4 +18,12 @@ public interface IAppointmentRepository
         DateTimeOffset startInclusive,
         DateTimeOffset endExclusive,
         CancellationToken cancellationToken = default);
+
+
+    Task<IReadOnlyList<global::backend.Models.AppointmentBooking.Appointments.Appointment>>
+        GetOverlappingResourceAppointmentsAsync(
+            DateTime start,
+            DateTime end,
+            CancellationToken cancellationToken = default);
+
 }

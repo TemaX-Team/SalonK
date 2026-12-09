@@ -1,5 +1,5 @@
 
-namespace backend.Models.Schedule;
+namespace backend.Models.AppointmentBooking.Scheduling;
 
 public class BlockedPeriod
 {

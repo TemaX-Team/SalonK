@@ -1,4 +1,4 @@
-namespace backend.DTOs.Clients;
+namespace backend.DTOs.AppointmentBooking.Appointment.Client;
 
 /// <summary>The salon schedule as a client sees it (SLK-39).</summary>
 public class ClientScheduleResponseDTO

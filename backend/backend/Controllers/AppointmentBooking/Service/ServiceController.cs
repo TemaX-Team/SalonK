@@ -1,11 +1,11 @@
-using backend.Models.Services;
+using backend.Models.AppointmentBooking.Services;
 using backend.Routing;
-using backend.DTOs.Services;
-using backend.Services.Services;
+using backend.DTOs.AppointmentBooking.Services;
+using backend.Services.AppointmentBooking.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace backend.Controllers;
+namespace backend.Controllers.AppointmentBooking.Services;
 
 /// <summary>
 /// ServiceController (Figure 4-4, Table 4-4): browsing endpoints for US-12.1,

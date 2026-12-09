@@ -1,6 +1,6 @@
-using backend.Models.Services;
+using backend.Models.AppointmentBooking.Services;
 
-namespace backend.Repositories.Services;
+namespace backend.Repositories.AppointmentBooking.Services;
 
 /// <summary>Persistence port for the Service aggregate (Figure 4-4: ServiceRepository).</summary>
 public interface IServiceRepository

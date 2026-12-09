@@ -1,6 +1,6 @@
-﻿
+
 using backend.Data;
-using backend.Models.Appointments;
+using backend.Models.AppointmentBooking.Appointments;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 

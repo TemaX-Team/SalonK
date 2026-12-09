@@ -1,14 +1,15 @@
 using System.Security.Claims;
 using backend.Authorization;
-using backend.DTOs.Clients;
-using backend.Models.Appointments;
-using backend.Repositories.Clients;
-using backend.Repositories.Schedule;
-using backend.Services.Schedule;
+using backend.DTOs.ClientManagement;
+using backend.DTOs.AppointmentBooking.Appointment.Client;
+using backend.Models.AppointmentBooking.Appointments;
+using backend.Repositories.ClientManagement;
+using backend.Repositories.AppointmentBooking.Appointment;
+using backend.Services.AppointmentBooking.Appointment.Scheduling;
 using backend.Mappers;
 using backend.Utils;
 
-namespace backend.Services.Clients;
+namespace backend.Services.AppointmentBooking.Appointment.Client;
 
 public class ClientScheduleService : IClientScheduleService
 {

@@ -1,4 +1,4 @@
-namespace backend.Models.Clients;
+namespace backend.Models.ClientManagement;
 
 public class Client
 {

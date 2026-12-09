@@ -1,7 +1,7 @@
 
-using backend.Models.Reservations.Resources;
+using backend.Models.ArtistResourceRental.Resource;
 
-namespace backend.Models.Services;
+namespace backend.Models.AppointmentBooking.Services;
 
 public class Service
 {

@@ -1,8 +1,9 @@
 using System.Security.Claims;
-using backend.Models.Appointments;
-using backend.Models.Clients;
-using backend.Models.Services;
-using backend.Services.Clients;
+using backend.Models.AppointmentBooking.Appointments;
+using backend.Models.ClientManagement;
+using backend.Models.AppointmentBooking.Services;
+using backend.Services.ClientManagement;
+using backend.Services.AppointmentBooking.Appointment.Client;
 using backend.Tests.TestDoubles;
 
 namespace backend.Tests.Services;

@@ -1,8 +1,9 @@
-﻿using backend.DTOs.Registration;
-using backend.Models.Clients;
-using backend.Models.Reservations.Artists;
-using backend.Services.Clients;
-using backend.Services.Reservations.Artists;
+using backend.DTOs.Registration;
+using backend.Models.ClientManagement;
+using backend.Models.ArtistResourceRental.Artist;
+using backend.Services.ClientManagement;
+using backend.Services.AppointmentBooking.Appointment.Client;
+using backend.Services.ArtistResourceRental.Artist;
 using backend.Services.Registration;
 using backend.Tests.TestDoubles;
 using Xunit;

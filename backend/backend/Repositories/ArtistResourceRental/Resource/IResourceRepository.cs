@@ -1,15 +1,15 @@
-﻿
-using backend.Models.Reservations.Resources;
 
-namespace backend.Repositories.Reservations.Resource;
+using backend.Models.ArtistResourceRental.Resource;
+
+namespace backend.Repositories.ArtistResourceRental.Resource;
 
 public interface IResourceRepository
 {
-    Task<IReadOnlyList<Models.Reservations.Resources.Resource>>
+    Task<IReadOnlyList<global::backend.Models.ArtistResourceRental.Resource.Resource>>
         GetAllAsync(
             CancellationToken cancellationToken = default);
 
-    Task<Models.Reservations.Resources.Resource?>
+    Task<global::backend.Models.ArtistResourceRental.Resource.Resource?>
         GetByIdAsync(
             ResourceId resourceId,
             CancellationToken cancellationToken = default);

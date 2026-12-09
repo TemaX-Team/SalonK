@@ -1,4 +1,4 @@
-﻿namespace backend.Models.Reservations.Resources
+namespace backend.Models.ArtistResourceRental.Resource
 {
     public enum ResourceType
     {

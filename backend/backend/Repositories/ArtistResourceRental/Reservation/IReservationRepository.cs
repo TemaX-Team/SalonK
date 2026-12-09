@@ -1,9 +1,9 @@
-﻿
-using backend.Models.Reservations.Resources;
-using ReservationModel =
-    backend.Models.Reservations.Reservation.Reservation;
 
-namespace backend.Repositories.Reservations.Reservation;
+using backend.Models.ArtistResourceRental.Resource;
+using ReservationModel =
+    backend.Models.ArtistResourceRental.Reservation.Reservation;
+
+namespace backend.Repositories.ArtistResourceRental.Reservation;
 
 public interface IReservationRepository
 {

@@ -1,6 +1,6 @@
-﻿using System.Security.AccessControl;
+using System.Security.AccessControl;
 
-namespace backend.Models.Reservations.Resources
+namespace backend.Models.ArtistResourceRental.Resource
 {
     public class Resource
     {

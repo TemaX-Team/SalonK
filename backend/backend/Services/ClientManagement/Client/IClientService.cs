@@ -1,7 +1,8 @@
 using System.Security.Claims;
-using backend.DTOs.Clients;
+using backend.DTOs.ClientManagement;
+using backend.DTOs.AppointmentBooking.Appointment.Client;
 
-namespace backend.Services.Clients;
+namespace backend.Services.ClientManagement;
 
 public interface IClientService
 {

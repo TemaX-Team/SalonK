@@ -1,4 +1,4 @@
-namespace backend.Models.Clients;
+namespace backend.Models.ClientManagement;
 
 /// <summary>The client's account state (DDD: Client Management &amp; Consent).</summary>
 public enum ClientStatus

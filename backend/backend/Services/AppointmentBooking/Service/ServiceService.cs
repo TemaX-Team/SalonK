@@ -1,7 +1,7 @@
-using backend.Models.Services;
-using backend.Repositories.Services;
+using backend.Models.AppointmentBooking.Services;
+using backend.Repositories.AppointmentBooking.Services;
 
-namespace backend.Services.Services;
+namespace backend.Services.AppointmentBooking.Services;
 
 /// <summary>
 /// Business rules for browsing the service catalogue (Figure 4-4: ServiceService).

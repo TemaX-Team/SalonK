@@ -1,9 +1,9 @@
-using backend.Models.Appointments;
-using backend.Models.Clients;
-using backend.Models.Reservations.Artists;
-using backend.Models.Reservations.Reservation;
-using backend.Models.Reservations.Resources;
-using backend.Models.Services;
+using backend.Models.AppointmentBooking.Appointments;
+using backend.Models.ClientManagement;
+using backend.Models.ArtistResourceRental.Artist;
+using backend.Models.ArtistResourceRental.Reservation;
+using backend.Models.ArtistResourceRental.Resource;
+using backend.Models.AppointmentBooking.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace backend.Data;

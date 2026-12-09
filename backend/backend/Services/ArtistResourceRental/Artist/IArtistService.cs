@@ -1,4 +1,4 @@
-﻿namespace backend.Services.Reservations.Artists;
+namespace backend.Services.ArtistResourceRental.Artist;
 
 public interface IArtistService
 {

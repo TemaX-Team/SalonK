@@ -1,8 +1,8 @@
-using backend.Models.Clients;
-using backend.Models.Reservations.Resources;
-using backend.Models.Services;
+using backend.Models.ClientManagement;
+using backend.Models.ArtistResourceRental.Resource;
+using backend.Models.AppointmentBooking.Services;
 
-namespace backend.Models.Appointments;
+namespace backend.Models.AppointmentBooking.Appointments;
 
 public class Appointment
 {

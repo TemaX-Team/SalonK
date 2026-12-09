@@ -1,5 +1,5 @@
-﻿using backend.Models.Reservations.Artists;
-using backend.Repositories.Reservations.Artists;
+using backend.Models.ArtistResourceRental.Artist;
+using backend.Repositories.ArtistResourceRental.Artist;
 
 namespace backend.Tests.TestDoubles;
 

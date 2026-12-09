@@ -1,8 +1,8 @@
 
-using backend.DTOs.Schedule;
-using backend.Repositories.Schedule;
+using backend.DTOs.AppointmentBooking.Appointment.Owner;
+using backend.Repositories.AppointmentBooking.Appointment;
 
-namespace backend.Services.Schedule;
+namespace backend.Services.AppointmentBooking.Appointment.Scheduling;
 
 public class AppointmentService : IAppointmentService
 {

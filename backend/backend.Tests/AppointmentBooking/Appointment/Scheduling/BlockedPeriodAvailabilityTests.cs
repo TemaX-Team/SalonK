@@ -1,7 +1,7 @@
 
-using backend.DTOs.Schedule;
-using backend.Models.Schedule;
-using backend.Services.Schedule;
+using backend.DTOs.AppointmentBooking.Appointment.Owner;
+using backend.Models.AppointmentBooking.Scheduling;
+using backend.Services.AppointmentBooking.Appointment.Scheduling;
 using Xunit;
 
 namespace backend.Tests.Services;

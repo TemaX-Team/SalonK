@@ -1,14 +1,15 @@
-﻿using backend.Models.Reservations.Artists;
+using ArtistModel = global::backend.Models.ArtistResourceRental.Artist.Artist;
+using backend.Models.ArtistResourceRental.Artist;
 
-namespace backend.Repositories.Reservations.Artists;
+namespace backend.Repositories.ArtistResourceRental.Artist;
 
 public interface IArtistRepository
 {
-    Task<Artist?> GetByAuthUserIdAsync(
+    Task<ArtistModel?> GetByAuthUserIdAsync(
         string authUserId,
         CancellationToken cancellationToken = default);
 
     Task CreateAsync(
-        Artist artist,
+        ArtistModel artist,
         CancellationToken cancellationToken = default);
 }

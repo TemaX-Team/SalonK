@@ -1,4 +1,4 @@
-namespace backend.DTOs.Clients;
+namespace backend.DTOs.AppointmentBooking.Appointment.Client;
 
 public class ClientTimeSlotDTO
 {

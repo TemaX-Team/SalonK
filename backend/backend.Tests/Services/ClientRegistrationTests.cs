@@ -1,5 +1,6 @@
-﻿using backend.Models.Clients;
-using backend.Services.Clients;
+using backend.Models.ClientManagement;
+using backend.Services.ClientManagement;
+using backend.Services.AppointmentBooking.Appointment.Client;
 using backend.Tests.TestDoubles;
 using Xunit;
 

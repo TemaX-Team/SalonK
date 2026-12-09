@@ -1,4 +1,4 @@
-﻿namespace backend.Models.Reservations.Artists;
+namespace backend.Models.ArtistResourceRental.Artist;
 
 public class Artist
 {

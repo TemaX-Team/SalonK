@@ -1,8 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
 using backend.Data;
-using backend.DTOs.Clients;
-using backend.Models.Clients;
+using backend.DTOs.ClientManagement;
+using backend.DTOs.AppointmentBooking.Appointment.Client;
+using backend.Models.ClientManagement;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 

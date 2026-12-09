@@ -1,11 +1,13 @@
 using System.Security.Claims;
-using backend.DTOs.Clients;
-using backend.DTOs.Schedule;
-using backend.Models.Appointments;
-using backend.Models.Clients;
-using backend.Models.Schedule;
-using backend.Models.Services;
-using backend.Services.Clients;
+using backend.DTOs.ClientManagement;
+using backend.DTOs.AppointmentBooking.Appointment.Client;
+using backend.DTOs.AppointmentBooking.Appointment.Owner;
+using backend.Models.AppointmentBooking.Appointments;
+using backend.Models.ClientManagement;
+using backend.Models.AppointmentBooking.Scheduling;
+using backend.Models.AppointmentBooking.Services;
+using backend.Services.ClientManagement;
+using backend.Services.AppointmentBooking.Appointment.Client;
 using backend.Tests.TestDoubles;
 
 namespace backend.Tests.Services;

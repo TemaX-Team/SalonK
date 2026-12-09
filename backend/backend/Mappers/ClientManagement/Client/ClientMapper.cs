@@ -1,6 +1,7 @@
-using backend.DTOs.Clients;
-using backend.Models.Appointments;
-using backend.Models.Clients;
+using backend.DTOs.ClientManagement;
+using backend.DTOs.AppointmentBooking.Appointment.Client;
+using backend.Models.AppointmentBooking.Appointments;
+using backend.Models.ClientManagement;
 using backend.Utils;
 
 namespace backend.Mappers;

@@ -1,6 +1,6 @@
-using backend.DTOs.Schedule;
-using backend.Models.Schedule;
-using backend.Repositories.Schedule;
+using backend.DTOs.AppointmentBooking.Appointment.Owner;
+using backend.Models.AppointmentBooking.Scheduling;
+using backend.Repositories.AppointmentBooking.Appointment;
 
 namespace backend.Tests.TestDoubles;
 
@@ -68,4 +68,18 @@ public class TestAppointmentRepository : IAppointmentRepository
 
         return Task.FromResult(result);
     }
+
+
+    public Task<IReadOnlyList<global::backend.Models.AppointmentBooking.Appointments.Appointment>>
+        GetOverlappingResourceAppointmentsAsync(
+            DateTime start,
+            DateTime end,
+            CancellationToken cancellationToken = default)
+    {
+        return Task.FromResult<
+            IReadOnlyList<global::backend.Models.AppointmentBooking.Appointments.Appointment>>(
+                Array.Empty<global::backend.Models.AppointmentBooking.Appointments.Appointment>()
+            );
+    }
+
 }

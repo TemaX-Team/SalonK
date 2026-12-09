@@ -1,11 +1,13 @@
 using backend.Authorization;
-using backend.DTOs.Clients;
+using backend.DTOs.ClientManagement;
+using backend.DTOs.AppointmentBooking.Appointment.Client;
 using backend.Routing;
-using backend.Services.Clients;
+using backend.Services.ClientManagement;
+using backend.Services.AppointmentBooking.Appointment.Client;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace backend.Controllers;
+namespace backend.Controllers.ClientManagement;
 
 [ApiController]
 [Authorize]

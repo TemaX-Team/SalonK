@@ -1,10 +1,11 @@
 using System.Net;
 using backend.Data;
 using backend.DTOs.Registration;
-using backend.Repositories.Clients;
-using backend.Repositories.Reservations.Artists;
-using backend.Services.Clients;
-using backend.Services.Reservations.Artists;
+using backend.Repositories.ClientManagement;
+using backend.Repositories.ArtistResourceRental.Artist;
+using backend.Services.ClientManagement;
+using backend.Services.AppointmentBooking.Appointment.Client;
+using backend.Services.ArtistResourceRental.Artist;
 using backend.Services.Registration;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;

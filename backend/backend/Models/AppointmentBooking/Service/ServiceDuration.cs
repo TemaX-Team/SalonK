@@ -1,4 +1,4 @@
-namespace backend.Models.Services;
+namespace backend.Models.AppointmentBooking.Services;
 
 public readonly record struct ServiceDuration
 {

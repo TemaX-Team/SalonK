@@ -1,11 +1,12 @@
 using System.Security.Claims;
 using backend.Authorization;
-using backend.DTOs.Clients;
-using backend.Models.Clients;
-using backend.Repositories.Clients;
+using backend.DTOs.ClientManagement;
+using backend.DTOs.AppointmentBooking.Appointment.Client;
+using backend.Models.ClientManagement;
+using backend.Repositories.ClientManagement;
 using backend.Mappers;
 
-namespace backend.Services.Clients;
+namespace backend.Services.ClientManagement;
 
 public class ClientService : IClientService
 {

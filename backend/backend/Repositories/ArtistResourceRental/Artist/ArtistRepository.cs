@@ -1,8 +1,9 @@
-﻿using backend.Data;
-using backend.Models.Reservations.Artists;
+using ArtistModel = global::backend.Models.ArtistResourceRental.Artist.Artist;
+using backend.Data;
+using backend.Models.ArtistResourceRental.Artist;
 using Microsoft.EntityFrameworkCore;
 
-namespace backend.Repositories.Reservations.Artists;
+namespace backend.Repositories.ArtistResourceRental.Artist;
 
 public class ArtistRepository : IArtistRepository
 {
@@ -13,7 +14,7 @@ public class ArtistRepository : IArtistRepository
         _context = context;
     }
 
-    public Task<Artist?> GetByAuthUserIdAsync(
+    public Task<ArtistModel?> GetByAuthUserIdAsync(
         string authUserId,
         CancellationToken cancellationToken = default)
     {
@@ -24,7 +25,7 @@ public class ArtistRepository : IArtistRepository
     }
 
     public async Task CreateAsync(
-        Artist artist,
+        ArtistModel artist,
         CancellationToken cancellationToken = default)
     {
         _context.Artists.Add(artist);

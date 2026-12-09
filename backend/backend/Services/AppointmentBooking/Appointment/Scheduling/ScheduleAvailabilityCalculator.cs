@@ -1,8 +1,8 @@
 
-using backend.DTOs.Schedule;
-using backend.Models.Schedule;
+using backend.DTOs.AppointmentBooking.Appointment.Owner;
+using backend.Models.AppointmentBooking.Scheduling;
 
-namespace backend.Services.Schedule;
+namespace backend.Services.AppointmentBooking.Appointment.Scheduling;
 
 public static class ScheduleAvailabilityCalculator
 {

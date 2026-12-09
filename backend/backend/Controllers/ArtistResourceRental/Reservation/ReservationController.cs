@@ -1,11 +1,11 @@
-﻿
-using backend.DTOs.Reservations;
+
+using backend.DTOs.ArtistResourceRental.Reservation;
 using backend.Routing;
-using backend.Services.Reservations.Reservation;
+using backend.Services.ArtistResourceRental.Reservation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace backend.Controllers.Reservations;
+namespace backend.Controllers.ArtistResourceRental.Reservation;
 
 [ApiController]
 [Authorize(Roles = "Owner,Artist")]

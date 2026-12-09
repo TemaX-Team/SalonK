@@ -1,6 +1,6 @@
-using backend.Models.Services;
-using backend.Repositories.Services;
-using backend.Services.Services;
+using backend.Models.AppointmentBooking.Services;
+using backend.Repositories.AppointmentBooking.Services;
+using backend.Services.AppointmentBooking.Services;
 
 namespace backend.Tests.Unit;
 

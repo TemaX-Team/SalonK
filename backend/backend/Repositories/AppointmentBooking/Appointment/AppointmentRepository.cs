@@ -1,10 +1,10 @@
 using backend.Data;
-using backend.DTOs.Schedule;
-using backend.Models.Appointments;
-using backend.Models.Schedule;
+using backend.DTOs.AppointmentBooking.Appointment.Owner;
+using backend.Models.AppointmentBooking.Appointments;
+using backend.Models.AppointmentBooking.Scheduling;
 using Microsoft.EntityFrameworkCore;
 
-namespace backend.Repositories.Schedule;
+namespace backend.Repositories.AppointmentBooking.Appointment;
 
 public class AppointmentRepository : IAppointmentRepository
 {
@@ -137,7 +137,7 @@ public class AppointmentRepository : IAppointmentRepository
     }
 
     private static AppointmentSummaryDTO MapToSummary(
-        Appointment appointment)
+    Models.AppointmentBooking.Appointments.Appointment appointment)
     {
         return new AppointmentSummaryDTO
         {
@@ -169,4 +169,27 @@ public class AppointmentRepository : IAppointmentRepository
             Status = appointment.Status.ToString()
         };
     }
+
+
+    public async Task<IReadOnlyList<global::backend.Models.AppointmentBooking.Appointments.Appointment>>
+        GetOverlappingResourceAppointmentsAsync(
+            DateTime start,
+            DateTime end,
+            CancellationToken cancellationToken = default)
+    {
+        var startUtc = new DateTimeOffset(start);
+        var endUtc = new DateTimeOffset(end);
+
+        return await _context.Appointments
+            .AsNoTracking()
+            .Include(a => a.Resources)
+            .Where(a =>
+                a.Status != global::backend.Models.AppointmentBooking.Appointments.AppointmentStatus.Cancelled &&
+                a.Status != global::backend.Models.AppointmentBooking.Appointments.AppointmentStatus.NoShow &&
+                a.AppointmentStartTime < endUtc &&
+                a.AppointmentStartTime.AddMinutes((double)a.Duration) > startUtc)
+            .ToListAsync(cancellationToken);
+    }
+
+
 }

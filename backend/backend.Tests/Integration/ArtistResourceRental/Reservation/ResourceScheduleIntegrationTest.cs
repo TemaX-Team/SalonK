@@ -1,6 +1,6 @@
-﻿
+
 using System.Net.Http.Json;
-using backend.DTOs.Reservations;
+using backend.DTOs.ArtistResourceRental.Reservation;
 
 namespace backend.Tests.Integration.Reservations;
 

@@ -1,19 +1,20 @@
 using backend.Authorization;
 using backend.Data;
-using backend.Repositories.Services;
-using backend.Repositories.Schedule;
-using backend.Services.Services;
-using backend.Services.Schedule;
+using backend.Repositories.AppointmentBooking.Services;
+using backend.Repositories.AppointmentBooking.Appointment;
+using backend.Services.AppointmentBooking.Services;
+using backend.Services.AppointmentBooking.Appointment.Scheduling;
 using Microsoft.EntityFrameworkCore;
 using Auth0.AspNetCore.Authentication.Api;
 using backend.Services.Registration;
-using backend.Repositories.Clients;
-using backend.Services.Clients;
-using backend.Services.Reservations.Artists;
-using backend.Repositories.Reservations.Artists;
-using backend.Repositories.Reservations.Reservation;
-using backend.Repositories.Reservations.Resource;
-using backend.Services.Reservations.Reservation;
+using backend.Repositories.ClientManagement;
+using backend.Services.ClientManagement;
+using backend.Services.AppointmentBooking.Appointment.Client;
+using backend.Services.ArtistResourceRental.Artist;
+using backend.Repositories.ArtistResourceRental.Artist;
+using backend.Repositories.ArtistResourceRental.Reservation;
+using backend.Repositories.ArtistResourceRental.Resource;
+using backend.Services.ArtistResourceRental.Reservation;
 
 
 // Automatically load .env during local development.

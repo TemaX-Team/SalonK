@@ -1,9 +1,9 @@
 
 using System.Net.Http.Json;
 using backend.Data;
-using backend.DTOs.Schedule;
-using backend.Models.Appointments;
-using backend.Models.Schedule;
+using backend.DTOs.AppointmentBooking.Appointment.Owner;
+using backend.Models.AppointmentBooking.Appointments;
+using backend.Models.AppointmentBooking.Scheduling;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -48,7 +48,7 @@ public class AppointmentRepositoryTests
                 Status = AppointmentStatus.Paid,
                 TotalPrice = 85,
 
-                Services = new List<backend.Models.Services.Service>
+                Services = new List<backend.Models.AppointmentBooking.Services.Service>
                 {
                     service
                 }
@@ -259,7 +259,7 @@ public class AppointmentRepositoryTests
             TotalPrice = 85,
 
             Services = new List<
-                backend.Models.Services.Service>
+                backend.Models.AppointmentBooking.Services.Service>
             {
                 service
             }

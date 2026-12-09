@@ -1,4 +1,4 @@
-﻿namespace backend.Models.Reservations.Reservation
+namespace backend.Models.ArtistResourceRental.Reservation
 {
     public enum ReservationStatus
     {

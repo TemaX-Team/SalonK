@@ -1,5 +1,5 @@
-﻿
-namespace backend.DTOs.Reservations;
+
+namespace backend.DTOs.ArtistResourceRental.Reservation;
 
 public class ResourceOccupancyDTO
 {

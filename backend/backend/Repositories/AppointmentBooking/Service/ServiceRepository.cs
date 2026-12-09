@@ -1,8 +1,8 @@
 using backend.Data;
-using backend.Models.Services;
+using backend.Models.AppointmentBooking.Services;
 using Microsoft.EntityFrameworkCore;
 
-namespace backend.Repositories.Services;
+namespace backend.Repositories.AppointmentBooking.Services;
 
 /// <summary>EF Core implementation of the ServiceRepository (Figure 4-4).</summary>
 public sealed class ServiceRepository(SalonKDbContext db) : IServiceRepository

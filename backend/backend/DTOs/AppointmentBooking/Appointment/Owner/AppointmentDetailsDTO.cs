@@ -1,4 +1,4 @@
-namespace backend.DTOs.Schedule;
+namespace backend.DTOs.AppointmentBooking.Appointment.Owner;
 
 public class AppointmentDetailsDTO : AppointmentSummaryDTO
 {

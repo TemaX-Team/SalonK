@@ -1,7 +1,7 @@
-﻿
-using backend.Models.Reservations.Resources;
 
-namespace backend.DTOs.Reservations;
+using backend.Models.ArtistResourceRental.Resource;
+
+namespace backend.DTOs.ArtistResourceRental.Reservation;
 
 public class ResourceScheduleDTO
 {

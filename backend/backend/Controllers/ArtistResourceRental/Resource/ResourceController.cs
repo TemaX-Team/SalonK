@@ -1,8 +1,8 @@
-﻿using backend.Routing;
+using backend.Routing;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
-namespace backend.Controllers.Reservations
+namespace backend.Controllers.ArtistResourceRental.Resource
 {
     [Route($"api/{ApiRoutes.V1}/[controller]")]
     [ApiController]

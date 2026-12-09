@@ -1,7 +1,7 @@
-using backend.Models.Appointments;
-using backend.Models.Clients;
+using backend.Models.AppointmentBooking.Appointments;
+using backend.Models.ClientManagement;
 
-namespace backend.Repositories.Clients;
+namespace backend.Repositories.ClientManagement;
 
 public interface IClientRepository
 {

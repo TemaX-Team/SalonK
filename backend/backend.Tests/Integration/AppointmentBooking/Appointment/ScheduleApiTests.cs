@@ -1,7 +1,7 @@
 
 using System.Net;
 using System.Net.Http.Json;
-using backend.DTOs.Schedule;
+using backend.DTOs.AppointmentBooking.Appointment.Owner;
 
 namespace backend.Tests.Integration;
 

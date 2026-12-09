@@ -1,7 +1,7 @@
 
-using backend.DTOs.Schedule;
+using backend.DTOs.AppointmentBooking.Appointment.Owner;
 using backend.Routing;
-using backend.Services.Schedule;
+using backend.Services.AppointmentBooking.Appointment.Scheduling;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

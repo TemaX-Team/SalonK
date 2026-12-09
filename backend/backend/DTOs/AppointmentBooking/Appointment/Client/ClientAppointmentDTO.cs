@@ -1,4 +1,4 @@
-namespace backend.DTOs.Clients;
+namespace backend.DTOs.AppointmentBooking.Appointment.Client;
 
 /// <summary>One appointment on the signed-in client's own schedule.</summary>
 public class ClientAppointmentDTO

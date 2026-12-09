@@ -1,9 +1,9 @@
-﻿
+
 using backend.Data;
-using backend.Models.Reservations.Resources;
+using backend.Models.ArtistResourceRental.Resource;
 using Microsoft.EntityFrameworkCore;
 
-namespace backend.Repositories.Reservations.Resource;
+namespace backend.Repositories.ArtistResourceRental.Resource;
 
 public class ResourceRepository : IResourceRepository
 {
@@ -14,7 +14,7 @@ public class ResourceRepository : IResourceRepository
         _context = context;
     }
 
-    public async Task<IReadOnlyList<Models.Reservations.Resources.Resource>>
+    public async Task<IReadOnlyList<global::backend.Models.ArtistResourceRental.Resource.Resource>>
         GetAllAsync(
             CancellationToken cancellationToken = default)
     {
@@ -24,7 +24,7 @@ public class ResourceRepository : IResourceRepository
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<Models.Reservations.Resources.Resource?>
+    public async Task<global::backend.Models.ArtistResourceRental.Resource.Resource?>
         GetByIdAsync(
             ResourceId resourceId,
             CancellationToken cancellationToken = default)

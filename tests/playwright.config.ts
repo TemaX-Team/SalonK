@@ -1,5 +1,15 @@
 
 import { defineConfig, devices } from '@playwright/test';
+import { config } from 'dotenv';
+import { resolve } from 'node:path';
+
+// Load local E2E credentials automatically.
+// Existing environment variables (including GitHub Actions
+// secrets) take priority over values in tests/.env.
+config({
+  path: resolve(__dirname, '../.env'),
+  override: false,
+});
 
 export default defineConfig({
   testDir: './e2e',
@@ -17,8 +27,7 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:3000',
     trace: 'on-first-retry',
-      screenshot: 'only-on-failure',
-
+    screenshot: 'only-on-failure',
   },
 
   projects: [

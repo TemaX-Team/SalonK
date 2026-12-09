@@ -41,28 +41,54 @@ function nextTuesday(): string {
   return date.toISOString().slice(0, 10);
 }
 
+
 async function loadRealSchedule(page: Page): Promise<Resource[]> {
   await openInApp(page, scheduleUrl);
 
-  const responsePromise = page.waitForResponse(
-    response =>
-      apiPath.test(response.url()) &&
-      response.request().method() === 'GET',
-  );
+  const selectedDate = nextTuesday();
 
-  // Always trigger a fresh request for the seeded Tuesday.
-  await page.locator('.resource-schedule input[type="date"]')
-    .fill(nextTuesday());
+  // Select the Tuesday containing the seeded reservations.
+  await page
+    .locator('.resource-schedule input[type="date"]')
+    .fill(selectedDate);
 
-  await page.locator('.resource-schedule')
+  // Match only requests whose date range includes our Tuesday.
+  const responsePromise = page.waitForResponse(response => {
+    if (
+      !apiPath.test(response.url()) ||
+      response.request().method() !== 'GET'
+    ) {
+      return false;
+    }
+
+    const url = new URL(response.url());
+    const start = url.searchParams.get('start');
+    const end = url.searchParams.get('end');
+
+    if (!start || !end) {
+      return false;
+    }
+
+    const selected = new Date(`${selectedDate}T12:00:00Z`);
+
+    return (
+      new Date(start) <= selected &&
+      selected < new Date(end)
+    );
+  });
+
+  await page
+    .locator('.resource-schedule')
     .getByRole('button', { name: /actualiser|refresh/i })
     .click();
 
   const response = await responsePromise;
+
   expect(response.status()).toBe(200);
 
   return response.json() as Promise<Resource[]>;
 }
+
 
 test.describe('SLK-35 Artist resource schedule', () => {
   test.describe.configure({ mode: 'serial', timeout: 120_000 });

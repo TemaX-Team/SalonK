@@ -1,4 +1,4 @@
-using backend.Repositories.Services;
+using backend.Repositories.AppointmentBooking.Services;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace backend.Tests.Integration;

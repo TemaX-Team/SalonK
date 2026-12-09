@@ -1,8 +1,8 @@
 
 using backend.Data;
-using backend.Models.Appointments;
-using backend.Models.Clients;
-using backend.Models.Services;
+using backend.Models.AppointmentBooking.Appointments;
+using backend.Models.ClientManagement;
+using backend.Models.AppointmentBooking.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
