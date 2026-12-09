@@ -10,8 +10,6 @@ import { RequireRole } from '@/auth/RequireRole';
 import { ROLES } from '@/auth/roles';
 import OwnerSchedule from '@/pages/schedule/owner/OwnerSchedule';
 import AppointmentDetails from '@/pages/schedule/owner/AppointmentDetails';
-import AuthTestPage from '@/pages/home/AuthTestPage';
-import ProtectedRoute from '@/shared/components/Auth/ProtectedRoute';
 import ResourceSchedule from '@/pages/schedule/artist/ResourceSchedule';
 
 export const routes: RouteObject[] = [
@@ -67,15 +65,6 @@ export const routes: RouteObject[] = [
               <AppointmentDetails />
             </RequireRole>
           ),
-        },
-        {
-            element: <ProtectedRoute />,
-            children: [
-                {
-                    path: 'auth-test',
-                    element: <AuthTestPage />,
-                },
-            ],
         },
           ...(import.meta.env.DEV
       ? [

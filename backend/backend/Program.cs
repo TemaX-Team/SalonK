@@ -15,11 +15,6 @@ using backend.Repositories.Reservations.Reservation;
 using backend.Repositories.Reservations.Resource;
 using backend.Services.Reservations.Reservation;
 
-#if DEBUG
-using backend.Authentication;
-using Microsoft.AspNetCore.Authentication;
-#endif
-
 
 // Automatically load .env during local development.
 // Environment variables already provided by Docker or the OS
@@ -138,42 +133,6 @@ builder.Services.AddSingleton<
     Microsoft.AspNetCore.Authorization.IAuthorizationMiddlewareResultHandler,
     JsonAuthorizationResultHandler>();
 
-var localOwnerPreview = false;
-
-#if DEBUG
-localOwnerPreview =
-    builder.Environment.IsDevelopment() &&
-    builder.Configuration.GetValue<bool>(
-        "EnableLocalOwnerPreview");
-
-if (localOwnerPreview)
-{
-    builder.Services
-        .AddAuthentication(
-            LocalOwnerAuthenticationHandler.SchemeName)
-        .AddScheme<
-            AuthenticationSchemeOptions,
-            LocalOwnerAuthenticationHandler>(
-                LocalOwnerAuthenticationHandler.SchemeName,
-                options => { });
-
-    builder.WebHost.UseUrls(
-        "http://127.0.0.1:8081");
-
-    builder.Services.AddCors(options =>
-    {
-        options.AddPolicy("LocalFrontend", policy =>
-        {
-            policy.WithOrigins(
-                    "http://localhost:5173",
-                    "http://127.0.0.1:5173")
-                .AllowAnyHeader()
-                .AllowAnyMethod();
-        });
-    });
-}
-#endif
-
 builder.Services.AddHttpContextAccessor();
 
 var app = builder.Build();
@@ -218,17 +177,7 @@ if (app.Environment.IsDevelopment())
     }
 }
 
-if (localOwnerPreview)
-{
-    app.UseCors("LocalFrontend");
-
-    app.Logger.LogWarning(
-        "Temporary local owner preview is enabled.");
-}
-else
-{
-    app.UseHttpsRedirection();
-}
+app.UseHttpsRedirection();
 
 // Middleware
 app.UseRouting();

@@ -1,0 +1,167 @@
+
+import { describe, expect, it } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import ResourceCalendar from '@/pages/schedule/artist/ResourceCalendar';
+import type { ResourceSchedule } from '@/pages/schedule/artist/resourceScheduleTypes';
+
+const resources: ResourceSchedule[] = [
+  {
+    resourceId: 1,
+    resourceType: 'Chair',
+    availabilityStatus: 'Available',
+    occupancies: [{
+      referenceId: 10,
+      source: 'Reservation',
+      startTime: '2026-12-08T14:00:00Z',
+      endTime: '2026-12-08T15:00:00Z',
+      isMine: true,
+    }],
+  },
+  {
+    resourceId: 2,
+    resourceType: 'Bed',
+    availabilityStatus: 'Available',
+    occupancies: [{
+      referenceId: 20,
+      source: 'Reservation',
+      startTime: '2026-12-08T16:00:00Z',
+      endTime: '2026-12-08T17:00:00Z',
+      isMine: false,
+    }],
+  },
+];
+
+describe('ResourceCalendar', () => {
+  it('displays Chair and Bed reservations', () => {
+    const { container } = render(
+      <ResourceCalendar
+        dates={['2026-12-08']}
+        resources={resources}
+        locale="en-CA"
+        view="day"
+      />,
+    );
+
+    expect(
+      container.querySelectorAll('.resource-calendar-event'),
+    ).toHaveLength(2);
+  });
+
+  it('highlights only my reservation', () => {
+    const { container } = render(
+      <ResourceCalendar
+        dates={['2026-12-08']}
+        resources={resources}
+        locale="en-CA"
+        view="day"
+      />,
+    );
+
+    const owned = container.querySelectorAll(
+      '.resource-calendar-event--mine',
+    );
+
+    expect(owned).toHaveLength(1);
+    expect(owned[0]).toHaveTextContent('My reservation');
+
+    expect(
+      container.querySelectorAll(
+        '.resource-calendar-event--bed.resource-calendar-event--mine',
+      ),
+    ).toHaveLength(0);
+  });
+
+  it('translates ownership labels to French', () => {
+    render(
+      <ResourceCalendar
+        dates={['2026-12-08']}
+        resources={resources}
+        locale="fr-CA"
+        view="day"
+      />,
+    );
+
+    expect(screen.getByText('Ma réservation')).toBeInTheDocument();
+  });
+
+  it('shows unavailable resources without reservation events', () => {
+    const unavailable: ResourceSchedule[] = [{
+      resourceId: 3,
+      resourceType: 'Bed',
+      availabilityStatus: 'Unavailable',
+      occupancies: [],
+    }];
+
+    const { container } = render(
+      <ResourceCalendar
+        dates={['2026-12-08']}
+        resources={unavailable}
+        locale="en-CA"
+        view="day"
+      />,
+    );
+
+    expect(container.querySelector('.resource-calendar-unavailable'))
+      .toHaveTextContent('Unavailable');
+
+    expect(container.querySelector('.resource-calendar-event'))
+      .not.toBeInTheDocument();
+  });
+
+  it('shows a message when no resources exist', () => {
+    render(
+      <ResourceCalendar
+        dates={['2026-12-08']}
+        resources={[]}
+        locale="en-CA"
+        view="day"
+      />,
+    );
+
+    expect(screen.getByRole('status'))
+      .toHaveTextContent('No resources found.');
+  });
+
+  it('does not display reservations outside business hours', () => {
+    const outside: ResourceSchedule[] = [{
+      ...resources[0],
+      occupancies: [{
+        referenceId: 30,
+        source: 'Reservation',
+        startTime: '2026-12-08T02:00:00Z',
+        endTime: '2026-12-08T03:00:00Z',
+      }],
+    }];
+
+    const { container } = render(
+      <ResourceCalendar
+        dates={['2026-12-08']}
+        resources={outside}
+        locale="en-CA"
+        view="day"
+      />,
+    );
+
+    expect(container.querySelector('.resource-calendar-event'))
+      .not.toBeInTheDocument();
+  });
+
+  it('supports a seven-day calendar', () => {
+    const { container } = render(
+      <ResourceCalendar
+        dates={[
+          '2026-12-07', '2026-12-08', '2026-12-09',
+          '2026-12-10', '2026-12-11', '2026-12-12',
+          '2026-12-13',
+        ]}
+        resources={resources}
+        locale="en-CA"
+        view="week"
+      />,
+    );
+
+    expect(
+      container.querySelectorAll('.resource-calendar-day'),
+    ).toHaveLength(7);
+  });
+});

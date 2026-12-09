@@ -12,6 +12,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using ReservationModel =
     backend.Models.Reservations.Reservation.Reservation;
+using backend.Tests.Integration;
 
 namespace backend.Tests.Integration.Reservations;
 
@@ -38,45 +39,15 @@ public class ReservationIntegrationFixture : IAsyncLifetime
     public uint ChairReservationId { get; private set; }
     public uint CancelledReservationId { get; private set; }
 
+    private TestDatabase? _testDatabase;
+
     public async Task InitializeAsync()
     {
-        var connectionString =
-            Environment.GetEnvironmentVariable(
-                "SALONK_TEST_CONNECTION_STRING")
-            ?? throw new InvalidOperationException(
-                "SALONK_TEST_CONNECTION_STRING is required.");
-
-        var adminBuilder = new NpgsqlConnectionStringBuilder(
-            connectionString)
-        {
-            Database = "postgres",
-            Pooling = false
-        };
-
-        _adminConnectionString = adminBuilder.ConnectionString;
-
-        await using (var connection =
-            new NpgsqlConnection(_adminConnectionString))
-        {
-            await connection.OpenAsync();
-
-            await using var command = connection.CreateCommand();
-            command.CommandText =
-                $"CREATE DATABASE \"{_databaseName}\"";
-
-            await command.ExecuteNonQueryAsync();
-            _databaseCreated = true;
-        }
-
-        var testBuilder = new NpgsqlConnectionStringBuilder(
-            connectionString)
-        {
-            Database = _databaseName,
-            Pooling = false
-        };
+        _testDatabase = await TestPostgres.CreateDatabaseAsync();
 
         Factory = new ScheduleWebApplicationFactory(
-            testBuilder.ConnectionString);
+            _testDatabase.ConnectionString
+        );
 
         using var scope = Factory.Services.CreateScope();
 

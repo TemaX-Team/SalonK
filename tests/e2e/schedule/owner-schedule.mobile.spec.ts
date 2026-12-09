@@ -9,7 +9,8 @@ import {
     mockScheduleApi,
     scheduleUrl,
 } from './scheduleFixtures';
-import { openInApp, ownerLogin, signIn } from '../auth/signIn';
+import { openInApp, ownerLogin } from '../auth/signIn';
+import { signInOnMobile } from '../auth/mobileNav';
 
 test.use({
     ...devices['iPhone 13'],
@@ -27,7 +28,7 @@ test.describe('Owner schedule on mobile', () => {
 
     test.beforeEach(async ({ page }) => {
         await mockScheduleApi(page);
-        await signIn(page, ownerLogin);
+        await signInOnMobile(page, ownerLogin);
     });
 
     test('displays the daily schedule on mobile', async ({

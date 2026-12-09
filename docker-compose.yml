@@ -25,7 +25,8 @@ services:
       # (clients, Maria, artists, chairs/beds). Maria is linked to the shared
       # Auth0 test login so anyone can sign in as her.
       SeedDevelopmentData: "true"
-      DevelopmentData__MariaAuthUserId: "${MARIA_AUTH_USER_ID:-auth0|6b174396262a2cd095074444}"
+      DevelopmentData__MariaAuthUserId: "${MARIA_AUTH_USER_ID:-}"
+      DevelopmentData__ArtistAuthUserId: "${ARTIST_AUTH_USER_ID:-}"
     depends_on:
       database:
         condition: service_healthy

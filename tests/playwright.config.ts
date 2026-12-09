@@ -12,13 +12,12 @@ export default defineConfig({
 
   reporter: 'html',
 
+  workers: process.env.CI ? 2 : undefined,
+
   use: {
     baseURL: 'http://127.0.0.1:3000',
     trace: 'on-first-retry',
       screenshot: 'only-on-failure',
-    launchOptions: {
-        slowMo: 1500,
-    },
 
   },
 

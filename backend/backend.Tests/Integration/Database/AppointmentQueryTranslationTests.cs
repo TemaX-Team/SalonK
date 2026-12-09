@@ -11,16 +11,16 @@ public class AppointmentQueryTranslationTests
     [Fact]
     public async Task AppointmentOverlapQuery_TranslatesToPostgreSQL()
     {
-        var connectionString = Environment.GetEnvironmentVariable(
-            "SALONK_TEST_CONNECTION_STRING")
-            ?? throw new InvalidOperationException(
-                "SALONK_TEST_CONNECTION_STRING is missing.");
+        await using var testDatabase =
+            await TestPostgres.CreateDatabaseAsync();
 
         var options = new DbContextOptionsBuilder<SalonKDbContext>()
-            .UseNpgsql(connectionString)
-            .Options;
+                .UseNpgsql(testDatabase.ConnectionString)
+                .Options;
 
-        await using var context = new SalonKDbContext(options);
+         await using var context = new SalonKDbContext(options);
+
+        await context.Database.MigrateAsync();
 
         var start = new DateTimeOffset(
             2026, 12, 8, 10, 0, 0, TimeSpan.Zero);

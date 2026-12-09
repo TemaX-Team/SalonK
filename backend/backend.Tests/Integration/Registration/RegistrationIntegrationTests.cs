@@ -25,7 +25,8 @@ public class RegistrationDatabaseCollection
 [Collection("Registration Database")]
 public class RegistrationIntegrationTests : IAsyncLifetime
 {
-    private readonly string _connectionString;
+    private string _connectionString = string.Empty;
+    private TestDatabase? _testDatabase;
 
     private bool _databaseInitialized;
 
@@ -94,6 +95,8 @@ public class RegistrationIntegrationTests : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
+        _testDatabase = await TestPostgres.CreateDatabaseAsync();
+        _connectionString = _testDatabase.ConnectionString;
         await using var context = CreateContext();
 
         // Create the test database if it does not exist
@@ -105,26 +108,8 @@ public class RegistrationIntegrationTests : IAsyncLifetime
 
     public async Task DisposeAsync()
     {
-        // Avoid cleanup if database initialization failed.
-        if (!_databaseInitialized)
-        {
-            return;
-        }
-
-        await using var context = CreateContext();
-
-        // Only delete records created by this test.
-        await context.Artists
-            .Where(a =>
-                a.AuthUserId == _authUserId ||
-                a.AuthUserId == _secondAuthUserId)
-            .ExecuteDeleteAsync();
-
-        await context.Clients
-            .Where(c =>
-                c.AuthUserId == _authUserId ||
-                c.AuthUserId == _secondAuthUserId)
-            .ExecuteDeleteAsync();
+        if (_testDatabase is not null)
+            await _testDatabase.DisposeAsync();
     }
 
     [Fact]
