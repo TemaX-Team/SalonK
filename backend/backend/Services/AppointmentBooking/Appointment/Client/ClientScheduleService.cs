@@ -13,11 +13,11 @@ namespace backend.Services.Clients;
 public class ClientScheduleService : IClientScheduleService
 {
     private readonly IClientRepository _clientRepository;
-    private readonly IScheduleRepository _scheduleRepository;
+    private readonly IAppointmentRepository _scheduleRepository;
 
     public ClientScheduleService(
         IClientRepository clientRepository,
-        IScheduleRepository scheduleRepository)
+        IAppointmentRepository scheduleRepository)
     {
         _clientRepository = clientRepository;
         _scheduleRepository = scheduleRepository;

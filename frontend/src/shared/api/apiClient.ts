@@ -1,8 +1,21 @@
+
 import { getApiAccessToken } from '@/auth/accessToken';
 
-const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL || ''
-).replace(/\/+$/, '');
+/**
+ * All callers use complete API paths, such as /api/v1/services.
+ *
+ * VITE_API_BASE_URL may contain only the server origin
+ * or the origin followed by /api/v1.
+ */
+function getApiBaseUrl(): string {
+  const configured = (
+    import.meta.env.VITE_API_BASE_URL || ''
+  ).replace(/\/+$/, '');
+
+  return configured
+    .replace(/\/api\/v\d+$/, '')
+    .replace(/\/+$/, '');
+}
 
 export interface ApiRequestOptions {
   signal?: AbortSignal;
@@ -27,25 +40,28 @@ async function request<T>(
   body?: unknown,
 ): Promise<T> {
   if (!endpoint.startsWith('/') || endpoint.startsWith('//')) {
-    throw new Error('API endpoint must start with a single /');
+    throw new Error(
+      'API endpoint must start with a single /',
+    );
   }
 
   const headers = new Headers(options.headers);
 
   headers.set('Accept', 'application/json');
 
-  const token = options.token ?? await getApiAccessToken();
+  const token =
+    options.token ?? await getApiAccessToken();
 
-    if (token) {
+  if (token) {
     headers.set('Authorization', `Bearer ${token}`);
-    }
+  }
 
   if (body !== undefined) {
     headers.set('Content-Type', 'application/json');
   }
 
   const response = await fetch(
-    `${API_BASE_URL}${endpoint}`,
+    `${getApiBaseUrl()}${endpoint}`,
     {
       method,
       headers,

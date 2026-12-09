@@ -16,12 +16,17 @@ const clientAuth: AuthState = {
 };
 
 function mockFetch(status: number, body: unknown) {
-  const fetchMock = vi.fn().mockResolvedValue({
-    ok: status >= 200 && status < 300,
-    status,
-    json: () => Promise.resolve(body),
-  });
+  const fetchMock = vi.fn().mockResolvedValue(
+    new Response(JSON.stringify(body), {
+      status,
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    }),
+  );
+
   vi.stubGlobal('fetch', fetchMock);
+
   return fetchMock;
 }
 
@@ -64,9 +69,9 @@ describe('ClientSchedule', () => {
     expect(await screen.findByText('Manucure')).toBeInTheDocument();
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toMatch(/\/clients\/me\/appointments$/);
-    expect((init.headers as Record<string, string>).Authorization).toBe(
-      'Bearer client-token'
-    );
+    expect(
+      new Headers(init.headers).get('Authorization'),
+    ).toBe('Bearer client-token');
   });
 
   it('uses English service names in English', async () => {
@@ -96,14 +101,7 @@ describe('ClientSchedule', () => {
   });
 
   it('falls back to the generic error when the response has no code', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({
-        ok: false,
-        status: 500,
-        json: () => Promise.reject(new Error('no body')),
-      })
-    );
+    mockFetch(500, { message: 'Server error' });
 
     renderSchedule();
 

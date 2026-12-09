@@ -1,59 +1,44 @@
-import { getApiAccessToken } from '@/auth/accessToken';
+
+import { apiClient } from '@/shared/api/apiClient';
+
 import type {
   AppointmentDetails,
   ScheduleResponse,
   ScheduleView,
 } from './scheduleTypes';
 
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(
-  /\/$/,
-  ''
-);
-
-async function request<T>(endpoint: string, signal?: AbortSignal): Promise<T> {
-  const headers: Record<string, string> = {
-    Accept: 'application/json',
-  };
-
-  // The schedule endpoints are Owner-only, so send the Auth0 token.
-  const token = await getApiAccessToken();
-  if (token) {
-    headers.Authorization = `Bearer ${token}`;
-  }
-
-  const response = await fetch(`${API_BASE}${endpoint}`, {
-    method: 'GET',
-    headers,
-    cache: 'no-store',
-    signal,
-  });
-
-  if (!response.ok) {
-    throw new Error(`HTTP_${response.status}`);
-  }
-
-  return response.json() as Promise<T>;
-}
-
+/**
+ * Retrieves the Owner's appointment schedule.
+ *
+ * GET /api/v1/schedule?date=YYYY-MM-DD&view=day|week
+ */
 export function getSchedule(
   date: string,
   view: ScheduleView,
-  signal?: AbortSignal
+  signal?: AbortSignal,
 ): Promise<ScheduleResponse> {
   const query = new URLSearchParams({
     date,
     view,
   });
 
-  return request<ScheduleResponse>(`/schedule?${query.toString()}`, signal);
+  return apiClient.get<ScheduleResponse>(
+    `/api/v1/schedule?${query.toString()}`,
+    { signal },
+  );
 }
 
+/**
+ * Retrieves details for a specific appointment.
+ *
+ * GET /api/v1/schedule/appointments/{appointmentId}
+ */
 export function getAppointmentDetails(
   appointmentId: string,
-  signal?: AbortSignal
+  signal?: AbortSignal,
 ): Promise<AppointmentDetails> {
-  return request<AppointmentDetails>(
-    `/schedule/appointments/${encodeURIComponent(appointmentId)}`,
-    signal
+  return apiClient.get<AppointmentDetails>(
+    `/api/v1/schedule/appointments/${encodeURIComponent(appointmentId)}`,
+    { signal },
   );
 }

@@ -1,15 +1,19 @@
+
+import {
+  apiClient,
+  ApiError as HttpApiError,
+} from '@/shared/api/apiClient';
+
 import type {
   ClientAppointment,
   ClientScheduleResponse,
   ScheduleView,
 } from './clientTypes';
 
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(
-  /\/$/,
-  ''
-);
-
-/** Error for non-2xx responses. `code` matches a key in auth.json "errors". */
+/**
+ * Domain-specific error.
+ * The code is used to display translated error messages.
+ */
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
@@ -22,75 +26,121 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(
-  endpoint: string,
-  token: string | null,
-  signal?: AbortSignal
-): Promise<T> {
-  const headers: Record<string, string> = { Accept: 'application/json' };
-  if (token) {
-    headers.Authorization = `Bearer ${token}`;
-  }
-
-  const response = await fetch(`${API_BASE}${endpoint}`, {
-    method: 'GET',
-    headers,
-    cache: 'no-store',
-    signal,
-  });
-
-  if (!response.ok) {
+/**
+ * Converts the shared HTTP error into the error format
+ * expected by the Client pages.
+ */
+function translateApiError(error: unknown): never {
+  if (error instanceof HttpApiError) {
     let code = 'GENERIC';
+
     try {
-      const body = (await response.json()) as { code?: unknown };
-      if (typeof body.code === 'string') {
+      const body: unknown = JSON.parse(error.responseBody);
+
+      if (
+        typeof body === 'object' &&
+        body !== null &&
+        'code' in body &&
+        typeof body.code === 'string'
+      ) {
         code = body.code;
       }
     } catch {
-      // No JSON body; keep the generic code.
+      // Keep GENERIC if the response is empty or invalid JSON.
     }
-    throw new ApiError(response.status, code);
+
+    throw new ApiError(error.status, code);
   }
 
-  return response.json() as Promise<T>;
+  // Preserve network errors, aborted requests and unexpected failures.
+  throw error;
 }
 
+/**
+ * All Client requests go through the shared API client.
+ */
+async function request<T>(
+  endpoint: string,
+  token: string | null,
+  signal?: AbortSignal,
+): Promise<T> {
+  try {
+    return await apiClient.get<T>(endpoint, {
+      // An empty string explicitly disables token fallback.
+      token: token ?? '',
+      signal,
+    });
+  } catch (error) {
+    return translateApiError(error);
+  }
+}
+
+/**
+ * GET /api/v1/clients/me/appointments
+ */
 export function getMyAppointments(
   token: string | null,
-  signal?: AbortSignal
+  signal?: AbortSignal,
 ): Promise<ClientAppointment[]> {
-  return request<ClientAppointment[]>('/clients/me/appointments', token, signal);
+  return request<ClientAppointment[]>(
+    '/api/v1/clients/me/appointments',
+    token,
+    signal,
+  );
 }
 
-/** The signed-in client's id, remembered per login so it is fetched once. */
-let cachedClientId: { token: string | null; clientId: string } | null = null;
+/**
+ * Cache the Client ID per access token.
+ */
+let cachedClientId: {
+  token: string | null;
+  clientId: string;
+} | null = null;
 
 async function getMyClientId(
   token: string | null,
-  signal?: AbortSignal
+  signal?: AbortSignal,
 ): Promise<string> {
   if (cachedClientId?.token === token) {
     return cachedClientId.clientId;
   }
 
-  const profile = await request<{ clientId: string }>('/clients/me', token, signal);
-  cachedClientId = { token, clientId: profile.clientId };
+  const profile = await request<{ clientId: string }>(
+    '/api/v1/clients/me',
+    token,
+    signal,
+  );
+
+  cachedClientId = {
+    token,
+    clientId: profile.clientId,
+  };
+
   return profile.clientId;
 }
 
-/** The salon schedule as the signed-in client sees it: GET clients/{clientId}/appointments. */
+/**
+ * GET /api/v1/clients/{clientId}/appointments
+ *
+ * The client can only retrieve their own schedule.
+ * Authorization is enforced by the backend.
+ */
 export async function getMySchedule(
   date: string,
   view: ScheduleView,
   token: string | null,
-  signal?: AbortSignal
+  signal?: AbortSignal,
 ): Promise<ClientScheduleResponse> {
   const clientId = await getMyClientId(token, signal);
-  const query = new URLSearchParams({ date, view });
+
+  const query = new URLSearchParams({
+    date,
+    view,
+  });
 
   return request<ClientScheduleResponse>(
-    `/clients/${encodeURIComponent(clientId)}/appointments?${query.toString()}`,
+    `/api/v1/clients/${encodeURIComponent(clientId)}/appointments?${query.toString()}`,
     token,
-    signal
+    signal,
   );
 }

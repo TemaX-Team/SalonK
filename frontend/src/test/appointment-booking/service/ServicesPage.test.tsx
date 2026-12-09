@@ -8,15 +8,15 @@ import {
 } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ServicesPage from '@/pages/appointment-booking/service/ServicesPage';
-import { getServices, type SalonService } from '@/shared/api/servicesApi';
+import { getServices, type SalonService } from '@/pages/appointment-booking/service/servicesApi';
 import { expectNoAxeViolations } from '@/test/axe';
 import { createTestI18n } from '@/test/i18nTestInstance';
 
 // US-12.1 Browse Services (Table 8-12, p.126) - services catalogue page.
 
-vi.mock('@/shared/api/servicesApi', async importOriginal => {
+vi.mock('@/pages/appointment-booking/service/servicesApi', async importOriginal => {
   const actual =
-    await importOriginal<typeof import('@/shared/api/servicesApi')>();
+    await importOriginal<typeof import('@/pages/appointment-booking/service/servicesApi')>();
   return { ...actual, getServices: vi.fn(), getServiceDetails: vi.fn() };
 });
 

@@ -19,7 +19,7 @@ public class ClientScheduleServiceTests
     private static readonly DateOnly Tuesday = new(2026, 12, 8);
 
     private readonly TestClientRepository _clients = new();
-    private readonly TestScheduleRepository _schedule = new();
+    private readonly TestAppointmentRepository _schedule = new();
     private readonly ClientScheduleService _service;
 
     private readonly Client _maria = new()

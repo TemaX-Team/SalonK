@@ -8,16 +8,16 @@ import {
   getServiceDetails,
   ServiceNotFoundError,
   type SalonService,
-} from '@/shared/api/servicesApi';
+} from '@/pages/appointment-booking/service/servicesApi';
 import { expectNoAxeViolations } from '@/test/axe';
 import { createTestI18n } from '@/test/i18nTestInstance';
 
 // US-12.1: "clients can select a service to view more details" and
 // "unavailable services cannot be booked" (Table 8-12, p.126; decision D5).
 
-vi.mock('@/shared/api/servicesApi', async importOriginal => {
+vi.mock('@/pages/appointment-booking/service/servicesApi', async importOriginal => {
   const actual =
-    await importOriginal<typeof import('@/shared/api/servicesApi')>();
+    await importOriginal<typeof import('@/pages/appointment-booking/service/servicesApi')>();
   return { ...actual, getServices: vi.fn(), getServiceDetails: vi.fn() };
 });
 

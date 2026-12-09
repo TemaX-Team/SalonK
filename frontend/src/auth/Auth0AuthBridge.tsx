@@ -19,7 +19,7 @@ export function Auth0AuthBridge({ children }: { children: ReactNode }) {
       return null;
     }
     try {
-      return await getAccessTokenSilently();
+      return (await getAccessTokenSilently()) ?? null;
     } catch {
       return null;
     }

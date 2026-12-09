@@ -9,7 +9,7 @@ import {
   serviceName,
   ServiceNotFoundError,
   type SalonService,
-} from '@/shared/api/servicesApi';
+} from './servicesApi';
 import { formatPrice } from '@/shared/utils/formatPrice';
 import './services.css';
 

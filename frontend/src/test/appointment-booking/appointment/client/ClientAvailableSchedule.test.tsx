@@ -53,16 +53,25 @@ const schedule: ClientScheduleResponse = {
 
 function mockFetch(status: number, body: unknown) {
   const ok = status >= 200 && status < 300;
-  // GET clients/me gives the client's id; everything else gets `body`.
-  const fetchMock = vi.fn().mockImplementation((url: string) =>
-    Promise.resolve({
-      ok,
-      status,
-      json: () =>
-        Promise.resolve(ok && /\/clients\/me$/.test(url) ? { clientId: '42' } : body),
-    })
-  );
+
+  const fetchMock = vi.fn().mockImplementation((url: string) => {
+    const responseBody =
+      ok && /\/clients\/me$/.test(url)
+        ? { clientId: '42' }
+        : body;
+
+    return Promise.resolve(
+      new Response(JSON.stringify(responseBody), {
+        status,
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      }),
+    );
+  });
+
   vi.stubGlobal('fetch', fetchMock);
+
   return fetchMock;
 }
 
@@ -96,7 +105,9 @@ describe('ClientAvailableSchedule', () => {
     await screen.findByRole('table', { name: 'browse.slotsCaption' });
     const [url, init] = fetchMock.mock.calls.at(-1) as [string, RequestInit];
     expect(url).toMatch(/\/clients\/42\/appointments\?date=\d{4}-\d{2}-\d{2}&view=week$/);
-    expect((init.headers as Record<string, string>).Authorization).toBe('Bearer client-token');
+    expect(
+      new Headers(init.headers).get('Authorization'),
+    ).toBe('Bearer client-token');
   });
 
   it('shows merged availability blocks, with unavailable times marked', async () => {

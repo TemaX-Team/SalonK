@@ -60,12 +60,12 @@ builder.Services.AddScoped<ServiceService>();
 
 // Schedule dependency injection
 builder.Services.AddScoped<
-    IScheduleRepository,
-    ScheduleRepository>();
+    IAppointmentRepository,
+    AppointmentRepository>();
 
 builder.Services.AddScoped<
-    IScheduleService,
-    ScheduleService>();
+    IAppointmentService,
+    AppointmentService>();
 
 builder.Services.AddScoped<
     IRegistrationService,

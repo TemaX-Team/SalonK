@@ -11,9 +11,9 @@ import { createTestI18n } from '@/test/i18nTestInstance';
 // US-1.3 (Sprint 2). Until then /book shows a "coming soon" page (Figma
 // Placeholder Block pattern).
 
-vi.mock('@/shared/api/servicesApi', async importOriginal => {
+vi.mock('@/pages/appointment-booking/service/servicesApi', async importOriginal => {
   const actual =
-    await importOriginal<typeof import('@/shared/api/servicesApi')>();
+    await importOriginal<typeof import('@/pages/appointment-booking/service/servicesApi')>();
   return { ...actual, getServices: vi.fn().mockResolvedValue([]) };
 });
 
