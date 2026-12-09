@@ -208,7 +208,6 @@ public class AppointmentRepositoryTests
             context.BlockedPeriods.Add(
                 new BlockedPeriod
                 {
-                    BlockedPeriodId = Guid.NewGuid(),
                     StartDate = date,
                     EndDate = date,
                     Reason = "Integration test closure"

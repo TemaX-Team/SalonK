@@ -1,10 +1,8 @@
-
 namespace backend.Models.AppointmentBooking.Scheduling;
 
 public class BlockedPeriod
 {
-    public Guid BlockedPeriodId { get; set; }
-        = Guid.NewGuid();
+    public BlockedPeriodId BlockedPeriodId { get; set; }
 
     public DateOnly StartDate { get; set; }
 

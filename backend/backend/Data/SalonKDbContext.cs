@@ -251,6 +251,15 @@ public class SalonKDbContext : DbContext
         {
             entity.HasKey(b => b.BlockedPeriodId);
 
+            entity.Property(b => b.BlockedPeriodId)
+                .HasConversion(
+                    id => (long)id.Value,
+                    value => new BlockedPeriodId(checked((uint)value)))
+                .ValueGeneratedOnAdd()
+                .HasValueGenerator((_, _) =>
+                    new TemporaryUIntIdGenerator<BlockedPeriodId>(
+                        value => new BlockedPeriodId(value)));
+
             entity.Property(b => b.StartDate)
                 .IsRequired();
 
@@ -261,7 +270,6 @@ public class SalonKDbContext : DbContext
                 .HasMaxLength(500);
 
             entity.HasIndex(b => b.StartDate);
-
             entity.HasIndex(b => b.EndDate);
 
             entity.ToTable(table =>
