@@ -10,9 +10,6 @@ import {
   occupancyPosition,
 } from '@/pages/schedule/artist/resourceScheduleUtils';
 
-import { getMockResourceSchedule } from
-  '@/pages/schedule/artist/resourceScheduleMock';
-
 describe('Resource schedule date utilities', () => {
   it('moves between dates correctly', () => {
     expect(addDays('2026-12-08', 1)).toBe('2026-12-09');
@@ -49,42 +46,5 @@ describe('Resource schedule date utilities', () => {
         '2026-12-08',
       ),
     ).toBeNull();
-  });
-});
-
-describe('Resource schedule mock data', () => {
-  it('contains one chair and one bed', () => {
-    const resources = getMockResourceSchedule(
-      '2026-12-08',
-      'day',
-    );
-
-    expect(resources).toHaveLength(2);
-    expect(resources.map((r) => r.resourceType))
-      .toEqual(['Chair', 'Bed']);
-  });
-
-  it('includes both appointment and reservation occupancies', () => {
-    const resources = getMockResourceSchedule(
-      '2026-12-08',
-      'day',
-    );
-
-    const sources = resources.flatMap((resource) =>
-      resource.occupancies.map((item) => item.source),
-    );
-
-    expect(sources).toContain('Appointment');
-    expect(sources).toContain('Reservation');
-  });
-
-  it('generates occupancies for a whole week', () => {
-    const resources = getMockResourceSchedule(
-      '2026-12-08',
-      'week',
-    );
-
-    expect(resources[0].occupancies).toHaveLength(21);
-    expect(resources[1].occupancies).toHaveLength(14);
   });
 });

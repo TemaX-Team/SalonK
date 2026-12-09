@@ -90,7 +90,6 @@ export function NavBar() {
             )
           )}
         </div>
-              <Link to="/auth-test">Auth Test</Link>
         {/* Language switcher */}
         <div className="language-switcher">
           <button

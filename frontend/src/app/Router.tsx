@@ -66,14 +66,6 @@ export const routes: RouteObject[] = [
             </RequireRole>
           ),
         },
-          ...(import.meta.env.DEV
-      ? [
-          {
-            path: 'preview/resource-schedule',
-            element: <ResourceSchedule />,
-          },
-        ]
-      : []),
       {
         path: 'artist/schedule',
         element: (
