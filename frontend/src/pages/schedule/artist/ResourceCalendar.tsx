@@ -1,177 +1,123 @@
-
-import type {
-  ResourceSchedule,
-  ResourceOccupancy,
-} from './resourceScheduleTypes';
-
-import {
-  formatDate,
-  formatTime,
-  toUtc,
-} from './resourceScheduleUtils';
+import type { CSSProperties } from 'react';
+import type { ResourceSchedule, ScheduleView } from './resourceScheduleTypes';
+import { formatDate, formatTime, occupancyPosition } from './resourceScheduleUtils';
 
 interface ResourceCalendarProps {
-  date: string;
+  dates: string[];
   resources: ResourceSchedule[];
   locale: string;
+  view: ScheduleView;
 }
 
-interface CalendarInterval {
-  startTime: string;
-  endTime: string;
-  source: ResourceOccupancy['source'] | 'Available';
-  referenceId?: number;
-}
-
-function getIntervals(
-  date: string,
-  occupancies: ResourceOccupancy[],
-): CalendarInterval[] {
-  const dayStart = toUtc(date, 9).getTime();
-  const dayEnd = toUtc(date, 18).getTime();
-
-  const events = occupancies
-    .map((item) => ({
-      ...item,
-      start: Math.max(Date.parse(item.startTime), dayStart),
-      end: Math.min(Date.parse(item.endTime), dayEnd),
-    }))
-    .filter((item) => item.end > item.start)
-    .sort((a, b) => a.start - b.start);
-
-  const result: CalendarInterval[] = [];
-  let cursor = dayStart;
-
-  for (const event of events) {
-    if (event.start > cursor) {
-      result.push({
-        source: 'Available',
-        startTime: new Date(cursor).toISOString(),
-        endTime: new Date(event.start).toISOString(),
-      });
-    }
-
-    result.push({
-      source: event.source,
-      referenceId: event.referenceId,
-      startTime: new Date(event.start).toISOString(),
-      endTime: new Date(event.end).toISOString(),
-    });
-
-    cursor = Math.max(cursor, event.end);
-  }
-
-  if (cursor < dayEnd) {
-    result.push({
-      source: 'Available',
-      startTime: new Date(cursor).toISOString(),
-      endTime: new Date(dayEnd).toISOString(),
-    });
-  }
-
-  return result;
-}
+const START_HOUR = 9;
+const END_HOUR = 18;
+const HOURS = Array.from({ length: END_HOUR - START_HOUR + 1 }, (_, i) => i + START_HOUR);
 
 export default function ResourceCalendar({
-  date,
+  dates,
   resources,
   locale,
+  view,
 }: ResourceCalendarProps) {
   const french = locale.startsWith('fr');
-
-  function sourceLabel(source: CalendarInterval['source']) {
-    if (source === 'Appointment') {
-      return french ? 'Rendez-vous' : 'Owner appointment';
-    }
-
-    if (source === 'Reservation') {
-      return french ? 'Réservation artiste' : 'Artist reservation';
-    }
-
-    return french ? 'Disponible' : 'Available';
-  }
+  const chairLabel = french ? 'Chaise' : 'Chair';
+  const bedLabel = french ? 'Lit' : 'Bed';
+  const reservedLabel = french ? 'Réservé' : 'Reserved';
+  const appointmentLabel = french ? 'Rendez-vous' : 'Appointment';
+  const reservationLabel = french ? 'Réservation' : 'Reservation';
+  const unavailableLabel = french ? 'Indisponible' : 'Unavailable';
 
   return (
-    <section
-      className="resource-calendar"
-      aria-label={formatDate(date, locale)}
-    >
-      <h2 className="resource-calendar-date">
-        {formatDate(date, locale)}
-      </h2>
+    <div className={`resource-calendar resource-calendar--${view}`}>
+      <div className="resource-calendar-scroll">
+        <div className="resource-calendar-layout">
+          <div className="resource-calendar-hours" aria-hidden="true">
+            <div className="resource-calendar-heading-spacer" />
+            <div className="resource-calendar-hour-track">
+              {HOURS.map((hour, index) => (
+                <span
+                  key={hour}
+                  className="resource-calendar-hour-label"
+                  style={{ top: `${(index / (END_HOUR - START_HOUR)) * 100}%` }}
+                >
+                  {String(hour).padStart(2, '0')}:00
+                </span>
+              ))}
+            </div>
+          </div>
 
-      {resources.length === 0 ? (
-        <p role="status">
-          {french
-            ? 'Aucune ressource disponible.'
-            : 'No resources found.'}
-        </p>
-      ) : (
-        <div className="resource-calendar-grid">
-          {resources.map((resource) => {
-            const intervals =
-              resource.availabilityStatus === 'Unavailable'
-                ? []
-                : getIntervals(date, resource.occupancies);
+          <div className="resource-calendar-days" style={{ '--calendar-days': dates.length } as CSSProperties}>
+            {dates.map(date => (
+              <section className="resource-calendar-day" key={date} aria-label={formatDate(date, locale)}>
+                <h2 className="resource-calendar-date">{formatDate(date, locale)}</h2>
+                <div className="resource-calendar-track">
+                  {HOURS.slice(0, -1).map((hour, index) => (
+                    <div
+                      key={hour}
+                      className="resource-calendar-grid-line"
+                      style={{ top: `${(index / (END_HOUR - START_HOUR)) * 100}%` }}
+                      aria-hidden="true"
+                    />
+                  ))}
 
-            return (
-              <section
-                key={resource.resourceId}
-                className="resource-calendar-column"
-                aria-label={`${resource.resourceType} ${resource.resourceId}`}
-              >
-                <h3 className="resource-calendar-resource">
-                  {resource.resourceType === 'Chair'
-                    ? french ? 'Chaise' : 'Chair'
-                    : french ? 'Lit' : 'Bed'}
-                  {' #'}
-                  {resource.resourceId}
-                </h3>
+                  {resources.map((resource, resourceIndex) => {
+                    const count = Math.max(resources.length, 1);
+                    const left = `${(resourceIndex / count) * 100}%`;
+                    const width = `${100 / count}%`;
+                    const label = resource.resourceType === 'Chair' ? chairLabel : bedLabel;
 
-                {resource.availabilityStatus === 'Unavailable' ? (
-                  <p className="resource-calendar-unavailable">
-                    {french
-                      ? 'Ressource indisponible'
-                      : 'Resource unavailable'}
-                  </p>
-                ) : (
-                  <ol className="resource-calendar-intervals">
-                    {intervals.map((interval, index) => (
-                      <li
-                        key={`${interval.source}-${interval.referenceId ?? 'free'}-${index}`}
-                        className={
-                          'resource-calendar-event ' +
-                          `resource-calendar-${interval.source.toLowerCase()}`
-                        }
-                      >
-                        <strong>
-                          {sourceLabel(interval.source)}
-                        </strong>
+                    if (resource.availabilityStatus === 'Unavailable') {
+                      return (
+                        <div
+                          key={`unavailable-${resource.resourceId}`}
+                          className="resource-calendar-unavailable"
+                          style={{ left, width }}
+                          title={`${label} #${resource.resourceId}: ${unavailableLabel}`}
+                        >
+                          {label} #{resource.resourceId} · {unavailableLabel}
+                        </div>
+                      );
+                    }
 
-                        <span>
-                          {formatTime(interval.startTime, locale)}
-                          {' – '}
-                          {formatTime(interval.endTime, locale)}
-                        </span>
+                    return resource.occupancies.map((event, index) => {
+                      const position = occupancyPosition(event.startTime, event.endTime, date, START_HOUR, END_HOUR);
+                      if (!position) return null;
 
-                        {interval.referenceId !== undefined && (
-                          <small>
-                            {interval.source === 'Appointment'
-                              ? 'Appointment'
-                              : 'Reservation'}
-                            {' #'}
-                            {interval.referenceId}
-                          </small>
-                        )}
-                      </li>
-                    ))}
-                  </ol>
-                )}
+                      const source = event.source === 'Appointment' ? appointmentLabel : reservationLabel;
+                      const time = `${formatTime(event.startTime, locale)} – ${formatTime(event.endTime, locale)}`;
+                      return (
+                        <div
+                          key={`${resource.resourceId}-${event.source}-${event.referenceId}-${index}`}
+                          className={[
+                            'resource-calendar-event',
+                            `resource-calendar-event--${resource.resourceType.toLowerCase()}`,
+                            event.isMine ? 'resource-calendar-event--mine' : '',
+                            ].filter(Boolean).join(' ')}
+                          style={{ ...position, left: `calc(${left} + 3px)`, width: `calc(${width} - 6px)` }}
+                          title={`${label} #${resource.resourceId} · ${source} #${event.referenceId} · ${time}`}
+                        >
+                          <strong>
+                            {event.isMine
+                                ? french ? 'Ma réservation' : 'My reservation'
+                                : `${label} · ${reservedLabel}`}
+                            </strong>
+                          <span>{time}</span>
+                          <small>{source}</small>
+                        </div>
+                      );
+                    });
+                  })}
+                </div>
               </section>
-            );
-          })}
+            ))}
+          </div>
         </div>
+      </div>
+      {resources.length === 0 && (
+        <p className="resource-calendar-empty" role="status">
+          {french ? 'Aucune ressource trouvée.' : 'No resources found.'}
+        </p>
       )}
-    </section>
+    </div>
   );
 }

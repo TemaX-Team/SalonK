@@ -1,0 +1,40 @@
+.resource-schedule { min-height: 85vh; background: #fffafc; color: #32282f; font-family: inherit; text-align: left; padding: 32px 28px 56px; }
+.resource-schedule * { box-sizing: border-box; }
+.resource-schedule-shell { max-width: 1440px; margin: 0 auto; }
+.resource-schedule-header { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 28px; }
+.resource-schedule-eyebrow { color: #b04472; letter-spacing: 1.4px; font-weight: 700; font-size: 11px; text-transform: uppercase; margin: 0 0 12px; }
+.resource-schedule-header h1 { color: #31272c; font-size: clamp(1.7rem, 3vw, 2.25rem); margin: 0 0 7px; font-weight: 700; }
+.resource-schedule-header p:not(.resource-schedule-eyebrow) { margin: 0; color: #82757d; font-size: 14px; }
+.resource-schedule-page-label { color: #bf4778; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.resource-schedule-content { padding: 20px; border: 1px solid #f0e6eb; background: #fff; border-radius: 16px; box-shadow: 0 8px 30px rgba(77,29,50,.04); }
+.resource-schedule-toolbar, .resource-date-navigation, .resource-view-toggle, .resource-schedule-secondary { display: flex; align-items: center; gap: 10px; }
+.resource-schedule-toolbar { justify-content: space-between; flex-wrap: wrap; gap: 16px; padding-bottom: 16px; }
+.resource-schedule button, .resource-schedule input, .resource-schedule select { font: inherit; border: 1px solid #e6dbe0; border-radius: 8px; background: #fff; color: #594550; padding: 9px 12px; min-height: 40px; }
+.resource-schedule button { cursor: pointer; }
+.resource-schedule button:hover { background: #fbeef4; }
+.resource-schedule button:disabled { opacity: .55; cursor: default; }
+.resource-date-navigation { flex-wrap: wrap; }
+.resource-date-navigation strong { font-weight: 600; color: #473440; font-size: 13px; text-transform: capitalize; }
+.resource-date-navigation button:nth-of-type(n+2) { font-size: 21px; line-height: 1; min-width: 38px; padding: 6px 10px; }
+.resource-view-toggle { background: #fbf1f5; padding: 4px; border-radius: 10px; }
+.resource-view-toggle button { border: 0; background: transparent; min-width: 72px; }
+.resource-view-toggle button[aria-pressed='true'] { background: #b94374; color: #fff; box-shadow: 0 2px 6px rgba(185,67,116,.2); }
+.resource-schedule-filter { display: flex; align-items: center; gap: 8px; color: #75646f; font-size: 12px; }
+.resource-schedule-secondary { flex-wrap: wrap; padding: 12px 0 14px; border-top: 1px solid #f1e9ed; }
+.resource-schedule-secondary label { font-size: 12px; color: #75646f; display: flex; align-items: center; gap: 8px; }
+.resource-schedule-live-indicator { display: flex; align-items: center; gap: 6px; margin-left: auto; font-size: 12px; color: #6c796d; }
+.resource-schedule-live-indicator > span { width: 7px; height: 7px; border-radius: 50%; background: #78a382; }
+.resource-schedule-loading { text-align: center; padding: 100px 16px; color: #8c677a; }
+.resource-schedule-error { padding: 16px; color: #8e344e; border: 1px solid #f2d5df; border-radius: 9px; background: #fff3f6; }
+.resource-schedule-legend { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; font-size: 12px; color: #756772; }
+.resource-schedule-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.resource-schedule-legend small { margin-left: auto; font-size: 11px; color: #8f818b; }
+.legend-dot { display: inline-block; width: 10px; height: 10px; border: 1px solid; border-radius: 3px; }
+.legend-dot--chair { background: #f9e2ec; border-color: #ce3e77; }
+.legend-dot--bed { background: #f4eaf1; border-color: #a77c9c; }
+.legend-dot--free { background: #fff; border-color: #e1d7dc; }
+.resource-schedule-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; padding: 18px 22px; border: 1px solid #f0e6eb; border-radius: 14px; background: #fff; }
+.resource-schedule-footer strong { font-size: 14px; color: #40323a; }
+.resource-schedule-footer p { margin: 3px 0 0; font-size: 12px; color: #867880; }
+.resource-schedule :focus-visible { outline: 2px solid #b94374; outline-offset: 2px; }
+@media (max-width: 750px) { .resource-schedule { padding: 18px 12px 32px; } .resource-schedule-header { align-items: flex-start; flex-direction: column; gap: 10px; } .resource-schedule-content { padding: 12px; } .resource-schedule-toolbar { align-items: stretch; } .resource-schedule-live-indicator { margin-left: 0; } }

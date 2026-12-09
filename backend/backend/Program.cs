@@ -174,7 +174,7 @@ if (localOwnerPreview)
 }
 #endif
 
-
+builder.Services.AddHttpContextAccessor();
 
 var app = builder.Build();
 
@@ -213,7 +213,8 @@ if (app.Environment.IsDevelopment())
 
         await DevelopmentDataSeeder.SeedAsync(
             context,
-            app.Configuration["DevelopmentData:MariaAuthUserId"]);
+            app.Configuration["DevelopmentData:MariaAuthUserId"],
+            app.Configuration["DevelopmentData:ArtistAuthUserId"]);
     }
 }
 

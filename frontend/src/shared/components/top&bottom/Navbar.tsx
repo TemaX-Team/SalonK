@@ -178,6 +178,15 @@ export function NavBar() {
                         {t('SalonSchedule')}
                       </Link>
                     </Can>
+                    <Can permission="viewResourceSchedule">
+                      <Link
+                        to="/artist/schedule"
+                        className="profile-dropdown-link"
+                        onClick={closeMenu}
+                      >
+                        {t('ResourceSchedule')}
+                      </Link>
+                    </Can>
 
                     <button
                       type="button"

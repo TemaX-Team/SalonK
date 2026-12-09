@@ -6,6 +6,7 @@ using backend.Models.Reservations.Reservation;
 using backend.Repositories.Reservations.Reservation;
 using backend.Repositories.Reservations.Resource;
 using Microsoft.EntityFrameworkCore;
+using backend.Authorization;
 
 namespace backend.Services.Reservations.Reservation;
 
@@ -14,15 +15,20 @@ public class ReservationService : IReservationService
     private readonly IReservationRepository _reservationRepository;
     private readonly IResourceRepository _resourceRepository;
     private readonly SalonKDbContext _context;
+    private readonly IHttpContextAccessor _httpContextAccessor;
 
     public ReservationService(
         IReservationRepository reservationRepository,
         IResourceRepository resourceRepository,
-        SalonKDbContext context)
+        SalonKDbContext context,
+        IHttpContextAccessor? httpContextAccessor = null)
     {
         _reservationRepository = reservationRepository;
         _resourceRepository = resourceRepository;
         _context = context;
+        
+        _httpContextAccessor = httpContextAccessor
+            ?? new HttpContextAccessor();
     }
 
     public async Task<IReadOnlyList<ResourceScheduleDTO>> GetResourceScheduleAsync(
@@ -42,6 +48,17 @@ public class ReservationService : IReservationService
             throw new ArgumentException(
                 "End must be after start.");
         }
+
+        var authUserId = _httpContextAccessor.HttpContext?
+            .User.GetAuthUserId();
+
+        var currentArtistId = string.IsNullOrEmpty(authUserId)
+            ? null
+            : await _context.Artists
+                .AsNoTracking()
+                .Where(a => a.AuthUserId == authUserId)
+                .Select(a => (uint?)a.ArtistId.Value)
+                .FirstOrDefaultAsync(cancellationToken);
 
         var resources = await _resourceRepository
             .GetAllAsync(cancellationToken);
@@ -85,7 +102,8 @@ public class ReservationService : IReservationService
                 ReferenceId = reservation.reservationId.Value,
                 Source = "Reservation",
                 StartTime = reservation.reservationDateTime,
-                EndTime = reservation.endDateTime
+                EndTime = reservation.endDateTime,
+                IsMine = currentArtistId.HasValue && reservation.artistId.Value == currentArtistId.Value
             });
         }
 

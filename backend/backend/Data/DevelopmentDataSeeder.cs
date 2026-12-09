@@ -21,9 +21,10 @@ public static class DevelopmentDataSeeder
     /// </param>
     public static async Task SeedAsync(
         SalonKDbContext context,
-        string? mariaAuthUserId = null)
+        string? mariaAuthUserId = null,
+        string? artistAuthUserId = null)
     {
-        await SeedScheduleDataAsync(context);
+        await SeedScheduleDataAsync(context, artistAuthUserId);
         await SeedMariaAsync(context, mariaAuthUserId);
     }
 
@@ -121,11 +122,16 @@ public static class DevelopmentDataSeeder
         await context.SaveChangesAsync();
     }
 
-    private static async Task SeedScheduleDataAsync(SalonKDbContext context)
+    private static async Task SeedScheduleDataAsync(
+    SalonKDbContext context,
+    string? artistAuthUserId)
     {
         var tuesday = GetNextTuesday();
+
         await SeedResourcesAsync(context);
-        var artist = await SeedArtistAsync(context);
+
+        var artist = await SeedArtistAsync(context, artistAuthUserId);
+
         await SeedAppointmentsAsync(context, tuesday);
         await SeedReservationsAsync(context, artist, tuesday);
     }
@@ -174,20 +180,45 @@ public static class DevelopmentDataSeeder
         await context.SaveChangesAsync();
     }
 
-    private static async Task<Artist> SeedArtistAsync(SalonKDbContext context)
+
+    private static async Task<Artist> SeedArtistAsync(
+        SalonKDbContext context,
+        string? artistAuthUserId)
     {
         var artist = await context.Artists
             .FirstOrDefaultAsync(a => a.Email == SeedArtistEmail);
 
         if (artist is not null)
+        {
+            if (!string.IsNullOrWhiteSpace(artistAuthUserId) &&
+                artist.AuthUserId != artistAuthUserId)
+            {
+                var alreadyLinked = await context.Artists.AnyAsync(
+                    a => a.AuthUserId == artistAuthUserId &&
+                         a.ArtistId != artist.ArtistId);
+
+                if (alreadyLinked)
+                {
+                    throw new InvalidOperationException(
+                        "Development Artist Auth0 ID is already linked to another artist.");
+                }
+
+                artist.AuthUserId = artistAuthUserId;
+                await context.SaveChangesAsync();
+            }
+
             return artist;
+        }
 
         artist = new Artist
         {
             Name = "Camille Test",
             Email = SeedArtistEmail,
             PhoneNumber = "5145551234",
-            IsAuthorized = true
+            IsAuthorized = true,
+            AuthUserId = string.IsNullOrWhiteSpace(artistAuthUserId)
+                ? null
+                : artistAuthUserId
         };
 
         await context.Artists.AddAsync(artist);
@@ -195,6 +226,7 @@ public static class DevelopmentDataSeeder
 
         return artist;
     }
+
 
 
     private static async Task SeedAppointmentsAsync(

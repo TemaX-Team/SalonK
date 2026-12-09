@@ -14,6 +14,7 @@ export interface ResourceOccupancy {
   source: OccupancySource;
   startTime: string;
   endTime: string;
+  isMine?: boolean;
 }
 
 export interface ResourceSchedule {

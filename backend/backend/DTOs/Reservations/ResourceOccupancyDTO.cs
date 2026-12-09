@@ -8,4 +8,5 @@ public class ResourceOccupancyDTO
     public string Source { get; set; } = string.Empty;
     public DateTime StartTime { get; set; }
     public DateTime EndTime { get; set; }
+    public bool IsMine { get; set; }
 }

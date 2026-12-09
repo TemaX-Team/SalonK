@@ -19,72 +19,82 @@ export const routes: RouteObject[] = [
     path: '/',
     element: <App />,
     children: [
-      {
-        index: true,
-        element: <Home />,
-      },
-      {
-        path: 'services',
-        element: <ServicesPage />,
-      },
-      {
-        path: 'services/:serviceId',
-        element: <ServiceDetailsPage />,
-      },
-      {
-        // Placeholder until booking (US-1.3) is built.
-        path: 'book',
-        element: <BookingComingSoonPage />,
-      },
-      {
-        path: 'client/schedule',
-        element: (
-          <RequireRole roles={[ROLES.Client]}>
-            <ClientSchedule />
-          </RequireRole>
-        ),
-      },
-      {
-        path: 'client/available-schedule',
-        element: (
-          <RequireRole roles={[ROLES.Client]}>
-            <ClientAvailableSchedule />
-          </RequireRole>
-        ),
-      },
-      {
-        path: 'owner/schedule',
-        element: (
-          <RequireRole roles={[ROLES.Owner]}>
-            <OwnerSchedule />
-          </RequireRole>
-        ),
-      },
-      {
-        path: 'owner/schedule/appointments/:appointmentId',
-        element: (
-          <RequireRole roles={[ROLES.Owner]}>
-            <AppointmentDetails />
-          </RequireRole>
-        ),
-      },
-      {
-          element: <ProtectedRoute />,
-          children: [
-              {
-                  path: 'auth-test',
-                  element: <AuthTestPage />,
-              },
-          ],
-      },
-        ...(import.meta.env.DEV
-    ? [
         {
-          path: 'preview/resource-schedule',
-          element: <ResourceSchedule />,
+          index: true,
+          element: <Home />,
         },
-      ]
-    : []),
+        {
+          path: 'services',
+          element: <ServicesPage />,
+        },
+        {
+          path: 'services/:serviceId',
+          element: <ServiceDetailsPage />,
+        },
+        {
+          // Placeholder until booking (US-1.3) is built.
+          path: 'book',
+          element: <BookingComingSoonPage />,
+        },
+        {
+          path: 'client/schedule',
+          element: (
+            <RequireRole roles={[ROLES.Client]}>
+              <ClientSchedule />
+            </RequireRole>
+          ),
+        },
+        {
+          path: 'client/available-schedule',
+          element: (
+            <RequireRole roles={[ROLES.Client]}>
+              <ClientAvailableSchedule />
+            </RequireRole>
+          ),
+        },
+        {
+          path: 'owner/schedule',
+          element: (
+            <RequireRole roles={[ROLES.Owner]}>
+              <OwnerSchedule />
+            </RequireRole>
+          ),
+        },
+        {
+          path: 'owner/schedule/appointments/:appointmentId',
+          element: (
+            <RequireRole roles={[ROLES.Owner]}>
+              <AppointmentDetails />
+            </RequireRole>
+          ),
+        },
+        {
+            element: <ProtectedRoute />,
+            children: [
+                {
+                    path: 'auth-test',
+                    element: <AuthTestPage />,
+                },
+            ],
+        },
+          ...(import.meta.env.DEV
+      ? [
+          {
+            path: 'preview/resource-schedule',
+            element: <ResourceSchedule />,
+          },
+        ]
+      : []),
+      {
+        path: 'artist/schedule',
+        element: (
+          <RequireRole roles={[ROLES.Artist, ROLES.Owner]}>
+            <ResourceSchedule />
+          </RequireRole>
+        ),
+      },
+
+      
     ],
   },
 ];

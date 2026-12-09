@@ -1,3 +1,4 @@
+import { getApiAccessToken } from '@/auth/accessToken';
 
 const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || ''
@@ -33,9 +34,11 @@ async function request<T>(
 
   headers.set('Accept', 'application/json');
 
-  if (options.token) {
-    headers.set('Authorization', `Bearer ${options.token}`);
-  }
+  const token = options.token ?? await getApiAccessToken();
+
+    if (token) {
+    headers.set('Authorization', `Bearer ${token}`);
+    }
 
   if (body !== undefined) {
     headers.set('Content-Type', 'application/json');
