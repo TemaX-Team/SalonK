@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { setAccessTokenProvider, getApiAccessToken } from '@/auth/accessToken';
-import { getSchedule } from '@/pages/schedule/owner/scheduleApi';
+import { getSchedule } from '@/pages/appointment-booking/appointment/owner/scheduleApi';
 
 const fetchMock = vi.fn();
 

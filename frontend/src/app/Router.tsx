@@ -1,16 +1,16 @@
 import { createBrowserRouter, type RouteObject } from 'react-router-dom';
 import App from './App';
 import Home from '@/pages/home/Home';
-import BookingComingSoonPage from '@/pages/booking/BookingComingSoonPage';
-import ServiceDetailsPage from '@/pages/services/ServiceDetailsPage';
-import ServicesPage from '@/pages/services/ServicesPage';
-import ClientSchedule from '@/pages/schedule/client/ClientSchedule';
-import ClientAvailableSchedule from '@/pages/schedule/client/ClientAvailableSchedule';
+import BookingComingSoonPage from '@/pages/appointment-booking/appointment/booking/BookingComingSoonPage';
+import ServiceDetailsPage from '@/pages/appointment-booking/service/ServiceDetailsPage';
+import ServicesPage from '@/pages/appointment-booking/service/ServicesPage';
+import ClientSchedule from '@/pages/appointment-booking/appointment/client/ClientSchedule';
+import ClientAvailableSchedule from '@/pages/appointment-booking/appointment/client/ClientAvailableSchedule';
 import { RequireRole } from '@/auth/RequireRole';
 import { ROLES } from '@/auth/roles';
-import OwnerSchedule from '@/pages/schedule/owner/OwnerSchedule';
-import AppointmentDetails from '@/pages/schedule/owner/AppointmentDetails';
-import ResourceSchedule from '@/pages/schedule/artist/ResourceSchedule';
+import OwnerSchedule from '@/pages/appointment-booking/appointment/owner/OwnerSchedule';
+import AppointmentDetails from '@/pages/appointment-booking/appointment/owner/AppointmentDetails';
+import ResourceSchedule from '@/pages/artist-resource-rental/reservation/ResourceSchedule';
 
 export const routes: RouteObject[] = [
   {
