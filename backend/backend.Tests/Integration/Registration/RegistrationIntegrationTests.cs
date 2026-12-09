@@ -11,17 +11,9 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
-using Npgsql;
 using Xunit;
 
 namespace backend.Tests.Integration;
-
-[CollectionDefinition(
-    "Registration Database",
-    DisableParallelization = true)]
-public class RegistrationDatabaseCollection
-{
-}
 
 [Collection("Registration Database")]
 public class RegistrationIntegrationTests : IAsyncLifetime
@@ -29,30 +21,11 @@ public class RegistrationIntegrationTests : IAsyncLifetime
     private string _connectionString = string.Empty;
     private TestDatabase? _testDatabase;
 
-    private bool _databaseInitialized;
-
     private readonly string _authUserId =
         $"auth0|integration-{Guid.NewGuid():N}";
 
     private readonly string _secondAuthUserId =
         $"auth0|integration-{Guid.NewGuid():N}";
-
-    public RegistrationIntegrationTests()
-    {
-        var connectionString =
-            Environment.GetEnvironmentVariable(
-                "SALONK_TEST_CONNECTION_STRING")
-            ?? throw new InvalidOperationException(
-                "SALONK_TEST_CONNECTION_STRING is missing.");
-
-        var builder = new NpgsqlConnectionStringBuilder(
-            connectionString)
-        {
-            Database = "salonk_test"
-        };
-
-        _connectionString = builder.ConnectionString;
-    }
 
     private SalonKDbContext CreateContext()
     {
@@ -103,8 +76,6 @@ public class RegistrationIntegrationTests : IAsyncLifetime
         // Create the test database if it does not exist
         // and apply all pending migrations.
         await context.Database.MigrateAsync();
-
-        _databaseInitialized = true;
     }
 
     public async Task DisposeAsync()
