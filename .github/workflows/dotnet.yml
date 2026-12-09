@@ -1,43 +1,39 @@
-# This workflow will build a .NET project
-# For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-net
 
-name: .NET
+name: .NET Backend Tests
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [main]
   pull_request:
-    branches: [ "main" ]
+    branches: [main]
 
 jobs:
-  build:
-
+  backend-tests:
+    name: Build and Test Backend
     runs-on: ubuntu-latest
-    services:
-        env:
-          POSTGRES_USER: salonk
-          POSTGRES_PASSWORD: ci_test_password
-          POSTGRES_DB: postgres
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U salonk"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
 
     defaults:
       run:
         working-directory: ./backend
+
     steps:
-    - uses: actions/checkout@v4
-    - name: Setup .NET
-      uses: actions/setup-dotnet@v4
-      with:
-        dotnet-version: 10.0.x
-    - name: Restore dependencies
-      run: dotnet restore
-    - name: Build
-      run: dotnet build --no-restore
-    - name: Test
-      run: dotnet test --no-build --verbosity normal
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build backend and tests
+        run: dotnet build --no-restore --configuration Release
+
+      - name: Run all backend tests
+        run: dotnet test --no-build --configuration Release --verbosity normal --logger "console;verbosity=normal"
+        env:
+          Auth0__Domain: dev-5ptb57sxn8rrqe58.us.auth0.com
+          Auth0__Audience: https://salonk/api/v2/
+          ConnectionStrings__DefaultConnection: "Host=localhost;Port=5432;Database=salonk;Username=salonk;Password=ci_test_password"
