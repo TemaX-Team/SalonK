@@ -119,17 +119,17 @@ describe('ResourceSchedule', () => {
   });
 
   it.each([
-    [401, 'Sign in to view the schedule.'],
-    [403, 'You do not have access to this schedule.'],
-    [404, 'API not found (404). Check VITE_API_BASE_URL.'],
-  ])('handles HTTP %i errors', async (status, message) => {
-    mockedSchedule.mockRejectedValue(new ApiError(status, ''));
+  [401, 'Sign in to view the schedule.'],
+  [403, 'You do not have access to this schedule.'],
+  [404, 'The resource schedule is temporarily unavailable. Please try again later.'],
+])('handles HTTP %i errors', async (status, message) => {
+  mockedSchedule.mockRejectedValue(new ApiError(status, ''));
 
-    render(<ResourceSchedule />);
+  render(<ResourceSchedule />);
 
-    expect(await screen.findByRole('alert'))
-      .toHaveTextContent(message);
-  });
+  expect(await screen.findByRole('alert'))
+    .toHaveTextContent(message);
+});
 
   it('handles unexpected API failures', async () => {
     mockedSchedule.mockRejectedValue(new Error('Network failed'));
