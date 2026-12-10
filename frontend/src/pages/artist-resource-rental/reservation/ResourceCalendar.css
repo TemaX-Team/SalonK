@@ -44,3 +44,38 @@
 .resource-calendar-event--mine small {
   color: #ffffff;
 }
+@media (max-width: 750px) {
+    .resource-calendar--day
+    .resource-calendar-layout {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .resource-calendar--day
+    .resource-calendar-hours {
+        width: 48px;
+        flex-basis: 48px;
+    }
+
+    .resource-calendar--day
+    .resource-calendar-date {
+        font-size: 13px;
+    }
+
+    .resource-calendar--day
+    .resource-calendar-event {
+        padding: 5px 4px;
+        font-size: 11px;
+        overflow-wrap: anywhere;
+    }
+
+    .resource-calendar--day
+    .resource-calendar-event strong {
+        font-size: 11px;
+    }
+
+    .resource-calendar--day
+    .resource-calendar-event span {
+        font-size: 10px;
+    }
+}

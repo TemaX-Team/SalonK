@@ -67,7 +67,7 @@ export function NavBar() {
         >
           <img src={logo} alt="SalonK" />
         </Link>
-
+        
         {/* Navigation links */}
         <div
           className={`navbar-links ${menuOpen ? 'open' : ''}`}
@@ -75,8 +75,11 @@ export function NavBar() {
         >
           {navLinks.map((link) =>
             link.to ? (
-              // NavLink marks the current page (aria-current="page", Figma active tab).
-              <NavLink key={link.to} to={link.to} onClick={closeMenu}>
+              <NavLink
+                key={link.to}
+                to={link.to}
+                onClick={closeMenu}
+              >
                 {link.label}
               </NavLink>
             ) : (
@@ -89,7 +92,48 @@ export function NavBar() {
               </a>
             )
           )}
+
+          {/* Mobile-only authenticated links */}
+          {!isLoading && isAuthenticated && menuOpen && ( 
+            <div className="mobile-role-links">
+
+              <Can permission="viewOwnSchedule">
+                <NavLink
+                  to="/client/schedule"
+                  onClick={closeMenu}
+                >
+                  {t('MyAppointments')}
+                </NavLink>
+
+                <NavLink
+                  to="/client/available-schedule"
+                  onClick={closeMenu}
+                >
+                  {t('SalonSchedule')}
+                </NavLink>
+              </Can>
+
+              <Can permission="viewResourceSchedule">
+                <NavLink
+                  to="/artist/schedule"
+                  onClick={closeMenu}
+                >
+                  {t('ResourceSchedule')}
+                </NavLink>
+              </Can>
+
+              <button
+                type="button"
+                className="mobile-signout-button"
+                onClick={logout}
+              >
+                {t('Signout')}
+              </button>
+
+            </div>
+          )}
         </div>
+
         {/* Language switcher */}
         <div className="language-switcher">
           <button

@@ -43,7 +43,11 @@ export default function ResourceSchedule() {
         } else if (status === 403) {
           setError(french ? 'Accès refusé à cet horaire.' : 'You do not have access to this schedule.');
         } else if (status === 404) {
-          setError(french ? 'API introuvable (404). Vérifiez VITE_API_BASE_URL.' : 'API not found (404). Check VITE_API_BASE_URL.');
+          setError(
+            french
+              ? "L’horaire des ressources est temporairement indisponible. Veuillez réessayer plus tard."
+              : "The resource schedule is temporarily unavailable. Please try again later."
+          );
         } else {
           setError(french ? 'Impossible de charger l’horaire.' : 'Could not load the schedule.');
         }
@@ -105,7 +109,13 @@ export default function ResourceSchedule() {
             <ResourceCalendar dates={dates} resources={visibleResources} view={view} locale={locale} />
           ) : null}
 
-          <div className="resource-schedule-legend">
+          <div
+            className="resource-schedule-legend"
+            aria-label={french ? 'Légende' : 'Legend'}
+          >
+            <strong>
+              {french ? 'Légende :' : 'Legend:'}
+            </strong>
             <span><i className="legend-dot legend-dot--chair" />{french ? 'Chaise réservée' : 'Chair reserved'}</span>
             <span><i className="legend-dot legend-dot--bed" />{french ? 'Lit réservé' : 'Bed reserved'}</span>
             <span><i className="legend-dot legend-dot--free" />{french ? 'Disponible' : 'Available'}</span>
