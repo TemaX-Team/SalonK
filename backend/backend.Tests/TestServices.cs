@@ -1,4 +1,4 @@
-using backend.Models.Services;
+using backend.Models.AppointmentBooking.Services;
 
 namespace backend.Tests;
 

@@ -1,5 +1,5 @@
 using backend.Data;
-using backend.Models.Services;
+using backend.Models.AppointmentBooking.Services;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
@@ -16,35 +16,23 @@ namespace backend.Tests.Integration;
 /// </summary>
 public sealed class SalonKApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    private readonly string _databaseName = $"salonk_test_{Guid.NewGuid():N}";
-    private string _adminConnectionString = string.Empty;
+    
     private string _testConnectionString = string.Empty;
-    private bool _databaseCreated;
+    private TestDatabase? _testDatabase;
 
+    
     public async Task InitializeAsync()
     {
-        var connectionString =
-            Environment.GetEnvironmentVariable("SALONK_TEST_CONNECTION_STRING")
-            ?? throw new InvalidOperationException("SALONK_TEST_CONNECTION_STRING is required.");
-
-        _adminConnectionString = new NpgsqlConnectionStringBuilder(connectionString)
-        {
-            Database = "postgres",
-            Pooling = false,
-        }.ConnectionString;
-
-        _testConnectionString = new NpgsqlConnectionStringBuilder(connectionString)
-        {
-            Database = _databaseName,
-            Pooling = false,
-        }.ConnectionString;
-
-        await ExecuteAdminAsync($"CREATE DATABASE \"{_databaseName}\"");
-        _databaseCreated = true;
+        _testDatabase = await TestPostgres.CreateDatabaseAsync();
+        _testConnectionString = _testDatabase.ConnectionString;
 
         using var scope = Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<SalonKDbContext>();
+
+        var db = scope.ServiceProvider
+            .GetRequiredService<SalonKDbContext>();
+
         await db.Database.MigrateAsync();
+
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -70,23 +58,12 @@ public sealed class SalonKApiFactory : WebApplicationFactory<Program>, IAsyncLif
     }
 
     async Task IAsyncLifetime.DisposeAsync()
-    {
-        await base.DisposeAsync();
-
-        if (_databaseCreated)
         {
-            await ExecuteAdminAsync($"DROP DATABASE IF EXISTS \"{_databaseName}\" WITH (FORCE)");
-        }
-    }
+            await base.DisposeAsync();
 
-    private async Task ExecuteAdminAsync(string sql)
-    {
-        await using var connection = new NpgsqlConnection(_adminConnectionString);
-        await connection.OpenAsync();
-        await using var command = connection.CreateCommand();
-        command.CommandText = sql;
-        await command.ExecuteNonQueryAsync();
-    }
+            if (_testDatabase is not null)
+                await _testDatabase.DisposeAsync();
+        }
 }
 
 [CollectionDefinition(Name)]

@@ -491,3 +491,71 @@
     outline: 2px solid #c7356e;
     outline-offset: 3px;
 }
+
+/* ==========================================
+   MOBILE ROLE NAVIGATION
+   ========================================== */
+
+/* Hidden on desktop */
+.mobile-role-links {
+    display: none;
+}
+
+@media (max-width: 850px) {
+
+    /* Show authenticated links directly in hamburger */
+    .mobile-role-links {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .mobile-role-links a {
+        display: block;
+        padding: 13px 8px;
+        font-size: 15px;
+        font-weight: 500;
+        color: #252125;
+        text-decoration: none;
+        border-bottom: 1px solid #f0e8ec;
+    }
+
+    .mobile-role-links a:hover {
+        color: #cb4778;
+        background-color: #fff0f5;
+    }
+
+    .mobile-role-links a[aria-current='page'] {
+        color: #c94677;
+        font-weight: 600;
+    }
+
+    /* Hide profile icon on mobile only */
+    .navbar-profile {
+        display: none;
+    }
+
+    /* Mobile logout button */
+    .mobile-signout-button {
+        width: 100%;
+        padding: 13px 8px;
+        background: transparent;
+        color: #c7356e;
+        border: none;
+        border-bottom: 1px solid #f0e8ec;
+        border-radius: 0;
+        font-size: 15px;
+        font-weight: 600;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .mobile-signout-button:hover {
+        background-color: #fff0f5;
+    }
+
+    .mobile-signout-button:focus-visible {
+        outline: 2px solid #c7356e;
+        outline-offset: 2px;
+    }
+}

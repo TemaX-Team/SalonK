@@ -1,7 +1,8 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using backend.Controllers;
-using backend.Services.Clients;
-using backend.Services.Artists;
+using backend.Services.ClientManagement;
+using backend.Services.AppointmentBooking.Appointment.Client;
+using backend.Services.ArtistResourceRental.Artist;
 using backend.Services.Registration;
 using backend.Tests.TestDoubles;
 using Microsoft.AspNetCore.Http;

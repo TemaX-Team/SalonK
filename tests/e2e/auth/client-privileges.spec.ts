@@ -51,7 +51,7 @@ test.describe('signed in as a client', () => {
   test.skip(!email || !password, 'Auth0 test credentials are not set.');
   test.describe.configure({ timeout: 90_000 });
 
-  test('the profile menu links to "Mes rendez-vous"', async ({ page }) => {
+  test('the mobile menu opens "Mes rendez-vous"', async ({ page }) => {
     await signInAsClient(page);
 
     await page.getByRole('button', { name: 'Profile menu' }).click();

@@ -1,23 +1,41 @@
 using backend.Authorization;
 using backend.Data;
-using backend.Repositories.Services;
-using backend.Repositories.Schedule;
-using backend.Services.Services;
-using backend.Services.Schedule;
+using backend.Repositories.AppointmentBooking.Services;
+using backend.Repositories.AppointmentBooking.Appointment;
+using backend.Services.AppointmentBooking.Services;
+using backend.Services.AppointmentBooking.Appointment.Scheduling;
 using Microsoft.EntityFrameworkCore;
 using Auth0.AspNetCore.Authentication.Api;
-using backend.Repositories.Artists;
-using backend.Services.Artists;
 using backend.Services.Registration;
-using backend.Repositories.Clients;
-using backend.Services.Clients;
+using backend.Repositories.ClientManagement;
+using backend.Services.ClientManagement;
+using backend.Services.AppointmentBooking.Appointment.Client;
+using backend.Services.ArtistResourceRental.Artist;
+using backend.Repositories.ArtistResourceRental.Artist;
+using backend.Repositories.ArtistResourceRental.Reservation;
+using backend.Repositories.ArtistResourceRental.Resource;
+using backend.Services.ArtistResourceRental.Reservation;
 
 
+// Automatically load .env during local development.
+// Environment variables already provided by Docker or the OS
+// take priority over values in .env.
+var directory = new DirectoryInfo(
+    Directory.GetCurrentDirectory());
 
-#if DEBUG
-using backend.Authentication;
-using Microsoft.AspNetCore.Authentication;
-#endif
+while (directory != null)
+{
+    var envPath = Path.Combine(
+        directory.FullName, ".env");
+
+    if (File.Exists(envPath))
+    {
+        DotNetEnv.Env.NoClobber().Load(envPath);
+        break;
+    }
+
+    directory = directory.Parent;
+}
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -43,12 +61,12 @@ builder.Services.AddScoped<ServiceService>();
 
 // Schedule dependency injection
 builder.Services.AddScoped<
-    IScheduleRepository,
-    ScheduleRepository>();
+    IAppointmentRepository,
+    AppointmentRepository>();
 
 builder.Services.AddScoped<
-    IScheduleService,
-    ScheduleService>();
+    IAppointmentService,
+    AppointmentService>();
 
 builder.Services.AddScoped<
     IRegistrationService,
@@ -74,10 +92,25 @@ builder.Services.AddScoped<
     IArtistService,
     ArtistService>();
 
-// Client schedule (SLK-39)
+
+// Reservation schedule dependencies (SLK-35)
+builder.Services.AddScoped<
+    IReservationRepository,
+    ReservationRepository>();
+
+builder.Services.AddScoped<
+    IResourceRepository,
+    ResourceRepository>();
+
+builder.Services.AddScoped<
+    IReservationService,
+    ReservationService>();
+
+// Client schedule dependencies (SLK-39)
 builder.Services.AddScoped<
     IClientScheduleService,
     ClientScheduleService>();
+
 
 // Authentication and authorization
 // Auth0 authentication
@@ -101,60 +134,30 @@ builder.Services.AddSingleton<
     Microsoft.AspNetCore.Authorization.IAuthorizationMiddlewareResultHandler,
     JsonAuthorizationResultHandler>();
 
-var localOwnerPreview = false;
-
-#if DEBUG
-localOwnerPreview =
-    builder.Environment.IsDevelopment() &&
-    builder.Configuration.GetValue<bool>(
-        "EnableLocalOwnerPreview");
-
-if (localOwnerPreview)
-{
-    builder.Services
-        .AddAuthentication(
-            LocalOwnerAuthenticationHandler.SchemeName)
-        .AddScheme<
-            AuthenticationSchemeOptions,
-            LocalOwnerAuthenticationHandler>(
-                LocalOwnerAuthenticationHandler.SchemeName,
-                options => { });
-
-    builder.WebHost.UseUrls(
-        "http://127.0.0.1:8081");
-
-    builder.Services.AddCors(options =>
-    {
-        options.AddPolicy("LocalFrontend", policy =>
-        {
-            policy.WithOrigins(
-                    "http://localhost:5173",
-                    "http://127.0.0.1:5173")
-                .AllowAnyHeader()
-                .AllowAnyMethod();
-        });
-    });
-}
-#endif
-
-
+builder.Services.AddHttpContextAccessor();
 
 var app = builder.Build();
 
 // OpenAPI documentation
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint(
+            "/openapi/v1.json",
+            "SalonK API v1");
+
+        options.RoutePrefix = "swagger";
+    });
 }
-else
-{
-    app.UseHttpsRedirection();
-}
+
 
 // Development configuration
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
 
     if (app.Configuration.GetValue<bool>(
         "SeedDevelopmentData"))
@@ -170,23 +173,12 @@ if (app.Environment.IsDevelopment())
 
         await DevelopmentDataSeeder.SeedAsync(
             context,
-            app.Configuration["DevelopmentData:MariaAuthUserId"]);
+            app.Configuration["DevelopmentData:MariaAuthUserId"],
+            app.Configuration["DevelopmentData:ArtistAuthUserId"]);
     }
 }
 
-if (localOwnerPreview)
-{
-    app.UseCors("LocalFrontend");
-
-    app.Logger.LogWarning(
-        "Temporary local owner preview is enabled.");
-}
-else
-{
-    app.UseHttpsRedirection();
-}
-
-app.UseAuthentication();
+app.UseHttpsRedirection();
 
 // Middleware
 app.UseRouting();

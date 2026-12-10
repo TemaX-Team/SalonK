@@ -10,6 +10,10 @@ export const ownerLogin = {
   email: process.env.E2E_OWNER_EMAIL,
   password: process.env.E2E_OWNER_PASSWORD,
 };
+export const artistLogin = {
+  email: process.env.E2E_ARTIST_EMAIL,
+  password: process.env.E2E_ARTIST_PASSWORD,
+};
 
 /** Signs in through the Auth0 login page and waits for the profile menu. */
 export async function signIn(

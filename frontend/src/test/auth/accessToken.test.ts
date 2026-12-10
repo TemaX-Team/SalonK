@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { setAccessTokenProvider, getApiAccessToken } from '@/auth/accessToken';
-import { getSchedule } from '@/pages/schedule/owner/scheduleApi';
+import { getSchedule } from '@/pages/appointment-booking/appointment/owner/scheduleApi';
 
 const fetchMock = vi.fn();
 
@@ -26,9 +26,9 @@ describe('API access token', () => {
     await getSchedule('2026-12-01', 'day');
 
     const [, init] = fetchMock.mock.calls[0];
-    expect(init.headers).toMatchObject({
-      Authorization: 'Bearer owner-token',
-    });
+    expect(
+      new Headers(init.headers).get('Authorization')
+    ).toBe('Bearer owner-token');
   });
 
   it('sends no Authorization header when signed out', async () => {

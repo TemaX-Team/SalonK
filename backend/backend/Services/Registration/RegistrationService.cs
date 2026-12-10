@@ -1,6 +1,7 @@
-﻿using backend.DTOs.Registration;
-using backend.Services.Clients;
-using backend.Services.Artists;
+using backend.DTOs.Registration;
+using backend.Services.ClientManagement;
+using backend.Services.AppointmentBooking.Appointment.Client;
+using backend.Services.ArtistResourceRental.Artist;
 
 namespace backend.Services.Registration;
 

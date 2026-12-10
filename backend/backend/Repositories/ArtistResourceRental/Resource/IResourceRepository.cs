@@ -1,0 +1,16 @@
+
+using backend.Models.ArtistResourceRental.Resource;
+
+namespace backend.Repositories.ArtistResourceRental.Resource;
+
+public interface IResourceRepository
+{
+    Task<IReadOnlyList<global::backend.Models.ArtistResourceRental.Resource.Resource>>
+        GetAllAsync(
+            CancellationToken cancellationToken = default);
+
+    Task<global::backend.Models.ArtistResourceRental.Resource.Resource?>
+        GetByIdAsync(
+            ResourceId resourceId,
+            CancellationToken cancellationToken = default);
+}

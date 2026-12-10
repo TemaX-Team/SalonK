@@ -27,13 +27,41 @@ export async function signInOnMobile(
     .getByRole('button', { name: /^continue$|^continuer$|^log in$/i })
     .click();
   await expect(
-    page.getByRole('button', { name: 'Open navigation menu' })
-  ).toBeVisible({ timeout: 30_000 });
+  page.getByRole('button', { name: 'Open navigation menu' })
+    ).toBeVisible({ timeout: 30_000 });
+
+    await openMobileMenu(page);
+
+    await expect(
+      page.locator('.mobile-role-links')
+        .getByRole('button', { name: /signout|sign out|déconnexion/i })
+    ).toBeVisible({ timeout: 30_000 });
+
+    await page.getByRole('button', {
+      name: 'Close navigation menu',
+    }).click();
 }
 
-/** Opens a client link from the profile menu on a phone-sized screen. */
-export async function openProfileLinkOnMobile(page: Page, linkName: string) {
+export async function openProfileLinkOnMobile(
+  page: Page,
+  linkName: string
+) {
   await openMobileMenu(page);
-  await page.getByRole('button', { name: 'Profile menu' }).click();
-  await page.getByRole('link', { name: linkName }).click();
+
+  const mobileLinks = page.locator('.mobile-role-links');
+
+  await expect(mobileLinks).toBeVisible({
+    timeout: 10000,
+  });
+
+  const link = mobileLinks.getByRole('link', {
+    name: linkName,
+    exact: true,
+  });
+
+  await expect(link).toBeVisible({
+    timeout: 10000,
+  });
+
+  await link.click();
 }

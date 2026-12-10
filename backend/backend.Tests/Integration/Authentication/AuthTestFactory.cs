@@ -35,6 +35,11 @@ public class AuthTestFactory : WebApplicationFactory<Program>
     {
         builder.UseEnvironment("Development");
 
+        // JWT integration tests must not use local Owner preview.
+        builder.UseSetting("EnableLocalOwnerPreview", "false");
+
+        // Do not seed development data during authentication tests.
+        builder.UseSetting("SeedDevelopmentData", "false");
         builder.ConfigureTestServices(services =>
         {
             services.PostConfigure<Auth0ApiOptions>(
