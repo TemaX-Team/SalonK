@@ -74,7 +74,8 @@ jobs:
             /d:sonar.qualitygate.wait=true `
             /d:sonar.qualitygate.timeout=300 `
             /d:sonar.exclusions="**/node_modules/**,**/dist/**,**/bin/**,**/obj/**,**/coverage/**,**/playwright-report/**,**/test-results/**" `
-            /d:sonar.javascript.lcov.reportPaths="frontend/coverage/lcov.info"
+            /d:sonar.javascript.lcov.reportPaths="frontend/coverage/lcov.info" `
+            /d:sonar.cs.opencover.reportsPaths="**/coverage.opencover.xml"
 
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
