@@ -73,7 +73,8 @@ jobs:
             /d:sonar.scanner.scanAll=true `
             /d:sonar.qualitygate.wait=true `
             /d:sonar.qualitygate.timeout=300 `
-            /d:sonar.exclusions="**/node_modules/**,**/dist/**,**/bin/**,**/obj/**,**/coverage/**,**/playwright-report/**,**/test-results/**"
+            /d:sonar.exclusions="**/node_modules/**,**/dist/**,**/bin/**,**/obj/**,**/coverage/**,**/playwright-report/**,**/test-results/**" `
+            /d:sonar.javascript.lcov.reportPaths="frontend/coverage/lcov.info"
 
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
@@ -90,7 +91,7 @@ jobs:
 
       - name: Run frontend tests
         working-directory: ./frontend
-        run: npm run test:run
+        run: npx vitest run --coverage --coverage.reporter=lcov
 
       - name: Complete SonarQube analysis
         env:
