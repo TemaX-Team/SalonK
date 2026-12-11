@@ -5,6 +5,8 @@ import type {
   ScheduleView,
 } from './resourceScheduleTypes';
 import { formatDate, formatTime, occupancyPosition } from './resourceScheduleUtils';
+import { useAuth } from '@/auth/AuthContext';
+import { ROLES } from '@/auth/roles';
 
 interface ResourceCalendarProps {
   dates: string[];
@@ -28,6 +30,9 @@ export default function ResourceCalendar({
   view,
   onReservationClick,
 }: ResourceCalendarProps) {
+  const { role, isAuthenticated } = useAuth();
+
+  const isOwner = isAuthenticated && role === ROLES.Owner;
   const french = locale.startsWith('fr');
   const chairLabel = french ? 'Chaise' : 'Chair';
   const bedLabel = french ? 'Lit' : 'Bed';
@@ -105,8 +110,8 @@ export default function ResourceCalendar({
                       const source = event.source === 'Appointment' ? appointmentLabel : reservationLabel;
                       const time = `${formatTime(event.startTime, locale)} – ${formatTime(event.endTime, locale)}`;
                       const isClickable =
-                        event.isMine === true &&
-                        event.source === 'Reservation';
+                        event.source === 'Reservation' &&
+                        (event.isMine === true || isOwner);
 
                       const EventElement = isClickable ? 'button' : 'div';
                       return (
@@ -115,6 +120,7 @@ export default function ResourceCalendar({
                           className={[
                             'resource-calendar-event',
                             `resource-calendar-event--${resource.resourceType.toLowerCase()}`,
+                            isClickable ? 'resource-calendar-event--clickable' : '',
                             event.isMine ? 'resource-calendar-event--mine' : '',
                             ].filter(Boolean).join(' ')}
                           style={{ ...position, left: `calc(${left} + 3px)`, width: `calc(${width} - 6px)` }}

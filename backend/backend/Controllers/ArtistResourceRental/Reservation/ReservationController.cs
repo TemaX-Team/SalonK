@@ -47,7 +47,7 @@ public class ReservationController : ControllerBase
     }
 
     [HttpGet("{reservationId}")]
-    [Authorize(Roles = "Artist")]
+    [Authorize(Roles = "Owner,Artist")]
     public async Task<ActionResult<ReservationDetailsDTO>>
     GetReservationDetails(
         uint reservationId,

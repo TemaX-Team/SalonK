@@ -98,7 +98,6 @@ public class ReservationDetailsIntegrationTests
 
     [Theory]
     [InlineData("Client")]
-    [InlineData("Owner")]
     public async Task UnauthorizedRole_CannotViewReservationDetails(
         string role)
     {
@@ -126,4 +125,38 @@ public class ReservationDetailsIntegrationTests
             HttpStatusCode.Unauthorized,
             response.StatusCode);
     }
+
+
+    [Fact]
+    public async Task Owner_CanViewAllArtistReservationDetails()
+    {
+        using var client =
+            _fixture.Factory.CreateRoleClient("Owner");
+
+        var reservationIds = new[]
+        {
+        _fixture.BedReservationId,
+        _fixture.OtherArtistReservationId
+    };
+
+        foreach (var reservationId in reservationIds)
+        {
+            var response = await client.GetAsync(
+                $"{BaseUrl}/{reservationId}");
+
+            Assert.Equal(
+                HttpStatusCode.OK,
+                response.StatusCode);
+
+            var details = await response.Content
+                .ReadFromJsonAsync<ReservationDetailsDTO>();
+
+            Assert.NotNull(details);
+
+            Assert.Equal(
+                reservationId,
+                details.ReservationId);
+        }
+    }
+
 }

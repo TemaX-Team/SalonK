@@ -24,4 +24,8 @@ public interface IReservationRepository
         ReservationId reservationId,
         ArtistId artistId,
         CancellationToken cancellationToken = default);
+
+    Task<ReservationModel?> GetByIdAsync(
+        ReservationId reservationId,
+        CancellationToken cancellationToken = default);
 }

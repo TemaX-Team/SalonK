@@ -9,9 +9,20 @@
 .resource-schedule-content { padding: 20px; border: 1px solid #f0e6eb; background: #fff; border-radius: 16px; box-shadow: 0 8px 30px rgba(77,29,50,.04); }
 .resource-schedule-toolbar, .resource-date-navigation, .resource-view-toggle, .resource-schedule-secondary { display: flex; align-items: center; gap: 10px; }
 .resource-schedule-toolbar { justify-content: space-between; flex-wrap: wrap; gap: 16px; padding-bottom: 16px; }
-.resource-schedule button, .resource-schedule input, .resource-schedule select { font: inherit; border: 1px solid #e6dbe0; border-radius: 8px; background: #fff; color: #594550; padding: 9px 12px; min-height: 40px; }
-.resource-schedule button { cursor: pointer; }
-.resource-schedule button:hover { background: #fbeef4; }
+.resource-schedule button:not(.resource-calendar-event),
+.resource-schedule input,
+.resource-schedule select {
+  font: inherit;
+  border: 1px solid #d9cbd3;
+  border-radius: 8px;
+  background: #f8f3f6;
+  color: #594550;
+  padding: 9px 12px;
+  min-height: 40px;
+}.resource-schedule button { cursor: pointer; }
+.resource-schedule button:not(.resource-calendar-event):hover {
+  background: #eddee6;
+}
 .resource-schedule button:disabled { opacity: .55; cursor: default; }
 .resource-date-navigation { flex-wrap: wrap; }
 .resource-date-navigation strong { font-weight: 600; color: #473440; font-size: 13px; text-transform: capitalize; }
@@ -79,4 +90,100 @@ button.resource-calendar-event--mine strong,
 button.resource-calendar-event--mine span,
 button.resource-calendar-event--mine small {
   color: #ffffff;
+}
+
+
+/* Softer SalonK page background */
+
+.resource-schedule {
+  background: #eee7ec;
+  color: #382d35;
+}
+
+.resource-schedule-header h1 {
+  color: #3c2935;
+}
+
+.resource-schedule-header p:not(.resource-schedule-eyebrow) {
+  color: #75636f;
+}
+
+.resource-schedule-eyebrow {
+  color: #96345f;
+}
+
+.resource-schedule-page-label {
+  color: #96345f;
+}
+
+/* Main schedule container */
+
+.resource-schedule-content {
+  background: #f8f3f6;
+  border-color: #ddd0d9;
+  box-shadow: 0 8px 30px rgba(77, 29, 50, 0.06);
+}
+
+/* Toolbar */
+
+.resource-schedule-secondary {
+  border-top-color: #ded2da;
+}
+
+.resource-view-toggle {
+  background: #eadee6;
+}
+
+.resource-view-toggle button[aria-pressed='true'] {
+  background: #a53665;
+  color: #ffffff;
+}
+
+.resource-view-toggle button:not([aria-pressed='true']) {
+  background: transparent;
+}
+
+.resource-date-navigation strong {
+  color: #594050;
+}
+
+/* Legend */
+
+.resource-schedule-legend {
+  border-top-color: #ddd0d9;
+  color: #65545f;
+}
+
+.resource-schedule-legend small {
+  color: #75636f;
+}
+
+.legend-dot--chair {
+  background: #ebc0d2;
+  border-color: #b5547b;
+}
+
+.legend-dot--bed {
+  background: #ded0e8;
+  border-color: #9571a4;
+}
+
+.legend-dot--free {
+  background: #f5eef2;
+  border-color: #cdbfc9;
+}
+
+/* Footer */
+
+.resource-schedule-footer {
+  background: #f4edf2;
+  border-color: #ddd0d9;
+}
+
+.resource-schedule-footer strong {
+  color: #49333f;
+}
+
+.resource-schedule-footer p {
+  color: #75636f;
 }

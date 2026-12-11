@@ -151,30 +151,52 @@ public class ReservationService : IReservationService
     }
 
 
+
     public async Task<ReservationDetailsDTO?>
-    GetReservationDetailsAsync(
-        uint reservationId,
-        CancellationToken cancellationToken = default)
+        GetReservationDetailsAsync(
+            uint reservationId,
+            CancellationToken cancellationToken = default)
     {
-        var authUserId = _httpContextAccessor.HttpContext?
-            .User.GetAuthUserId();
+        var user = _httpContextAccessor.HttpContext?.User;
 
-        if (string.IsNullOrEmpty(authUserId))
+        if (user?.Identity?.IsAuthenticated != true)
             return null;
 
-        var artist = await _artistRepository
-            .GetByAuthUserIdAsync(
-                authUserId,
-                cancellationToken);
+        global::backend.Models.ArtistResourceRental.Reservation.Reservation?
+            reservation;
 
-        if (artist is null)
+        if (user.IsInRole("Owner"))
+        {
+            reservation = await _reservationRepository
+                .GetByIdAsync(
+                    new ReservationId(reservationId),
+                    cancellationToken);
+        }
+        else if (user.IsInRole("Artist"))
+        {
+            var authUserId = user.GetAuthUserId();
+
+            if (string.IsNullOrEmpty(authUserId))
+                return null;
+
+            var artist = await _artistRepository
+                .GetByAuthUserIdAsync(
+                    authUserId,
+                    cancellationToken);
+
+            if (artist is null)
+                return null;
+
+            reservation = await _reservationRepository
+                .GetByIdAndArtistIdAsync(
+                    new ReservationId(reservationId),
+                    artist.ArtistId,
+                    cancellationToken);
+        }
+        else
+        {
             return null;
-
-        var reservation = await _reservationRepository
-            .GetByIdAndArtistIdAsync(
-                new ReservationId(reservationId),
-                artist.ArtistId,
-                cancellationToken);
+        }
 
         if (reservation is null)
             return null;
@@ -198,4 +220,5 @@ public class ReservationService : IReservationService
             Note = reservation.note
         };
     }
+
 }
