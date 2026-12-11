@@ -148,4 +148,41 @@ describe('ReservationDetailsModal', () => {
       screen.queryByText('Tattoo session'),
     ).not.toBeInTheDocument();
   });
+
+  it('displays a fallback when no notes are provided', async () => {
+    mockedDetails.mockResolvedValueOnce({
+        ...reservation,
+        note: null,
+    });
+
+    await renderModal();
+
+    expect(
+        await screen.findByText('No notes'),
+    ).toBeInTheDocument();
+    });
+
+    it('displays a fallback when notes contain only whitespace', async () => {
+    mockedDetails.mockResolvedValueOnce({
+        ...reservation,
+        note: '   ',
+    });
+
+    await renderModal();
+
+    expect(
+        await screen.findByText('No notes'),
+    ).toBeInTheDocument();
+    });
+    it('displays a loading message while fetching details', async () => {
+    mockedDetails.mockImplementationOnce(
+        () => new Promise<ReservationDetails>(() => {}),
+    );
+
+    await renderModal();
+
+    expect(
+        screen.getByRole('status'),
+    ).toHaveTextContent('Loading...');
+    });
 });
