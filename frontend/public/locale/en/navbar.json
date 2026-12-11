@@ -8,5 +8,7 @@
     "Signin": "Sign in",
     "MyAppointments": "My appointments",
     "SalonSchedule": "Salon schedule",
-    "ResourceSchedule": "Resource Schedule"
+    "ResourceSchedule": "Resource Schedule",
+    "OwnerDashboard" : "Owner Dashboard",
+    "OwnerOverview" : "Owner Overview"
 }

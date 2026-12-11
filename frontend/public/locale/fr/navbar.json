@@ -8,5 +8,7 @@
     "Signin": "Connexion",
     "MyAppointments": "Mes rendez-vous",
     "SalonSchedule": "Horaire du salon",
-    "ResourceSchedule": "Horaire des ressources"
+    "ResourceSchedule": "Horaire des ressources",
+    "OwnerDashboard" : "Espace propriétaire"
+    
 }
