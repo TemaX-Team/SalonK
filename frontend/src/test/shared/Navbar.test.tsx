@@ -4,6 +4,8 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { NavBar } from '@/shared/components/top&bottom/Navbar';
+import { AuthContext } from '@/auth/AuthContext';
+import { ROLES, type Role } from '@/auth/roles';
 
 vi.mock('react-i18next', () => ({
     useTranslation: vi.fn(),
@@ -36,6 +38,25 @@ function renderNavBar() {
     return render(
         <MemoryRouter>
             <NavBar />
+        </MemoryRouter>
+    );
+}
+
+function renderNavBarAs(role: Role) {
+    auth.isAuthenticated = true;
+
+    return render(
+        <MemoryRouter>
+            <AuthContext.Provider
+                value={{
+                    isLoading: false,
+                    isAuthenticated: true,
+                    role,
+                    getAccessToken: () => Promise.resolve(null),
+                }}
+            >
+                <NavBar />
+            </AuthContext.Provider>
         </MemoryRouter>
     );
 }
@@ -365,6 +386,63 @@ describe('NavBar', () => {
             .toBeInTheDocument();
 
         expect(screen.queryByRole('button', { name: 'Profile menu' }))
+            .not.toBeInTheDocument();
+    });
+
+        // Owner dashboard link (SLK-90)
+
+    it('shows the Owner a dashboard link in the profile menu', async () => {
+        const user = userEvent.setup();
+
+        renderNavBarAs(ROLES.Owner);
+
+        await user.click(
+            screen.getByRole('button', { name: 'Profile menu' })
+        );
+
+        expect(screen.getByRole('link', { name: 'OwnerDashboard' }))
+            .toHaveAttribute('href', '/owner/dashboard');
+    });
+
+    it.each([ROLES.Client, ROLES.Artist])(
+        'hides the dashboard link from %s',
+        async (role) => {
+            const user = userEvent.setup();
+
+            renderNavBarAs(role);
+
+            await user.click(
+                screen.getByRole('button', { name: 'Profile menu' })
+            );
+
+            expect(screen.queryByRole('link', { name: 'OwnerDashboard' }))
+                .not.toBeInTheDocument();
+        }
+    );
+
+        it('shows the Owner a dashboard link in the mobile menu', async () => {
+        const user = userEvent.setup();
+
+        renderNavBarAs(ROLES.Owner);
+
+        await user.click(
+            screen.getByRole('button', { name: 'Open navigation menu' })
+        );
+
+        expect(screen.getByRole('link', { name: 'OwnerDashboard' }))
+            .toHaveAttribute('href', '/owner/dashboard');
+    });
+
+    it('hides the mobile dashboard link from a Client', async () => {
+        const user = userEvent.setup();
+
+        renderNavBarAs(ROLES.Client);
+
+        await user.click(
+            screen.getByRole('button', { name: 'Open navigation menu' })
+        );
+
+        expect(screen.queryByRole('link', { name: 'OwnerDashboard' }))
             .not.toBeInTheDocument();
     });
 });

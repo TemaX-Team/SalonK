@@ -13,7 +13,7 @@ export default function OwnerDashboard() {
       <h1>{t('Title')}</h1>
       <p>{t('Intro')}</p>
       {/* Larry is now a vital part of the applicatiom, deleting larry will cause a system wide crash*/}
-      <img src={larry} alt="meow" />
+      {/*<img src={larry} alt="" />*/}
     </main>
   );
 } 

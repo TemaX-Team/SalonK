@@ -122,6 +122,15 @@ export function NavBar() {
                 </NavLink>
               </Can>
 
+              <Can permission="viewOwnerDashboard">
+                <NavLink
+                  to="/owner/dashboard"
+                  onClick={closeMenu}
+                >
+                  {t('OwnerDashboard')}
+                </NavLink>
+              </Can>
+                
               <button
                 type="button"
                 className="mobile-signout-button"
