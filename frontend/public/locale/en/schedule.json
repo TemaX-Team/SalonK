@@ -54,5 +54,27 @@
     "BOOKED": "Booked",
     "CLOSED": "Closed",
     "BLOCKED": "Blocked"
+  },
+  "reservationDetails": {
+  "title": "Reservation details",
+  "reservationNumber": "Reservation number",
+  "resource": "Resource",
+  "start": "Start",
+  "end": "End",
+  "status": "Status",
+  "notes": "Notes",
+  "noNotes": "No notes",
+  "close": "Close",
+  "loading": "Loading...",
+  "error": "Could not load the reservation.",
+  "resourceTypes": {
+    "Chair": "Chair",
+    "Bed": "Bed"
+  },
+  "statuses": {
+    "Active": "Confirmed",
+    "CheckedOut": "Checked out",
+    "Cancelled": "Cancelled"
   }
+}
 }

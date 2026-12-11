@@ -149,4 +149,53 @@ public class ReservationService : IReservationService
 
         return result;
     }
+
+
+    public async Task<ReservationDetailsDTO?>
+    GetReservationDetailsAsync(
+        uint reservationId,
+        CancellationToken cancellationToken = default)
+    {
+        var authUserId = _httpContextAccessor.HttpContext?
+            .User.GetAuthUserId();
+
+        if (string.IsNullOrEmpty(authUserId))
+            return null;
+
+        var artist = await _artistRepository
+            .GetByAuthUserIdAsync(
+                authUserId,
+                cancellationToken);
+
+        if (artist is null)
+            return null;
+
+        var reservation = await _reservationRepository
+            .GetByIdAndArtistIdAsync(
+                new ReservationId(reservationId),
+                artist.ArtistId,
+                cancellationToken);
+
+        if (reservation is null)
+            return null;
+
+        var resource = await _resourceRepository
+            .GetByIdAsync(
+                reservation.resourceId,
+                cancellationToken);
+
+        if (resource is null)
+            return null;
+
+        return new ReservationDetailsDTO
+        {
+            ReservationId = reservation.reservationId.Value,
+            ResourceId = resource.resourceId.Value,
+            ResourceType = resource.resourceType.ToString(),
+            StartTime = reservation.reservationDateTime,
+            EndTime = reservation.endDateTime,
+            Status = reservation.status.ToString(),
+            Note = reservation.note
+        };
+    }
 }

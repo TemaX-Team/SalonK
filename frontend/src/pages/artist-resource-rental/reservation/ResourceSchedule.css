@@ -52,3 +52,31 @@
 .resource-schedule-legend span {
     cursor: default;
 }
+
+button.resource-calendar-event--mine {
+  appearance: none;
+  box-sizing: border-box;
+  background: #c9467a;
+  color: #ffffff;
+  border: none;
+  border-left: 3px solid #8b214c;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+}
+
+button.resource-calendar-event--mine:hover {
+  background: #b93669;
+}
+
+button.resource-calendar-event--mine:focus-visible {
+  outline: 3px solid #842d53;
+  outline-offset: 2px;
+  z-index: 3;
+}
+
+button.resource-calendar-event--mine strong,
+button.resource-calendar-event--mine span,
+button.resource-calendar-event--mine small {
+  color: #ffffff;
+}

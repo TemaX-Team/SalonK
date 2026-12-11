@@ -23,5 +23,13 @@ export interface ResourceSchedule {
   availabilityStatus: ResourceAvailabilityStatus;
   occupancies: ResourceOccupancy[];
 }
-
+export interface ReservationDetails {
+  reservationId: number;
+  resourceId: number;
+  resourceType: ResourceType;
+  startTime: string;
+  endTime: string;
+  status: 'Active' | 'CheckedOut' | 'Cancelled';
+  note: string | null;
+}
 export type ScheduleView = 'day' | 'week';
