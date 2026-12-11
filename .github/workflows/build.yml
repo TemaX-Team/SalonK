@@ -1,4 +1,3 @@
-
 name: SonarQube
 
 on:
@@ -82,6 +81,18 @@ jobs:
       - name: Build backend
         run: dotnet build backend/backend.sln --no-restore --no-incremental --configuration Release
 
+      - name: Run backend tests with coverage
+        shell: powershell
+        run: |
+          dotnet test backend/backend.sln `
+            --no-build `
+            --no-restore `
+            --configuration Release `
+            --collect:"XPlat Code Coverage" `
+            -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
+
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Build React frontend
         working-directory: ./frontend
         run: npm run build
@@ -90,7 +101,7 @@ jobs:
         working-directory: ./frontend
         run: npm run lint
 
-      - name: Run frontend tests
+      - name: Run frontend tests with coverage
         working-directory: ./frontend
         run: npx vitest run --coverage --coverage.reporter=lcov
 
