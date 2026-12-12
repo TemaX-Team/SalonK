@@ -299,175 +299,177 @@
     .owner-clients button {
         transition: none;
     }
+}
 
+.owner-clients {
+    width: 100%;
+    max-width: 1800px;
+    box-sizing: border-box;
+    padding: 28px 32px 48px;
+    text-align: left;
+}
+
+.owner-clients-header {
+    margin-bottom: 24px;
+    text-align: center;
+}
+
+.owner-clients-header h1 {
+    margin-bottom: 8px;
+}
+
+.owner-clients-layout {
+    grid-template-columns: minmax(320px, 1fr) minmax(0, 2.2fr);
+    gap: 24px;
+}
+
+.owner-clients-panel {
+    padding: 24px;
+    text-align: left;
+}
+
+.owner-clients-panel h2,
+.owner-clients-panel h3,
+.owner-clients-panel legend,
+.owner-clients-panel label {
+    text-align: left;
+}
+
+.owner-clients-input {
+    min-height: 44px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+}
+
+.owner-clients-panel label {
+    margin-bottom: 5px;
+}
+
+.owner-clients fieldset {
+    margin-bottom: 20px;
+}
+
+.owner-clients legend {
+    margin-bottom: 12px;
+}
+
+.owner-client-item {
+    padding: 12px 16px;
+}
+
+.owner-clients-list {
+    max-height: 70vh;
+}
+
+@media (max-width: 768px) {
     .owner-clients {
-        width: 100%;
-        max-width: 1800px;
-        box-sizing: border-box;
-        padding: 28px 32px 48px;
-        text-align: left;
-    }
-
-    .owner-clients-header {
-        margin-bottom: 24px;
-        text-align: center;
-    }
-
-    .owner-clients-header h1 {
-        margin-bottom: 8px;
+        padding: 20px 16px 32px;
     }
 
     .owner-clients-layout {
-        grid-template-columns: minmax(320px, 1fr) minmax(0, 2.2fr);
-        gap: 24px;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
     }
 
     .owner-clients-panel {
-        padding: 24px;
-        text-align: left;
-    }
-
-    .owner-clients-panel h2,
-    .owner-clients-panel h3,
-    .owner-clients-panel legend,
-    .owner-clients-panel label {
-        text-align: left;
-    }
-
-    .owner-clients-input {
-        min-height: 44px;
-        padding: 10px 12px;
-        margin-bottom: 12px;
-    }
-
-    .owner-clients-panel label {
-        margin-bottom: 5px;
-    }
-
-    .owner-clients fieldset {
-        margin-bottom: 20px;
-    }
-
-    .owner-clients legend {
-        margin-bottom: 12px;
-    }
-
-    .owner-client-item {
-        padding: 12px 16px;
-    }
-
-    .owner-clients-list {
-        max-height: 70vh;
-    }
-
-    @media (max-width: 768px) {
-        .owner-clients {
-            padding: 20px 16px 32px;
-        }
-
-        .owner-clients-layout {
-            grid-template-columns: minmax(0, 1fr);
-            gap: 16px;
-        }
-
-        .owner-clients-panel {
-            padding: 16px;
-        }
-
-        .owner-clients-list {
-            max-height: 300px;
-        }
-    }
-    /* SalonK visual refinement */
-
-    .owner-clients-header {
-        background: linear-gradient(
-                135deg,
-                var(--color-bg-subtle),
-                var(--color-blush)
-        );
-        border-radius: var(--radius-card);
-        padding: 28px 20px;
-        margin-bottom: 28px;
-        text-align: center;
-    }
-
-    .owner-clients-header h1 {
-        margin-bottom: 0;
-    }
-
-    .owner-clients-eyebrow {
-        color: var(--color-text-link);
-    }
-
-    .owner-clients-panel {
-        border-top: 5px solid var(--color-bow);
-    }
-
-    .owner-clients-panel:first-child {
-        background: var(--color-bg-subtle);
-    }
-
-    .owner-client-item {
-        background: var(--color-bg-surface);
-    }
-
-    .owner-client-item.selected {
-        background: var(--color-blush);
-        border-color: var(--color-text-link);
-    }
-
-    .owner-clients legend {
-        color: var(--color-text-link);
-    }
-
-    .owner-client-history {
-        border-top: 2px solid var(--color-bow);
-    }
-
-    .owner-clients-secondary {
-        background: var(--color-bg-subtle);
-    }
-
-    @media (max-width: 768px) {
-        .owner-clients-header {
-            padding: 20px 16px;
-            margin-bottom: 16px;
-        }
-    }
-    .owner-client-mobile-modal .modal-header {
-        background: var(--color-blush);
-        border-bottom: 2px solid var(--color-bow);
         padding: 16px;
     }
 
-    .owner-client-mobile-modal .owner-client-back-button {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        min-height: 44px;
-        padding: 10px 18px;
-        background: var(--color-bg-surface);
-        border: 1px solid var(--color-text-link);
-        border-radius: var(--radius-full);
-        color: var(--color-text-link);
-        font-family: var(--font-body);
-        font-size: 16px;
-        font-weight: 700;
-        cursor: pointer;
+    .owner-clients-list {
+        max-height: 300px;
     }
+}
 
-    .owner-client-mobile-modal .owner-client-back-button:hover {
-        background: var(--color-blush);
-    }
+/* SalonK visual refinement */
 
-    .owner-client-mobile-modal .owner-client-back-button:focus-visible {
-        outline: 3px solid var(--color-text-link);
-        outline-offset: 3px;
-    }
+.owner-clients-header {
+    background: linear-gradient(
+            135deg,
+            var(--color-bg-subtle),
+            var(--color-blush)
+    );
+    border-radius: var(--radius-card);
+    padding: 28px 20px;
+    margin-bottom: 28px;
+    text-align: center;
+}
 
-    .owner-client-mobile-modal .owner-client-back-button span {
-        font-size: 22px;
-        line-height: 1;
+.owner-clients-header h1 {
+    margin-bottom: 0;
+}
+
+.owner-clients-eyebrow {
+    color: var(--color-text-link);
+}
+
+.owner-clients-panel {
+    border-top: 5px solid var(--color-bow);
+}
+
+.owner-clients-panel:first-child {
+    background: var(--color-bg-subtle);
+}
+
+.owner-client-item {
+    background: var(--color-bg-surface);
+}
+
+.owner-client-item.selected {
+    background: var(--color-blush);
+    border-color: var(--color-text-link);
+}
+
+.owner-clients legend {
+    color: var(--color-text-link);
+}
+
+.owner-client-history {
+    border-top: 2px solid var(--color-bow);
+}
+
+.owner-clients-secondary {
+    background: var(--color-bg-subtle);
+}
+
+@media (max-width: 768px) {
+    .owner-clients-header {
+        padding: 20px 16px;
+        margin-bottom: 16px;
     }
+}
+
+.owner-client-mobile-modal .modal-header {
+    background: var(--color-blush);
+    border-bottom: 2px solid var(--color-bow);
+    padding: 16px;
+}
+
+.owner-client-mobile-modal .owner-client-back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 10px 18px;
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-text-link);
+    border-radius: var(--radius-full);
+    color: var(--color-text-link);
+    font-family: var(--font-body);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.owner-client-mobile-modal .owner-client-back-button:hover {
+    background: var(--color-blush);
+}
+
+.owner-client-mobile-modal .owner-client-back-button:focus-visible {
+    outline: 3px solid var(--color-text-link);
+    outline-offset: 3px;
+}
+
+.owner-client-mobile-modal .owner-client-back-button span {
+    font-size: 22px;
+    line-height: 1;
 }
