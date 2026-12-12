@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import larry from '@/assets/evil-larry-larry.png'
+{/*import larry from '@/assets/evil-larry-larry.png'*/}
 
 export default function OwnerDashboard() {
   const { t, ready } = useTranslation('owner');

@@ -68,6 +68,23 @@ describe('Owner dashboard', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Tableau de bord du propriétaire' })
     ).toBeInTheDocument();
+
+    
+  });
+
+    it('closes the mobile menu when a sidebar link is chosen', async () => {
+    const user = userEvent.setup();
+    await renderApp('/owner/dashboard', signedInAs(ROLES.Owner));
+
+    const toggle = await screen.findByRole('button', { name: 'Outils du propriétaire' });
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+
+    const sidebar = screen.getByRole('navigation', { name: 'Outils du propriétaire' });
+    await user.click(within(sidebar).getByRole('link', { name: 'Aperçu du propriétaire' }));
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(sidebar).not.toHaveClass('is-open');
   });
 
   it('shows the dashboard in English', async () => {

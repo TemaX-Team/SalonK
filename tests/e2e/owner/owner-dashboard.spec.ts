@@ -56,4 +56,6 @@ test.describe('signed in as a client', () => {
     await expect(page.getByRole('heading', { name: 'Accès refusé' })).toBeVisible();
     await expect(page.locator('.owner-layout')).toHaveCount(0);
   });
+
+  
 });
