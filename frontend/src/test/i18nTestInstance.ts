@@ -6,6 +6,8 @@ import enServices from '../../public/locale/en/services.json';
 import frFooter from '../../public/locale/fr/footer.json';
 import frNavbar from '../../public/locale/fr/navbar.json';
 import frServices from '../../public/locale/fr/services.json';
+import enSchedule from '../../public/locale/en/schedule.json';
+import frSchedule from '../../public/locale/fr/schedule.json';
 
 /**
  * Real i18next instance backed by the app's own translation files, so tests
@@ -17,12 +19,22 @@ export async function createTestI18n(language = 'fr'): Promise<I18n> {
   await instance.use(initReactI18next).init({
     lng: language,
     fallbackLng: 'fr',
-    ns: ['services', 'navbar', 'footer'],
+    ns: ['services', 'navbar', 'footer', 'schedule'],
     defaultNS: 'services',
     resources: {
-      fr: { services: frServices, navbar: frNavbar, footer: frFooter },
-      en: { services: enServices, navbar: enNavbar, footer: enFooter },
+    fr: {
+      services: frServices,
+      navbar: frNavbar,
+      footer: frFooter,
+      schedule: frSchedule,
     },
+    en: {
+      services: enServices,
+      navbar: enNavbar,
+      footer: enFooter,
+      schedule: enSchedule,
+    },
+  },
     interpolation: { escapeValue: false },
     react: { useSuspense: false },
   });

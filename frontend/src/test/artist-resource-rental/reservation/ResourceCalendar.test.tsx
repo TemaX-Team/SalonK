@@ -1,8 +1,14 @@
 
-import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  render,
+  screen,
+  fireEvent,
+} from '@testing-library/react';
 import ResourceCalendar from '@/pages/artist-resource-rental/reservation/ResourceCalendar';
 import type { ResourceSchedule } from '@/pages/artist-resource-rental/reservation/resourceScheduleTypes';
+import { AuthContext, signedOut } from '@/auth/AuthContext';
+import { ROLES } from '@/auth/roles';
 
 const resources: ResourceSchedule[] = [
   {
@@ -164,4 +170,174 @@ describe('ResourceCalendar', () => {
       container.querySelectorAll('.resource-calendar-day'),
     ).toHaveLength(7);
   });
+
+
+  it('opens only the signed-in artist reservation', () => {
+    const onReservationClick = vi.fn();
+
+    render(
+      <ResourceCalendar
+        dates={['2026-12-08']}
+        resources={resources}
+        locale="en-CA"
+        view="day"
+        onReservationClick={onReservationClick}
+      />,
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: /my reservation/i,
+      }),
+    );
+
+    expect(onReservationClick).toHaveBeenCalledTimes(1);
+
+    expect(onReservationClick).toHaveBeenCalledWith(
+      resources[0].occupancies[0],
+      resources[0],
+    );
+  });
+
+  it('does not allow opening other reservations or appointments', () => {
+    const onReservationClick = vi.fn();
+
+    const testResources: ResourceSchedule[] = [
+      ...resources,
+      {
+        resourceId: 3,
+        resourceType: 'Chair',
+        availabilityStatus: 'Available',
+        occupancies: [{
+          referenceId: 30,
+          source: 'Appointment',
+          startTime: '2026-12-08T17:00:00Z',
+          endTime: '2026-12-08T18:00:00Z',
+          isMine: false,
+        }],
+      },
+    ];
+
+    const { container } = render(
+      <ResourceCalendar
+        dates={['2026-12-08']}
+        resources={testResources}
+        locale="en-CA"
+        view="day"
+        onReservationClick={onReservationClick}
+      />,
+    );
+
+    const nonClickableEvents = container.querySelectorAll(
+      '.resource-calendar-event:not(.resource-calendar-event--mine)',
+    );
+
+    expect(nonClickableEvents).toHaveLength(2);
+
+    nonClickableEvents.forEach(event => {
+      expect(event.tagName).toBe('DIV');
+      fireEvent.click(event);
+    });
+
+    expect(onReservationClick).not.toHaveBeenCalled();
+
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+  });
+
+
+  it('allows the owner to open all artist reservations', () => {
+    const onReservationClick = vi.fn();
+
+    render(
+      <AuthContext.Provider
+        value={{
+          ...signedOut,
+          isAuthenticated: true,
+          role: ROLES.Owner,
+        }}
+      >
+        <ResourceCalendar
+          dates={['2026-12-08']}
+          resources={resources}
+          locale="en-CA"
+          view="day"
+          onReservationClick={onReservationClick}
+        />
+      </AuthContext.Provider>,
+    );
+
+    const reservations = screen.getAllByRole('button');
+
+    expect(reservations).toHaveLength(2);
+
+    fireEvent.click(reservations[0]);
+    fireEvent.click(reservations[1]);
+
+    expect(onReservationClick).toHaveBeenCalledTimes(2);
+
+    expect(onReservationClick).toHaveBeenNthCalledWith(
+      1,
+      resources[0].occupancies[0],
+      resources[0],
+    );
+
+    expect(onReservationClick).toHaveBeenNthCalledWith(
+      2,
+      resources[1].occupancies[0],
+      resources[1],
+    );
+  });
+
+
+  it('does not allow the owner to open client appointments', () => {
+    const onReservationClick = vi.fn();
+
+    const testResources: ResourceSchedule[] = [
+      {
+        resourceId: 3,
+        resourceType: 'Chair',
+        availabilityStatus: 'Available',
+        occupancies: [{
+          referenceId: 30,
+          source: 'Appointment',
+          startTime: '2026-12-08T15:00:00Z',
+          endTime: '2026-12-08T16:00:00Z',
+          isMine: false,
+        }],
+      },
+    ];
+
+    const { container } = render(
+      <AuthContext.Provider
+        value={{
+          ...signedOut,
+          isAuthenticated: true,
+          role: ROLES.Owner,
+        }}
+      >
+        <ResourceCalendar
+          dates={['2026-12-08']}
+          resources={testResources}
+          locale="en-CA"
+          view="day"
+          onReservationClick={onReservationClick}
+        />
+      </AuthContext.Provider>,
+    );
+
+    const appointment = container.querySelector(
+      '.resource-calendar-event',
+    );
+
+    expect(appointment).toBeInTheDocument();
+    expect(appointment?.tagName).toBe('DIV');
+
+    fireEvent.click(appointment!);
+
+    expect(onReservationClick).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button'))
+      .not.toBeInTheDocument();
+  });
+
+
 });
