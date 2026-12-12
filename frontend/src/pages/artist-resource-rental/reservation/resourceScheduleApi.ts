@@ -6,6 +6,7 @@ import type {
   ResourceType,
   ResourceAvailabilityStatus,
   ResourceOccupancy,
+  ReservationDetails,
 } from './resourceScheduleTypes';
 
 interface ResourceScheduleResponse {
@@ -83,4 +84,14 @@ export async function getResourceSchedule(
   );
 
   return normalizeResourceSchedule(response);
+}
+
+export async function getReservationDetails(
+  reservationId: number,
+  signal?: AbortSignal,
+): Promise<ReservationDetails> {
+  return apiClient.get<ReservationDetails>(
+    `/api/v1/reservation/${reservationId}`,
+    { signal },
+  );
 }

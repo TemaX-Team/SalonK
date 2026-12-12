@@ -93,6 +93,15 @@ export function NavBar() {
             )
           )}
 
+          <Can permission="viewResourceSchedule">
+            <NavLink
+              to="/artist/schedule"
+              onClick={closeMenu}
+            >
+              {t('ResourceSchedule')}
+            </NavLink>
+          </Can>
+
           {/* Mobile-only authenticated links */}
           {!isLoading && isAuthenticated && menuOpen && ( 
             <div className="mobile-role-links">
@@ -113,15 +122,6 @@ export function NavBar() {
                 </NavLink>
               </Can>
 
-              <Can permission="viewResourceSchedule">
-                <NavLink
-                  to="/artist/schedule"
-                  onClick={closeMenu}
-                >
-                  {t('ResourceSchedule')}
-                </NavLink>
-              </Can>
-
               <Can permission="viewOwnerDashboard">
                 <NavLink
                   to="/owner/dashboard"
@@ -130,7 +130,7 @@ export function NavBar() {
                   {t('OwnerDashboard')}
                 </NavLink>
               </Can>
-                
+
               <button
                 type="button"
                 className="mobile-signout-button"
@@ -228,15 +228,6 @@ export function NavBar() {
                         onClick={closeMenu}
                       >
                         {t('SalonSchedule')}
-                      </Link>
-                    </Can>
-                    <Can permission="viewResourceSchedule">
-                      <Link
-                        to="/artist/schedule"
-                        className="profile-dropdown-link"
-                        onClick={closeMenu}
-                      >
-                        {t('ResourceSchedule')}
                       </Link>
                     </Can>
                     <Can permission="viewOwnerDashboard">

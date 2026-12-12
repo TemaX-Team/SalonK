@@ -1,12 +1,22 @@
 import type { CSSProperties } from 'react';
-import type { ResourceSchedule, ScheduleView } from './resourceScheduleTypes';
+import type {
+  ResourceSchedule,
+  ResourceOccupancy,
+  ScheduleView,
+} from './resourceScheduleTypes';
 import { formatDate, formatTime, occupancyPosition } from './resourceScheduleUtils';
+import { useAuth } from '@/auth/AuthContext';
+import { ROLES } from '@/auth/roles';
 
 interface ResourceCalendarProps {
   dates: string[];
   resources: ResourceSchedule[];
   locale: string;
   view: ScheduleView;
+  onReservationClick?: (
+    event: ResourceOccupancy,
+    resource: ResourceSchedule
+  ) => void;
 }
 
 const START_HOUR = 9;
@@ -18,7 +28,11 @@ export default function ResourceCalendar({
   resources,
   locale,
   view,
+  onReservationClick,
 }: ResourceCalendarProps) {
+  const { role, isAuthenticated } = useAuth();
+
+  const isOwner = isAuthenticated && role === ROLES.Owner;
   const french = locale.startsWith('fr');
   const chairLabel = french ? 'Chaise' : 'Chair';
   const bedLabel = french ? 'Lit' : 'Bed';
@@ -81,20 +95,42 @@ export default function ResourceCalendar({
 
                     return resource.occupancies.map((event, index) => {
                       const position = occupancyPosition(event.startTime, event.endTime, date, START_HOUR, END_HOUR);
+                      console.log('Calendar event:', {
+                        resourceId: resource.resourceId,
+                        referenceId: event.referenceId,
+                        source: event.source,
+                        isMine: event.isMine,
+                        startTime: event.startTime,
+                        endTime: event.endTime,
+                        date,
+                        position,
+                      });
                       if (!position) return null;
 
                       const source = event.source === 'Appointment' ? appointmentLabel : reservationLabel;
                       const time = `${formatTime(event.startTime, locale)} – ${formatTime(event.endTime, locale)}`;
+                      const isClickable =
+                        event.source === 'Reservation' &&
+                        (event.isMine === true || isOwner);
+
+                      const EventElement = isClickable ? 'button' : 'div';
                       return (
-                        <div
+                        <EventElement
                           key={`${resource.resourceId}-${event.source}-${event.referenceId}-${index}`}
                           className={[
                             'resource-calendar-event',
                             `resource-calendar-event--${resource.resourceType.toLowerCase()}`,
+                            isClickable ? 'resource-calendar-event--clickable' : '',
                             event.isMine ? 'resource-calendar-event--mine' : '',
                             ].filter(Boolean).join(' ')}
                           style={{ ...position, left: `calc(${left} + 3px)`, width: `calc(${width} - 6px)` }}
                           title={`${label} #${resource.resourceId} · ${source} #${event.referenceId} · ${time}`}
+                          type={isClickable ? 'button' : undefined}
+                            onClick={
+                              isClickable
+                                ? () => onReservationClick?.(event, resource)
+                                : undefined
+                            }
                         >
                           <strong>
                             {event.isMine
@@ -103,7 +139,7 @@ export default function ResourceCalendar({
                             </strong>
                           <span>{time}</span>
                           <small>{source}</small>
-                        </div>
+                        </EventElement>
                       );
                     });
                   })}

@@ -32,4 +32,15 @@ public class ArtistRepository : IArtistRepository
 
         await _context.SaveChangesAsync(cancellationToken);
     }
+
+    public async Task<ArtistModel?> GetByIdAsync(
+    ArtistId artistId,
+    CancellationToken cancellationToken = default)
+    {
+        return await _context.Artists
+            .AsNoTracking()
+            .FirstOrDefaultAsync(
+                a => a.ArtistId == artistId,
+                cancellationToken);
+    }
 }
