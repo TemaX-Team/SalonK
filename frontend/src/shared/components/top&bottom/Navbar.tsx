@@ -43,8 +43,7 @@ export function NavBar() {
     });
   };
 
-  const currentLang =
-    i18n.resolvedLanguage || i18n.language || 'en';
+  const currentLang = i18n.resolvedLanguage || i18n.language || 'en';
 
   const navLinks: { label: string; href?: string; to?: string }[] = [
     { label: t('Home'), href: '#home' },
@@ -58,36 +57,23 @@ export function NavBar() {
   return (
     <header className="navbar-container">
       <nav className="salonk-navbar">
-
         {/* Logo */}
-        <Link
-          to="/"
-          className="navbar-logo"
-          onClick={closeMenu}
-        >
+        <Link to="/" className="navbar-logo" onClick={closeMenu}>
           <img src={logo} alt="SalonK" />
         </Link>
-        
+
         {/* Navigation links */}
         <div
           className={`navbar-links ${menuOpen ? 'open' : ''}`}
           id="navbar-links"
         >
-          {navLinks.map((link) =>
+          {navLinks.map(link =>
             link.to ? (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                onClick={closeMenu}
-              >
+              <NavLink key={link.to} to={link.to} onClick={closeMenu}>
                 {link.label}
               </NavLink>
             ) : (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={closeMenu}
-              >
+              <a key={link.href} href={link.href} onClick={closeMenu}>
                 {link.label}
               </a>
             )
@@ -103,22 +89,22 @@ export function NavBar() {
           </Can>
 
           {/* Mobile-only authenticated links */}
-          {!isLoading && isAuthenticated && menuOpen && ( 
+          {!isLoading && isAuthenticated && menuOpen && (
             <div className="mobile-role-links">
-
               <Can permission="viewOwnSchedule">
-                <NavLink
-                  to="/client/schedule"
-                  onClick={closeMenu}
-                >
+                <NavLink to="/client/schedule" onClick={closeMenu}>
                   {t('MyAppointments')}
                 </NavLink>
 
-                <NavLink
-                  to="/client/available-schedule"
-                  onClick={closeMenu}
-                >
+                <NavLink to="/client/available-schedule" onClick={closeMenu}>
                   {t('SalonSchedule')}
+                </NavLink>
+              </Can>
+
+              {/* Owner client management (SLK-45) */}
+              <Can permission="manageClientProfiles">
+                <NavLink to="/owner/clients" onClick={closeMenu}>
+                  {t('ClientManagement')}
                 </NavLink>
               </Can>
 
@@ -129,7 +115,6 @@ export function NavBar() {
               >
                 {t('Signout')}
               </button>
-
             </div>
           )}
         </div>
@@ -138,9 +123,7 @@ export function NavBar() {
         <div className="language-switcher">
           <button
             type="button"
-            className={
-              currentLang.startsWith('en') ? 'active' : ''
-            }
+            className={currentLang.startsWith('en') ? 'active' : ''}
             aria-pressed={currentLang.startsWith('en')}
             onClick={() => changeLanguage('en')}
           >
@@ -149,9 +132,7 @@ export function NavBar() {
 
           <button
             type="button"
-            className={
-              currentLang.startsWith('fr') ? 'active' : ''
-            }
+            className={currentLang.startsWith('fr') ? 'active' : ''}
             aria-pressed={currentLang.startsWith('fr')}
             onClick={() => changeLanguage('fr')}
           >
@@ -164,17 +145,14 @@ export function NavBar() {
           className={`navbar-actions ${menuOpen ? 'open' : ''}`}
           id="navbar-actions"
         >
-          {!isLoading && (
-            isAuthenticated ? (
-
+          {!isLoading &&
+            (isAuthenticated ? (
               /* Authenticated profile button */
               <div className="navbar-profile">
                 <button
                   type="button"
                   className="profile-button"
-                  onClick={() =>
-                    setProfileMenuOpen((previous) => !previous)
-                  }
+                  onClick={() => setProfileMenuOpen(previous => !previous)}
                   aria-label="Profile menu"
                   aria-expanded={profileMenuOpen}
                   aria-controls={
@@ -200,11 +178,8 @@ export function NavBar() {
 
                 {/* Profile dropdown */}
                 {profileMenuOpen && (
-                  <div
-                    className="profile-dropdown"
-                    id="profile-dropdown"
-                  >
-                    {/* Client-only links (SLK-65): hidden for other roles */}
+                  <div className="profile-dropdown" id="profile-dropdown">
+                    {/* Client-only links (SLK-65) */}
                     <Can permission="viewOwnSchedule">
                       <Link
                         to="/client/schedule"
@@ -213,12 +188,24 @@ export function NavBar() {
                       >
                         {t('MyAppointments')}
                       </Link>
+
                       <Link
                         to="/client/available-schedule"
                         className="profile-dropdown-link"
                         onClick={closeMenu}
                       >
                         {t('SalonSchedule')}
+                      </Link>
+                    </Can>
+
+                    {/* Owner client management (SLK-45) */}
+                    <Can permission="manageClientProfiles">
+                      <Link
+                        to="/owner/clients"
+                        className="profile-dropdown-link"
+                        onClick={closeMenu}
+                      >
+                        {t('ClientManagement')}
                       </Link>
                     </Can>
 
@@ -232,15 +219,9 @@ export function NavBar() {
                   </div>
                 )}
               </div>
-
             ) : (
-
               /* Unauthenticated sign-in button */
-              <button
-                type="button"
-                className="signin-button"
-                onClick={login}
-              >
+              <button type="button" className="signin-button" onClick={login}>
                 <span>{t('Signin')}</span>
 
                 <svg
@@ -259,8 +240,7 @@ export function NavBar() {
                   <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
                 </svg>
               </button>
-            )
-          )}
+            ))}
         </div>
 
         {/* Mobile navigation hamburger */}
@@ -269,12 +249,10 @@ export function NavBar() {
           className={`hamburger-button ${menuOpen ? 'active' : ''}`}
           onClick={() => {
             setProfileMenuOpen(false);
-            setMenuOpen((previous) => !previous);
+            setMenuOpen(previous => !previous);
           }}
           aria-label={
-            menuOpen
-              ? 'Close navigation menu'
-              : 'Open navigation menu'
+            menuOpen ? 'Close navigation menu' : 'Open navigation menu'
           }
           aria-expanded={menuOpen}
           aria-controls="navbar-links navbar-actions"
@@ -283,7 +261,6 @@ export function NavBar() {
           <span />
           <span />
         </button>
-
       </nav>
     </header>
   );

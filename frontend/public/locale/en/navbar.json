@@ -1,12 +1,14 @@
 {
-    "Home": "Home",
-    "Services": "Services",
-    "Book": "Book Appointment",
-    "Events": "Events",
-    "Gallery": "Gallery",
-    "Contact": "Contact",
-    "Signin": "Sign in",
-    "MyAppointments": "My appointments",
-    "SalonSchedule": "Salon schedule",
-    "ResourceSchedule": "Resource Schedule"
+  "Home": "Home",
+  "Services": "Services",
+  "Book": "Book Appointment",
+  "Events": "Events",
+  "Gallery": "Gallery",
+  "Contact": "Contact",
+  "Signin": "Sign in",
+  "Signout": "Sign out",
+  "MyAppointments": "My appointments",
+  "SalonSchedule": "Salon schedule",
+  "ResourceSchedule": "Resource Schedule",
+  "ClientManagement": "Client management"
 }

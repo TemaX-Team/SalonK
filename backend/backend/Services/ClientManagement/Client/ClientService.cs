@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.ComponentModel.DataAnnotations;
 using backend.Authorization;
 using backend.DTOs.ClientManagement;
 using backend.DTOs.AppointmentBooking.Appointment.Client;
@@ -62,23 +63,32 @@ public class ClientService : IClientService
         ClaimsPrincipal user,
         CancellationToken cancellationToken = default)
     {
-        var client = await FindSignedInClientAsync(user, cancellationToken);
+        var client = await FindSignedInClientAsync(
+            user,
+            cancellationToken);
 
-        return client is null ? null : ClientMapper.ToProfileDTO(client);
+        return client is null
+            ? null
+            : ClientMapper.ToProfileDTO(client);
     }
 
     public async Task<IReadOnlyList<ClientAppointmentDTO>?> GetMyAppointmentsAsync(
         ClaimsPrincipal user,
         CancellationToken cancellationToken = default)
     {
-        var client = await FindSignedInClientAsync(user, cancellationToken);
+        var client = await FindSignedInClientAsync(
+            user,
+            cancellationToken);
+
         if (client is null)
         {
             return null;
         }
 
         var appointments = await _clientRepository
-            .GetAppointmentsForClientAsync(client.ClientId, cancellationToken);
+            .GetAppointmentsForClientAsync(
+                client.ClientId,
+                cancellationToken);
 
         return appointments
             .Select(ClientMapper.ToAppointmentDTO)
@@ -101,9 +111,12 @@ public class ClientService : IClientService
             return false;
         }
 
-        var ownClient = await FindSignedInClientAsync(user, cancellationToken);
+        var ownClient = await FindSignedInClientAsync(
+            user,
+            cancellationToken);
 
-        return ownClient is not null && ownClient.ClientId == id;
+        return ownClient is not null &&
+               ownClient.ClientId == id;
     }
 
     public async Task<ClientProfileDTO?> GetClientAsync(
@@ -115,9 +128,13 @@ public class ClientService : IClientService
             return null;
         }
 
-        var client = await _clientRepository.GetByIdAsync(id, cancellationToken);
+        var client = await _clientRepository.GetByIdAsync(
+            id,
+            cancellationToken);
 
-        return client is null ? null : ClientMapper.ToProfileDTO(client);
+        return client is null
+            ? null
+            : ClientMapper.ToProfileDTO(client);
     }
 
     private Task<Client?> FindSignedInClientAsync(
@@ -128,6 +145,98 @@ public class ClientService : IClientService
 
         return string.IsNullOrWhiteSpace(authUserId)
             ? Task.FromResult<Client?>(null)
-            : _clientRepository.GetByAuthUserIdAsync(authUserId, cancellationToken);
+            : _clientRepository.GetByAuthUserIdAsync(
+                authUserId,
+                cancellationToken);
+    }
+
+    // ---- Browse client profiles (OWN-SLK-45) ----
+
+    public async Task<IReadOnlyList<OwnerClientSummaryDTO>> SearchClientsAsync(
+        string? searchTerm,
+        CancellationToken cancellationToken = default)
+    {
+        var clients = await _clientRepository.SearchAsync(
+            searchTerm,
+            cancellationToken);
+
+        return clients
+            .Select(ClientMapper.ToOwnerSummaryDTO)
+            .ToList();
+    }
+
+    public async Task<OwnerClientProfileDTO?> GetOwnerClientProfileAsync(
+        string clientId,
+        CancellationToken cancellationToken = default)
+    {
+        if (!ClientMapper.TryParseClientId(clientId, out var id))
+        {
+            return null;
+        }
+
+        var client = await _clientRepository.GetByIdAsync(
+            id,
+            cancellationToken);
+
+        if (client is null)
+        {
+            return null;
+        }
+
+        var appointments = await _clientRepository
+            .GetAppointmentsForClientAsync(
+                id,
+                cancellationToken);
+
+        return ClientMapper.ToOwnerProfileDTO(
+            client,
+            appointments);
+    }
+
+    public async Task<OwnerClientProfileDTO?> UpdateClientProfileAsync(
+        string clientId,
+        UpdateClientProfileDTO request,
+        CancellationToken cancellationToken = default)
+    {
+        Validator.ValidateObject(
+            request,
+            new ValidationContext(request),
+            validateAllProperties: true);
+
+        if (!ClientMapper.TryParseClientId(clientId, out var id))
+        {
+            return null;
+        }
+
+        var client = await _clientRepository.GetByIdAsync(
+            id,
+            cancellationToken);
+
+        if (client is null)
+        {
+            return null;
+        }
+
+        client.FullName = request.FullName.Trim();
+        client.Email = request.Email.Trim();
+        client.PhoneNumber =
+            request.PhoneNumber?.Trim() ?? string.Empty;
+
+        client.Notes = string.IsNullOrWhiteSpace(request.Notes)
+            ? null
+            : request.Notes.Trim();
+
+        await _clientRepository.UpdateAsync(
+            client,
+            cancellationToken);
+
+        var appointments = await _clientRepository
+            .GetAppointmentsForClientAsync(
+                id,
+                cancellationToken);
+
+        return ClientMapper.ToOwnerProfileDTO(
+            client,
+            appointments);
     }
 }
