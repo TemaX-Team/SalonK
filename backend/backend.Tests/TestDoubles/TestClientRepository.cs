@@ -55,4 +55,49 @@ public class TestClientRepository : IClientRepository
 
         return Task.FromResult(result);
     }
+
+    // OWN-SLK-45
+
+    public Task<IReadOnlyList<Client>> SearchAsync(
+        string? searchTerm,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        IEnumerable<Client> query = Clients;
+
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            var term = searchTerm.Trim().ToLowerInvariant();
+
+            query = query.Where(c =>
+                c.FullName.ToLowerInvariant().Contains(term) ||
+                (c.Email != null &&
+                 c.Email.ToLowerInvariant().Contains(term)) ||
+                c.PhoneNumber.Contains(term));
+        }
+
+        IReadOnlyList<Client> result = query
+            .OrderBy(c => c.FullName)
+            .ToList();
+
+        return Task.FromResult(result);
+    }
+
+    public Task UpdateAsync(
+        Client client,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var index = Clients.FindIndex(
+            c => c.ClientId == client.ClientId);
+
+        if (index >= 0)
+        {
+            Clients[index] = client;
+        }
+
+        return Task.CompletedTask;
+    }
 }

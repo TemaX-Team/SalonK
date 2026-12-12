@@ -113,4 +113,61 @@ public class ClientsController : ControllerBase
 
         return client is null ? NotFound(new { code = ErrorCodes.ClientProfileNotFound }) : Ok(client);
     }
+
+[HttpGet]
+[Authorize(Roles = Roles.Owner)]
+public async Task<ActionResult<IReadOnlyList<OwnerClientSummaryDTO>>> SearchClients(
+    [FromQuery] string? searchTerm,
+    CancellationToken cancellationToken)
+{
+    var clients = await _clientService.SearchClientsAsync(
+        searchTerm,
+        cancellationToken);
+
+    return Ok(clients);
+}
+
+[HttpGet("{clientId}/owner-profile")]
+[Authorize(Roles = Roles.Owner)]
+public async Task<ActionResult<OwnerClientProfileDTO>> GetOwnerClientProfile(
+    string clientId,
+    CancellationToken cancellationToken)
+{
+    var profile = await _clientService.GetOwnerClientProfileAsync(
+        clientId,
+        cancellationToken);
+
+    if (profile is null)
+    {
+        return NotFound(new
+        {
+            code = ErrorCodes.ClientProfileNotFound
+        });
+    }
+
+    return Ok(profile);
+}
+
+[HttpPut("{clientId}/owner-profile")]
+[Authorize(Roles = Roles.Owner)]
+public async Task<ActionResult<OwnerClientProfileDTO>> UpdateClientProfile(
+    string clientId,
+    [FromBody] UpdateClientProfileDTO request,
+    CancellationToken cancellationToken)
+{
+    var profile = await _clientService.UpdateClientProfileAsync(
+        clientId,
+        request,
+        cancellationToken);
+
+    if (profile is null)
+    {
+        return NotFound(new
+        {
+            code = ErrorCodes.ClientProfileNotFound
+        });
+    }
+
+    return Ok(profile);
+}
 }
