@@ -2,6 +2,8 @@
 using backend.Models.ArtistResourceRental.Resource;
 using ReservationModel =
     backend.Models.ArtistResourceRental.Reservation.Reservation;
+using backend.Models.ArtistResourceRental.Artist;
+using backend.Models.ArtistResourceRental.Reservation;
 
 namespace backend.Repositories.ArtistResourceRental.Reservation;
 
@@ -16,5 +18,14 @@ public interface IReservationRepository
         ResourceId resourceId,
         DateTime start,
         DateTime end,
+        CancellationToken cancellationToken = default);
+
+    Task<ReservationModel?> GetByIdAndArtistIdAsync(
+        ReservationId reservationId,
+        ArtistId artistId,
+        CancellationToken cancellationToken = default);
+
+    Task<ReservationModel?> GetByIdAsync(
+        ReservationId reservationId,
         CancellationToken cancellationToken = default);
 }

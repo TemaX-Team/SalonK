@@ -149,4 +149,85 @@ public class ReservationService : IReservationService
 
         return result;
     }
+
+
+
+    public async Task<ReservationDetailsDTO?>
+        GetReservationDetailsAsync(
+            uint reservationId,
+            CancellationToken cancellationToken = default)
+    {
+        var user = _httpContextAccessor.HttpContext?.User;
+
+        if (user?.Identity?.IsAuthenticated != true)
+            return null;
+
+        global::backend.Models.ArtistResourceRental.Reservation.Reservation?
+            reservation;
+
+        if (user.IsInRole("Owner"))
+        {
+            reservation = await _reservationRepository
+                .GetByIdAsync(
+                    new ReservationId(reservationId),
+                    cancellationToken);
+        }
+        else if (user.IsInRole("Artist"))
+        {
+            var authUserId = user.GetAuthUserId();
+
+            if (string.IsNullOrEmpty(authUserId))
+                return null;
+
+            var artist = await _artistRepository
+                .GetByAuthUserIdAsync(
+                    authUserId,
+                    cancellationToken);
+
+            if (artist is null)
+                return null;
+
+            reservation = await _reservationRepository
+                .GetByIdAndArtistIdAsync(
+                    new ReservationId(reservationId),
+                    artist.ArtistId,
+                    cancellationToken);
+        }
+        else
+        {
+            return null;
+        }
+
+        if (reservation is null)
+            return null;
+
+        var reservationArtist = await _artistRepository
+        .GetByIdAsync(
+            reservation.artistId,
+            cancellationToken);
+
+        if (reservationArtist is null)
+            return null;
+
+        var resource = await _resourceRepository
+            .GetByIdAsync(
+                reservation.resourceId,
+                cancellationToken);
+
+        if (resource is null)
+            return null;
+
+        return new ReservationDetailsDTO
+        {
+            ReservationId = reservation.reservationId.Value,
+            ResourceId = resource.resourceId.Value,
+            ResourceType = resource.resourceType.ToString(),
+            ArtistName = reservationArtist.Name,
+            StartTime = reservation.reservationDateTime,
+            EndTime = reservation.endDateTime,
+            Status = reservation.status.ToString(),
+            Note = reservation.note
+        };
+    }
+
 }

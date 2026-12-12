@@ -54,5 +54,28 @@
     "BOOKED": "Réservé",
     "CLOSED": "Fermé",
     "BLOCKED": "Indisponible"
-  }
+  },
+  "reservationDetails": {
+  "title": "Détails de la réservation",
+  "reservationNumber": "Numéro de réservation",
+  "resource": "Ressource",
+  "start": "Début",
+  "end": "Fin",
+  "status": "Statut",
+  "notes": "Notes",
+  "noNotes": "Aucune note",
+  "close": "Fermer",
+  "loading": "Chargement...",
+  "error": "Impossible de charger la réservation.",
+  "resourceTypes": {
+    "Chair": "Chaise",
+    "Bed": "Lit"
+  },
+  "statuses": {
+    "Active": "Confirmée",
+    "CheckedOut": "Terminée",
+    "Cancelled": "Annulée"
+  },
+  "artist": "Artiste"
+}
 }

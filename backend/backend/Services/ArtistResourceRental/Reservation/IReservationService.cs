@@ -9,4 +9,8 @@ public interface IReservationService
         DateTime start,
         DateTime end,
         CancellationToken cancellationToken = default);
+
+    Task<ReservationDetailsDTO?> GetReservationDetailsAsync(
+        uint reservationId,
+        CancellationToken cancellationToken = default);
 }
