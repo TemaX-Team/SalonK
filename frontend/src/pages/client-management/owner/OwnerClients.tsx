@@ -14,7 +14,7 @@ import './OwnerClients.css';
 
 function useIsMobile() {
   const [isMobile, setIsMobile] = useState(
-    () => window.matchMedia('(max-width: 768px)').matches,
+    () => window.matchMedia('(max-width: 768px)').matches
   );
 
   useEffect(() => {
@@ -35,12 +35,55 @@ function useIsMobile() {
 }
 
 function createForm(profile: OwnerClientProfile): UpdateClientProfile {
+  const phone = (profile.phoneNumber ?? '').replace(/[\s().-]/g, '');
+
   return {
     fullName: profile.fullName,
     email: profile.email ?? '',
-    phoneNumber: (profile.phoneNumber ?? '').replace(/[\s().-]/g, ''),
+    phoneNumber: /^\+?1[0-9]{10}$/.test(phone) ? phone.slice(-10) : phone,
     notes: profile.notes ?? '',
   };
+}
+
+type ProfileField = keyof UpdateClientProfile;
+type ValidationErrors = Partial<Record<ProfileField, boolean>>;
+
+const validationFields: ProfileField[] = [
+  'fullName',
+  'email',
+  'phoneNumber',
+  'notes',
+];
+
+const fieldIds: Record<ProfileField, string> = {
+  fullName: 'client-full-name',
+  email: 'client-email',
+  phoneNumber: 'client-phone',
+  notes: 'client-notes',
+};
+
+function isValidField(field: ProfileField, value: string): boolean {
+  const trimmed = value.trim();
+
+  switch (field) {
+    case 'fullName':
+      return (
+        trimmed.length <= 150 &&
+        /\p{L}/u.test(trimmed) &&
+        /^[\p{L}\p{M} .'’·\p{Pd}]+$/u.test(trimmed)
+      );
+    case 'email':
+      return (
+        trimmed.length <= 254 &&
+        /^[a-z0-9!#$%&'*+\/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+\/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(
+          trimmed
+        )
+      );
+    case 'phoneNumber':
+      return trimmed === '' || /^[0-9]{10}$/.test(trimmed);
+    case 'notes':
+      return value.length <= 2000;
+  }
 }
 
 export default function OwnerClients() {
@@ -66,6 +109,9 @@ export default function OwnerClients() {
   const [listError, setListError] = useState(false);
   const [profileError, setProfileError] = useState(false);
   const [saveError, setSaveError] = useState(false);
+  const [validationErrors, setValidationErrors] = useState<ValidationErrors>(
+    {}
+  );
   const [saveSuccess, setSaveSuccess] = useState(false);
 
   const [refreshKey, setRefreshKey] = useState(0);
@@ -73,6 +119,61 @@ export default function OwnerClients() {
 
   const isFrench = i18n.language.startsWith('fr');
   const locale = isFrench ? 'fr-CA' : 'en-CA';
+
+  const validationMessages: Record<ProfileField, string> = {
+    fullName: t('ownerClients.invalidName', {
+      defaultValue: isFrench
+        ? 'Entrez un nom valide, sans chiffres ni symboles non autorisés.'
+        : 'Enter a valid name without numbers or unsupported symbols.',
+    }),
+    email: t('ownerClients.invalidEmail', {
+      defaultValue: isFrench
+        ? 'Entrez une adresse courriel valide (ex. : nom@exemple.ca).'
+        : 'Enter a valid email address (e.g. name@example.ca).',
+    }),
+    phoneNumber: t('ownerClients.invalidPhone', {
+      defaultValue: isFrench
+        ? 'Entrez exactement 10 chiffres ou laissez ce champ vide.'
+        : 'Enter exactly 10 digits or leave this field empty.',
+    }),
+    notes: t('ownerClients.invalidNotes', {
+      defaultValue: isFrench
+        ? 'Les notes ne doivent pas dépasser 2 000 caractères.'
+        : 'Notes cannot exceed 2,000 characters.',
+    }),
+  };
+
+  function renderFieldError(field: ProfileField) {
+    if (!editing || !validationErrors[field]) return null;
+
+    return (
+      <p
+        id={`${fieldIds[field]}-error`}
+        role="alert"
+        style={{ color: '#992929', marginTop: '-8px', marginBottom: '12px' }}
+      >
+        {validationMessages[field]}
+      </p>
+    );
+  }
+
+  function fieldValidationProps(field: ProfileField) {
+    const invalid = editing && Boolean(validationErrors[field]);
+    const describedBy = [
+      field === 'phoneNumber' && editing ? 'client-phone-help' : '',
+      invalid ? `${fieldIds[field]}-error` : '',
+    ]
+      .filter(Boolean)
+      .join(' ');
+
+    return {
+      'aria-invalid': invalid || undefined,
+      'aria-describedby': describedBy || undefined,
+      style: invalid
+        ? { borderColor: '#992929', borderWidth: '2px' }
+        : undefined,
+    };
+  }
 
   // Search and retrieve clients.
   useEffect(() => {
@@ -117,6 +218,7 @@ export default function OwnerClients() {
     setLoadingProfile(true);
     setProfileError(false);
     setSaveError(false);
+    setValidationErrors({});
     setSaveSuccess(false);
     setProfile(null);
     setForm(null);
@@ -156,6 +258,7 @@ export default function OwnerClients() {
     setEditing(false);
     setLoadingProfile(true);
     setProfileError(false);
+    setValidationErrors({});
     setSelectedId(clientId);
   }
 
@@ -174,11 +277,23 @@ export default function OwnerClients() {
     setLoadingProfile(false);
     setProfileError(false);
     setSaveError(false);
+    setValidationErrors({});
     setSaveSuccess(false);
   }
 
   function updateField(field: keyof UpdateClientProfile, value: string) {
+    if (field === 'phoneNumber') {
+      const digits = value.replace(/[^0-9]/g, '');
+      value = digits.slice(0, 10);
+    }
+
     setForm(previous => (previous ? { ...previous, [field]: value } : null));
+
+    setValidationErrors(previous => ({
+      ...previous,
+      [field]:
+        previous[field] && !isValidField(field, value) ? true : undefined,
+    }));
 
     setSaveSuccess(false);
     setSaveError(false);
@@ -191,16 +306,35 @@ export default function OwnerClients() {
 
     setEditing(false);
     setSaveError(false);
+    setValidationErrors({});
   }
 
-  async function saveProfile(event: FormEvent) {
+  async function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (!selectedId || !form || saving || !editing) return;
 
-    setSaving(true);
+    const errors: ValidationErrors = {};
+
+    for (const field of validationFields) {
+      if (!isValidField(field, form[field] ?? '')) {
+        errors[field] = true;
+      }
+    }
+
+    setValidationErrors(errors);
     setSaveError(false);
     setSaveSuccess(false);
+
+    const firstInvalid = validationFields.find(field => errors[field]);
+    if (firstInvalid) {
+      event.currentTarget
+        .querySelector<HTMLElement>(`#${fieldIds[firstInvalid]}`)
+        ?.focus();
+      return;
+    }
+
+    setSaving(true);
 
     try {
       const result = await ownerClientApi.updateClientProfile(selectedId, {
@@ -250,6 +384,7 @@ export default function OwnerClients() {
               className="owner-clients-secondary"
               onClick={() => {
                 setEditing(true);
+                setValidationErrors({});
                 setSaveSuccess(false);
               }}
             >
@@ -269,9 +404,7 @@ export default function OwnerClients() {
             <button
               type="button"
               className="owner-clients-secondary"
-              onClick={() =>
-                setProfileRefreshKey(previous => previous + 1)
-              }
+              onClick={() => setProfileRefreshKey(previous => previous + 1)}
             >
               {t('ownerClients.retry')}
             </button>
@@ -290,7 +423,7 @@ export default function OwnerClients() {
               </p>
             )}
 
-            <form onSubmit={saveProfile}>
+            <form noValidate onSubmit={saveProfile}>
               <fieldset disabled={saving}>
                 <legend>{t('ownerClients.contactInformation')}</legend>
 
@@ -300,6 +433,7 @@ export default function OwnerClients() {
 
                 <input
                   id="client-full-name"
+                  {...fieldValidationProps('fullName')}
                   className="owner-clients-input"
                   value={form.fullName}
                   readOnly={!editing}
@@ -309,47 +443,67 @@ export default function OwnerClients() {
                     updateField('fullName', event.target.value)
                   }
                 />
+                {renderFieldError('fullName')}
 
-                <label htmlFor="client-email">
-                  {t('ownerClients.email')}
-                </label>
+                <label htmlFor="client-email">{t('ownerClients.email')}</label>
 
                 <input
                   id="client-email"
+                  {...fieldValidationProps('email')}
                   type="email"
                   className="owner-clients-input"
                   value={form.email}
                   readOnly={!editing}
                   required
                   maxLength={254}
-                  onChange={event =>
-                    updateField('email', event.target.value)
-                  }
+                  onChange={event => updateField('email', event.target.value)}
                 />
+                {renderFieldError('email')}
 
-                <label htmlFor="client-phone">
-                  {t('ownerClients.phone')}
-                </label>
+                <label htmlFor="client-phone">{t('ownerClients.phone')}</label>
 
                 <input
                   id="client-phone"
+                  {...fieldValidationProps('phoneNumber')}
                   type="tel"
+                  inputMode="numeric"
                   className="owner-clients-input"
                   value={form.phoneNumber ?? ''}
                   readOnly={!editing}
-                  maxLength={16}
-                  pattern="[+]?[0-9]{7,15}"
-                  aria-describedby={
-                    editing ? 'client-phone-help' : undefined
-                  }
+                  pattern="[0-9]{10}"
                   onChange={event =>
                     updateField('phoneNumber', event.target.value)
                   }
+                  onPaste={event => {
+                    if (!editing || saving) return;
+                    event.preventDefault();
+                    const digits = event.clipboardData
+                      .getData('text')
+                      .replace(/[^0-9]/g, '');
+                    if (!digits) return;
+                    const pasted = /^1[0-9]{10}$/.test(digits)
+                      ? digits.slice(1)
+                      : digits;
+                    const input = event.currentTarget;
+                    const start = input.selectionStart ?? input.value.length;
+                    const end = input.selectionEnd ?? start;
+                    updateField(
+                      'phoneNumber',
+                      input.value.slice(0, start) +
+                        pasted +
+                        input.value.slice(end)
+                    );
+                  }}
                 />
+                {renderFieldError('phoneNumber')}
 
                 {editing && (
                   <small id="client-phone-help">
-                    {t('ownerClients.phoneHelp')}
+                    {t('ownerClients.phoneHelpTenDigits', {
+                      defaultValue: isFrench
+                        ? 'Entrez 10 chiffres sans indicatif de pays, ou laissez ce champ vide.'
+                        : 'Enter 10 digits without a country code, or leave blank.',
+                    })}
                   </small>
                 )}
               </fieldset>
@@ -363,15 +517,15 @@ export default function OwnerClients() {
 
                 <textarea
                   id="client-notes"
+                  {...fieldValidationProps('notes')}
                   className="owner-clients-input"
                   rows={5}
                   value={form.notes ?? ''}
                   readOnly={!editing}
                   maxLength={2000}
-                  onChange={event =>
-                    updateField('notes', event.target.value)
-                  }
+                  onChange={event => updateField('notes', event.target.value)}
                 />
+                {renderFieldError('notes')}
               </fieldset>
 
               {editing && (
@@ -381,9 +535,7 @@ export default function OwnerClients() {
                     className="owner-clients-primary"
                     disabled={saving}
                   >
-                    {saving
-                      ? t('ownerClients.saving')
-                      : t('ownerClients.save')}
+                    {saving ? t('ownerClients.saving') : t('ownerClients.save')}
                   </button>
 
                   <button
@@ -414,8 +566,8 @@ export default function OwnerClients() {
                     <li key={appointment.appointmentId}>
                       <strong>
                         {(isFrench
-                            ? appointment.serviceNamesFr
-                            : appointment.serviceNamesEn
+                          ? appointment.serviceNamesFr
+                          : appointment.serviceNamesEn
                         ).join(', ')}
                       </strong>
 
@@ -444,9 +596,7 @@ export default function OwnerClients() {
   return (
     <main className="owner-clients">
       <header className="owner-clients-header">
-        <p className="owner-clients-eyebrow">
-          {t('ownerClients.workspace')}
-        </p>
+        <p className="owner-clients-eyebrow">{t('ownerClients.workspace')}</p>
 
         <h1>{t('ownerClients.title')}</h1>
       </header>
@@ -457,13 +607,9 @@ export default function OwnerClients() {
           aria-labelledby="client-list-title"
           aria-busy={loadingClients}
         >
-          <h2 id="client-list-title">
-            {t('ownerClients.clientList')}
-          </h2>
+          <h2 id="client-list-title">{t('ownerClients.clientList')}</h2>
 
-          <label htmlFor="client-search">
-            {t('ownerClients.search')}
-          </label>
+          <label htmlFor="client-search">{t('ownerClients.search')}</label>
 
           <input
             id="client-search"
@@ -475,9 +621,7 @@ export default function OwnerClients() {
           />
 
           {loadingClients ? (
-            <p role="status">
-              {t('ownerClients.loadingClients')}
-            </p>
+            <p role="status">{t('ownerClients.loadingClients')}</p>
           ) : listError ? (
             <div role="alert">
               <p>{t('ownerClients.listError')}</p>
@@ -485,9 +629,7 @@ export default function OwnerClients() {
               <button
                 type="button"
                 className="owner-clients-secondary"
-                onClick={() =>
-                  setRefreshKey(previous => previous + 1)
-                }
+                onClick={() => setRefreshKey(previous => previous + 1)}
               >
                 {t('ownerClients.retry')}
               </button>
@@ -511,9 +653,7 @@ export default function OwnerClients() {
                   >
                     <strong>{client.fullName}</strong>
 
-                    <span>
-                      {client.email || t('ownerClients.notProvided')}
-                    </span>
+                    <span>{client.email || t('ownerClients.notProvided')}</span>
 
                     <span>{client.phoneNumber}</span>
                   </button>
