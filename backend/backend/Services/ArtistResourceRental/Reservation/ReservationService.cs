@@ -201,6 +201,14 @@ public class ReservationService : IReservationService
         if (reservation is null)
             return null;
 
+        var reservationArtist = await _artistRepository
+        .GetByIdAsync(
+            reservation.artistId,
+            cancellationToken);
+
+        if (reservationArtist is null)
+            return null;
+
         var resource = await _resourceRepository
             .GetByIdAsync(
                 reservation.resourceId,
@@ -214,6 +222,7 @@ public class ReservationService : IReservationService
             ReservationId = reservation.reservationId.Value,
             ResourceId = resource.resourceId.Value,
             ResourceType = resource.resourceType.ToString(),
+            ArtistName = reservationArtist.Name,
             StartTime = reservation.reservationDateTime,
             EndTime = reservation.endDateTime,
             Status = reservation.status.ToString(),

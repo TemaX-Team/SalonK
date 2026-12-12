@@ -45,6 +45,7 @@ const reservation: ReservationDetails = {
   endTime: '2026-12-08T17:00:00Z',
   status: 'Active',
   note: 'Tattoo session',
+  artistName: 'Test Artist',
 };
 
 async function renderModal(language = 'en') {
@@ -99,6 +100,9 @@ describe('ReservationDetailsModal', () => {
     expect(
       within(dialog).getByText('Confirmed'),
     ).toBeInTheDocument();
+    expect(
+      within(dialog).getByText('Test Artist'),
+    ).toBeInTheDocument();
 
     expect(mockedDetails).toHaveBeenCalledWith(
       10,
@@ -127,6 +131,14 @@ describe('ReservationDetailsModal', () => {
         selector: 'button',
       }),
     );
+
+    expect(
+      within(dialog).getByText('Artiste'),
+    ).toBeInTheDocument();
+
+    expect(
+      within(dialog).getByText('Test Artist'),
+    ).toBeInTheDocument();
 
     expect(onClose).toHaveBeenCalledTimes(1);
   });

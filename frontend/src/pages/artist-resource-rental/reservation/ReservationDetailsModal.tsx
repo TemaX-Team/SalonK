@@ -127,6 +127,14 @@ export default function ReservationDetailsModal({
                     {' #'}{details.resourceId}
                     </dd>
                 </div>
+                <div className="reservation-detail-item reservation-detail-item--full">
+                  <dt>
+                    {t('reservationDetails.artist')}
+                  </dt>
+                  <dd>
+                    {details.artistName}
+                  </dd>
+                </div>
 
                 <div className="reservation-detail-item">
                     <dt>

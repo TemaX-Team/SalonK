@@ -162,6 +162,7 @@ describe('resourceScheduleApi', () => {
       reservationId: 10,
       resourceId: 1,
       resourceType: 'Chair',
+      artistName: 'Test Artist',
       startTime: '2026-12-08T14:00:00Z',
       endTime: '2026-12-08T15:00:00Z',
       status: 'Active',

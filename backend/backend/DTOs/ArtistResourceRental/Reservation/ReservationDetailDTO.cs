@@ -9,4 +9,5 @@ public class ReservationDetailsDTO
     public DateTime EndTime { get; set; }
     public string Status { get; set; } = string.Empty;
     public string? Note { get; set; }
+    public string ArtistName { get; set; } = string.Empty;
 }

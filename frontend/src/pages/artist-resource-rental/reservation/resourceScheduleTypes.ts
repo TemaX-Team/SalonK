@@ -27,6 +27,7 @@ export interface ReservationDetails {
   reservationId: number;
   resourceId: number;
   resourceType: ResourceType;
+  artistName: string;
   startTime: string;
   endTime: string;
   status: 'Active' | 'CheckedOut' | 'Cancelled';

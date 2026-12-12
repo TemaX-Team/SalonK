@@ -60,6 +60,7 @@ public class ReservationDetailsIntegrationTests
                 2026, 12, 15, 15, 0, 0,
                 DateTimeKind.Utc),
             details.EndTime);
+        Assert.Equal("Test Artist", details.ArtistName);
     }
 
     [Fact]
@@ -133,16 +134,22 @@ public class ReservationDetailsIntegrationTests
         using var client =
             _fixture.Factory.CreateRoleClient("Owner");
 
-        var reservationIds = new[]
+        var reservations = new[]
         {
-        _fixture.BedReservationId,
-        _fixture.OtherArtistReservationId
+        (
+            Id: _fixture.BedReservationId,
+            ArtistName: "Test Artist"
+        ),
+        (
+            Id: _fixture.OtherArtistReservationId,
+            ArtistName: "Other Artist"
+        )
     };
 
-        foreach (var reservationId in reservationIds)
+        foreach (var reservation in reservations)
         {
             var response = await client.GetAsync(
-                $"{BaseUrl}/{reservationId}");
+                $"{BaseUrl}/{reservation.Id}");
 
             Assert.Equal(
                 HttpStatusCode.OK,
@@ -154,8 +161,12 @@ public class ReservationDetailsIntegrationTests
             Assert.NotNull(details);
 
             Assert.Equal(
-                reservationId,
+                reservation.Id,
                 details.ReservationId);
+
+            Assert.Equal(
+                reservation.ArtistName,
+                details.ArtistName);
         }
     }
 

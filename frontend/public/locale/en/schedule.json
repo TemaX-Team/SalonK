@@ -75,6 +75,7 @@
     "Active": "Confirmed",
     "CheckedOut": "Checked out",
     "Cancelled": "Cancelled"
-  }
+  },
+  "artist": "Artist"
 }
 }
