@@ -76,7 +76,7 @@ public class OwnerClientServiceTests
     {
         FullName = "Maria Updated",
         Email = "updated@example.com",
-        PhoneNumber = "+15145550123",
+        PhoneNumber = "5145550123",
         Notes = "Updated notes"
     };
 
@@ -201,7 +201,7 @@ public class OwnerClientServiceTests
         Assert.NotNull(profile);
         Assert.Equal("Maria Updated", profile.FullName);
         Assert.Equal("updated@example.com", profile.Email);
-        Assert.Equal("+15145550123", profile.PhoneNumber);
+        Assert.Equal("5145550123", profile.PhoneNumber);
         Assert.Equal("Updated notes", profile.Notes);
     }
 
@@ -217,7 +217,7 @@ public class OwnerClientServiceTests
         Assert.NotNull(storedClient);
         Assert.Equal("Maria Updated", storedClient.FullName);
         Assert.Equal("updated@example.com", storedClient.Email);
-        Assert.Equal("+15145550123", storedClient.PhoneNumber);
+        Assert.Equal("5145550123", storedClient.PhoneNumber);
         Assert.Equal("Updated notes", storedClient.Notes);
     }
 

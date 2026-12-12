@@ -53,7 +53,7 @@ public class OwnerClientsApiTests
     {
         FullName = "Maria Updated",
         Email = "updated@example.com",
-        PhoneNumber = "+15145550123",
+        PhoneNumber = "5145550123",
         Notes = "Updated private notes"
     };
 
@@ -170,7 +170,7 @@ public class OwnerClientsApiTests
         Assert.NotNull(profile);
         Assert.Equal("Maria Updated", profile.FullName);
         Assert.Equal("updated@example.com", profile.Email);
-        Assert.Equal("+15145550123", profile.PhoneNumber);
+        Assert.Equal("5145550123", profile.PhoneNumber);
         Assert.Equal("Updated private notes", profile.Notes);
     }
 
@@ -198,7 +198,7 @@ public class OwnerClientsApiTests
 
         Assert.Equal("Maria Updated", client.FullName);
         Assert.Equal("updated@example.com", client.Email);
-        Assert.Equal("+15145550123", client.PhoneNumber);
+        Assert.Equal("5145550123", client.PhoneNumber);
         Assert.Equal("Updated private notes", client.Notes);
         Assert.Equal("test-client", client.AuthUserId);
     }
