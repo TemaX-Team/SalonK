@@ -1,0 +1,65 @@
+.owner-layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-height: 60vh;
+}
+
+.owner-sidebar {
+  background: var(--color-bg-subtle);
+  border-right: 1px solid var(--color-border-default);
+  padding: 24px 16px;
+}
+
+/* Desktop: no toggle, the sidebar is always shown. */
+.owner-sidebar-toggle { display: none; }
+
+.owner-sidebar ul {
+  list-style: none; margin: 0; padding: 0;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.owner-sidebar a {
+  display: block; padding: 12px 16px; border-radius: 12px;
+  color: var(--color-text-default); text-decoration: none;
+}
+.owner-sidebar a:hover { background: var(--color-blush); }
+.owner-sidebar a[aria-current='page'] {
+  background: var(--color-text-link); color: #fff; font-weight: 600;
+}
+.owner-sidebar a:focus-visible {
+  outline: 3px solid var(--color-text-link); outline-offset: 2px;
+}
+
+/* Mobile: same breakpoint as the navbar's hamburger menu. */
+@media (max-width: 850px) {
+  .owner-layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+  .owner-sidebar {
+    border-right: 0;
+    border-bottom: 1px solid var(--color-border-default);
+    padding: 8px var(--page-gutter);
+  }
+
+  .owner-sidebar-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 10px 16px;
+    background: transparent;
+    border: 1px solid var(--color-border-default);
+    border-radius: 12px;
+    color: var(--color-text-default);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .owner-sidebar-toggle:hover { background: var(--color-blush); }
+  .owner-sidebar-toggle:focus-visible {
+    outline: 3px solid var(--color-text-link); outline-offset: 2px;
+  }
+
+  /* Closed by default; display: none also takes the links out of the tab order. */
+  .owner-sidebar nav { display: none; margin-top: 8px; }
+  .owner-sidebar nav.is-open { display: block; }
+}

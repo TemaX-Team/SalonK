@@ -101,7 +101,12 @@ export function NavBar() {
                 </NavLink>
               </Can>
 
-              {/* Owner client management (SLK-45) */}
+              <Can permission="viewOwnerDashboard">
+                <NavLink to="/owner/dashboard" onClick={closeMenu}>
+                  {t('OwnerDashboard')}
+                </NavLink>
+              </Can>
+
               <Can permission="manageClientProfiles">
                 <NavLink to="/owner/clients" onClick={closeMenu}>
                   {t('ClientManagement')}
@@ -195,6 +200,15 @@ export function NavBar() {
                         onClick={closeMenu}
                       >
                         {t('SalonSchedule')}
+                      </Link>
+                    </Can>
+                    <Can permission="viewOwnerDashboard">
+                      <Link
+                        to="/owner/dashboard"
+                        className="profile-dropdown-link"
+                        onClick={closeMenu}
+                      >
+                        {t('OwnerDashboard')}
                       </Link>
                     </Can>
 

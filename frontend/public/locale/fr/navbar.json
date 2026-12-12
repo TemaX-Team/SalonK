@@ -1,14 +1,15 @@
 {
-  "Home": "Accueil",
-  "Services": "Services",
-  "Book": "Prendre Rendez-Vous",
-  "Events": "Évenement",
-  "Gallery": "Gallerie",
-  "Contact": "Contacte",
-  "Signin": "Connexion",
-  "Signout": "Déconnexion",
-  "MyAppointments": "Mes rendez-vous",
-  "SalonSchedule": "Horaire du salon",
-  "ResourceSchedule": "Horaire des ressources",
-  "ClientManagement": "Gestion des clients"
+    "Home":  "Accueil",
+    "Services":  "Services",
+    "Book":  "Prendre Rendez-Vous",
+    "Events":  "├ëvenement",
+    "Gallery":  "Gallerie",
+    "Contact":  "Contacte",
+    "Signin":  "Connexion",
+    "Signout":  "D├⌐connexion",
+    "MyAppointments":  "Mes rendez-vous",
+    "SalonSchedule":  "Horaire du salon",
+    "ResourceSchedule":  "Horaire des ressources",
+    "ClientManagement":  "Gestion des clients",
+    "OwnerDashboard":  "Espace propri├⌐taire"
 }
