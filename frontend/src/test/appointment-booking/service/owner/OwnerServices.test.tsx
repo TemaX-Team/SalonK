@@ -93,7 +93,9 @@ describe('OwnerServices', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Services' })).toBeInTheDocument();
     const list = await screen.findByRole('list', { name: 'Services offerts' });
     expect(within(list).getByText('Maquillage complet')).toBeInTheDocument();
-    expect(within(list).getByText(/60 min/)).toHaveTextContent(/45,00\s\$/);
+    expect(within(list).getByText('60 min')).toBeInTheDocument();
+    expect(within(list).getByText(/45,00\s\$/)).toBeInTheDocument();
+    expect(screen.getByText('Espace propriétaire')).toBeInTheDocument();
 
     const sidebar = screen.getByRole('navigation', { name: 'Outils du propriétaire' });
     expect(within(sidebar).getByRole('link', { name: 'Services' })).toHaveAttribute(
@@ -109,8 +111,36 @@ describe('OwnerServices', () => {
 
     const list = await screen.findByRole('list', { name: 'Current services' });
     expect(within(list).getByText('Full makeup')).toBeInTheDocument();
-    expect(within(list).getByText(/60 min/)).toHaveTextContent('$45.00');
+    expect(within(list).getByText('60 min')).toBeInTheDocument();
+    expect(within(list).getByText('$45.00')).toBeInTheDocument();
+    expect(within(list).getByText('Makeup for any occasion')).toBeInTheDocument();
+    expect(screen.getByText('Owner workspace')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Add a service' })).toBeInTheDocument();
+  });
+
+  it('shows every service in one list, with Add at the top', async () => {
+    vi.mocked(getServices).mockResolvedValue([makeup, lashes]);
+
+    await renderPage();
+
+    const list = await screen.findByRole('list', { name: 'Services offerts' });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(2);
+    expect(within(list).getByText('Maquillage pour toute occasion')).toBeInTheDocument();
+    expect(screen.getAllByRole('list', { name: 'Services offerts' })).toHaveLength(1);
+
+    const add = screen.getByRole('button', { name: 'Ajouter un service' });
+    expect(add.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('opens the form above the list', async () => {
+    const user = userEvent.setup();
+    vi.mocked(getServices).mockResolvedValue([makeup]);
+    await renderPage();
+
+    const form = await openForm(user);
+
+    const list = screen.getByRole('list', { name: 'Services offerts' });
+    expect(form.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('says so when there are no services yet', async () => {
@@ -190,13 +220,43 @@ describe('OwnerServices', () => {
     );
   });
 
+  it('tells the owner, before they type, that durations go in 15-minute steps', async () => {
+    const user = userEvent.setup();
+    vi.mocked(getServices).mockResolvedValue([]);
+    await renderPage();
+
+    await openForm(user);
+
+    expect(screen.getByText("Par tranches de 15 minutes (15, 30, 45…), jusqu'à 1440.")).toBeVisible();
+    const duration = screen.getByLabelText(/Durée \(minutes\)/);
+    expect(duration).toHaveAccessibleDescription(
+      "Par tranches de 15 minutes (15, 30, 45…), jusqu'à 1440."
+    );
+    expect(duration).toHaveAttribute('type', 'number');
+    expect(duration).toHaveAttribute('step', '15');
+    expect(duration).toHaveAttribute('min', '15');
+    expect(duration).toHaveAttribute('max', '1440');
+  });
+
+  it('shows the 15-minute hint in English', async () => {
+    const user = userEvent.setup();
+    vi.mocked(getServices).mockResolvedValue([]);
+    await renderPage('en');
+
+    await user.click(await screen.findByRole('button', { name: 'Add a service' }));
+
+    expect(screen.getByLabelText(/Duration \(minutes\)/)).toHaveAccessibleDescription(
+      'In 15-minute steps (15, 30, 45…), up to 1440.'
+    );
+  });
+
   it('explains what is missing and does not save an incomplete service', async () => {
     const user = userEvent.setup();
     vi.mocked(getServices).mockResolvedValue([makeup]);
     await renderPage();
 
     await openForm(user);
-    await user.type(screen.getByLabelText(/Durée \(minutes\)/), '0');
+    await user.type(screen.getByLabelText(/Durée \(minutes\)/), '50');
     await user.type(screen.getByLabelText(/Prix \(\$\)/), '4.999');
     await user.click(screen.getByRole('button', { name: 'Enregistrer le service' }));
 
@@ -205,7 +265,8 @@ describe('OwnerServices', () => {
     expect(nameFr).toHaveAccessibleDescription('Ce champ est obligatoire.');
     expect(nameFr).toHaveFocus();
     expect(screen.getByLabelText(/Durée \(minutes\)/)).toHaveAccessibleDescription(
-      'Entrez un nombre entier de minutes entre 1 et 1440.'
+      "Par tranches de 15 minutes (15, 30, 45…), jusqu'à 1440. " +
+        'Entrez une durée par tranches de 15 minutes, entre 15 et 1440 minutes.'
     );
     expect(screen.getByLabelText(/Prix \(\$\)/)).toHaveAccessibleDescription(
       'Entrez un prix entre 0 et 99 999 999,99 $, avec au plus deux décimales.'
@@ -277,6 +338,98 @@ describe('OwnerServices', () => {
     expect(screen.getByRole('button', { name: 'Enregistrement…' })).toBeDisabled();
     finish(lashes);
     expect(await screen.findByRole('status')).toHaveTextContent('Pose de cils');
+  });
+
+  it('has an Add photo button that is not available yet', async () => {
+    const user = userEvent.setup();
+    vi.mocked(getServices).mockResolvedValue([]);
+    await renderPage();
+
+    await openForm(user);
+    const photo = screen.getByRole('button', { name: 'Ajouter une photo' });
+    expect(photo).toHaveAttribute('aria-disabled', 'true');
+    expect(photo).toHaveAccessibleDescription('Bientôt disponible');
+
+    await user.click(photo);
+
+    expect(createService).not.toHaveBeenCalled();
+    expect(screen.getByRole('form', { name: 'Nouveau service' })).toBeInTheDocument();
+  });
+
+  it('offers to assign a waiver only when the service needs one', async () => {
+    const user = userEvent.setup();
+    vi.mocked(getServices).mockResolvedValue([]);
+    await renderPage();
+
+    await openForm(user);
+    const needsWaiver = screen.getByRole('checkbox', { name: 'Ce service nécessite une décharge' });
+    expect(needsWaiver).not.toBeChecked();
+    expect(screen.queryByRole('button', { name: 'Assigner une décharge' })).not.toBeInTheDocument();
+
+    await user.click(needsWaiver);
+
+    const assign = screen.getByRole('button', { name: 'Assigner une décharge' });
+    expect(assign).toHaveAttribute('aria-disabled', 'true');
+    expect(assign).toHaveAccessibleDescription('Bientôt disponible');
+    await user.click(assign);
+    expect(createService).not.toHaveBeenCalled();
+
+    await user.click(needsWaiver);
+
+    expect(screen.queryByRole('button', { name: 'Assigner une décharge' })).not.toBeInTheDocument();
+  });
+
+  it('does not send the waiver choice yet', async () => {
+    const user = userEvent.setup();
+    vi.mocked(getServices).mockResolvedValue([]);
+    vi.mocked(createService).mockResolvedValue(lashes);
+    await renderPage();
+
+    await openForm(user);
+    await fillValidForm(user);
+    await user.click(screen.getByRole('checkbox', { name: 'Ce service nécessite une décharge' }));
+    await user.click(screen.getByRole('button', { name: 'Enregistrer le service' }));
+
+    expect(createService).toHaveBeenCalledWith({
+      nameFr: 'Pose de cils',
+      nameEn: 'Lash extensions',
+      descriptionFr: null,
+      descriptionEn: 'Classic extensions',
+      duration: 90,
+      price: 120.5,
+      resourcesNeeded: [RESOURCE_TYPES.Bed],
+    });
+  });
+
+  it('shows the photo and waiver placeholders in English', async () => {
+    const user = userEvent.setup();
+    vi.mocked(getServices).mockResolvedValue([]);
+    await renderPage('en');
+
+    await user.click(await screen.findByRole('button', { name: 'Add a service' }));
+    await user.click(screen.getByRole('checkbox', { name: 'This service requires a waiver' }));
+
+    expect(screen.getByRole('button', { name: 'Add a photo' })).toHaveAccessibleDescription(
+      'Coming soon'
+    );
+    expect(screen.getByRole('button', { name: 'Assign a waiver' })).toHaveAccessibleDescription(
+      'Coming soon'
+    );
+  });
+
+  it('cancelling also clears the waiver choice', async () => {
+    const user = userEvent.setup();
+    vi.mocked(getServices).mockResolvedValue([]);
+    await renderPage();
+
+    await openForm(user);
+    await user.click(screen.getByRole('checkbox', { name: 'Ce service nécessite une décharge' }));
+    await user.click(screen.getByRole('button', { name: 'Annuler' }));
+    await openForm(user);
+
+    expect(
+      screen.getByRole('checkbox', { name: 'Ce service nécessite une décharge' })
+    ).not.toBeChecked();
   });
 
   it('cancelling closes the form and forgets what was typed', async () => {

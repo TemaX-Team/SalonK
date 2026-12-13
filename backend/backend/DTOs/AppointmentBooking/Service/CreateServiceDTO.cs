@@ -6,7 +6,7 @@ namespace backend.DTOs.AppointmentBooking.Services;
 /// <summary>
 /// Add Service: what the Owner sends to create a service (Figure 5-11, with the
 /// approved FR/EN name and description). Lengths match the Services table.
-/// Duration is in minutes (decision D7), at most one day. Price is in dollars
+/// Duration is in minutes (decision D7), in 15-minute steps, from 15 minutes to one day. Price is in dollars
 /// with at most two decimals, within the column's precision (10, 2).
 /// Resource types are sent as their numbers (Chair = 0, Bed = 1).
 /// </summary>
@@ -14,6 +14,7 @@ public sealed class CreateServiceDTO : IValidatableObject
 {
     public const int MaxNameLength = 150;
     public const int MaxDescriptionLength = 2000;
+    public const int DurationStepMinutes = 15;
     public const int MaxDurationMinutes = 1440;
     public const double MaxPrice = 99_999_999.99;
 
@@ -31,7 +32,7 @@ public sealed class CreateServiceDTO : IValidatableObject
     [MaxLength(MaxDescriptionLength)]
     public string? DescriptionEn { get; set; }
 
-    [Range(1, MaxDurationMinutes)]
+    [Range(DurationStepMinutes, MaxDurationMinutes)]
     public int Duration { get; set; }
 
     [Range(0, MaxPrice)]
@@ -41,6 +42,13 @@ public sealed class CreateServiceDTO : IValidatableObject
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
+        if (Duration % DurationStepMinutes != 0)
+        {
+            yield return new ValidationResult(
+                "The duration must be in 15-minute steps.",
+                [nameof(Duration)]);
+        }
+
         if (decimal.Round(Price, 2) != Price)
         {
             yield return new ValidationResult(

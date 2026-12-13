@@ -1,17 +1,21 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import clockIcon from '@/assets/icons/clock-muted.svg';
 import { formatPrice } from '@/shared/utils/formatPrice';
 import {
   createService,
   getServices,
   RESOURCE_TYPES,
+  serviceDescription,
   serviceName,
   type ResourceType,
   type SalonService,
 } from '../servicesApi';
 import {
   DESCRIPTION_MAX_LENGTH,
+  DURATION_STEP_MINUTES,
   EMPTY_SERVICE_FORM,
+  MAX_DURATION_MINUTES,
   NAME_MAX_LENGTH,
   toNewService,
   validateServiceForm,
@@ -19,6 +23,8 @@ import {
   type ServiceFormField,
   type ServiceFormValues,
 } from './serviceForm';
+import '../services.css';
+import './OwnerServices.css';
 
 type TextField = Exclude<ServiceFormField, 'resourcesNeeded'>;
 
@@ -28,6 +34,10 @@ interface TextFieldConfig {
   multiline?: boolean;
   inputMode?: 'numeric' | 'decimal';
   maxLength?: number;
+  /** Shown under the field at all times, so the rule is known before typing. */
+  hintKey?: string;
+  /** A number field that steps through the allowed values (arrows, spinner). */
+  steps?: { min: number; max: number; step: number };
 }
 
 // The order here is the order on screen, and the first invalid field gets focus.
@@ -36,7 +46,13 @@ const TEXT_FIELDS: TextFieldConfig[] = [
   { field: 'nameEn', required: true, maxLength: NAME_MAX_LENGTH },
   { field: 'descriptionFr', required: false, multiline: true, maxLength: DESCRIPTION_MAX_LENGTH },
   { field: 'descriptionEn', required: false, multiline: true, maxLength: DESCRIPTION_MAX_LENGTH },
-  { field: 'duration', required: true, inputMode: 'numeric' },
+  {
+    field: 'duration',
+    required: true,
+    inputMode: 'numeric',
+    hintKey: 'durationHint',
+    steps: { min: DURATION_STEP_MINUTES, max: MAX_DURATION_MINUTES, step: DURATION_STEP_MINUTES },
+  },
   { field: 'price', required: true, inputMode: 'decimal' },
 ];
 
@@ -63,6 +79,8 @@ export default function OwnerServices() {
   const [saving, setSaving] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
   const [createdName, setCreatedName] = useState<string | null>(null);
+  // Not sent yet: the waiver itself comes with the Assign waiver ticket.
+  const [waiverRequired, setWaiverRequired] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -99,6 +117,7 @@ export default function OwnerServices() {
     setValues(EMPTY_SERVICE_FORM);
     setErrors({});
     setSaveFailed(false);
+    setWaiverRequired(false);
   }
 
   function clearError(field: ServiceFormField) {
@@ -150,6 +169,25 @@ export default function OwnerServices() {
     }
   }
 
+  // A button for a feature that is not built yet: announced as unavailable, does nothing.
+  function renderComingSoon(id: string, labelKey: string) {
+    return (
+      <div className="owner-services-placeholder">
+        <button
+          type="button"
+          className="owner-services-secondary"
+          aria-disabled="true"
+          aria-describedby={`${id}-soon`}
+        >
+          {t(`serviceManagement.${labelKey}`)}
+        </button>
+        <span id={`${id}-soon`} className="owner-services-soon">
+          {t('serviceManagement.comingSoon')}
+        </span>
+      </div>
+    );
+  }
+
   function errorMessage(config: TextFieldConfig) {
     const error = errors[config.field];
     return error
@@ -158,24 +196,31 @@ export default function OwnerServices() {
   }
 
   function renderField(config: TextFieldConfig) {
-    const { field, required, multiline, inputMode } = config;
+    const { field, required, multiline, inputMode, hintKey, steps } = config;
     const id = fieldId(field);
     const message = errorMessage(config);
+    const describedBy = [hintKey && `${id}-hint`, message && `${id}-error`]
+      .filter(Boolean)
+      .join(' ');
     const shared = {
       id,
       name: field,
       value: values[field],
       required,
-      className: `form-control${message ? ' is-invalid' : ''}`,
+      className: 'owner-services-input',
       'aria-invalid': message ? true : undefined,
-      'aria-describedby': message ? `${id}-error` : undefined,
+      'aria-describedby': describedBy || undefined,
     };
 
     return (
-      <div className="mb-3" key={field}>
-        <label htmlFor={id} className="form-label">
+      <div className="owner-services-field" key={field}>
+        <label htmlFor={id}>
           {t(`serviceManagement.${field}`)}
-          {required && <span aria-hidden="true"> *</span>}
+          {required && (
+            <span className="owner-services-required" aria-hidden="true">
+              {' *'}
+            </span>
+          )}
         </label>
         {multiline ? (
           <textarea
@@ -186,73 +231,124 @@ export default function OwnerServices() {
         ) : (
           <input
             {...shared}
-            type="text"
+            type={steps ? 'number' : 'text'}
             inputMode={inputMode}
+            min={steps?.min}
+            max={steps?.max}
+            step={steps?.step}
             onChange={event => updateText(field, event.target.value)}
           />
         )}
+        {hintKey && (
+          <p id={`${id}-hint`} className="owner-services-field-hint">
+            {t(`serviceManagement.${hintKey}`)}
+          </p>
+        )}
         {message && (
-          <div id={`${id}-error`} className="invalid-feedback">
+          <p id={`${id}-error`} className="owner-services-field-error">
             {message}
-          </div>
+          </p>
         )}
       </div>
     );
   }
 
+  // Names side by side, descriptions full width, then duration beside price.
+  const [nameFr, nameEn, descriptionFr, descriptionEn, duration, price] = TEXT_FIELDS;
+
+  // Same hero band and service cards as the public Services page (services.css).
   return (
-    <main className="container py-4">
-      <h1>{t('serviceManagement.title')}</h1>
-      <p>{t('serviceManagement.intro')}</p>
+    <main className="services-page owner-services">
+      <section className="page-hero">
+        <p className="page-hero__overline">{t('serviceManagement.workspace')}</p>
+        <h1 className="page-hero__title">{t('serviceManagement.title')}</h1>
+        <p className="page-hero__subtitle">{t('serviceManagement.intro')}</p>
+        {!formOpen && (
+          <button type="button" className="button-primary page-hero__action" onClick={openForm}>
+            {t('serviceManagement.add')}
+          </button>
+        )}
+      </section>
 
-      {createdName && (
-        <p role="status" className="alert alert-success">
-          {t('serviceManagement.created', { name: createdName })}
-        </p>
-      )}
+      <div className="services-content">
+        {createdName && (
+          <p role="status" className="owner-services-success">
+            {t('serviceManagement.created', { name: createdName })}
+          </p>
+        )}
 
-      {formOpen ? (
-        <section className="card mb-4" aria-labelledby="new-service-title">
-          <div className="card-body">
-            <h2 id="new-service-title" className="h4">
-              {t('serviceManagement.formTitle')}
-            </h2>
-            <p className="text-body-secondary">{t('serviceManagement.requiredHint')}</p>
+        {formOpen && (
+          <section className="owner-services-form-card" aria-labelledby="new-service-title">
+            <h2 id="new-service-title">{t('serviceManagement.formTitle')}</h2>
+            <p className="owner-services-hint">{t('serviceManagement.requiredHint')}</p>
 
             {saveFailed && (
-              <p role="alert" className="alert alert-danger">
+              <p role="alert" className="owner-services-error">
                 {t('serviceManagement.createError')}
               </p>
             )}
 
             <form noValidate aria-labelledby="new-service-title" onSubmit={submit}>
-              {TEXT_FIELDS.map(renderField)}
-
-              <fieldset className="mb-3">
-                <legend className="form-label fs-6">{t('serviceManagement.resources')}</legend>
-                {RESOURCE_OPTIONS.map(({ type, labelKey }) => (
-                  <div className="form-check form-check-inline" key={type}>
-                    <input
-                      id={`new-service-resource-${type}`}
-                      type="checkbox"
-                      className="form-check-input"
-                      checked={values.resourcesNeeded.includes(type)}
-                      onChange={() => toggleResource(type)}
-                    />
-                    <label htmlFor={`new-service-resource-${type}`} className="form-check-label">
-                      {t(`serviceManagement.${labelKey}`)}
-                    </label>
-                  </div>
-                ))}
+              <fieldset>
+                <legend>{t('serviceManagement.photo')}</legend>
+                {renderComingSoon('new-service-photo', 'addPhoto')}
               </fieldset>
 
-              <div className="d-flex gap-2">
-                <button type="submit" className="btn btn-dark" disabled={saving}>
+              <div className="owner-services-pair">
+                {renderField(nameFr)}
+                {renderField(nameEn)}
+              </div>
+              {renderField(descriptionFr)}
+              {renderField(descriptionEn)}
+              <div className="owner-services-pair">
+                {renderField(duration)}
+                {renderField(price)}
+              </div>
+
+              <fieldset>
+                <legend>{t('serviceManagement.resources')}</legend>
+                <div className="owner-services-checks">
+                  {RESOURCE_OPTIONS.map(({ type, labelKey }) => (
+                    <div className="owner-services-check" key={type}>
+                      <input
+                        id={`new-service-resource-${type}`}
+                        type="checkbox"
+                        checked={values.resourcesNeeded.includes(type)}
+                        onChange={() => toggleResource(type)}
+                      />
+                      <label htmlFor={`new-service-resource-${type}`}>
+                        {t(`serviceManagement.${labelKey}`)}
+                      </label>
+                    </div>
+                  ))}
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <legend>{t('serviceManagement.waiver')}</legend>
+                <div className="owner-services-checks">
+                  <div className="owner-services-check">
+                    <input
+                      id="new-service-waiver-required"
+                      type="checkbox"
+                      checked={waiverRequired}
+                      onChange={() => setWaiverRequired(previous => !previous)}
+                    />
+                    <label htmlFor="new-service-waiver-required">
+                      {t('serviceManagement.needsWaiver')}
+                    </label>
+                  </div>
+                </div>
+                {waiverRequired && renderComingSoon('new-service-waiver', 'assignWaiver')}
+              </fieldset>
+
+              <div className="owner-services-actions">
+                <button type="submit" className="owner-services-primary" disabled={saving}>
                   {saving ? t('serviceManagement.saving') : t('serviceManagement.save')}
                 </button>
                 <button
                   type="button"
-                  className="btn btn-outline-dark"
+                  className="owner-services-secondary"
                   onClick={closeForm}
                   disabled={saving}
                 >
@@ -260,49 +356,58 @@ export default function OwnerServices() {
                 </button>
               </div>
             </form>
-          </div>
-        </section>
-      ) : (
-        <button type="button" className="btn btn-dark mb-4" onClick={openForm}>
-          {t('serviceManagement.add')}
-        </button>
-      )}
+          </section>
+        )}
 
-      <section aria-labelledby="owner-services-list-title">
-        <h2 id="owner-services-list-title" className="h4">
+        <h2 id="owner-services-list-title" className="owner-services-list-title">
           {t('serviceManagement.listTitle')}
         </h2>
 
-        {loadState === 'loading' && <p role="status">{t('serviceManagement.loading')}</p>}
+        {loadState === 'loading' && (
+          <p role="status" className="services-message">
+            {t('serviceManagement.loading')}
+          </p>
+        )}
 
         {loadState === 'error' && (
-          <p role="alert" className="alert alert-danger">
+          <p role="alert" className="services-message services-message--error">
             {t('serviceManagement.loadError')}
           </p>
         )}
 
         {loadState === 'loaded' && services.length === 0 && (
-          <p>{t('serviceManagement.empty')}</p>
+          <p className="services-message">{t('serviceManagement.empty')}</p>
         )}
 
         {services.length > 0 && (
-          <ul className="list-group" aria-labelledby="owner-services-list-title">
-            {services.map(service => (
-              <li
-                key={service.serviceId}
-                className="list-group-item d-flex justify-content-between flex-wrap gap-2"
-              >
-                <span className="fw-semibold">{serviceName(service, language)}</span>
-                <span>
-                  {t('serviceManagement.durationMinutes', { count: service.duration })}
-                  {' · '}
-                  {formatPrice(service.price, language)}
-                </span>
-              </li>
-            ))}
+          <ul className="services-grid" aria-labelledby="owner-services-list-title">
+            {services.map(service => {
+              const description = serviceDescription(service, language);
+
+              return (
+                <li key={service.serviceId} className="service-card owner-service-card">
+                  <div className="service-card__image" aria-hidden="true" />
+                  <div className="service-card__body">
+                    <h3 className="service-card__name">{serviceName(service, language)}</h3>
+                    {description && (
+                      <p className="service-card__description">{description}</p>
+                    )}
+                    <div className="service-card__meta">
+                      <span className="service-card__duration">
+                        <img src={clockIcon} alt="" width={18} height={18} />
+                        {t('serviceManagement.durationMinutes', { count: service.duration })}
+                      </span>
+                      <p className="service-card__price">
+                        {formatPrice(service.price, language)}
+                      </p>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         )}
-      </section>
+      </div>
     </main>
   );
 }

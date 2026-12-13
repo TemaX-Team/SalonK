@@ -88,8 +88,25 @@ public class CreateServiceDTOTests
     [Theory]
     [InlineData(0)]
     [InlineData(-15)]
+    [InlineData(1)]
+    [InlineData(10)]
     [InlineData(1441)]
-    public void DurationOutsideOneMinuteToOneDay_FailsValidation(int minutes)
+    [InlineData(1455)]
+    public void DurationOutside15MinutesToOneDay_FailsValidation(int minutes)
+    {
+        var request = Valid();
+        request.Duration = minutes;
+
+        AssertInvalid(request, nameof(CreateServiceDTO.Duration));
+    }
+
+    // Durations go in 15-minute steps, like the salon's schedule.
+    [Theory]
+    [InlineData(20)]
+    [InlineData(50)]
+    [InlineData(61)]
+    [InlineData(1439)]
+    public void DurationNotInFifteenMinuteSteps_FailsValidation(int minutes)
     {
         var request = Valid();
         request.Duration = minutes;
@@ -98,9 +115,11 @@ public class CreateServiceDTOTests
     }
 
     [Theory]
-    [InlineData(1)]
+    [InlineData(15)]
+    [InlineData(45)]
+    [InlineData(90)]
     [InlineData(1440)]
-    public void DurationAtTheLimits_PassesValidation(int minutes)
+    public void DurationInFifteenMinuteSteps_PassesValidation(int minutes)
     {
         var request = Valid();
         request.Duration = minutes;

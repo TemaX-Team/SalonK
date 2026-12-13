@@ -5,6 +5,7 @@
   "Intro": "Tout ce que vous gérez, au même endroit.",
   "Services": "Services",
   "serviceManagement": {
+    "workspace": "Espace propriétaire",
     "title": "Services",
     "intro": "Ajoutez les services offerts par le salon.",
     "listTitle": "Services offerts",
@@ -19,10 +20,17 @@
     "descriptionFr": "Description (français)",
     "descriptionEn": "Description (anglais)",
     "duration": "Durée (minutes)",
+    "durationHint": "Par tranches de 15 minutes (15, 30, 45…), jusqu'à 1440.",
     "price": "Prix ($)",
     "resources": "Ressources nécessaires",
     "resourceChair": "Chaise",
     "resourceBed": "Lit",
+    "photo": "Photo",
+    "addPhoto": "Ajouter une photo",
+    "waiver": "Décharge",
+    "needsWaiver": "Ce service nécessite une décharge",
+    "assignWaiver": "Assigner une décharge",
+    "comingSoon": "Bientôt disponible",
     "save": "Enregistrer le service",
     "saving": "Enregistrement…",
     "cancel": "Annuler",
@@ -32,7 +40,7 @@
     "errors": {
       "required": "Ce champ est obligatoire.",
       "tooLong": "{{max}} caractères au maximum.",
-      "invalidDuration": "Entrez un nombre entier de minutes entre 1 et 1440.",
+      "invalidDuration": "Entrez une durée par tranches de 15 minutes, entre 15 et 1440 minutes.",
       "invalidPrice": "Entrez un prix entre 0 et 99 999 999,99 $, avec au plus deux décimales."
     }
   }

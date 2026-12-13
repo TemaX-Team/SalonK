@@ -5,6 +5,7 @@
   "Intro": "Everything you manage, in one place.",
   "Services": "Services",
   "serviceManagement": {
+    "workspace": "Owner workspace",
     "title": "Services",
     "intro": "Add the services your salon offers.",
     "listTitle": "Current services",
@@ -19,10 +20,17 @@
     "descriptionFr": "Description (French)",
     "descriptionEn": "Description (English)",
     "duration": "Duration (minutes)",
+    "durationHint": "In 15-minute steps (15, 30, 45…), up to 1440.",
     "price": "Price ($)",
     "resources": "Resources needed",
     "resourceChair": "Chair",
     "resourceBed": "Bed",
+    "photo": "Photo",
+    "addPhoto": "Add a photo",
+    "waiver": "Waiver",
+    "needsWaiver": "This service requires a waiver",
+    "assignWaiver": "Assign a waiver",
+    "comingSoon": "Coming soon",
     "save": "Save service",
     "saving": "Saving…",
     "cancel": "Cancel",
@@ -32,7 +40,7 @@
     "errors": {
       "required": "This field is required.",
       "tooLong": "Use at most {{max}} characters.",
-      "invalidDuration": "Enter a whole number of minutes from 1 to 1440.",
+      "invalidDuration": "Enter a duration in 15-minute steps, from 15 to 1440 minutes.",
       "invalidPrice": "Enter a price from $0 to $99,999,999.99, with at most two decimals."
     }
   }

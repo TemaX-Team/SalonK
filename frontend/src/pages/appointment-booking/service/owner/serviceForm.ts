@@ -28,7 +28,9 @@ export type ServiceFormErrors = Partial<Record<ServiceFormField, ServiceFormErro
 
 export const NAME_MAX_LENGTH = 150;
 export const DESCRIPTION_MAX_LENGTH = 2000;
-const MAX_DURATION_MINUTES = 1440;
+// Durations go in 15-minute steps, from 15 minutes to one day.
+export const DURATION_STEP_MINUTES = 15;
+export const MAX_DURATION_MINUTES = 1440;
 const MAX_PRICE = 99_999_999.99;
 
 export const EMPTY_SERVICE_FORM: ServiceFormValues = {
@@ -57,7 +59,8 @@ function checkDuration(value: string): ServiceFormError | undefined {
   if (!/^\d+$/.test(text)) return 'invalidDuration';
 
   const minutes = Number(text);
-  return minutes >= 1 && minutes <= MAX_DURATION_MINUTES ? undefined : 'invalidDuration';
+  const inRange = minutes >= DURATION_STEP_MINUTES && minutes <= MAX_DURATION_MINUTES;
+  return inRange && minutes % DURATION_STEP_MINUTES === 0 ? undefined : 'invalidDuration';
 }
 
 function checkPrice(value: string): ServiceFormError | undefined {

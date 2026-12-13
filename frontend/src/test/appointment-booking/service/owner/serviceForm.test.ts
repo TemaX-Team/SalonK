@@ -58,11 +58,11 @@ describe('validateServiceForm', () => {
     ).toEqual({ nameFr: 'tooLong', descriptionFr: 'tooLong' });
   });
 
-  it.each(['0', '1441', '-5', '12.5', 'abc', '1e2'])('rejects a duration of "%s"', duration => {
+  it.each(['0', '1', '10', '50', '61', '1439', '1441', '1455', '-15', '12.5', 'abc', '1e2'])('rejects a duration of "%s"', duration => {
     expect(validateServiceForm({ ...valid, duration })).toEqual({ duration: 'invalidDuration' });
   });
 
-  it.each(['1', '1440', ' 90 '])('accepts a duration of "%s"', duration => {
+  it.each(['15', '45', '1440', ' 90 '])('accepts a duration of "%s"', duration => {
     expect(validateServiceForm({ ...valid, duration })).toEqual({});
   });
 
