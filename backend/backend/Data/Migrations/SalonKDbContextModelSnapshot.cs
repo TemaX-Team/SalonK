@@ -314,6 +314,10 @@ namespace backend.Data.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("character varying(150)");
 
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
                     b.Property<string>("NotificationPreference")
                         .IsRequired()
                         .HasMaxLength(30)

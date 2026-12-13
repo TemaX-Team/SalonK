@@ -20,6 +20,13 @@ describe('hasPermission', () => {
   it('denies everything when signed out', () => {
     expect(hasPermission(null, 'viewOwnSchedule')).toBe(false);
   });
+
+    it('lets only the Owner view the owner dashboard', () => {
+    expect(hasPermission(ROLES.Owner, 'viewOwnerDashboard')).toBe(true);
+    expect(hasPermission(ROLES.Artist, 'viewOwnerDashboard')).toBe(false);
+    expect(hasPermission(ROLES.Client, 'viewOwnerDashboard')).toBe(false);
+    expect(hasPermission(null, 'viewOwnerDashboard')).toBe(false);
+  });
 });
 
 describe('resolveRole', () => {
