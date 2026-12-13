@@ -27,10 +27,13 @@ public interface IAppointmentRepository
             CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Saves a new appointment (SLK-27 Book appointment). Its services and
-    /// resources are linked by id to the stored ones.
+    /// Saves a new appointment (SLK-27 Book appointment) unless another
+    /// appointment now overlaps it: bookings are saved one at a time and the
+    /// overlap is checked again just before saving, so two clients who pick
+    /// the same time at the same moment cannot both get it. Its services and
+    /// resources are linked by id to the stored ones. False when it overlaps.
     /// </summary>
-    Task AddAsync(
+    Task<bool> TryAddAsync(
         global::backend.Models.AppointmentBooking.Appointments.Appointment appointment,
         CancellationToken cancellationToken = default);
 

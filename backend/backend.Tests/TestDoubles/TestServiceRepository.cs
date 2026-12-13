@@ -15,4 +15,15 @@ public class TestServiceRepository : IServiceRepository
 
     public Task<Service?> FindByIdAsync(ServiceId serviceId, CancellationToken cancellationToken = default) =>
         Task.FromResult(Services.FirstOrDefault(s => s.ServiceId == serviceId));
+
+    public Task<Service> AddAsync(Service service, CancellationToken cancellationToken = default)
+    {
+        if (service.ServiceId.Value == 0)
+        {
+            service.ServiceId = new ServiceId((uint)(Services.Count + 1));
+        }
+
+        Services.Add(service);
+        return Task.FromResult(service);
+    }
 }

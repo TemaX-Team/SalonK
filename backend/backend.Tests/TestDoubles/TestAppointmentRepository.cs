@@ -92,18 +92,26 @@ public class TestAppointmentRepository : IAppointmentRepository
     /// <summary>Appointments saved through AddAsync (SLK-27 booking).</summary>
     public List<global::backend.Models.AppointmentBooking.Appointments.Appointment> Added { get; } = new();
 
-    public Task AddAsync(
+    /// <summary>When set, TryAddAsync acts as if another booking took the time first.</summary>
+    public bool SimulateTakenMeanwhile { get; set; }
+
+    public Task<bool> TryAddAsync(
         global::backend.Models.AppointmentBooking.Appointments.Appointment appointment,
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
+
+        if (SimulateTakenMeanwhile)
+        {
+            return Task.FromResult(false);
+        }
 
         appointment.AppointmentId =
             new global::backend.Models.AppointmentBooking.Appointments.AppointmentId(
                 (uint)(Added.Count + 100));
         Added.Add(appointment);
 
-        return Task.CompletedTask;
+        return Task.FromResult(true);
     }
 
 }

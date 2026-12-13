@@ -152,6 +152,27 @@ public class BookAppointmentApiTests
     }
 
     [Fact]
+    public async Task TwoBookingsForTheSameTimeAtOnce_OnlyOneWins()
+    {
+        using var first = _fixture.Factory.CreateRoleClient("Client");
+        using var second = _fixture.Factory.CreateRoleClient("Owner");
+        var start = NextTuesdayAt(14, weeksAhead: 6);
+
+        // Sent together: both pass the checks, the save lets only one through.
+        var responses = await Task.WhenAll(
+            first.PostAsJsonAsync(BookUrl, Request(start)),
+            second.PostAsJsonAsync(BookUrl, Request(start)));
+
+        Assert.Single(responses, r => r.StatusCode == HttpStatusCode.Created);
+        var loser = Assert.Single(responses, r => r.StatusCode != HttpStatusCode.Created);
+        await AssertCode(loser, HttpStatusCode.Conflict, "TIME_UNAVAILABLE");
+
+        using var scope = _fixture.Factory.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<SalonKDbContext>();
+        Assert.Equal(1, await context.Appointments.CountAsync(a => a.AppointmentStartTime == start.ToUniversalTime()));
+    }
+
+    [Fact]
     public async Task Client_CannotBookForAnotherClient()
     {
         using var http = _fixture.Factory.CreateRoleClient("Client");

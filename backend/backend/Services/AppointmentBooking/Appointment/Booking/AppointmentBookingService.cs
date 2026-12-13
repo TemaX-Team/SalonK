@@ -3,57 +3,68 @@ using backend.Authorization;
 using backend.DTOs.AppointmentBooking.Appointment.Client;
 using backend.Models.AppointmentBooking.Appointments;
 using backend.Models.AppointmentBooking.Services;
-using backend.Models.ArtistResourceRental.Reservation;
 using backend.Models.ArtistResourceRental.Resource;
 using backend.Models.ClientManagement;
 using backend.Repositories.AppointmentBooking.Appointment;
-using backend.Repositories.AppointmentBooking.Services;
-using backend.Repositories.ArtistResourceRental.Reservation;
-using backend.Repositories.ArtistResourceRental.Resource;
-using backend.Repositories.ClientManagement;
 using backend.Services.AppointmentBooking.Appointment.Scheduling;
+using backend.Services.ArtistResourceRental.Reservation;
+using backend.Services.ClientManagement;
 using backend.Utils;
 using AppointmentModel = backend.Models.AppointmentBooking.Appointments.Appointment;
-using ResourceModel = backend.Models.ArtistResourceRental.Resource.Resource;
+using CatalogService = backend.Services.AppointmentBooking.Services.ServiceService;
 using ClientModel = backend.Models.ClientManagement.Client;
+using ResourceModel = backend.Models.ArtistResourceRental.Resource.Resource;
 using ServiceModel = backend.Models.AppointmentBooking.Services.Service;
 
 namespace backend.Services.AppointmentBooking.Appointment.Booking;
 
 /// <summary>
-/// SLK-27 / UC02 Book appointment: checks the services, the time and the chairs/beds
-/// the services need, then saves the appointment as Booked and sends the confirmation.
-/// Payment is not part of this ticket.
+/// SLK-27 / UC02 Book appointment: checks the request, the time and the
+/// chairs/beds the services need, then saves the appointment as Booked and
+/// sends the confirmation. Payment is not part of this ticket.
+/// Other contexts are reached through their services (clients, the service
+/// catalogue, chair/bed occupancy); only appointments use a repository.
 /// </summary>
 public class AppointmentBookingService : IAppointmentBookingService
 {
     private const int SlotMinutes = 15;
     private const int NotesMaxLength = 2000;
 
-    private readonly IClientRepository _clientRepository;
-    private readonly IServiceRepository _serviceRepository;
+    private readonly IClientService _clientService;
+    private readonly CatalogService _catalogService;
+    private readonly IReservationService _reservationService;
     private readonly IAppointmentRepository _appointmentRepository;
-    private readonly IResourceRepository _resourceRepository;
-    private readonly IReservationRepository _reservationRepository;
     private readonly IBookingConfirmationSender _confirmationSender;
     private readonly TimeProvider _timeProvider;
 
     public AppointmentBookingService(
-        IClientRepository clientRepository,
-        IServiceRepository serviceRepository,
+        IClientService clientService,
+        CatalogService catalogService,
+        IReservationService reservationService,
         IAppointmentRepository appointmentRepository,
-        IResourceRepository resourceRepository,
-        IReservationRepository reservationRepository,
         IBookingConfirmationSender confirmationSender,
         TimeProvider? timeProvider = null)
     {
-        _clientRepository = clientRepository;
-        _serviceRepository = serviceRepository;
+        _clientService = clientService;
+        _catalogService = catalogService;
+        _reservationService = reservationService;
         _appointmentRepository = appointmentRepository;
-        _resourceRepository = resourceRepository;
-        _reservationRepository = reservationRepository;
         _confirmationSender = confirmationSender;
         _timeProvider = timeProvider ?? TimeProvider.System;
+    }
+
+    /// <summary>A request that passed every check that does not depend on the schedule.</summary>
+    private sealed record ValidBooking(
+        ClientModel Client,
+        IReadOnlyList<ServiceModel> Services,
+        DateTimeOffset Start,
+        string? Notes)
+    {
+        public int DurationMinutes => Services.Sum(s => s.Duration.Duration);
+
+        public DateTimeOffset End => Start.AddMinutes(DurationMinutes);
+
+        public decimal TotalPrice => Services.Sum(s => s.Price.Amount);
     }
 
     public async Task<BookingResult> BookAsync(
@@ -62,42 +73,18 @@ public class AppointmentBookingService : IAppointmentBookingService
         string? clientId = null,
         CancellationToken cancellationToken = default)
     {
-        var client = await BookingClient.ResolveAsync(_clientRepository, user, clientId, cancellationToken);
-        if (client is null)
+        var (booking, error) = await ValidateRequestAsync(user, request, clientId, cancellationToken);
+        if (booking is null)
         {
-            return BookingResult.Fail(ErrorCodes.ClientProfileNotFound);
+            return BookingResult.Fail(error!);
         }
 
-        if (client.Status == ClientStatus.Banned)
-        {
-            return BookingResult.Fail(BookingErrorCodes.ClientCannotBook);
-        }
-
-        if (request.Notes is { Length: > NotesMaxLength })
-        {
-            return BookingResult.Fail(BookingErrorCodes.NotesTooLong);
-        }
-
-        var (services, serviceError) = await LoadServicesAsync(request.ServiceIds, cancellationToken);
-        if (serviceError is not null)
-        {
-            return BookingResult.Fail(serviceError);
-        }
-
-        if (request.StartTime is not { } start || !IsValidStart(start))
-        {
-            return BookingResult.Fail(BookingErrorCodes.InvalidStartTime);
-        }
-
-        var durationMinutes = services.Sum(s => s.Duration.Duration);
-        var end = start.AddMinutes(durationMinutes);
-
-        if (!await IsTimeAvailableAsync(start, end, cancellationToken))
+        if (!await IsTimeAvailableAsync(booking.Start, booking.End, cancellationToken))
         {
             return BookingResult.Fail(BookingErrorCodes.TimeUnavailable);
         }
 
-        var resources = await PickResourcesAsync(services, start, end, cancellationToken);
+        var resources = await PickResourcesAsync(booking, cancellationToken);
         if (resources is null)
         {
             return BookingResult.Fail(BookingErrorCodes.NoResourceAvailable);
@@ -105,25 +92,71 @@ public class AppointmentBookingService : IAppointmentBookingService
 
         var appointment = new AppointmentModel
         {
-            ClientId = client.ClientId,
-            Services = services.ToList(),
+            ClientId = booking.Client.ClientId,
+            Services = booking.Services.ToList(),
             Resources = resources,
-            AppointmentStartTime = start.ToUniversalTime(),
-            Duration = durationMinutes,
+            AppointmentStartTime = booking.Start.ToUniversalTime(),
+            Duration = booking.DurationMinutes,
             BookedAt = _timeProvider.GetUtcNow(),
             Status = AppointmentStatus.Booked,
-            Notes = string.IsNullOrWhiteSpace(request.Notes) ? null : request.Notes.Trim(),
-            TotalPrice = services.Sum(s => s.Price.Amount)
+            Notes = booking.Notes,
+            TotalPrice = booking.TotalPrice
         };
 
-        await _appointmentRepository.AddAsync(appointment, cancellationToken);
+        // Someone else may have taken the time since the checks above.
+        if (!await _appointmentRepository.TryAddAsync(appointment, cancellationToken))
+        {
+            return BookingResult.Fail(BookingErrorCodes.TimeUnavailable);
+        }
 
-        var booked = ToBookedDTO(appointment, services);
+        var booked = ToBookedDTO(appointment, booking.Services);
 
-        await _confirmationSender.SendAsync(client, booked, cancellationToken);
+        await _confirmationSender.SendAsync(booking.Client, booked, cancellationToken);
         booked.ConfirmationSent = true;
 
         return BookingResult.Ok(booked);
+    }
+
+    /// <summary>
+    /// Who it is for, the client may book, the notes, the services and the
+    /// start time. Returns the valid booking or the error code.
+    /// </summary>
+    private async Task<(ValidBooking? Booking, string? Error)> ValidateRequestAsync(
+        ClaimsPrincipal user,
+        BookAppointmentRequestDTO request,
+        string? clientId,
+        CancellationToken cancellationToken)
+    {
+        var client = await _clientService.FindClientToBookForAsync(user, clientId, cancellationToken);
+        if (client is null)
+        {
+            return (null, ErrorCodes.ClientProfileNotFound);
+        }
+
+        if (client.Status == ClientStatus.Banned)
+        {
+            return (null, BookingErrorCodes.ClientCannotBook);
+        }
+
+        if (request.Notes is { Length: > NotesMaxLength })
+        {
+            return (null, BookingErrorCodes.NotesTooLong);
+        }
+
+        var (services, serviceError) = await LoadServicesAsync(request.ServiceIds, cancellationToken);
+        if (serviceError is not null)
+        {
+            return (null, serviceError);
+        }
+
+        if (request.StartTime is not { } start || !IsValidStart(start))
+        {
+            return (null, BookingErrorCodes.InvalidStartTime);
+        }
+
+        var notes = string.IsNullOrWhiteSpace(request.Notes) ? null : request.Notes.Trim();
+
+        return (new ValidBooking(client, services, start, notes), null);
     }
 
     /// <summary>Loads each picked service once; unknown or inactive ones cannot be booked.</summary>
@@ -145,8 +178,9 @@ public class AppointmentBookingService : IAppointmentBookingService
                 return (Array.Empty<ServiceModel>(), BookingErrorCodes.ServiceNotFound);
             }
 
-            var service = await _serviceRepository.FindByIdAsync(new ServiceId(value), cancellationToken);
-            if (service is null || !service.Active)
+            // Only active services (the catalogue treats inactive ones as not found).
+            var service = await _catalogService.GetServiceDetailsAsync(new ServiceId(value), cancellationToken);
+            if (service is null)
             {
                 return (Array.Empty<ServiceModel>(), BookingErrorCodes.ServiceNotFound);
             }
@@ -189,88 +223,27 @@ public class AppointmentBookingService : IAppointmentBookingService
         return slots.Count > 0 && slots.All(s => s.IsAvailable);
     }
 
-    /// <summary>When each chair/bed is in use: active artist reservations and appointments.</summary>
-    private sealed record ResourceUse(ResourceId ResourceId, DateTimeOffset Start, DateTimeOffset End);
-
-    private async Task<(IReadOnlyList<ResourceModel> Resources, List<ResourceUse> Uses)> LoadResourceUseAsync(
-        DateTimeOffset start,
-        DateTimeOffset end,
-        CancellationToken cancellationToken)
-    {
-        var startUtc = start.UtcDateTime;
-        var endUtc = end.UtcDateTime;
-
-        var resources = await _resourceRepository.GetAllAsync(cancellationToken);
-
-        var uses = (await _reservationRepository
-                .GetOverlappingReservationsAsync(startUtc, endUtc, cancellationToken))
-            .Where(r => r.status == ReservationStatus.Active)
-            .Select(r => new ResourceUse(
-                r.resourceId,
-                new DateTimeOffset(DateTime.SpecifyKind(r.reservationDateTime, DateTimeKind.Utc)),
-                new DateTimeOffset(DateTime.SpecifyKind(r.endDateTime, DateTimeKind.Utc))))
-            .ToList();
-
-        uses.AddRange((await _appointmentRepository
-                .GetOverlappingResourceAppointmentsAsync(startUtc, endUtc, cancellationToken))
-            .SelectMany(a => a.Resources.Select(r =>
-                new ResourceUse(r.resourceId, a.AppointmentStartTime, a.AppointmentEndTime))));
-
-        return (resources, uses);
-    }
-
-    /// <summary>
-    /// One free chair/bed for each resource type the services need over
-    /// [start, end), so artists cannot reserve it meanwhile (SLK-35).
-    /// Null when one of the types has nothing free.
-    /// </summary>
-    private static List<ResourceModel>? FindFreeResources(
-        IReadOnlyCollection<ResourceType> neededTypes,
-        IReadOnlyList<ResourceModel> resources,
-        IReadOnlyList<ResourceUse> uses,
-        DateTimeOffset start,
-        DateTimeOffset end)
-    {
-        var picked = new List<ResourceModel>();
-
-        foreach (var type in neededTypes)
-        {
-            var free = resources
-                .Where(r =>
-                    r.resourceType == type &&
-                    r.availabilityStatus == ResourceAvailabilityStatus.Available &&
-                    !uses.Any(u => u.ResourceId == r.resourceId && u.Start < end && u.End > start))
-                .OrderBy(r => r.resourceId.Value)
-                .FirstOrDefault();
-
-            if (free is null)
-            {
-                return null;
-            }
-
-            picked.Add(free);
-        }
-
-        return picked;
-    }
-
     private static List<ResourceType> NeededTypes(IReadOnlyList<ServiceModel> services) =>
         services.SelectMany(s => s.resourceNeeded).Distinct().ToList();
 
+    /// <summary>
+    /// One free chair/bed for each resource type the services need, so artists
+    /// cannot reserve it meanwhile (SLK-35). Null when one has nothing free.
+    /// </summary>
     private async Task<List<ResourceModel>?> PickResourcesAsync(
-        IReadOnlyList<ServiceModel> services,
-        DateTimeOffset start,
-        DateTimeOffset end,
+        ValidBooking booking,
         CancellationToken cancellationToken)
     {
-        var neededTypes = NeededTypes(services);
+        var neededTypes = NeededTypes(booking.Services);
         if (neededTypes.Count == 0)
         {
             return new List<ResourceModel>();
         }
 
-        var (resources, uses) = await LoadResourceUseAsync(start, end, cancellationToken);
-        return FindFreeResources(neededTypes, resources, uses, start, end);
+        var occupancy = await _reservationService.GetResourceOccupancyAsync(
+            booking.Start.UtcDateTime, booking.End.UtcDateTime, cancellationToken);
+
+        return occupancy.FindFree(neededTypes, booking.Start, booking.End);
     }
 
     /// <summary>
@@ -287,7 +260,7 @@ public class AppointmentBookingService : IAppointmentBookingService
         string? clientId = null,
         CancellationToken cancellationToken = default)
     {
-        var client = await BookingClient.ResolveAsync(_clientRepository, user, clientId, cancellationToken);
+        var client = await _clientService.FindClientToBookForAsync(user, clientId, cancellationToken);
         if (client is null)
         {
             return BookableStartsResult.Fail(ErrorCodes.ClientProfileNotFound);
@@ -317,9 +290,10 @@ public class AppointmentBookingService : IAppointmentBookingService
             .ToHashSet();
 
         var neededTypes = NeededTypes(services);
-        var (resources, uses) = neededTypes.Count == 0
-            ? ((IReadOnlyList<ResourceModel>)Array.Empty<ResourceModel>(), new List<ResourceUse>())
-            : await LoadResourceUseAsync(rangeStart, rangeEnd, cancellationToken);
+        var occupancy = neededTypes.Count == 0
+            ? ResourceOccupancy.None
+            : await _reservationService.GetResourceOccupancyAsync(
+                rangeStart.UtcDateTime, rangeEnd.UtcDateTime, cancellationToken);
 
         var now = _timeProvider.GetUtcNow();
         var starts = new List<DateTimeOffset>();
@@ -329,30 +303,31 @@ public class AppointmentBookingService : IAppointmentBookingService
             var start = slot.StartTime;
             var end = start + duration;
 
-            if (start <= now || !slot.IsAvailable)
+            if (start <= now || !slot.IsAvailable || !FitsInFreeSlots(start, end, available))
             {
                 continue;
             }
 
-            var fits = true;
-            for (var t = start; t < end; t = t.AddMinutes(SlotMinutes))
-            {
-                if (!available.Contains(t.UtcTicks))
-                {
-                    fits = false;
-                    break;
-                }
-            }
-
-            if (fits &&
-                (neededTypes.Count == 0 ||
-                 FindFreeResources(neededTypes, resources, uses, start, end) is not null))
+            if (neededTypes.Count == 0 || occupancy.FindFree(neededTypes, start, end) is not null)
             {
                 starts.Add(start);
             }
         }
 
         return BookableStartsResult.Ok(starts);
+    }
+
+    private static bool FitsInFreeSlots(DateTimeOffset start, DateTimeOffset end, HashSet<long> available)
+    {
+        for (var t = start; t < end; t = t.AddMinutes(SlotMinutes))
+        {
+            if (!available.Contains(t.UtcTicks))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private static BookedAppointmentDTO ToBookedDTO(

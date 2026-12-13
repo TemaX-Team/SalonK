@@ -118,3 +118,16 @@ appointment is saved as `Booked` with its total price, and nothing is charged.
   the owner's schedule.
 - Prices on the booking page are whole numbers ("50"), cents only when there
   are some (review comment).
+
+## Review changes (PR #18)
+
+- `AppointmentBookingService` reaches other contexts through their services:
+  `IClientService.FindClientToBookForAsync` (which client the booking is for),
+  `ServiceService.GetServiceDetailsAsync` (active services only) and
+  `IReservationService.GetResourceOccupancyAsync` (chairs/beds and when they are
+  in use). Only its own aggregate uses a repository (`IAppointmentRepository`).
+- The request checks are in one private `ValidateRequestAsync`.
+- Two bookings for the same time at the same moment: `TryAddAsync` saves
+  bookings one at a time (a PostgreSQL transaction lock) and checks for an
+  overlap again just before saving; the second gets `TIME_UNAVAILABLE` (409).
+  Integration test: `TwoBookingsForTheSameTimeAtOnce_OnlyOneWins`.

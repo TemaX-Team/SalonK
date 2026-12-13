@@ -48,7 +48,6 @@ export function NavBar() {
   const navLinks: { label: string; href?: string; to?: string }[] = [
     { label: t('Home'), href: '#home' },
     { label: t('Services'), to: '/services' },
-    // SLK-27: the booking page.
     { label: t('Book'), to: '/book' },
     { label: t('Events'), href: '#events' },
     { label: t('Gallery'), href: '#gallery' },

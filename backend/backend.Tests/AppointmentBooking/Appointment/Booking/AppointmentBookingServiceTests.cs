@@ -10,6 +10,9 @@ using backend.Models.ArtistResourceRental.Reservation;
 using backend.Models.ArtistResourceRental.Resource;
 using backend.Models.ClientManagement;
 using backend.Services.AppointmentBooking.Appointment.Booking;
+using backend.Services.AppointmentBooking.Services;
+using backend.Services.ArtistResourceRental.Reservation;
+using backend.Services.ClientManagement;
 using backend.Tests.TestDoubles;
 using AppointmentModel = backend.Models.AppointmentBooking.Appointments.Appointment;
 using ResourceModel = backend.Models.ArtistResourceRental.Resource.Resource;
@@ -56,8 +59,14 @@ public class AppointmentBookingServiceTests
 
         var clock = new FixedTimeProvider(new DateTimeOffset(2026, 12, 7, 12, 0, 0, Est));
 
+        // Other contexts through their real services, over in-memory repositories.
         _booking = new AppointmentBookingService(
-            _clients, _services, _appointments, _resources, _reservations, _confirmations, clock);
+            new ClientService(_clients),
+            new ServiceService(_services),
+            new ReservationService(_reservations, _resources, new TestArtistRepository(), _appointments),
+            _appointments,
+            _confirmations,
+            clock);
     }
 
     private static Service MakeService(uint id, string fr, string en, int minutes, decimal price, ResourceType needs) => new()
@@ -112,6 +121,18 @@ public class AppointmentBookingServiceTests
         Assert.Equal(_maria.ClientId, saved.ClientId);
         Assert.Equal(AppointmentStatus.Booked, saved.Status);
         Assert.Equal(2, saved.Services.Count);
+    }
+
+    [Fact]
+    public async Task Refuses_when_someone_else_took_the_time_while_saving()
+    {
+        // Two clients pick the same time: the save re-checks and only one wins.
+        _appointments.SimulateTakenMeanwhile = true;
+
+        var result = await Book(At(Tuesday, 10), 1);
+
+        Assert.Equal(BookingErrorCodes.TimeUnavailable, result.ErrorCode);
+        Assert.Empty(_confirmations.Sent);
     }
 
     [Fact]
