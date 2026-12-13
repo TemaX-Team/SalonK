@@ -176,8 +176,17 @@ button.resource-calendar-event--mine small {
 /* Footer */
 
 .resource-schedule-footer {
-  background: #f4edf2;
-  border-color: #ddd0d9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+@media (max-width: 850px) {
+  .resource-schedule-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }
 
 .resource-schedule-footer strong {

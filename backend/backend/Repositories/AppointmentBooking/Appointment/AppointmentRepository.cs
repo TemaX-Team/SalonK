@@ -3,7 +3,6 @@ using backend.DTOs.AppointmentBooking.Appointment.Owner;
 using backend.Models.AppointmentBooking.Appointments;
 using backend.Models.AppointmentBooking.Scheduling;
 using backend.Models.ArtistResourceRental.Resource;
-using backend.Models.AppointmentBooking.Appointments;
 using Microsoft.EntityFrameworkCore;
 
 namespace backend.Repositories.AppointmentBooking.Appointment;
@@ -175,12 +174,12 @@ public class AppointmentRepository : IAppointmentRepository
 
     public async Task<IReadOnlyList<global::backend.Models.AppointmentBooking.Appointments.Appointment>>
         GetOverlappingResourceAppointmentsAsync(
-            DateTime start,
-            DateTime end,
+            DateTimeOffset start,
+            DateTimeOffset end,
             CancellationToken cancellationToken = default)
     {
-        var startUtc = new DateTimeOffset(start);
-        var endUtc = new DateTimeOffset(end);
+        var startUtc = start.ToUniversalTime();
+        var endUtc = end.ToUniversalTime();
 
         return await _context.Appointments
             .AsNoTracking()
@@ -195,14 +194,14 @@ public class AppointmentRepository : IAppointmentRepository
 
     public async Task<List<ResourceId>> FindOverlappingResourceIdsAsync(
         List<ResourceId> resourceIds,
-        DateTime start,
-        DateTime end,
+        DateTimeOffset start,
+        DateTimeOffset end,
         CancellationToken cancellationToken = default)
         {
-            var startUtc = new DateTimeOffset(start);
-            var endUtc = new DateTimeOffset(end);
+        var startUtc = start.ToUniversalTime();
+        var endUtc = end.ToUniversalTime();
 
-            return await _context.Appointments
+        return await _context.Appointments
                 .AsNoTracking()
                 .Where(a =>
                     a.Status != AppointmentStatus.Cancelled &&

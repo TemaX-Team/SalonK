@@ -1,8 +1,8 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import ResourceSchedule from '@/pages/artist-resource-rental/reservation/ResourceSchedule';
-import { getResourceSchedule } from '@/pages/artist-resource-rental/reservation/resourceScheduleApi';
+import ResourceSchedule from '@/pages/artist-resource-rental/reservation/pages/ResourceSchedule';
+import { getResourceSchedule } from '@/pages/artist-resource-rental/reservation/helpers/resourceScheduleApi';
 import { ApiError } from '@/shared/api/apiClient';
 
 vi.mock('react-i18next', () => ({

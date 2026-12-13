@@ -8,7 +8,7 @@ import {
   toUtc,
   scheduleRange,
   occupancyPosition,
-} from '@/pages/artist-resource-rental/reservation/resourceScheduleUtils';
+} from '@/pages/artist-resource-rental/reservation/helpers/resourceScheduleUtils';
 
 describe('Resource schedule date utilities', () => {
   it('moves between dates correctly', () => {

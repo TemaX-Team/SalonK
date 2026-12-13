@@ -8,7 +8,6 @@ using Microsoft.EntityFrameworkCore;
 using backend.Models.ArtistResourceRental.Artist;
 using System.Data;
 using Microsoft.EntityFrameworkCore.Storage;
-using Microsoft.EntityFrameworkCore;
 
 namespace backend.Repositories.ArtistResourceRental.Reservation;
 
@@ -22,8 +21,8 @@ public class ReservationRepository : IReservationRepository
     }
 
     public async Task<IReadOnlyList<ReservationModel>> GetOverlappingReservationsAsync(
-        DateTime start,
-        DateTime end,
+        DateTimeOffset start,
+        DateTimeOffset end,
         CancellationToken cancellationToken = default)
     {
         return await _context.Reservations
@@ -36,8 +35,8 @@ public class ReservationRepository : IReservationRepository
 
     public async Task<IReadOnlyList<ReservationModel>> GetByResourceIdAsync(
         ResourceId resourceId,
-        DateTime start,
-        DateTime end,
+        DateTimeOffset start,
+        DateTimeOffset end,
         CancellationToken cancellationToken = default)
     {
         return await _context.Reservations
@@ -75,7 +74,7 @@ public class ReservationRepository : IReservationRepository
                     cancellationToken);
     }
 
-    public async Task<List<ResourceId>> FindOverlappingResourceIdsAsynch(List<ResourceId> resourceIds, DateTime start, DateTime end, CancellationToken cancellationToken)
+    public async Task<List<ResourceId>> FindOverlappingResourceIdsAsynch(List<ResourceId> resourceIds, DateTimeOffset start, DateTimeOffset end, CancellationToken cancellationToken)
     {
         return await _context.Reservations
             .AsNoTracking()

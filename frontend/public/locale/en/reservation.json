@@ -1,0 +1,183 @@
+{
+  "create": {
+    "eyebrow": "SalonK · Artist workspace",
+    "title": "Make a reservation",
+    "description": "Reserve a space for your next client.",
+    "resourceType": "Resource type",
+    "date": "Reservation date",
+    "startTime": "Start time",
+    "duration": "Duration (minutes)",
+    "summary": "Your reservation",
+    "ends": "Ends: {{date}}",
+    "cancel": "Cancel",
+    "confirm": "Confirm reservation",
+    "loading": "Reserving..."
+  },
+  "resources": {
+    "Chair": "Chair",
+    "Bed": "Bed"
+  },
+  "confirmation": {
+    "title": "Reservation confirmed!",
+    "description": "Your space has been reserved.",
+    "optionalNote": "Optional note",
+    "notePlaceholder": "Add any additional information...",
+    "noteSaved": "Note saved successfully!",
+    "saveNote": "Save note",
+    "savingNote": "Saving...",
+    "done": "Done"
+  },
+    "actions": {
+    "close": "Close",
+    "makeReservation": "Make a reservation",
+    "loadingArtist": "Loading..."
+    },
+  "errors": {
+    "NO_AVAILABLE_RESOURCES": "No resources available for this time period.",
+    "RESERVATION_CONFLICT": "A conflicting reservation was made. Please try again.",
+    "RESERVATION_IN_PAST": "Please select a future date and time.",
+    "INVALID_START_TIME": "Please select a valid start time.",
+    "INVALID_DURATION": "Please select a valid duration.",
+    "INVALID_RESOURCE_TYPE": "Please select a valid resource type.",
+    "INVALID_NOTE": "The note cannot be empty.",
+    "NOTE_TOO_LONG": "The note cannot exceed 300 characters.",
+    "ARTIST_NOT_FOUND": "Artist account not found.",
+    "ARTIST_NOT_AUTHORIZED": "Your artist account has not been authorized.",
+    "ARTIST_ACCESS_DENIED": "You are not authorized to perform this action.",
+    "RESERVATION_NOT_FOUND": "Reservation not found.",
+    "RESERVATION_ACCESS_DENIED": "You do not have access to this reservation.",
+    "RESOURCE_NOT_FOUND": "Resource not found.",
+    "UNAUTHORIZED": "You are not authorized to perform this action.",
+    "UNKNOWN": "Something went wrong. Please try again.",
+    "INVALID_START_TIME_INCREMENT": "Start time must be in 15-minute increments.",
+    "SELECTION_UNAVAILABLE": "This resource is not available for the entire selected duration. Choose another time."
+
+  },
+
+
+    "schedule": {
+        "title": "Resource schedule",
+        "header": {
+            "eyebrow": "SalonK · Artist workspace",
+            "title": "Your space to create.",
+            "description": "Find a time, reserve your resource, and make room for your next client."
+        },
+        "navigation": {
+            "today": "Today",
+            "previous": "Previous period",
+            "next": "Next period",
+            "date": "Date",
+            "refresh": "Refresh",
+            "dateRange": "{{start}} – {{end}}"
+        },
+        "view": {
+            "label": "View",
+            "day": "Day",
+            "week": "Week"
+        },
+        "filter": {
+            "label": "Resources",
+            "all": "All resources",
+            "chairs": "Chairs",
+            "beds": "Beds"
+        },
+        "liveData": "Live database data",
+        "loading": "Loading schedule...",
+        "legend": {
+            "label": "Legend",
+            "title": "Legend:",
+            "chair": "Chair reserved",
+            "bed": "Bed reserved",
+            "available": "Available",
+            "privacy": "Other artists’ details are private."
+        },
+        "footer": {
+            "title": "Ready for your next appointment?",
+            "description": "Check available slots before making a reservation."
+        },
+        "errors": {
+            "unauthenticated": "Sign in to view the schedule.",
+            "forbidden": "You do not have access to this schedule.",
+            "unavailable": "The resource schedule is temporarily unavailable. Please try again later.",
+            "loadFailed": "Could not load the schedule."
+        }
+    },
+
+    "booking": {
+    "reservationDetails": "Reservation details",
+    "title": "Make a reservation",
+    "description": "A little space for your next great appointment.",
+    "salon": "Atelier Salon",
+    "openingHours": "09:00–17:00 · Local salon time",
+    "resource": "Resource",
+    "resources": {
+        "Chair": "Chair",
+        "Bed": "Bed"
+    },
+    "date": "Date",
+    "startTime": "Start time",
+    "duration": "Duration",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "hours_one": "{{count}} hour",
+    "hours_other": "{{count}} hours",
+    "hoursAndMinutes": "{{hours}} h {{minutes}} min",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "available": "Available",
+    "unavailable": "Unavailable",
+    "loadingAvailability": "Checking availability...",
+    "availabilityError": "Availability could not be loaded.",
+    "retry": "Try again",
+    "selectDateFirst": "Choose an available date to see start times.",
+    "noTimes": "No time slots are available for this resource and duration. Try another date or a shorter duration.",
+    "selectionAvailable": "Available for your entire reservation",
+    "close": "Close",
+    "cancel": "Cancel",
+    "confirm": "Confirm reservation",
+    "confirming": "Confirming...",
+    "pleaseWait": "Please wait",
+    "confirmingTitle": "Confirming your reservation...",
+    "confirmingDescription": "We're checking availability and securing your space.",
+    "sending": "Sending your reservation",
+    "keepOpen": "Keep this window open. Your reservation is not confirmed yet; please don't submit again.",
+    "detailsNeedAttention": "Details need attention",
+    "invalidTitle": "Check your reservation details",
+    "resourceUnavailable": "Resource unavailable",
+    "conflictTitle": "That space is no longer available.",
+    "conflictDescription": "No reservation was made. Choose another available time or resource.",
+    "availabilityChanged": "Availability changed before we could confirm your reservation.",
+    "originalSelection": "Your original selection",
+    "chooseAlternative": "Choose an available alternative",
+    "noAlternatives": "There are no immediate alternatives. Please choose another time or date.",
+    "nextAvailableTime": "Same resource, next available time",
+    "differentResource": "Same time, different resource",
+    "chooseAnotherTime": "Choose another time",
+    "confirmAlternative": "Confirm alternative",
+    "reservationConfirmed": "Reservation confirmed",
+    "confirmedTitle": "You're booked in.",
+    "confirmedDescription": "Your space is reserved. Add a note for the salon owner, or skip this step.",
+    "confirmed": "Confirmed",
+    "reference": "Reservation #{{id}}",
+    "noteLabel": "Note to the salon owner",
+    "optionalNotSaved": "Optional · Not saved",
+    "notePlaceholder": "Anything the salon owner should know before your appointment?",
+    "notePrivacy": "Only the salon owner and you can view your note.",
+    "noteLimit": "300-character maximum.",
+    "removeCharacters_one": "Remove {{count}} character. Your reservation is still confirmed.",
+    "removeCharacters_other": "Remove {{count}} characters. Your reservation is still confirmed.",
+    "skipNote": "Skip for now",
+    "saveNote": "Save note",
+    "savingNote": "Saving note...",
+    "noteNotSaved": "Note not saved",
+    "reservationStillConfirmed": "Your reservation is still confirmed. Only the note needs attention.",
+    "noteSaved": "Your note is saved",
+    "noteSavedTitle": "All set for your appointment.",
+    "noteSavedDescription": "Your reservation is confirmed and your note has been shared with the salon owner.",
+    "noteShared": "The salon owner can now view your note with your reservation.",
+    "backToSchedule": "Back to schedule",
+    "genericError": "Something went wrong. Please try again."
+    }
+
+
+}

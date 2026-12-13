@@ -10,6 +10,7 @@ export const PERMISSIONS = {
   viewResourceSchedule: [ROLES.Artist, ROLES.Owner],
   manageClientProfiles: [ROLES.Owner],
   viewOwnerDashboard: [ROLES.Owner],
+  makeReservation: [ROLES.Artist],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof PERMISSIONS;

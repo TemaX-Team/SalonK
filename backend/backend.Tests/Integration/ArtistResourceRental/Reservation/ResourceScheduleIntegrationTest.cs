@@ -23,7 +23,7 @@ public class ResourceScheduleIntegrationTests
 
         var response = await client.GetFromJsonAsync<
             List<ResourceScheduleDTO>>(
-            "/api/v1/reservation/schedule" +
+            "/api/v1/reservations/schedule" +
             $"?start=2026-12-15T{startHour:D2}:00:00Z" +
             $"&end=2026-12-15T{endHour:D2}:00:00Z");
 

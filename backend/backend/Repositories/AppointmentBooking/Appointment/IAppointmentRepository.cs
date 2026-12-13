@@ -23,13 +23,13 @@ public interface IAppointmentRepository
 
 
     Task<IReadOnlyList<AppointmentModel>> GetOverlappingResourceAppointmentsAsync(
-            DateTime start,
-            DateTime end,
+            DateTimeOffset start,
+            DateTimeOffset end,
             CancellationToken cancellationToken = default);
 
     Task<List<ResourceId>> FindOverlappingResourceIdsAsync(
         List<ResourceId> resourceIds,
-        DateTime start,
-        DateTime end,
+            DateTimeOffset start,
+            DateTimeOffset end,
         CancellationToken cancellationToken = default);
 }
