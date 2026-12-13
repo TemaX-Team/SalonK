@@ -1,8 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  createService,
   getServiceDetails,
   getServices,
+  RESOURCE_TYPES,
   ServiceNotFoundError,
+  type NewService,
   type SalonService,
 } from '@/pages/appointment-booking/service/servicesApi';
 
@@ -82,5 +85,58 @@ describe('servicesApi', () => {
     mockFetch(500, {});
 
     await expect(getServices()).rejects.toBeInstanceOf(Error);
+  });
+
+  it('A7: createService sends POST /api/v1/services with the new service and returns it', async () => {
+    const request: NewService = {
+      nameFr: 'Maquillage complet',
+      nameEn: 'Full makeup',
+      descriptionFr: null,
+      descriptionEn: 'Makeup for any occasion',
+      duration: 60,
+      price: 45,
+      resourcesNeeded: [RESOURCE_TYPES.Chair],
+    };
+    const fetchMock = mockFetch(201, makeup);
+
+    await expect(createService(request)).resolves.toEqual(makeup);
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('/api/v1/services');
+    expect(init.method).toBe('POST');
+    expect(JSON.parse(init.body)).toEqual(request);
+  });
+
+  it('A8: createService rejects with a generic error when the API refuses it', async () => {
+    mockFetch(400, { errors: { NameEn: ['Required'] } });
+
+    await expect(
+      createService({
+        nameFr: 'X',
+        nameEn: '',
+        descriptionFr: null,
+        descriptionEn: null,
+        duration: 60,
+        price: 45,
+        resourcesNeeded: [],
+      })
+    ).rejects.toThrow('Failed to create service (HTTP 400).');
+  });
+
+  it('A9: createService passes on errors that are not API errors', async () => {
+    const offline = new TypeError('Failed to fetch');
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(offline));
+
+    await expect(
+      createService({
+        nameFr: 'X',
+        nameEn: 'X',
+        descriptionFr: null,
+        descriptionEn: null,
+        duration: 60,
+        price: 45,
+        resourcesNeeded: [],
+      })
+    ).rejects.toBe(offline);
   });
 });

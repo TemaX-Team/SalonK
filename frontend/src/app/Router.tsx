@@ -14,6 +14,7 @@ import ResourceSchedule from '@/pages/artist-resource-rental/reservation/Resourc
 import OwnerClients from '@/pages/client-management/owner/OwnerClients';
 import OwnerDashboard from '@/pages/owner/dashboard/OwnerDashboard';
 import OwnerLayout from '@/pages/owner/OwnerLayout';
+import OwnerServices from '@/pages/appointment-booking/service/owner/OwnerServices';
 
 
 export const routes: RouteObject[] = [
@@ -102,6 +103,8 @@ export const routes: RouteObject[] = [
           children: [
             { index: true, element: <Navigate to="dashboard" replace /> },
             { path: 'dashboard', element: <OwnerDashboard /> },
+            // Add Service: the Owner manages the salon's services.
+            { path: 'services', element: <OwnerServices /> },
           ],
         },
       
