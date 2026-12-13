@@ -1,4 +1,6 @@
+using backend.DTOs.AppointmentBooking.Services;
 using backend.Models.AppointmentBooking.Services;
+using backend.Models.ArtistResourceRental.Resource;
 using backend.Repositories.AppointmentBooking.Services;
 using backend.Services.AppointmentBooking.Services;
 
@@ -73,9 +75,92 @@ public class ServiceServiceTests
         Assert.Null(result);
     }
 
+    // Add Service: the owner adds a service; it is stored with every field and starts active.
+    [Fact]
+    public async Task CreateService_StoresAllFieldsAndStartsActive()
+    {
+        var repository = new InMemoryServiceRepository();
+        var sut = new ServiceService(repository);
+
+        var created = await sut.CreateServiceAsync(new CreateServiceDTO
+        {
+            NameFr = "Pose de cils",
+            NameEn = "Lash extensions",
+            DescriptionFr = "Extensions classiques",
+            DescriptionEn = "Classic extensions",
+            Duration = 90,
+            Price = 120.50m,
+            ResourcesNeeded = [ResourceType.Bed],
+        });
+
+        Assert.NotEqual(0u, created.ServiceId.Value);
+        Assert.Equal("Pose de cils", created.NameFr);
+        Assert.Equal("Lash extensions", created.NameEn);
+        Assert.Equal("Extensions classiques", created.DescriptionFr);
+        Assert.Equal("Classic extensions", created.DescriptionEn);
+        Assert.Equal(90, created.Duration.Duration);
+        Assert.Equal(120.50m, created.Price.Amount);
+        Assert.Equal([ResourceType.Bed], created.resourceNeeded);
+        Assert.True(created.Active);
+        Assert.Same(created, Assert.Single(repository.Added));
+    }
+
+    // Add Service: stray spaces are removed, and a blank description is stored as no description.
+    [Fact]
+    public async Task CreateService_TrimsTextAndStoresBlankDescriptionsAsNull()
+    {
+        var sut = new ServiceService(new InMemoryServiceRepository());
+
+        var created = await sut.CreateServiceAsync(new CreateServiceDTO
+        {
+            NameFr = "  Manucure  ",
+            NameEn = " Manicure ",
+            DescriptionFr = "   ",
+            DescriptionEn = "  Classic manicure ",
+            Duration = 45,
+            Price = 30m,
+        });
+
+        Assert.Equal("Manucure", created.NameFr);
+        Assert.Equal("Manicure", created.NameEn);
+        Assert.Null(created.DescriptionFr);
+        Assert.Equal("Classic manicure", created.DescriptionEn);
+    }
+
+    // Add Service: a resource ticked twice is needed once; no resources at all is allowed.
+    [Theory]
+    [InlineData(new[] { ResourceType.Chair, ResourceType.Chair, ResourceType.Bed }, new[] { ResourceType.Chair, ResourceType.Bed })]
+    [InlineData(new ResourceType[0], new ResourceType[0])]
+    [InlineData(null, new ResourceType[0])]
+    public async Task CreateService_StoresEachNeededResourceOnce(ResourceType[]? requested, ResourceType[] expected)
+    {
+        var sut = new ServiceService(new InMemoryServiceRepository());
+
+        var created = await sut.CreateServiceAsync(new CreateServiceDTO
+        {
+            NameFr = "Maquillage",
+            NameEn = "Makeup",
+            Duration = 60,
+            Price = 45m,
+            ResourcesNeeded = requested?.ToList()!,
+        });
+
+        Assert.Equal(expected, created.resourceNeeded);
+    }
+
     private sealed class InMemoryServiceRepository(params Service[] services) : IServiceRepository
     {
         private readonly List<Service> _services = services.ToList();
+
+        public List<Service> Added { get; } = new();
+
+        public Task<Service> AddAsync(Service service, CancellationToken cancellationToken = default)
+        {
+            service.ServiceId = new ServiceId((uint)_services.Count + 1);
+            _services.Add(service);
+            Added.Add(service);
+            return Task.FromResult(service);
+        }
 
         public Task<IReadOnlyList<Service>> GetAllAsync(CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<Service>>(_services.ToList());
