@@ -140,6 +140,20 @@ describe('BookAppointmentPage (SLK-27)', () => {
     expect(screen.getByText('book.review.pickTimeFirst')).toBeInTheDocument();
   });
 
+  it('ticks a service when its whole card is clicked (PR #18 review)', async () => {
+    const user = userEvent.setup();
+    mockApi();
+    renderPage();
+
+    const checkbox = await screen.findByRole('checkbox', { name: /Manicure/ });
+    const card = checkbox.closest('label');
+    expect(card).toHaveClass('book-service-card');
+
+    await user.click(card!);
+
+    expect(checkbox).toBeChecked();
+  });
+
   it('preselects the service from ?serviceId=', async () => {
     mockApi();
     renderPage('/book?serviceId=2');

@@ -25,30 +25,46 @@
 }
 
 .book-service-list li {
-  position: relative;
   display: flex;
+}
+
+/* The whole card is the label: clicking anywhere on it ticks the box. */
+.book-service-card {
+  display: flex;
+  flex: 1;
   align-items: flex-start;
   gap: 0.6rem;
   padding: 0.75rem 1rem;
   border: 1px solid #ead7df;
   border-radius: 8px;
   background: #ffffff;
+  cursor: pointer;
 }
 
-.book-service-list li:has(input:checked) {
+.book-service-card:hover {
+  border-color: #c98aa5;
+}
+
+.book-service-card:has(input:checked) {
   border-color: #9e315d;
   background: #fbe3ee;
 }
 
-.book-service-list input {
-  flex-shrink: 0;
-  margin-top: 0.2rem;
+.book-service-card:has(input:focus-visible) {
+  outline: 2px solid #9e315d;
+  outline-offset: 2px;
 }
 
-.book-service-list label {
+.book-service-card input {
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+  cursor: pointer;
+}
+
+.book-service-text {
   display: flex;
   flex-direction: column;
-  cursor: pointer;
+  text-align: left;
 }
 
 .book-service-name {

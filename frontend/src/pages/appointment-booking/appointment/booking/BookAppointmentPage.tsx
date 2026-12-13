@@ -409,21 +409,24 @@ export default function BookAppointmentPage() {
                 const id = `book-service-${service.serviceId}`;
                 return (
                   <li key={service.serviceId}>
-                    <input
-                      id={id}
-                      type="checkbox"
-                      className="form-check-input"
-                      checked={selectedIds.includes(service.serviceId)}
-                      onChange={() => toggleService(service.serviceId)}
-                    />
-                    <label htmlFor={id}>
-                      <span className="book-service-name">
-                        {serviceName(service, language)}
-                      </span>
-                      <span className="book-service-meta">
-                        {t('book.minutes', { count: service.duration })}
-                        {' · '}
-                        {formatAmount(service.price, language)}
+                    {/* The whole card is the label, so a click anywhere on it ticks the box. */}
+                    <label htmlFor={id} className="book-service-card">
+                      <input
+                        id={id}
+                        type="checkbox"
+                        className="form-check-input"
+                        checked={selectedIds.includes(service.serviceId)}
+                        onChange={() => toggleService(service.serviceId)}
+                      />
+                      <span className="book-service-text">
+                        <span className="book-service-name">
+                          {serviceName(service, language)}
+                        </span>
+                        <span className="book-service-meta">
+                          {t('book.minutes', { count: service.duration })}
+                          {' · '}
+                          {formatAmount(service.price, language)}
+                        </span>
                       </span>
                     </label>
                   </li>
