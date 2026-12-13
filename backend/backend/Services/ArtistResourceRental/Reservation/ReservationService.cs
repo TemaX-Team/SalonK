@@ -1,33 +1,38 @@
 
 using backend.Authorization;
 using backend.DTOs.ArtistResourceRental.Reservation;
+using backend.Mappers.ArtistResourceRental.Reservation;
+using backend.Models.ArtistResourceRental.Artist;
 using backend.Models.ArtistResourceRental.Reservation;
-using backend.Repositories.ArtistResourceRental.Artist;
+using backend.Models.ArtistResourceRental.Resource;
 using backend.Repositories.ArtistResourceRental.Reservation;
-using backend.Repositories.ArtistResourceRental.Resource;
-using backend.Repositories.AppointmentBooking.Appointment;
-
+using backend.Services.AppointmentBooking.Appointment.Scheduling;
+using backend.Services.ArtistResourceRental.Artist;
+using backend.Services.ArtistResourceRental.Resource;
+using System.Security.Claims;
+using ReservationModel = backend.Models.ArtistResourceRental.Reservation.Reservation;
+using ResourceModel = backend.Models.ArtistResourceRental.Resource.Resource;
 namespace backend.Services.ArtistResourceRental.Reservation;
 
 public class ReservationService : IReservationService
 {
     private readonly IReservationRepository _reservationRepository;
-    private readonly IResourceRepository _resourceRepository;
-    private readonly IArtistRepository _artistRepository;
-    private readonly IAppointmentRepository _appointmentRepository;
+    private readonly IResourceService _resourceService;
+    private readonly IArtistService _artistService;
+    private readonly IAppointmentService _appointmentService;
     private readonly IHttpContextAccessor _httpContextAccessor;
 
     public ReservationService(
         IReservationRepository reservationRepository,
-        IResourceRepository resourceRepository,
-        IArtistRepository artistRepository,
-        IAppointmentRepository appointmentRepository,
+        IResourceService resourceService,
+        IArtistService artistService,
+        IAppointmentService appointmentService,
         IHttpContextAccessor? httpContextAccessor = null)
     {
         _reservationRepository = reservationRepository;
-        _resourceRepository = resourceRepository;
-        _artistRepository = artistRepository;
-        _appointmentRepository = appointmentRepository;
+        _resourceService = resourceService;
+        _artistService = artistService;
+        _appointmentService = appointmentService;
 
         _httpContextAccessor =
             httpContextAccessor ?? new HttpContextAccessor();
@@ -60,7 +65,7 @@ public class ReservationService : IReservationService
 
         if (!string.IsNullOrEmpty(authUserId))
         {
-            var artist = await _artistRepository
+            var artist = await _artistService
                 .GetByAuthUserIdAsync(
                     authUserId,
                     cancellationToken);
@@ -69,8 +74,8 @@ public class ReservationService : IReservationService
         }
 
         // All database reads now go through repositories.
-        var resources = await _resourceRepository
-            .GetAllAsync(cancellationToken);
+        var resources = await _resourceService
+                .GetAllAsync(cancellationToken);
 
         var reservations = await _reservationRepository
             .GetOverlappingReservationsAsync(
@@ -78,7 +83,7 @@ public class ReservationService : IReservationService
                 end,
                 cancellationToken);
 
-        var appointments = await _appointmentRepository
+        var appointments = await _appointmentService
             .GetOverlappingResourceAppointmentsAsync(
                 start,
                 end,
@@ -179,7 +184,7 @@ public class ReservationService : IReservationService
             if (string.IsNullOrEmpty(authUserId))
                 return null;
 
-            var artist = await _artistRepository
+            var artist = await _artistService
                 .GetByAuthUserIdAsync(
                     authUserId,
                     cancellationToken);
@@ -201,15 +206,15 @@ public class ReservationService : IReservationService
         if (reservation is null)
             return null;
 
-        var reservationArtist = await _artistRepository
-        .GetByIdAsync(
-            reservation.artistId,
-            cancellationToken);
+        var reservationArtist = await _artistService
+            .GetByIdAsync(
+                reservation.artistId,
+                cancellationToken);
 
         if (reservationArtist is null)
             return null;
 
-        var resource = await _resourceRepository
+        var resource = await _resourceService
             .GetByIdAsync(
                 reservation.resourceId,
                 cancellationToken);
@@ -230,4 +235,130 @@ public class ReservationService : IReservationService
         };
     }
 
+    public async Task<ReservationResponseDTO> MakeReservationAsync(CreateReservationRequestDTO req, ArtistId artistId, CancellationToken cancellationToken = default)
+    {
+        ValidateReservationInformation(req);
+        await ValidateArtistAsync(artistId, cancellationToken);
+        
+
+        DateTime end = CalculateEndTime(req.StartTime, req.DurationMinutes);
+
+        List<ResourceModel> resList = (await _resourceService.GetAvailableResourcesByTypeAsync(req.ResourceType, cancellationToken)).ToList();
+
+        List<ResourceId> overlappingResourceIds = ( await _reservationRepository.FindOverlappingResourceIdsAsynch(resList.Select(r => r.resourceId).ToList(), req.StartTime, end, cancellationToken));
+        overlappingResourceIds.AddRange(await _appointmentService.FindOverlappingResourceIdsAsync(resList.Select(r => r.resourceId).ToList(), req.StartTime, end, cancellationToken));
+        resList.RemoveAll(r => overlappingResourceIds.Contains(r.resourceId));
+
+        if (resList.Count == 0)
+        {
+            throw new InvalidOperationException("NO_AVAILABLE_RESOURCES");
+        }
+
+        ReservationModel reservation = new ReservationModel(artistId, resList[0].resourceId, req.StartTime, end);
+        reservation = await _reservationRepository.SaveAsync(reservation, cancellationToken);
+
+        return ReservationMapper.ToReservationResponse(reservation, resList[0].resourceType);
+    }
+
+    public async Task<ReservationResponseDTO> AddNoteAsync(ArtistId artistId, ReservationId reservationId, AddReservationNoteRequestDTO req, CancellationToken cancellationToken = default)
+    {
+        ValidateNote(req.Note);
+        await ValidateArtistAsync(artistId, cancellationToken);
+        ReservationModel reservation = await _reservationRepository.GetByIdAsync(reservationId, cancellationToken);
+        ValidateReservationOwnership(reservation, artistId);
+        reservation.AddNote(req.Note);
+        reservation = await _reservationRepository.SaveAsync(reservation);
+        var resource = await _resourceService.GetByIdAsync(
+            reservation.resourceId, cancellationToken);
+
+        if (resource == null)
+        {
+            throw new KeyNotFoundException("RESOURCE_NOT_FOUND");
+        }
+
+        return ReservationMapper.ToReservationResponse(
+            reservation, resource.resourceType);
+    }
+
+    private async Task ValidateArtistAsync(ArtistId artistId, CancellationToken cancellationToken = default)
+    {
+        var artist = await _artistService.GetByIdAsync(artistId, cancellationToken);
+        if (artist == null)
+        {
+            throw new KeyNotFoundException("ARTIST_NOT_FOUND");
+        }
+        if (!artist.IsAuthorized)
+        {
+            throw new UnauthorizedAccessException("ARTIST_NOT_AUTHORIZED");
+        }
+        var authUserId = _httpContextAccessor.HttpContext?
+            .User.GetAuthUserId();
+        if (string.IsNullOrEmpty(authUserId) ||
+            artist.AuthUserId != authUserId)
+        {
+            throw new UnauthorizedAccessException("ARTIST_ACCESS_DENIED");
+        }
+    }
+
+    private void ValidateReservationInformation(CreateReservationRequestDTO req)
+    {
+        ArgumentNullException.ThrowIfNull(req);
+
+        if (req.StartTime.Kind != DateTimeKind.Utc)
+        {
+            throw new ArgumentException("INVALID_START_TIME");
+        }
+
+        if (req.StartTime <= DateTime.UtcNow)
+        {
+            throw new ArgumentException("RESERVATION_IN_PAST");
+        }
+
+        if (req.DurationMinutes <= 0)
+        {
+            throw new ArgumentException("INVALID_DURATION");
+        }
+
+        if (req.DurationMinutes >
+            (DateTime.MaxValue - req.StartTime).TotalMinutes)
+        {
+            throw new ArgumentException("INVALID_DURATION");
+        }
+
+        if (!Enum.IsDefined(req.ResourceType))
+        {
+            throw new ArgumentException("INVALID_RESOURCE_TYPE");
+        }
+    }
+
+    private DateTime CalculateEndTime(DateTime start, int durationMinutes)
+    {
+        return start.AddMinutes(durationMinutes);
+    }
+
+    private void ValidateNote(string note)
+    {
+        if (string.IsNullOrWhiteSpace(note))
+        {
+            throw new ArgumentException("Note cannot be empty");
+        }
+        if (note.Length > 300)
+        {
+            throw new ArgumentException("Note can't exceed 300 characters");
+        }
+        
+    }
+    private void ValidateReservationOwnership(ReservationModel? reservation, ArtistId artistId)
+    {
+       if ( reservation == null)
+        {
+            throw new KeyNotFoundException("Reservation not found");
+        }
+
+       if (reservation.artistId != artistId)
+        {
+            throw new UnauthorizedAccessException("Not the same artist");
+        }
+
+    }
 }

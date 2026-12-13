@@ -1,6 +1,8 @@
 
 using backend.Data;
+using ReservationModel = backend.Models.ArtistResourceRental.Reservation.Reservation;
 using backend.Models.ArtistResourceRental.Reservation;
+using ResourceModel = backend.Models.ArtistResourceRental.Resource.Resource;
 using backend.Models.ArtistResourceRental.Resource;
 using Microsoft.EntityFrameworkCore;
 using backend.Models.ArtistResourceRental.Artist;
@@ -16,7 +18,7 @@ public class ReservationRepository : IReservationRepository
         _context = context;
     }
 
-    public async Task<IReadOnlyList<global::backend.Models.ArtistResourceRental.Reservation.Reservation>> GetOverlappingReservationsAsync(
+    public async Task<IReadOnlyList<ReservationModel>> GetOverlappingReservationsAsync(
         DateTime start,
         DateTime end,
         CancellationToken cancellationToken = default)
@@ -29,7 +31,7 @@ public class ReservationRepository : IReservationRepository
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<global::backend.Models.ArtistResourceRental.Reservation.Reservation>> GetByResourceIdAsync(
+    public async Task<IReadOnlyList<ReservationModel>> GetByResourceIdAsync(
         ResourceId resourceId,
         DateTime start,
         DateTime end,
@@ -44,8 +46,7 @@ public class ReservationRepository : IReservationRepository
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<
-    global::backend.Models.ArtistResourceRental.Reservation.Reservation?>
+    public async Task<ReservationModel?>
     GetByIdAndArtistIdAsync(
         ReservationId reservationId,
         ArtistId artistId,
@@ -59,7 +60,7 @@ public class ReservationRepository : IReservationRepository
                 cancellationToken);
     }
 
-    public async Task<global::backend.Models.ArtistResourceRental.Reservation.Reservation?>
+    public async Task<ReservationModel?>
         GetByIdAsync(
             ReservationId reservationId,
             CancellationToken cancellationToken = default)
@@ -69,5 +70,32 @@ public class ReservationRepository : IReservationRepository
                 .FirstOrDefaultAsync(
                     r => r.reservationId == reservationId,
                     cancellationToken);
+    }
+
+    public async Task<List<ResourceId>> FindOverlappingResourceIdsAsynch(List<ResourceId> resourceIds, DateTime start, DateTime end, CancellationToken cancellationToken)
+    {
+        return await _context.Reservations
+            .AsNoTracking()
+            .Where(r => r.reservationDateTime < end && r.endDateTime > start && r.status == ReservationStatus.Active && resourceIds.Contains(r.resourceId))
+            .Select(r => r.resourceId)
+            .Distinct()
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<ReservationModel> SaveAsync(
+        ReservationModel reservation, CancellationToken cancellationToken = default)
+    {
+        if(reservation.reservationId.Value == 0)
+        {
+            _context.Reservations.Add(reservation);
+        }
+        else
+        {
+            _context.Reservations.Attach(reservation);
+            _context.Entry(reservation).Property(r => r.note).IsModified = true;
+        }
+        
+        await _context.SaveChangesAsync(cancellationToken);
+        return reservation;
     }
 }

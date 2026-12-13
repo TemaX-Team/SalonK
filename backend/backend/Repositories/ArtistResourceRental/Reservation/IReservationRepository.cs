@@ -28,4 +28,10 @@ public interface IReservationRepository
     Task<ReservationModel?> GetByIdAsync(
         ReservationId reservationId,
         CancellationToken cancellationToken = default);
+
+    Task<List<ResourceId>> FindOverlappingResourceIdsAsynch(
+        List<ResourceId> resourceIds, DateTime start, DateTime end, CancellationToken cancellationToken = default);
+
+    Task<ReservationModel> SaveAsync(
+        ReservationModel reservation, CancellationToken cancellationToken = default);
 }

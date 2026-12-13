@@ -2,6 +2,8 @@ using backend.Data;
 using backend.DTOs.AppointmentBooking.Appointment.Owner;
 using backend.Models.AppointmentBooking.Appointments;
 using backend.Models.AppointmentBooking.Scheduling;
+using backend.Models.ArtistResourceRental.Resource;
+using backend.Models.AppointmentBooking.Appointments;
 using Microsoft.EntityFrameworkCore;
 
 namespace backend.Repositories.AppointmentBooking.Appointment;
@@ -191,5 +193,26 @@ public class AppointmentRepository : IAppointmentRepository
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<List<ResourceId>> FindOverlappingResourceIdsAsync(
+        List<ResourceId> resourceIds,
+        DateTime start,
+        DateTime end,
+        CancellationToken cancellationToken = default)
+        {
+            var startUtc = new DateTimeOffset(start);
+            var endUtc = new DateTimeOffset(end);
 
+            return await _context.Appointments
+                .AsNoTracking()
+                .Where(a =>
+                    a.Status != AppointmentStatus.Cancelled &&
+                    a.Status != AppointmentStatus.NoShow &&
+                    a.AppointmentStartTime < endUtc &&
+                    a.AppointmentStartTime.AddMinutes((double)a.Duration) > startUtc)
+                .SelectMany(a => a.Resources)
+                .Where(r => resourceIds.Contains(r.resourceId))
+                .Select(r => r.resourceId)
+                .Distinct()
+                .ToListAsync(cancellationToken);
+        }
 }

@@ -1,5 +1,7 @@
 
 using backend.DTOs.AppointmentBooking.Appointment.Owner;
+using backend.Models.ArtistResourceRental.Resource;
+using AppointmentModel = backend.Models.AppointmentBooking.Appointments.Appointment;
 
 namespace backend.Services.AppointmentBooking.Appointment.Scheduling;
 
@@ -12,5 +14,16 @@ public interface IAppointmentService
 
     Task<AppointmentDetailsDTO?> GetAppointmentDetailsAsync(
         string appointmentId,
+        CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<AppointmentModel>> GetOverlappingResourceAppointmentsAsync(
+        DateTime start,
+        DateTime end,
+        CancellationToken cancellationToken = default);
+
+    Task<List<ResourceId>> FindOverlappingResourceIdsAsync(
+        List<ResourceId> resourceIds,
+        DateTime start,
+        DateTime end,
         CancellationToken cancellationToken = default);
 }
