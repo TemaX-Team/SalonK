@@ -82,7 +82,13 @@ export function isReservationAvailable(
     return false;
   }
 
-  const start = getStartTime(date, startMinutes).getTime();
+  let start: number;
+
+    try {
+    start = getStartTime(date, startMinutes).getTime();
+    } catch {
+    return false;
+    }
   const end = start + duration * 60_000;
 
   if (!Number.isFinite(start) || start <= now) {

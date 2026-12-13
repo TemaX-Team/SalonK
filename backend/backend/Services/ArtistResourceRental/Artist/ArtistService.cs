@@ -1,6 +1,7 @@
 using ArtistModel = backend.Models.ArtistResourceRental.Artist.Artist;
 using backend.Models.ArtistResourceRental.Artist;
 using backend.Repositories.ArtistResourceRental.Artist;
+using backend.DTOs.ArtistResourceRental.Artist;
 
 namespace backend.Services.ArtistResourceRental.Artist;
 
@@ -67,5 +68,18 @@ public class ArtistService : IArtistService
         return await _artistRepository.GetByIdAsync(
             artistId,
             cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<ArtistSelectionDTO>> GetAuthorizedArtistsAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var artists = await _artistRepository
+            .GetAuthorizedArtistsAsync(cancellationToken);
+
+        return artists.Select(artist => new ArtistSelectionDTO
+        {
+            ArtistId = artist.ArtistId.Value,
+            Name = artist.Name
+        }).ToList();
     }
 }

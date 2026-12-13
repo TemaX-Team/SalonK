@@ -344,25 +344,55 @@ public class ReservationService : IReservationService
         return ReservationMapper.ToReservationResponse(
             reservation, resource.resourceType);
     }
-        
 
-    private async Task ValidateArtistAsync(ArtistId artistId, CancellationToken cancellationToken = default)
+
+    private async Task ValidateArtistAsync(
+    ArtistId artistId,
+    CancellationToken cancellationToken = default)
     {
-        var artist = await _artistService.GetByIdAsync(artistId, cancellationToken);
-        if (artist == null)
+        var user = _httpContextAccessor.HttpContext?.User;
+
+        if (user?.Identity?.IsAuthenticated != true)
         {
-            throw new KeyNotFoundException("ARTIST_NOT_FOUND");
+            throw new UnauthorizedAccessException(
+                "ARTIST_ACCESS_DENIED");
         }
+
+        var isOwner = user.IsInRole("Owner");
+        var isArtist = user.IsInRole("Artist");
+
+        if (!isOwner && !isArtist)
+        {
+            throw new UnauthorizedAccessException(
+                "ARTIST_ACCESS_DENIED");
+        }
+
+        var artist = await _artistService.GetByIdAsync(
+            artistId,
+            cancellationToken);
+
+        if (artist is null)
+        {
+            throw new KeyNotFoundException(
+                "ARTIST_NOT_FOUND");
+        }
+
+        if (!isOwner)
+        {
+            var authUserId = user.GetAuthUserId();
+
+            if (string.IsNullOrWhiteSpace(authUserId) ||
+                authUserId != artist.AuthUserId)
+            {
+                throw new UnauthorizedAccessException(
+                    "ARTIST_ACCESS_DENIED");
+            }
+        }
+
         if (!artist.IsAuthorized)
         {
-            throw new UnauthorizedAccessException("ARTIST_NOT_AUTHORIZED");
-        }
-        var authUserId = _httpContextAccessor.HttpContext?
-            .User.GetAuthUserId();
-        if (string.IsNullOrEmpty(authUserId) ||
-            artist.AuthUserId != authUserId)
-        {
-            throw new UnauthorizedAccessException("ARTIST_ACCESS_DENIED");
+            throw new UnauthorizedAccessException(
+                "ARTIST_NOT_AUTHORIZED");
         }
     }
 

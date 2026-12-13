@@ -176,7 +176,10 @@
     "noteSavedDescription": "Your reservation is confirmed and your note has been shared with the salon owner.",
     "noteShared": "The salon owner can now view your note with your reservation.",
     "backToSchedule": "Back to schedule",
-    "genericError": "Something went wrong. Please try again."
+    "genericError": "Something went wrong. Please try again.",
+    "artist": "Artist",
+    "selectArtist": "Select an artist",
+    "noArtists": "No authorized artists are available."
     }
 
 

@@ -1,5 +1,6 @@
 using ArtistModel = backend.Models.ArtistResourceRental.Artist.Artist;
 using backend.Models.ArtistResourceRental.Artist;
+using backend.DTOs.ArtistResourceRental.Artist;
 
 namespace backend.Services.ArtistResourceRental.Artist;
 
@@ -22,5 +23,8 @@ public interface IArtistService
 
     Task<ArtistModel?> GetByIdAsync(
         ArtistId artistId,
+        CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<ArtistSelectionDTO>> GetAuthorizedArtistsAsync(
         CancellationToken cancellationToken = default);
 }

@@ -30,7 +30,8 @@ import '../components/ResourceCalendar.css';
 export default function ResourceSchedule() {
   const { t, i18n } = useTranslation('reservation');
 
-  const locale = i18n.language.startsWith('fr')
+  const locale = (i18n.resolvedLanguage ?? i18n.language ?? 'en')
+    .startsWith('fr')
     ? 'fr-CA'
     : 'en-CA';
 

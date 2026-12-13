@@ -3,10 +3,16 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/shared/api/apiClient';
+import { useAuth } from '@/auth/AuthContext';
+import { ROLES } from '@/auth/roles';
+
+import {
+  getCurrentArtist,
+  getArtists,
+  type ArtistSelection,
+} from '../helpers/resourceScheduleApi';
 
 import AddReservationModal from '../modals/AddReservationModal';
-import { getCurrentArtist } from '../helpers/resourceScheduleApi';
-
 import './MakeReservationButton.css';
 
 interface MakeReservationButtonProps {
@@ -17,21 +23,36 @@ export default function MakeReservationButton({
   onOpen,
 }: MakeReservationButtonProps) {
   const { t, i18n } = useTranslation('reservation');
+  const { role } = useAuth();
 
+  const isOwner = role === ROLES.Owner;
+
+  const [isOpen, setIsOpen] = useState(false);
   const [artistId, setArtistId] = useState<number | null>(null);
+  const [artists, setArtists] = useState<ArtistSelection[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function handleOpen() {
-    if (loading) return;
+    if (loading || isOpen) return;
 
     setLoading(true);
     setError(null);
+    setArtistId(null);
+    setArtists([]);
 
     try {
-      const artist = await getCurrentArtist();
+      if (isOwner) {
+        const availableArtists = await getArtists();
 
-      setArtistId(artist.artistId);
+        setArtists(availableArtists);
+      } else {
+        const artist = await getCurrentArtist();
+
+        setArtistId(artist.artistId);
+      }
+
+      setIsOpen(true);
       onOpen?.();
     } catch (cause) {
       let errorCode = 'UNKNOWN';
@@ -64,6 +85,19 @@ export default function MakeReservationButton({
     }
   }
 
+  function handleClose() {
+    setIsOpen(false);
+    setArtistId(null);
+    setArtists([]);
+    setError(null);
+  }
+
+  function handleReservationCreated() {
+    window.dispatchEvent(
+      new Event('salonk:reservation-created'),
+    );
+  }
+
   return (
     <>
       <div className="make-reservation-button-container">
@@ -90,16 +124,14 @@ export default function MakeReservationButton({
         )}
       </div>
 
-      {artistId !== null &&
+      {isOpen &&
         createPortal(
           <AddReservationModal
-            artistId={artistId}
-            onClose={() => setArtistId(null)}
-            onReservationCreated={() => {
-              window.dispatchEvent(
-                new Event('salonk:reservation-created'),
-              );
-            }}
+            artistId={artistId ?? undefined}
+            artists={artists}
+            isOwner={isOwner}
+            onClose={handleClose}
+            onReservationCreated={handleReservationCreated}
           />,
           document.body,
         )}
