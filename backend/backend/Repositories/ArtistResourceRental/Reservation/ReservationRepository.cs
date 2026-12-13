@@ -6,6 +6,9 @@ using ResourceModel = backend.Models.ArtistResourceRental.Resource.Resource;
 using backend.Models.ArtistResourceRental.Resource;
 using Microsoft.EntityFrameworkCore;
 using backend.Models.ArtistResourceRental.Artist;
+using System.Data;
+using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.EntityFrameworkCore;
 
 namespace backend.Repositories.ArtistResourceRental.Reservation;
 
@@ -97,5 +100,18 @@ public class ReservationRepository : IReservationRepository
         
         await _context.SaveChangesAsync(cancellationToken);
         return reservation;
+    }
+
+    public async Task<IDbContextTransaction> BeginTransactionAsync(
+    CancellationToken cancellationToken = default)
+    {
+        return await _context.Database.BeginTransactionAsync(
+            IsolationLevel.Serializable,
+            cancellationToken);
+    }
+
+    public void ClearChangeTracker()
+    {
+        _context.ChangeTracker.Clear();
     }
 }

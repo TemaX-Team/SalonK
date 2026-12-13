@@ -13,6 +13,8 @@ using System.Security.Claims;
 using ReservationModel = backend.Models.ArtistResourceRental.Reservation.Reservation;
 using ResourceModel = backend.Models.ArtistResourceRental.Resource.Resource;
 namespace backend.Services.ArtistResourceRental.Reservation;
+using Npgsql;
+using Microsoft.EntityFrameworkCore;
 
 public class ReservationService : IReservationService
 {
@@ -235,29 +237,90 @@ public class ReservationService : IReservationService
         };
     }
 
-    public async Task<ReservationResponseDTO> MakeReservationAsync(CreateReservationRequestDTO req, ArtistId artistId, CancellationToken cancellationToken = default)
+    public async Task<ReservationResponseDTO> MakeReservationAsync(
+    CreateReservationRequestDTO req,
+    ArtistId artistId,
+    CancellationToken cancellationToken = default)
     {
         ValidateReservationInformation(req);
         await ValidateArtistAsync(artistId, cancellationToken);
-        
 
         DateTime end = CalculateEndTime(req.StartTime, req.DurationMinutes);
+        const int maxAttempts = 3;
 
-        List<ResourceModel> resList = (await _resourceService.GetAvailableResourcesByTypeAsync(req.ResourceType, cancellationToken)).ToList();
-
-        List<ResourceId> overlappingResourceIds = ( await _reservationRepository.FindOverlappingResourceIdsAsynch(resList.Select(r => r.resourceId).ToList(), req.StartTime, end, cancellationToken));
-        overlappingResourceIds.AddRange(await _appointmentService.FindOverlappingResourceIdsAsync(resList.Select(r => r.resourceId).ToList(), req.StartTime, end, cancellationToken));
-        resList.RemoveAll(r => overlappingResourceIds.Contains(r.resourceId));
-
-        if (resList.Count == 0)
+        for (int attempt = 1; attempt <= maxAttempts; attempt++)
         {
-            throw new InvalidOperationException("NO_AVAILABLE_RESOURCES");
+            cancellationToken.ThrowIfCancellationRequested();
+
+            try
+            {
+                await using var transaction = await _reservationRepository
+                    .BeginTransactionAsync(cancellationToken);
+
+                List<ResourceModel> resList = (await _resourceService
+                    .GetAvailableResourcesByTypeAsync(
+                        req.ResourceType, cancellationToken)).ToList();
+
+                List<ResourceId> resourceIds = resList
+                    .Select(r => r.resourceId).ToList();
+
+                List<ResourceId> overlappingResourceIds =
+                    await _reservationRepository.FindOverlappingResourceIdsAsynch(
+                        resourceIds, req.StartTime, end, cancellationToken);
+
+                overlappingResourceIds.AddRange(
+                    await _appointmentService.FindOverlappingResourceIdsAsync(
+                        resourceIds, req.StartTime, end, cancellationToken));
+
+                resList.RemoveAll(r => overlappingResourceIds.Contains(r.resourceId));
+
+                if (resList.Count == 0)
+                {
+                    throw new InvalidOperationException("NO_AVAILABLE_RESOURCES");
+                }
+
+                ReservationModel reservation = new ReservationModel(
+                    artistId,
+                    resList[0].resourceId,
+                    req.StartTime,
+                    end);
+
+                reservation = await _reservationRepository.SaveAsync(
+                    reservation, cancellationToken);
+
+                await transaction.CommitAsync(cancellationToken);
+
+                return ReservationMapper.ToReservationResponse(
+                    reservation, resList[0].resourceType);
+            }
+            catch (PostgresException ex)
+                when (ex.SqlState == PostgresErrorCodes.SerializationFailure)
+            {
+                _reservationRepository.ClearChangeTracker();
+
+                if (attempt == maxAttempts)
+                {
+                    throw new InvalidOperationException(
+                        "RESERVATION_CONFLICT", ex);
+                }
+            }
+            catch (DbUpdateException ex)
+                when (ex.InnerException is PostgresException pgEx &&
+                      pgEx.SqlState == PostgresErrorCodes.SerializationFailure)
+            {
+                _reservationRepository.ClearChangeTracker();
+
+                if (attempt == maxAttempts)
+                {
+                    throw new InvalidOperationException(
+                        "RESERVATION_CONFLICT", ex);
+                }
+            }
+
+            await Task.Delay(50 * attempt, cancellationToken);
         }
 
-        ReservationModel reservation = new ReservationModel(artistId, resList[0].resourceId, req.StartTime, end);
-        reservation = await _reservationRepository.SaveAsync(reservation, cancellationToken);
-
-        return ReservationMapper.ToReservationResponse(reservation, resList[0].resourceType);
+        throw new InvalidOperationException("RESERVATION_CONFLICT");
     }
 
     public async Task<ReservationResponseDTO> AddNoteAsync(ArtistId artistId, ReservationId reservationId, AddReservationNoteRequestDTO req, CancellationToken cancellationToken = default)
@@ -279,6 +342,7 @@ public class ReservationService : IReservationService
         return ReservationMapper.ToReservationResponse(
             reservation, resource.resourceType);
     }
+        
 
     private async Task ValidateArtistAsync(ArtistId artistId, CancellationToken cancellationToken = default)
     {

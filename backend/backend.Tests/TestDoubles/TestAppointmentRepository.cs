@@ -1,6 +1,7 @@
 using backend.DTOs.AppointmentBooking.Appointment.Owner;
 using backend.Models.AppointmentBooking.Scheduling;
 using backend.Repositories.AppointmentBooking.Appointment;
+using backend.Models.ArtistResourceRental.Resource;
 
 namespace backend.Tests.TestDoubles;
 
@@ -38,6 +39,15 @@ public class TestAppointmentRepository : IAppointmentRepository
 
         return Task.FromResult(appointment);
     }
+
+    public Task<List<ResourceId>> FindOverlappingResourceIdsAsync(
+        List<ResourceId> resourceIds,
+        DateTime start,
+        DateTime end,
+        CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult(new List<ResourceId>());
+        }
 
     public Task<IReadOnlyList<BlockedPeriod>> GetBlockedPeriodsAsync(
         DateTimeOffset startInclusive,
