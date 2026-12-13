@@ -112,6 +112,11 @@
       "error": "Les clients n'ont pas pu être chargés. Veuillez réessayer.",
       "none": "Aucun client trouvé.",
       "change": "Changer de client"
+    },
+    "signIn": {
+      "text": "Pour prendre rendez-vous en ligne, il vous faut un compte client.",
+      "signUp": "Créer un compte",
+      "signIn": "Se connecter"
     }
   },
   "ownerClients": {

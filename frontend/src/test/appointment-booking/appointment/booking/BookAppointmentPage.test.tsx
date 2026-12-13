@@ -196,8 +196,10 @@ describe('BookAppointmentPage (SLK-27)', () => {
     const review = screen.getByRole('region', { name: 'book.review.title' });
     expect(review).toHaveTextContent('09:00 – 09:45');
     expect(review).toHaveTextContent('Manicure');
-    // Whole numbers, no "$" and no ",00" (review comment on PR #18).
-    expect(review).toHaveTextContent('book.minutes:45 · 50');
+    // Each service shows its duration; the price is only in the total
+    // (review comments on PR #18): a whole number, no "$" and no ",00".
+    expect(review).toHaveTextContent('Manicurebook.minutes:45');
+    expect(review).toHaveTextContent('book.review.total50');
     expect(review).not.toHaveTextContent('50.00');
     expect(review).not.toHaveTextContent('$');
     expect(within(review).getByRole('button', { name: 'book.review.confirm' })).toBeEnabled();

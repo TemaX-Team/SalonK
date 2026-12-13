@@ -131,3 +131,10 @@ appointment is saved as `Booked` with its total price, and nothing is charged.
   bookings one at a time (a PostgreSQL transaction lock) and checks for an
   overlap again just before saving; the second gets `TIME_UNAVAILABLE` (409).
   Integration test: `TwoBookingsForTheSameTimeAtOnce_OnlyOneWins`.
+- Visitors who are not signed in see "Pour prendre rendez-vous en ligne, il
+  vous faut un compte client" with **Créer un compte** (Auth0 sign-up screen)
+  and **Se connecter**, instead of "Accès refusé" (`BookingRoute`). Artists
+  are still refused, and the navbar no longer shows them the booking tab.
+- The summary (review step and confirmation) is a left-aligned card with one
+  row per service and the total set apart; the owner's client list keeps a
+  dark text colour in dark mode.

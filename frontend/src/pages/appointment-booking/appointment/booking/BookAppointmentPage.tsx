@@ -336,13 +336,16 @@ export default function BookAppointmentPage() {
               <ul>
                 {booked.services.map(service => (
                   <li key={service.serviceId}>
-                    {name(service)} · {formatAmount(service.price, language)}
+                    <span>{name(service)}</span>
+                    <span className="book-summary-meta">
+                      {t('book.minutes', { count: service.durationMinutes })}
+                    </span>
                   </li>
                 ))}
               </ul>
             </dd>
-            <dt>{t('book.review.total')}</dt>
-            <dd>
+            <dt className="book-summary-total">{t('book.review.total')}</dt>
+            <dd className="book-summary-total">
               <strong>{formatAmount(booked.totalPrice, language)}</strong>
             </dd>
           </dl>
@@ -563,22 +566,24 @@ export default function BookAppointmentPage() {
                 <ul>
                   {chosen.map(service => (
                     <li key={service.serviceId}>
-                      {serviceName(service, language)} ·{' '}
-                      {t('book.minutes', { count: service.duration })} ·{' '}
-                      {formatAmount(service.price, language)}
+                      <span>{serviceName(service, language)}</span>
+                      {/* Duration only: the price is in the total just below. */}
+                      <span className="book-summary-meta">
+                        {t('book.minutes', { count: service.duration })}
+                      </span>
                     </li>
                   ))}
                 </ul>
               </dd>
               <dt>{t('book.review.duration')}</dt>
               <dd>{t('book.minutes', { count: totalMinutes })}</dd>
-              <dt>{t('book.review.total')}</dt>
-              <dd>
+              <dt className="book-summary-total">{t('book.review.total')}</dt>
+              <dd className="book-summary-total">
                 <strong>{formatAmount(totalPrice, language)}</strong>
               </dd>
             </dl>
 
-            <div className="mb-3">
+            <div className="book-notes">
               <label htmlFor="book-notes" className="form-label">
                 {t('book.review.notes')}
               </label>

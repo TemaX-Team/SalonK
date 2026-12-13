@@ -80,10 +80,10 @@ test('an available service offers booking, which needs a client account', async 
     .getByRole('link', { name: 'Prendre rendez-vous' })
     .click();
 
-  // SLK-27: /book is the booking page, for signed-in clients only.
+  // SLK-27: /book is the booking page; a visitor is invited to create an account.
   await expect(page).toHaveURL(/\/book\?serviceId=\d+$/);
   await expect(
-    page.getByRole('heading', { name: 'Accès refusé' })
+    page.getByRole('main').getByRole('button', { name: 'Créer un compte' })
   ).toBeVisible();
 });
 

@@ -83,12 +83,25 @@ describe('Book appointment route (SLK-27)', () => {
     vi.unstubAllGlobals();
   });
 
-  it('BK1: a signed-out visitor is asked to sign in', async () => {
+  it('BK1: a signed-out visitor is invited to create an account or sign in', async () => {
     await renderApp('/book?serviceId=1');
 
+    const main = screen.getByRole('main');
     expect(
-      await screen.findByRole('heading', { name: 'Accès refusé' }),
+      within(main).getByRole('heading', { level: 1, name: 'Prendre rendez-vous' }),
     ).toBeInTheDocument();
+    expect(
+      within(main).getByText('Pour prendre rendez-vous en ligne, il vous faut un compte client.'),
+    ).toBeInTheDocument();
+    expect(within(main).getByRole('button', { name: 'Créer un compte' })).toBeInTheDocument();
+    expect(within(main).getByRole('button', { name: 'Se connecter' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Accès refusé' })).not.toBeInTheDocument();
+  });
+
+  it('BK1b: an artist is refused', async () => {
+    await renderApp('/book', 'fr', { ...clientAuth, role: 'Artist' });
+
+    expect(await screen.findByRole('heading', { name: 'Accès refusé' })).toBeInTheDocument();
   });
 
   it('BK2: a client sees the booking steps in French, with the service preselected', async () => {

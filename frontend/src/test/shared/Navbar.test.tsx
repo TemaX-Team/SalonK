@@ -446,4 +446,19 @@ describe('NavBar', () => {
         expect(screen.queryByRole('link', { name: 'OwnerDashboard' }))
             .not.toBeInTheDocument();
     });
+
+    // SLK-27 review: artists can't book, so they don't see the Book tab.
+    it('hides the Book tab from artists', () => {
+        mockLanguage('en');
+        renderNavBarAs(ROLES.Artist);
+
+        expect(screen.queryByRole('link', { name: 'Book' })).not.toBeInTheDocument();
+    });
+
+    it.each([ROLES.Client, ROLES.Owner])('shows the Book tab to %s', role => {
+        mockLanguage('en');
+        renderNavBarAs(role);
+
+        expect(screen.getByRole('link', { name: 'Book' })).toHaveAttribute('href', '/book');
+    });
 });

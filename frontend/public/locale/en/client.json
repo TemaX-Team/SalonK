@@ -112,6 +112,11 @@
       "error": "The clients could not be loaded. Please try again.",
       "none": "No client found.",
       "change": "Change client"
+    },
+    "signIn": {
+      "text": "To book an appointment online, you need a client account.",
+      "signUp": "Create an account",
+      "signIn": "Sign in"
     }
   },
   "ownerClients": {

@@ -14,12 +14,13 @@ test.use({
 });
 
 test.describe('SLK-27 book appointment on mobile', () => {
-  test('booking is only for signed-in clients', async ({ page }) => {
+  test('a signed-out visitor is invited to create an account', async ({ page }) => {
     await page.goto('/book');
 
-    await expect(
-      page.getByRole('heading', { name: 'Accès refusé' })
-    ).toBeVisible();
+    const main = page.getByRole('main');
+    await expect(main.getByRole('button', { name: 'Créer un compte' })).toBeVisible();
+    await expect(main.getByRole('button', { name: 'Se connecter' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Accès refusé' })).toHaveCount(0);
   });
 });
 

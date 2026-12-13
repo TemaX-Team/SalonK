@@ -67,27 +67,64 @@
 
 .book-summary {
   display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 0.4rem 1.5rem;
-  max-width: 640px;
+  grid-template-columns: 9rem 1fr;
+  gap: 0.6rem 1.25rem;
+  max-width: 560px;
+  margin: 0 auto 1.5rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid #ead7df;
+  border-radius: 10px;
+  background: #ffffff;
+  text-align: left;
 }
 
 .book-summary dt {
   font-weight: 600;
+  color: #61555b;
 }
 
 .book-summary dd {
   margin: 0;
+  color: #2b2125;
 }
 
 .book-summary ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
   margin: 0;
-  padding-left: 1.1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.book-summary li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.book-summary-meta {
+  color: #61555b;
+  white-space: nowrap;
+}
+
+.book-summary .book-summary-total {
+  padding-top: 0.6rem;
+  border-top: 1px solid #ead7df;
+  color: #2b2125;
+  font-size: 1.05rem;
+}
+
+.book-notes {
+  max-width: 560px;
+  margin: 0 auto 1rem;
+  text-align: left;
 }
 
 .book-actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 0.75rem;
   margin-top: 1.5rem;
 }
@@ -115,8 +152,14 @@
 }
 
 /* SLK-27: the owner picks the client first. */
-.book-client-picker input {
-  max-width: 420px;
+.book-client-picker {
+  max-width: 560px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.book-client-chosen {
+  justify-content: center;
 }
 
 .book-client-list {
@@ -130,6 +173,7 @@
 
 .book-client-option {
   display: flex;
+  color: #2b2125; /* buttons don't inherit the text colour (white in dark mode) */
   flex-direction: column;
   width: 100%;
   padding: 0.6rem 0.9rem;

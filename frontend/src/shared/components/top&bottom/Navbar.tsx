@@ -4,6 +4,8 @@ import { Link, NavLink } from 'react-router-dom';
 import logo from '@/assets/logo.png';
 import { useAuth0 } from '@auth0/auth0-react';
 import { Can } from '@/auth/Can';
+import { useAuth } from '@/auth/AuthContext';
+import { ROLES } from '@/auth/roles';
 import './Navbar.css';
 
 export function NavBar() {
@@ -45,10 +47,14 @@ export function NavBar() {
 
   const currentLang = i18n.resolvedLanguage || i18n.language || 'en';
 
+  // Artists can't book appointments, so they don't get the Book tab.
+  const { role } = useAuth();
+  const canBook = role !== ROLES.Artist;
+
   const navLinks: { label: string; href?: string; to?: string }[] = [
     { label: t('Home'), href: '#home' },
     { label: t('Services'), to: '/services' },
-    { label: t('Book'), to: '/book' },
+    ...(canBook ? [{ label: t('Book'), to: '/book' }] : []),
     { label: t('Events'), href: '#events' },
     { label: t('Gallery'), href: '#gallery' },
     { label: t('Contact'), href: '#contact' },

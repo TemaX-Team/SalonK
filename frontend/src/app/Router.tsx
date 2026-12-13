@@ -1,7 +1,7 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router-dom';
 import App from './App';
 import Home from '@/pages/home/Home';
-import BookAppointmentPage from '@/pages/appointment-booking/appointment/booking/BookAppointmentPage';
+import BookingRoute from '@/pages/appointment-booking/appointment/booking/BookingRoute';
 import ServiceDetailsPage from '@/pages/appointment-booking/service/ServiceDetailsPage';
 import ServicesPage from '@/pages/appointment-booking/service/ServicesPage';
 import ClientSchedule from '@/pages/appointment-booking/appointment/client/ClientSchedule';
@@ -35,14 +35,10 @@ export const routes: RouteObject[] = [
           element: <ServiceDetailsPage />,
         },
         {
-          // SLK-27 Book appointment (reads ?serviceId= from a service's page).
-          // The owner can book too, for a client they pick.
+          // SLK-27 Book appointment (reads ?serviceId= from a service's page):
+          // clients and the owner; visitors are invited to sign in or sign up.
           path: 'book',
-          element: (
-            <RequireRole roles={[ROLES.Client, ROLES.Owner]}>
-              <BookAppointmentPage />
-            </RequireRole>
-          ),
+          element: <BookingRoute />,
         },
         {
           path: 'client/schedule',
