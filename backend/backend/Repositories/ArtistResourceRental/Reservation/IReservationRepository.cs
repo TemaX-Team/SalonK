@@ -4,6 +4,7 @@ using ReservationModel =
     backend.Models.ArtistResourceRental.Reservation.Reservation;
 using backend.Models.ArtistResourceRental.Artist;
 using backend.Models.ArtistResourceRental.Reservation;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace backend.Repositories.ArtistResourceRental.Reservation;
 
@@ -34,4 +35,9 @@ public interface IReservationRepository
 
     Task<ReservationModel> SaveAsync(
         ReservationModel reservation, CancellationToken cancellationToken = default);
+
+    Task<IDbContextTransaction> BeginTransactionAsync(
+        CancellationToken cancellationToken = default);
+
+    void ClearChangeTracker();
 }
