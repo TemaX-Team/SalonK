@@ -186,3 +186,17 @@ export async function getCurrentArtist(
     { signal },
   );
 }
+
+export interface ArtistSelection {
+  artistId: number;
+  name: string;
+}
+
+export async function getArtists(
+  signal?: AbortSignal,
+): Promise<ArtistSelection[]> {
+  return apiClient.get<ArtistSelection[]>(
+    '/api/v1/artists',
+    { signal },
+  );
+}

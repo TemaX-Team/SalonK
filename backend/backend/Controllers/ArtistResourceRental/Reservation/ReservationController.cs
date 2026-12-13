@@ -69,7 +69,7 @@ public class ReservationController : ControllerBase
     }
 
     [HttpPost("{artistId}")]
-    [Authorize(Roles = "Artist")]
+    [Authorize(Roles = "Artist, Owner")]
     public async Task<ActionResult<ReservationResponseDTO>> AddReservation(
     [FromBody] CreateReservationRequestDTO createReservationRequest,
     [FromRoute] uint artistId,
@@ -106,7 +106,7 @@ public class ReservationController : ControllerBase
     }
 
     [HttpPut("{artistId}/{reservationId}/note")]
-    [Authorize(Roles = "Artist")]
+    [Authorize(Roles = "Owner, Artist")]
     public async Task<ActionResult<ReservationResponseDTO>> AddNote(
     [FromBody] AddReservationNoteRequestDTO addReservationNoteRequest,
     [FromRoute] uint artistId,

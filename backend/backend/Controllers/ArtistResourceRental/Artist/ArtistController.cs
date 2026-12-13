@@ -1,5 +1,7 @@
+
 using backend.Authorization;
 using backend.Routing;
+using backend.DTOs.ArtistResourceRental.Artist;
 using backend.Services.ArtistResourceRental.Artist;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -7,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace backend.Controllers.ArtistResourceRental.Artist;
 
 [ApiController]
-[Authorize(Roles = "Artist")]
+[Authorize(Roles = "Owner,Artist")]
 [Route($"{ApiRoutes.V1}/artists")]
 public class ArtistController : ControllerBase
 {
@@ -19,6 +21,7 @@ public class ArtistController : ControllerBase
     }
 
     [HttpGet("me")]
+    [Authorize(Roles = "Artist")]
     public async Task<IActionResult> GetCurrentArtist(
         CancellationToken cancellationToken = default)
     {
@@ -54,5 +57,17 @@ public class ArtistController : ControllerBase
         {
             artistId = artist.ArtistId.Value
         });
+    }
+
+    [HttpGet]
+    [Authorize(Roles = "Owner")]
+    public async Task<ActionResult<IReadOnlyList<ArtistSelectionDTO>>>
+        GetAuthorizedArtists(
+            CancellationToken cancellationToken = default)
+    {
+        var artists = await _artistService
+            .GetAuthorizedArtistsAsync(cancellationToken);
+
+        return Ok(artists);
     }
 }

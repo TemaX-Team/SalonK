@@ -175,7 +175,10 @@
     "noteSavedDescription": "Votre réservation est confirmée et votre note a été transmise à la propriétaire du salon.",
     "noteShared": "La propriétaire du salon peut maintenant consulter votre note avec votre réservation.",
     "backToSchedule": "Retour à l'horaire",
-    "genericError": "Une erreur est survenue. Veuillez réessayer."
+    "genericError": "Une erreur est survenue. Veuillez réessayer.",
+    "artist": "Artiste",
+    "selectArtist": "Sélectionner un artiste",
+    "noArtists": "Aucun artiste autorisé n'est disponible."
     }
 
 

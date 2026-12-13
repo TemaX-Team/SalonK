@@ -44,8 +44,12 @@ import {
 
 import './AddReservationModal.css';
 
-interface Props {
-  artistId: number;
+import type { ArtistSelection } from '../helpers/resourceScheduleApi';
+
+interface AddReservationModalProps {
+  artistId?: number;
+  artists?: ArtistSelection[];
+  isOwner?: boolean;
   onClose: () => void;
   onReservationCreated: (
     reservation: ReservationResponse,
@@ -117,9 +121,11 @@ function ResourceIcon({ type }: { type: ResourceType }) {
 
 export default function AddReservationModal({
   artistId,
+  artists = [],
+  isOwner = false,
   onClose,
   onReservationCreated,
-}: Props) {
+}: AddReservationModalProps) {
   const { t, i18n } = useTranslation('reservation');
 
   const locale = i18n.resolvedLanguage?.startsWith('fr')
@@ -162,6 +168,16 @@ export default function AddReservationModal({
     useState<Alternative | null>(null);
 
   const [now, setNow] = useState(Date.now);
+  const [selectedArtistId, setSelectedArtistId] =
+    useState<number | null>(null);
+
+    const selectedArtist = artists.find(
+    (artist) => artist.artistId === selectedArtistId,
+    );
+
+    const effectiveArtistId = isOwner
+    ? selectedArtist?.artistId ?? null
+    : artistId ?? null;
 
   const requestInProgress = useRef(false);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -355,11 +371,12 @@ export default function AddReservationModal({
     new Date(`${month}-01T12:00:00Z`),
   );
 
-  const validSelection =
-    scheduleReady &&
-    date !== '' &&
-    startMinutes !== null &&
-    availableTimes.includes(startMinutes);
+    const validSelection =
+        effectiveArtistId !== null &&
+        scheduleReady &&
+        date !== '' &&
+        startMinutes !== null &&
+        availableTimes.includes(startMinutes);
 
   const alternatives = useMemo<Alternative[]>(() => {
     if (
@@ -489,7 +506,12 @@ export default function AddReservationModal({
   async function submitReservation(
     alternative?: Alternative,
   ) {
-    if (requestInProgress.current) return;
+    if (
+        requestInProgress.current ||
+        effectiveArtistId === null
+        ) {
+        return;
+        }
 
     const selected = alternative ?? {
       resourceType,
@@ -525,16 +547,16 @@ export default function AddReservationModal({
 
     try {
       const result = await makeReservation(
-        artistId,
+        effectiveArtistId,
         {
-          resourceType: selected.resourceType,
-          startTime: getStartTime(
+            resourceType: selected.resourceType,
+            startTime: getStartTime(
             selected.date,
             selected.startMinutes,
-          ).toISOString(),
-          durationMinutes: duration,
+            ).toISOString(),
+            durationMinutes: duration,
         },
-      );
+    );
 
       setReservation(result);
       setStep('confirmed');
@@ -560,9 +582,13 @@ export default function AddReservationModal({
     }
   }
 
-  async function saveNote() {
-    if (!reservation || requestInProgress.current) {
-      return;
+    async function saveNote() {
+    if (
+        !reservation ||
+        requestInProgress.current ||
+        effectiveArtistId === null
+    ) {
+        return;
     }
 
     if (!note.trim()) {
@@ -582,12 +608,12 @@ export default function AddReservationModal({
 
     try {
       const result = await addReservationNote(
-        artistId,
+        effectiveArtistId,
         reservation.reservationId,
         {
-          note: note.trim(),
+            note: note.trim(),
         },
-      );
+        );
 
       setReservation(result);
       setStep('noteSaved');
@@ -682,7 +708,12 @@ export default function AddReservationModal({
           {' · '}
           {resourceLabel(reservation.resourceType)}
         </div>
-
+        {isOwner && selectedArtist && (
+        <div className="sk-booking-selected-artist">
+            <span>{t('booking.artist')}</span>
+            <strong>{selectedArtist.name}</strong>
+        </div>
+        )}
         <small>
           {t('booking.reference', {
             id: reservation.reservationId,
@@ -769,11 +800,56 @@ export default function AddReservationModal({
               </span>
             </div>
 
+
+
             <fieldset
               disabled={busy}
               className="sk-booking-fieldset"
             >
-              <div className="sk-booking-field">
+                {isOwner && (
+                    <div className="sk-booking-field sk-booking-artist-field">
+                        <label htmlFor="sk-booking-artist">
+                        {t('booking.artist')}
+                        </label>
+
+                        <select
+                        id="sk-booking-artist"
+                        value={selectedArtistId ?? ''}
+                        onChange={(event) => {
+                            setSelectedArtistId(
+                                event.target.value
+                                ? Number(event.target.value)
+                                : null,
+                            );
+
+                            setError('');
+                            setSelectedAlternative(null);
+                            }}
+                        disabled={artists.length === 0}
+                        required
+                        >
+                        <option value="" disabled>
+                            {t('booking.selectArtist')}
+                        </option>
+
+                        {artists.map((artist) => (
+                            <option
+                            key={artist.artistId}
+                            value={artist.artistId}
+                            >
+                            {artist.name}
+                            </option>
+                        ))}
+                        </select>
+
+                        {artists.length === 0 && (
+                        <p className="sk-booking-artist-empty">
+                            {t('booking.noArtists')}
+                        </p>
+                        )}
+                    </div>
+                    )}
+              <div className="sk-booking-field sk-booking-resource-field">
                 <label>
                   {t('booking.resource')}
                 </label>
@@ -813,7 +889,7 @@ export default function AddReservationModal({
                 )}
               </div>
 
-              <div className="sk-booking-field">
+              <div className="sk-booking-field sk-booking-duration-field">
                 <label htmlFor="sk-booking-duration">
                   {t('booking.duration')}
                 </label>
@@ -845,7 +921,7 @@ export default function AddReservationModal({
                 )}
               </div>
 
-              <div className="sk-booking-field">
+              <div className="sk-booking-field sk-booking-date-field">
                 <label>{t('booking.date')}</label>
 
                 <div
@@ -982,7 +1058,7 @@ export default function AddReservationModal({
                 )}
               </div>
 
-              <div className="sk-booking-field">
+              <div className="sk-booking-field sk-booking-time-field">
                 <label>{t('booking.startTime')}</label>
 
                 {!date && (
@@ -1204,16 +1280,17 @@ export default function AddReservationModal({
                 type="button"
                 className="sk-booking-primary"
                 disabled={
-                  !selectedAlternative ||
-                  !scheduleReady ||
-                  !alternatives.some(
-                    (alternative) =>
-                      alternative.resourceType ===
-                        selectedAlternative.resourceType &&
-                      alternative.startMinutes ===
-                        selectedAlternative.startMinutes,
-                  )
-                }
+                    effectiveArtistId === null ||
+                    !selectedAlternative ||
+                    !scheduleReady ||
+                    !alternatives.some(
+                        (alternative) =>
+                        alternative.resourceType ===
+                            selectedAlternative.resourceType &&
+                        alternative.startMinutes ===
+                            selectedAlternative.startMinutes,
+                    )
+                    }
                 onClick={() => {
                   if (selectedAlternative) {
                     void submitReservation(

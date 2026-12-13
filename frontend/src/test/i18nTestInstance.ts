@@ -10,8 +10,8 @@ import frNavbar from '../../public/locale/fr/navbar.json';
 import frOwner from '../../public/locale/fr/owner.json';
 import frSchedule from '../../public/locale/fr/schedule.json';
 import frServices from '../../public/locale/fr/services.json';
-import enSchedule from '../../public/locale/en/schedule.json';
-import frSchedule from '../../public/locale/fr/schedule.json';
+import enReservation from '../../public/locale/en/reservation.json';
+import frReservation from '../../public/locale/fr/reservation.json';
 
 /**
  * Real i18next instance backed by the app's own translation files, so tests
@@ -23,7 +23,14 @@ export async function createTestI18n(language = 'fr'): Promise<I18n> {
   await instance.use(initReactI18next).init({
     lng: language,
     fallbackLng: 'fr',
-    ns: ['services', 'navbar', 'footer', 'schedule', 'owner'],
+    ns: [
+      'services',
+      'navbar',
+      'footer',
+      'schedule',
+      'owner',
+      'reservation',
+    ],
     defaultNS: 'services',
     resources: {
       fr: {
@@ -32,6 +39,7 @@ export async function createTestI18n(language = 'fr'): Promise<I18n> {
         footer: frFooter,
         schedule: frSchedule,
         owner: frOwner,
+        reservation: frReservation,
       },
       en: {
         services: enServices,
@@ -39,6 +47,7 @@ export async function createTestI18n(language = 'fr'): Promise<I18n> {
         footer: enFooter,
         schedule: enSchedule,
         owner: enOwner,
+        reservation: enReservation,
       },
     },
     interpolation: { escapeValue: false },
