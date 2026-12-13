@@ -42,8 +42,8 @@ public class TestAppointmentRepository : IAppointmentRepository
 
     public Task<List<ResourceId>> FindOverlappingResourceIdsAsync(
         List<ResourceId> resourceIds,
-        DateTime start,
-        DateTime end,
+        DateTimeOffset start,
+        DateTimeOffset end,
         CancellationToken cancellationToken = default)
         {
             return Task.FromResult(new List<ResourceId>());
@@ -82,8 +82,8 @@ public class TestAppointmentRepository : IAppointmentRepository
 
     public Task<IReadOnlyList<global::backend.Models.AppointmentBooking.Appointments.Appointment>>
         GetOverlappingResourceAppointmentsAsync(
-            DateTime start,
-            DateTime end,
+            DateTimeOffset start,
+            DateTimeOffset end,
             CancellationToken cancellationToken = default)
     {
         return Task.FromResult<

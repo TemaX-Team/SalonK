@@ -15,6 +15,7 @@ using ResourceModel = backend.Models.ArtistResourceRental.Resource.Resource;
 namespace backend.Services.ArtistResourceRental.Reservation;
 using Npgsql;
 using Microsoft.EntityFrameworkCore;
+using Org.BouncyCastle.Asn1.Cms;
 
 public class ReservationService : IReservationService
 {
@@ -42,12 +43,12 @@ public class ReservationService : IReservationService
 
     public async Task<IReadOnlyList<ResourceScheduleDTO>>
         GetResourceScheduleAsync(
-            DateTime start,
-            DateTime end,
+            DateTimeOffset start,
+            DateTimeOffset end,
             CancellationToken cancellationToken = default)
     {
-        if (start.Kind != DateTimeKind.Utc ||
-            end.Kind != DateTimeKind.Utc)
+        if (start.Offset != TimeSpan.Zero ||
+            end.Offset != TimeSpan.Zero)
         {
             throw new ArgumentException(
                 "Schedule dates must be UTC.");
@@ -138,10 +139,8 @@ public class ReservationService : IReservationService
                 {
                     ReferenceId = appointment.AppointmentId.Value,
                     Source = "Appointment",
-                    StartTime =
-                        appointment.AppointmentStartTime.UtcDateTime,
-                    EndTime =
-                        appointment.AppointmentEndTime.UtcDateTime,
+                    StartTime = appointment.AppointmentStartTime.ToUniversalTime(),
+                    EndTime = appointment.AppointmentEndTime.ToUniversalTime(),
                 });
             }
         }
@@ -245,7 +244,7 @@ public class ReservationService : IReservationService
         ValidateReservationInformation(req);
         await ValidateArtistAsync(artistId, cancellationToken);
 
-        DateTime end = CalculateEndTime(req.StartTime, req.DurationMinutes);
+        DateTimeOffset end = CalculateEndTime(req.StartTime, req.DurationMinutes);
         const int maxAttempts = 3;
 
         for (int attempt = 1; attempt <= maxAttempts; attempt++)
@@ -327,10 +326,13 @@ public class ReservationService : IReservationService
     {
         ValidateNote(req.Note);
         await ValidateArtistAsync(artistId, cancellationToken);
-        ReservationModel reservation = await _reservationRepository.GetByIdAsync(reservationId, cancellationToken);
+        ReservationModel reservation = await _reservationRepository
+            .GetByIdAsync(reservationId, cancellationToken)
+            ?? throw new KeyNotFoundException("RESERVATION_NOT_FOUND");
+
         ValidateReservationOwnership(reservation, artistId);
-        reservation.AddNote(req.Note);
-        reservation = await _reservationRepository.SaveAsync(reservation);
+        reservation.AddNote(req.Note!);
+        reservation = await _reservationRepository.SaveAsync(reservation, cancellationToken);
         var resource = await _resourceService.GetByIdAsync(
             reservation.resourceId, cancellationToken);
 
@@ -367,24 +369,35 @@ public class ReservationService : IReservationService
     private void ValidateReservationInformation(CreateReservationRequestDTO req)
     {
         ArgumentNullException.ThrowIfNull(req);
+        Console.WriteLine($"Received start time: {req.StartTime:O}");
+        Console.WriteLine($"Current UTC time: {DateTimeOffset.UtcNow:O}");
+        Console.WriteLine($"Received duration: {req.DurationMinutes}");
+        Console.WriteLine($"Received resource type: {req.ResourceType}");
 
-        if (req.StartTime.Kind != DateTimeKind.Utc)
+        if (req.StartTime.Offset != TimeSpan.Zero)
         {
             throw new ArgumentException("INVALID_START_TIME");
         }
 
-        if (req.StartTime <= DateTime.UtcNow)
+        if (req.StartTime <= DateTimeOffset.UtcNow)
         {
             throw new ArgumentException("RESERVATION_IN_PAST");
         }
 
-        if (req.DurationMinutes <= 0)
+        if (req.StartTime.TimeOfDay.Ticks %
+            TimeSpan.FromMinutes(15).Ticks != 0)
+        {
+            throw new ArgumentException("INVALID_START_TIME_INCREMENT");
+        }
+
+        if (req.DurationMinutes <= 0 ||
+            req.DurationMinutes % 15 != 0)
         {
             throw new ArgumentException("INVALID_DURATION");
         }
 
         if (req.DurationMinutes >
-            (DateTime.MaxValue - req.StartTime).TotalMinutes)
+            (DateTimeOffset.MaxValue - req.StartTime).TotalMinutes)
         {
             throw new ArgumentException("INVALID_DURATION");
         }
@@ -395,12 +408,12 @@ public class ReservationService : IReservationService
         }
     }
 
-    private DateTime CalculateEndTime(DateTime start, int durationMinutes)
+    private DateTimeOffset CalculateEndTime(DateTimeOffset start, int durationMinutes)
     {
         return start.AddMinutes(durationMinutes);
     }
 
-    private void ValidateNote(string note)
+    private void ValidateNote(string? note)
     {
         if (string.IsNullOrWhiteSpace(note))
         {

@@ -3,8 +3,8 @@ import type {
   ResourceSchedule,
   ResourceOccupancy,
   ScheduleView,
-} from './resourceScheduleTypes';
-import { formatDate, formatTime, occupancyPosition } from './resourceScheduleUtils';
+} from '../helpers/resourceScheduleTypes';
+import { formatDate, formatTime, occupancyPosition } from '../helpers/resourceScheduleUtils';
 import { useAuth } from '@/auth/AuthContext';
 import { ROLES } from '@/auth/roles';
 

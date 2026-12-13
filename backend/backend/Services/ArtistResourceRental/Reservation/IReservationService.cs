@@ -8,8 +8,8 @@ namespace backend.Services.ArtistResourceRental.Reservation;
 public interface IReservationService
 {
     Task<IReadOnlyList<ResourceScheduleDTO>> GetResourceScheduleAsync(
-        DateTime start,
-        DateTime end,
+        DateTimeOffset start,
+        DateTimeOffset end,
         CancellationToken cancellationToken = default);
 
     Task<ReservationDetailsDTO?> GetReservationDetailsAsync(

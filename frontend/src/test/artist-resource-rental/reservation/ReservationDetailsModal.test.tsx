@@ -16,15 +16,15 @@ import {
 import userEvent from '@testing-library/user-event';
 import { I18nextProvider } from 'react-i18next';
 
-import ReservationDetailsModal from '@/pages/artist-resource-rental/reservation/ReservationDetailsModal';
+import ReservationDetailsModal from '@/pages/artist-resource-rental/reservation/modals/ReservationDetailsModal';
 
 import {
   getReservationDetails,
-} from '@/pages/artist-resource-rental/reservation/resourceScheduleApi';
+} from '@/pages/artist-resource-rental/reservation/helpers/resourceScheduleApi';
 
 import type {
   ReservationDetails,
-} from '@/pages/artist-resource-rental/reservation/resourceScheduleTypes';
+} from '@/pages/artist-resource-rental/reservation/helpers/resourceScheduleTypes';
 
 import { createTestI18n } from '../../i18nTestInstance';
 

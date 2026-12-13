@@ -8,15 +8,15 @@ namespace backend.Models.ArtistResourceRental.Reservation
         public ReservationId reservationId { get; set; }
         public ArtistId artistId { get; set; }
         public ResourceId resourceId { get; set; }
-        public DateTime reservationDateTime { get; set; }
-        public DateTime endDateTime { get; set; }
+        public DateTimeOffset reservationDateTime { get; set; }
+        public DateTimeOffset endDateTime { get; set; }
         public string? note { get; set; }
         public ReservationStatus status { get; set; }
         public Reservation()
         {
 
         }
-        public Reservation(ArtistId artistId, ResourceId resourceId, DateTime start, DateTime end)
+        public Reservation(ArtistId artistId, ResourceId resourceId, DateTimeOffset start, DateTimeOffset end)
         {
             if (end <= start)
             {
@@ -35,7 +35,7 @@ namespace backend.Models.ArtistResourceRental.Reservation
             return status == ReservationStatus.Active;
         }
 
-        public bool Overlaps(DateTime start, DateTime end)
+        public bool Overlaps(DateTimeOffset start, DateTimeOffset end)
         {
             return start < this.endDateTime && end > this.reservationDateTime;
         }

@@ -5,8 +5,8 @@ namespace backend.DTOs.ArtistResourceRental.Reservation
 {
     public class CreateReservationRequestDTO
     {
-        public DateTime StartTime;
-        public int DurationMinutes;
-        public ResourceType ResourceType;
+        public DateTimeOffset StartTime { get; set; }
+        public int DurationMinutes { get; set; }
+        public ResourceType ResourceType { get; set; }
     }
 }

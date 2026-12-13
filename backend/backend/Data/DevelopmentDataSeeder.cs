@@ -148,13 +148,16 @@ public static class DevelopmentDataSeeder
         return today.AddDays(daysUntilTuesday);
     }
 
-    private static DateTime AtUtc(DateOnly date, int hour, int minute = 0)
+    private static DateTimeOffset AtUtc(
+    DateOnly date, int hour, int minute = 0)
     {
         var local = date.ToDateTime(
             new TimeOnly(hour, minute),
             DateTimeKind.Unspecified);
 
-        return TimeZoneInfo.ConvertTimeToUtc(local, SalonTimeZone);
+        return new DateTimeOffset(
+            TimeZoneInfo.ConvertTimeToUtc(local, SalonTimeZone),
+            TimeSpan.Zero);
     }
 
     private static async Task SeedResourcesAsync(SalonKDbContext context)
@@ -185,11 +188,32 @@ public static class DevelopmentDataSeeder
         SalonKDbContext context,
         string? artistAuthUserId)
     {
+        if (!string.IsNullOrWhiteSpace(artistAuthUserId))
+        {
+            var linkedArtist = await context.Artists
+                .FirstOrDefaultAsync(a => a.AuthUserId == artistAuthUserId);
+
+            if (linkedArtist is not null)
+            {
+                if (!linkedArtist.IsAuthorized)
+                {
+                    linkedArtist.IsAuthorized = true;
+                    await context.SaveChangesAsync();
+                }
+
+                return linkedArtist;
+            }
+        }
         var artist = await context.Artists
             .FirstOrDefaultAsync(a => a.Email == SeedArtistEmail);
 
         if (artist is not null)
         {
+            if (!artist.IsAuthorized)
+            {
+                artist.IsAuthorized = true;
+                await context.SaveChangesAsync();
+            }
             if (!string.IsNullOrWhiteSpace(artistAuthUserId) &&
                 artist.AuthUserId != artistAuthUserId)
             {

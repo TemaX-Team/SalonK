@@ -11,14 +11,14 @@ namespace backend.Repositories.ArtistResourceRental.Reservation;
 public interface IReservationRepository
 {
     Task<IReadOnlyList<ReservationModel>> GetOverlappingReservationsAsync(
-        DateTime start,
-        DateTime end,
+        DateTimeOffset start,
+        DateTimeOffset end,
         CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<ReservationModel>> GetByResourceIdAsync(
         ResourceId resourceId,
-        DateTime start,
-        DateTime end,
+        DateTimeOffset start,
+        DateTimeOffset end,
         CancellationToken cancellationToken = default);
 
     Task<ReservationModel?> GetByIdAndArtistIdAsync(
@@ -31,7 +31,7 @@ public interface IReservationRepository
         CancellationToken cancellationToken = default);
 
     Task<List<ResourceId>> FindOverlappingResourceIdsAsynch(
-        List<ResourceId> resourceIds, DateTime start, DateTime end, CancellationToken cancellationToken = default);
+        List<ResourceId> resourceIds, DateTimeOffset start, DateTimeOffset end, CancellationToken cancellationToken = default);
 
     Task<ReservationModel> SaveAsync(
         ReservationModel reservation, CancellationToken cancellationToken = default);

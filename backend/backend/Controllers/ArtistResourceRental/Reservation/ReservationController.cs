@@ -10,7 +10,7 @@ namespace backend.Controllers.ArtistResourceRental.Reservation;
 
 [ApiController]
 [Authorize(Roles = "Owner,Artist")]
-[Route($"{ApiRoutes.V1}/reservation")]
+[Route($"{ApiRoutes.V1}/reservations")]
 public class ReservationController : ControllerBase
 {
     private readonly IReservationService _reservationService;
@@ -21,15 +21,15 @@ public class ReservationController : ControllerBase
         _reservationService = reservationService;
     }
 
-    [HttpGet("schedule")]
-    public async Task<ActionResult<IReadOnlyList<ResourceScheduleDTO>>>
-        GetSchedule(
-            [FromQuery] DateTime start,
-            [FromQuery] DateTime end,
-            CancellationToken cancellationToken)
+
+   [HttpGet("schedule")]
+    public async Task<ActionResult<IReadOnlyList<ResourceScheduleDTO>>> GetSchedule(
+        [FromQuery] DateTimeOffset start,
+        [FromQuery] DateTimeOffset end,
+        CancellationToken cancellationToken)
     {
-        if (start.Kind != DateTimeKind.Utc ||
-            end.Kind != DateTimeKind.Utc ||
+        if (start.Offset != TimeSpan.Zero ||
+            end.Offset != TimeSpan.Zero ||
             end <= start)
         {
             return BadRequest(new
