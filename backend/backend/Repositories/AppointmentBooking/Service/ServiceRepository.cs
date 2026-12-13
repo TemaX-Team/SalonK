@@ -17,4 +17,11 @@ public sealed class ServiceRepository(SalonKDbContext db) : IServiceRepository
         db.Services
             .AsNoTracking()
             .SingleOrDefaultAsync(s => s.ServiceId == serviceId, cancellationToken);
+
+    public async Task<Service> AddAsync(Service service, CancellationToken cancellationToken = default)
+    {
+        db.Services.Add(service);
+        await db.SaveChangesAsync(cancellationToken);
+        return service;
+    }
 }
