@@ -1,3 +1,5 @@
+using backend.Models.ArtistResourceRental.Artist;
+using backend.Models.ArtistResourceRental.Reservation;
 using backend.Models.ArtistResourceRental.Resource;
 using backend.Repositories.ArtistResourceRental.Reservation;
 using ReservationModel = backend.Models.ArtistResourceRental.Reservation.Reservation;
@@ -30,4 +32,16 @@ public class TestReservationRepository : IReservationRepository
             .ToList();
         return Task.FromResult(result);
     }
+
+    public Task<ReservationModel?> GetByIdAndArtistIdAsync(
+        ReservationId reservationId,
+        ArtistId artistId,
+        CancellationToken cancellationToken = default) =>
+        Task.FromResult(Reservations.FirstOrDefault(r =>
+            r.reservationId == reservationId && r.artistId == artistId));
+
+    public Task<ReservationModel?> GetByIdAsync(
+        ReservationId reservationId,
+        CancellationToken cancellationToken = default) =>
+        Task.FromResult(Reservations.FirstOrDefault(r => r.reservationId == reservationId));
 }
