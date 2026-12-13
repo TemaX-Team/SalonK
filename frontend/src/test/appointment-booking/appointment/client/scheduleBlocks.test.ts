@@ -3,6 +3,9 @@ import {
   addDays,
   salonDate,
   salonTime,
+  availableStarts,
+  withPastUnavailable,
+  salonMinutes,
   salonToday,
   toScheduleDays,
 } from '@/pages/appointment-booking/appointment/client/scheduleBlocks';
@@ -68,5 +71,58 @@ describe('date helpers', () => {
   it("gives today's date in Montréal", () => {
     // 03:00 UTC on 9 Dec is still 8 Dec in Montréal.
     expect(salonToday(new Date('2026-12-09T03:00:00Z'))).toBe('2026-12-08');
+  });
+});
+
+describe('salonMinutes', () => {
+  it('reads minutes since midnight in salon time', () => {
+    expect(salonMinutes('2026-12-08T09:15:00-05:00')).toBe(555);
+  });
+});
+
+describe('availableStarts (SLK-27)', () => {
+  const slots: ClientTimeSlot[] = [
+    slot('2026-12-08T09:00:00-05:00', '2026-12-08T09:15:00-05:00', 'AVAILABLE'),
+    slot('2026-12-08T09:15:00-05:00', '2026-12-08T09:30:00-05:00', 'AVAILABLE'),
+    slot('2026-12-08T09:30:00-05:00', '2026-12-08T09:45:00-05:00', 'AVAILABLE'),
+    slot('2026-12-08T09:45:00-05:00', '2026-12-08T10:00:00-05:00', 'UNAVAILABLE'),
+    slot('2026-12-08T10:00:00-05:00', '2026-12-08T10:15:00-05:00', 'AVAILABLE'),
+  ];
+  const [day] = toScheduleDays(slots);
+
+  it('keeps only starts where the whole appointment fits', () => {
+    expect(availableStarts(day, 30, slots)).toEqual([
+      '2026-12-08T09:00:00-05:00',
+      '2026-12-08T09:15:00-05:00',
+    ]);
+  });
+
+  it('allows any available slot for a 15-minute appointment', () => {
+    expect(availableStarts(day, 15, slots)).toHaveLength(4);
+  });
+
+  it('offers nothing when no stretch is long enough', () => {
+    expect(availableStarts(day, 60, slots)).toEqual([]);
+  });
+
+  it('skips starts missing from the given slots (e.g. times already past)', () => {
+    expect(availableStarts(day, 15, slots.slice(1))).not.toContain('2026-12-08T09:00:00-05:00');
+  });
+});
+
+describe('withPastUnavailable', () => {
+  it('turns free slots that already started into unavailable ones', () => {
+    const slots: ClientTimeSlot[] = [
+      slot('2026-12-08T09:00:00-05:00', '2026-12-08T09:15:00-05:00', 'AVAILABLE'),
+      slot('2026-12-08T09:15:00-05:00', '2026-12-08T09:30:00-05:00', 'AVAILABLE'),
+      slot('2026-12-08T09:30:00-05:00', '2026-12-08T09:45:00-05:00', 'MINE', '7'),
+    ];
+    const now = Date.parse('2026-12-08T09:10:00-05:00');
+
+    expect(withPastUnavailable(slots, now).map(s => s.status)).toEqual([
+      'UNAVAILABLE',
+      'AVAILABLE',
+      'MINE',
+    ]);
   });
 });

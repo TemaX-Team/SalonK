@@ -2,17 +2,15 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/auth/AuthContext';
 import { ApiError, getMySchedule } from './clientApi';
-import type {
-  ClientAppointment,
-  ClientScheduleResponse,
-  ScheduleView,
-} from './clientTypes';
+import { Link } from 'react-router-dom';
+import type { ClientScheduleResponse, ScheduleView } from './clientTypes';
 import {
   addDays,
-  salonTime,
   salonToday,
   toScheduleDays,
+  withPastUnavailable,
 } from './scheduleBlocks';
+import ClientTimetable from './ClientTimetable';
 import './ClientAvailableSchedule.css';
 
 type LoadState =
@@ -22,18 +20,16 @@ type LoadState =
 
 /**
  * SLK-39: lets a client browse the salon schedule outside the booking process.
- * Read-only: there is nothing to book on this page.
+ * SLK-27: shown as a timetable; the client's own appointments link to their
+ * list, and booking itself happens on /book.
  */
 export default function ClientAvailableSchedule() {
-  const { t, i18n } = useTranslation(['client', 'auth']);
+  const { t } = useTranslation(['client', 'auth']);
   const { getAccessToken } = useAuth();
 
   const [view, setView] = useState<ScheduleView>('week');
   const [date, setDate] = useState<string>(() => salonToday());
   const [state, setState] = useState<LoadState>({ status: 'loading' });
-
-  const isFrench = i18n.language.startsWith('fr');
-  const locale = isFrench ? 'fr-CA' : 'en-CA';
 
   useEffect(() => {
     const controller = new AbortController();
@@ -74,40 +70,20 @@ export default function ClientAvailableSchedule() {
 
   const days = useMemo(
     () =>
-      state.status === 'loaded' ? toScheduleDays(state.data.timeSlots) : [],
+      state.status === 'loaded'
+        ? toScheduleDays(withPastUnavailable(state.data.timeSlots))
+        : [],
     [state]
   );
-
-  function formatDay(day: string): string {
-    const [year, month, dayOfMonth] = day.split('-').map(Number);
-    return new Intl.DateTimeFormat(locale, {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-      timeZone: 'UTC',
-    }).format(new Date(Date.UTC(year, month - 1, dayOfMonth)));
-  }
-
-  function serviceNames(appointment: ClientAppointment | undefined): string {
-    if (!appointment) {
-      return '';
-    }
-    return (
-      isFrench ? appointment.serviceNamesFr : appointment.serviceNamesEn
-    ).join(', ');
-  }
-
-  function appointmentById(id: string | null): ClientAppointment | undefined {
-    return state.status === 'loaded' && id
-      ? state.data.myAppointments.find(a => a.appointmentId === id)
-      : undefined;
-  }
 
   return (
     <main className="client-schedule container py-4">
       <header className="mb-3">
         <h1>{t('browse.title')}</h1>
         <p className="text-muted">{t('browse.intro')}</p>
+        <Link to="/book" className="btn btn-dark">
+          {t('browse.bookLink')}
+        </Link>
       </header>
 
       <div
@@ -200,69 +176,18 @@ export default function ClientAvailableSchedule() {
         )}
       </div>
 
-      {state.status === 'loaded' &&
-        days.map(day => {
-          const isClosedAllDay = day.blocks.every(b => b.status === 'CLOSED');
-          const openBlocks = day.blocks.filter(b => b.status !== 'CLOSED');
-          const headingId = `day-${day.date}`;
-
-          return (
-            <section
-              key={day.date}
-              className="client-schedule-day"
-              aria-labelledby={headingId}
-            >
-              <h2 id={headingId} className="h4">
-                {formatDay(day.date)}
-              </h2>
-
-              {isClosedAllDay ? (
-                <p className="client-schedule-closed">
-                  {t('browse.closedAllDay')}
-                </p>
-              ) : (
-                <table className="table client-schedule-table">
-                  <caption>{t('browse.slotsCaption')}</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">{t('browse.time')}</th>
-                      <th scope="col">{t('browse.availability')}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {openBlocks.map(block => (
-                      <tr
-                        key={block.start}
-                        className={`slot-row slot-${block.status.toLowerCase()}`}
-                      >
-                        <td>
-                          <time dateTime={block.start}>
-                            {salonTime(block.start)}
-                          </time>
-                          {' – '}
-                          <time dateTime={block.end}>
-                            {salonTime(block.end)}
-                          </time>
-                        </td>
-                        <td>
-                          {t(`browse.status.${block.status}`)}
-                          {block.status === 'MINE' && (
-                            <span className="client-slot-detail">
-                              {' · '}
-                              {serviceNames(
-                                appointmentById(block.appointmentId)
-                              )}
-                            </span>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
-            </section>
-          );
-        })}
+      {state.status === 'loaded' && (
+        <ClientTimetable
+          days={days}
+          myAppointments={state.data.myAppointments}
+          today={salonToday()}
+          onOpenDay={day => {
+            setState({ status: 'loading' });
+            setDate(day);
+            setView('day');
+          }}
+        />
+      )}
     </main>
   );
 }

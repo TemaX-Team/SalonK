@@ -191,5 +191,34 @@ public class AppointmentRepository : IAppointmentRepository
             .ToListAsync(cancellationToken);
     }
 
+    public async Task AddAsync(
+        global::backend.Models.AppointmentBooking.Appointments.Appointment appointment,
+        CancellationToken cancellationToken = default)
+    {
+        // The services and resources come from no-tracking reads: link the
+        // stored rows instead of inserting copies of them.
+        var services = new List<global::backend.Models.AppointmentBooking.Services.Service>();
+        foreach (var service in appointment.Services)
+        {
+            services.Add(
+                await _context.Services.FindAsync(new object[] { service.ServiceId }, cancellationToken)
+                ?? throw new InvalidOperationException($"Service {service.ServiceId.Value} not found."));
+        }
+
+        var resources = new List<global::backend.Models.ArtistResourceRental.Resource.Resource>();
+        foreach (var resource in appointment.Resources)
+        {
+            resources.Add(
+                await _context.Resources.FindAsync(new object[] { resource.resourceId }, cancellationToken)
+                ?? throw new InvalidOperationException($"Resource {resource.resourceId.Value} not found."));
+        }
+
+        appointment.Services = services;
+        appointment.Resources = resources;
+
+        _context.Appointments.Add(appointment);
+        await _context.SaveChangesAsync(cancellationToken);
+    }
+
 
 }

@@ -12,7 +12,7 @@
   },
   "browse": {
     "title": "Horaire du salon",
-    "intro": "Consultez les disponibilités du salon. Aucune réservation ne se fait à partir de cette page.",
+    "intro": "Consultez les disponibilités du salon et retrouvez vos rendez-vous. Cliquez sur un de vos rendez-vous pour voir votre liste.",
     "toolbar": "Contrôles de l'horaire",
     "view": "Affichage",
     "views": {
@@ -38,8 +38,64 @@
       "CLOSED": "Fermé"
     },
     "closedAllDay": "Le salon est fermé cette journée.",
-    "slotsCaption": "Disponibilités",
-    "time": "Heure",
-    "availability": "Disponibilité"
+    "bookLink": "Prendre rendez-vous"
+  },
+  "timetable": {
+    "dayLabel": "Horaire du {{day}}",
+    "pick": "Choisir le {{day}} à {{time}}",
+    "selected": "Votre choix",
+    "earlier": "15 minutes plus tôt",
+    "later": "15 minutes plus tard"
+  },
+  "book": {
+    "title": "Prendre rendez-vous",
+    "intro": "Choisissez vos services, puis l'heure qui vous convient.",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "services": {
+      "title": "1. Choisissez vos services",
+      "legend": "Services",
+      "loading": "Chargement des services…",
+      "error": "Les services n'ont pas pu être chargés. Veuillez réessayer.",
+      "none": "Aucun service choisi pour l'instant.",
+      "total_one": "{{count}} service · {{minutes}} min · {{price}}",
+      "total_other": "{{count}} services · {{minutes}} min · {{price}}"
+    },
+    "time": {
+      "title": "2. Choisissez l'heure",
+      "pickServicesFirst": "Choisissez au moins un service pour voir les heures disponibles.",
+      "hint": "Les heures où vos {{minutes}} minutes conviennent sont affichées en boutons."
+    },
+    "review": {
+      "title": "3. Vérifiez et confirmez",
+      "pickTimeFirst": "Choisissez une heure pour voir les détails de votre rendez-vous.",
+      "date": "Date",
+      "time": "Heure",
+      "services": "Services",
+      "duration": "Durée totale",
+      "total": "Prix total",
+      "notes": "Notes pour le salon (facultatif)",
+      "noPayment": "Aucun paiement n'est demandé en ligne.",
+      "confirm": "Confirmer le rendez-vous",
+      "confirming": "Réservation…"
+    },
+    "confirmed": {
+      "title": "Votre rendez-vous est réservé",
+      "sent": "Une confirmation vous a été envoyée.",
+      "viewSchedule": "Le voir dans l'horaire du salon",
+      "myAppointments": "Mes rendez-vous",
+      "another": "Prendre un autre rendez-vous"
+    },
+    "errors": {
+      "TIME_UNAVAILABLE": "Cette heure vient d'être prise. Veuillez choisir une autre heure.",
+      "NO_RESOURCE_AVAILABLE": "Aucune chaise ni aucun lit n'est libre à cette heure. Veuillez choisir une autre heure.",
+      "INVALID_START_TIME": "Cette heure ne peut plus être réservée. Veuillez choisir une autre heure.",
+      "SERVICE_NOT_FOUND": "Un des services n'est plus offert. Veuillez modifier votre choix.",
+      "SERVICES_REQUIRED": "Choisissez au moins un service.",
+      "CLIENT_CANNOT_BOOK": "Votre compte ne peut pas réserver en ligne. Veuillez appeler le salon.",
+      "CLIENT_PROFILE_NOT_FOUND": "Votre profil client est introuvable.",
+      "NOTES_TOO_LONG": "Vos notes sont trop longues (2000 caractères au maximum).",
+      "GENERIC": "Le rendez-vous n'a pas pu être réservé. Veuillez réessayer."
+    }
   }
 }

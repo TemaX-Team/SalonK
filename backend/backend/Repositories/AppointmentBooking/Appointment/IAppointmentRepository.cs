@@ -26,4 +26,12 @@ public interface IAppointmentRepository
             DateTime end,
             CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Saves a new appointment (SLK-27 Book appointment). Its services and
+    /// resources are linked by id to the stored ones.
+    /// </summary>
+    Task AddAsync(
+        global::backend.Models.AppointmentBooking.Appointments.Appointment appointment,
+        CancellationToken cancellationToken = default);
+
 }

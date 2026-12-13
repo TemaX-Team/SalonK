@@ -86,8 +86,9 @@ describe('NavBar', () => {
         expect(screen.getByRole('link', { name: 'Services' }))
             .toHaveAttribute('href', '/services');
 
+        // SLK-27: the Book tab opens the booking page.
         expect(screen.getByRole('link', { name: 'Book' }))
-            .toHaveAttribute('href', '#booking');
+            .toHaveAttribute('href', '/book');
 
         expect(screen.getByRole('link', { name: 'Events' }))
             .toHaveAttribute('href', '#events');

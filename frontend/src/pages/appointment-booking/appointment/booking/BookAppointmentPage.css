@@ -1,0 +1,115 @@
+/* SLK-27 Book appointment */
+
+.book-step {
+  margin-bottom: 2.5rem;
+}
+
+.book-step h2 {
+  font-size: 1.35rem;
+  margin-bottom: 1rem;
+}
+
+.book-appointment fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.book-service-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.book-service-list li {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #ead7df;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.book-service-list li:has(input:checked) {
+  border-color: #9e315d;
+  background: #fbe3ee;
+}
+
+.book-service-list input {
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+}
+
+.book-service-list label {
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+}
+
+.book-service-name {
+  font-weight: 600;
+}
+
+.book-service-meta {
+  font-size: 0.875rem;
+  color: #61555b;
+}
+
+.book-total {
+  margin-top: 1rem;
+  font-weight: 600;
+}
+
+.book-summary {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.4rem 1.5rem;
+  max-width: 640px;
+}
+
+.book-summary dt {
+  font-weight: 600;
+}
+
+.book-summary dd {
+  margin: 0;
+}
+
+.book-summary ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.book-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.book-confirmation h1:focus {
+  outline: none;
+}
+
+@media (max-width: 576px) {
+  .book-summary {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+
+  .book-summary dd {
+    margin-bottom: 0.6rem;
+  }
+}
+
+.book-appointment .client-schedule-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}

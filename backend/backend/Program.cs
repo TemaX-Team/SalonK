@@ -1,4 +1,5 @@
 using backend.Authorization;
+using backend.Services.AppointmentBooking.Appointment.Booking;
 using backend.Data;
 using backend.Repositories.AppointmentBooking.Services;
 using backend.Repositories.AppointmentBooking.Appointment;
@@ -110,6 +111,15 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     IClientScheduleService,
     ClientScheduleService>();
+
+// Book appointment (SLK-27)
+builder.Services.AddScoped<
+    IAppointmentBookingService,
+    AppointmentBookingService>();
+
+builder.Services.AddSingleton<
+    IBookingConfirmationSender,
+    LoggingBookingConfirmationSender>();
 
 
 // Authentication and authorization

@@ -76,10 +76,34 @@ public class TestAppointmentRepository : IAppointmentRepository
             DateTime end,
             CancellationToken cancellationToken = default)
     {
-        return Task.FromResult<
-            IReadOnlyList<global::backend.Models.AppointmentBooking.Appointments.Appointment>>(
-                Array.Empty<global::backend.Models.AppointmentBooking.Appointments.Appointment>()
-            );
+        IReadOnlyList<global::backend.Models.AppointmentBooking.Appointments.Appointment> result =
+            ResourceAppointments
+                .Where(a =>
+                    a.AppointmentStartTime < new DateTimeOffset(end) &&
+                    a.AppointmentEndTime > new DateTimeOffset(start))
+                .ToList();
+
+        return Task.FromResult(result);
+    }
+
+    /// <summary>Appointments holding chairs/beds (empty unless a test adds some).</summary>
+    public List<global::backend.Models.AppointmentBooking.Appointments.Appointment> ResourceAppointments { get; } = new();
+
+    /// <summary>Appointments saved through AddAsync (SLK-27 booking).</summary>
+    public List<global::backend.Models.AppointmentBooking.Appointments.Appointment> Added { get; } = new();
+
+    public Task AddAsync(
+        global::backend.Models.AppointmentBooking.Appointments.Appointment appointment,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        appointment.AppointmentId =
+            new global::backend.Models.AppointmentBooking.Appointments.AppointmentId(
+                (uint)(Added.Count + 100));
+        Added.Add(appointment);
+
+        return Task.CompletedTask;
     }
 
 }

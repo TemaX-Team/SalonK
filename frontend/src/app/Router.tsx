@@ -1,7 +1,7 @@
 import { createBrowserRouter, type RouteObject } from 'react-router-dom';
 import App from './App';
 import Home from '@/pages/home/Home';
-import BookingComingSoonPage from '@/pages/appointment-booking/appointment/booking/BookingComingSoonPage';
+import BookAppointmentPage from '@/pages/appointment-booking/appointment/booking/BookAppointmentPage';
 import ServiceDetailsPage from '@/pages/appointment-booking/service/ServiceDetailsPage';
 import ServicesPage from '@/pages/appointment-booking/service/ServicesPage';
 import ClientSchedule from '@/pages/appointment-booking/appointment/client/ClientSchedule';
@@ -30,9 +30,13 @@ export const routes: RouteObject[] = [
           element: <ServiceDetailsPage />,
         },
         {
-          // Placeholder until booking (US-1.3) is built.
+          // SLK-27 Book appointment (reads ?serviceId= from a service's page).
           path: 'book',
-          element: <BookingComingSoonPage />,
+          element: (
+            <RequireRole roles={[ROLES.Client]}>
+              <BookAppointmentPage />
+            </RequireRole>
+          ),
         },
         {
           path: 'client/schedule',

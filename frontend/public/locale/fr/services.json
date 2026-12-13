@@ -13,12 +13,5 @@
   "notFound": "Ce service n'est pas disponible. Veuillez choisir un autre service.",
   "overline": "Maquillage Kelly-Sue",
   "subtitle": "Découvrez tous nos services de maquillage, de cils et de sourcils, avec leurs prix.",
-  "bookAppointment": "Prendre rendez-vous",
-  "booking": {
-    "title": "Prendre rendez-vous",
-    "subtitle": "Choisissez vos services, votre date et votre heure.",
-    "comingSoonTitle": "Bientôt disponible",
-    "comingSoon": "La réservation en ligne arrive bientôt.",
-    "callUs": "En attendant, appelez-nous au"
-  }
+  "bookAppointment": "Prendre rendez-vous"
 }
