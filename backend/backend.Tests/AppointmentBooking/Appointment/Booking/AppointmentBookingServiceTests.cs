@@ -24,6 +24,9 @@ public class AppointmentBookingServiceTests
     // Tuesday 8 December 2026, salon time; "now" is the Monday before.
     private static readonly DateOnly Tuesday = new(2026, 12, 8);
 
+    private static readonly string[] ManicureAndPedicure = { "Manicure", "Pedicure" };
+    private static readonly string[] UnknownServiceIds = { "99" };
+
     private readonly TestClientRepository _clients = new();
     private readonly TestServiceRepository _services = new();
     private readonly TestAppointmentRepository _appointments = new();
@@ -103,7 +106,7 @@ public class AppointmentBookingServiceTests
         Assert.Equal(At(Tuesday, 10), booked.StartTime);
         Assert.Equal(At(Tuesday, 11, 45), booked.EndTime);
         Assert.Equal("Booked", booked.Status);
-        Assert.Equal(new[] { "Manicure", "Pedicure" }, booked.Services.Select(s => s.NameEn));
+        Assert.Equal(ManicureAndPedicure, booked.Services.Select(s => s.NameEn));
 
         var saved = Assert.Single(_appointments.Added);
         Assert.Equal(_maria.ClientId, saved.ClientId);
@@ -380,7 +383,7 @@ public class AppointmentBookingServiceTests
     [Fact]
     public async Task BookableStarts_RejectUnknownServices()
     {
-        var result = await _booking.GetBookableStartsAsync(ClientUser(), new[] { "99" }, Tuesday, "day");
+        var result = await _booking.GetBookableStartsAsync(ClientUser(), UnknownServiceIds, Tuesday, "day");
 
         Assert.Equal(BookingErrorCodes.ServiceNotFound, result.ErrorCode);
     }

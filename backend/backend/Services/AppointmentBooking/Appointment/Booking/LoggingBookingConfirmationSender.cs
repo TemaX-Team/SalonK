@@ -19,6 +19,11 @@ public sealed class LoggingBookingConfirmationSender : IBookingConfirmationSende
         CancellationToken cancellationToken = default)
     {
         // No email or phone number in the log: only ids and the channel.
+        if (!_logger.IsEnabled(LogLevel.Information))
+        {
+            return Task.CompletedTask;
+        }
+
         _logger.LogInformation(
             "Booking confirmation for client {ClientId} by {Channel}: appointment {AppointmentId} at {StartTime}.",
             client.ClientId.Value,

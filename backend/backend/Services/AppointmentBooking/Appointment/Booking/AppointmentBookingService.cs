@@ -83,8 +83,7 @@ public class AppointmentBookingService : IAppointmentBookingService
             return BookingResult.Fail(serviceError);
         }
 
-        var start = request.StartTime;
-        if (!IsValidStart(start))
+        if (request.StartTime is not { } start || !IsValidStart(start))
         {
             return BookingResult.Fail(BookingErrorCodes.InvalidStartTime);
         }

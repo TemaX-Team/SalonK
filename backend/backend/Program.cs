@@ -198,6 +198,6 @@ app.UseAuthorization();
 // Controller routing
 app.MapControllers();
 
-app.Run();
+await app.RunAsync();
 
 public partial class Program { }

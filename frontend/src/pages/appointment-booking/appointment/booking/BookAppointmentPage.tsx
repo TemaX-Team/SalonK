@@ -143,7 +143,7 @@ export default function BookAppointmentPage() {
 
   // Times the backend really accepts for the chosen services (it also checks
   // that a chair or bed is free), so we never offer a time that will be refused.
-  const bookableKey = `${week}|${refreshKey}|${[...selectedIds].sort().join(',')}`;
+  const bookableKey = `${week}|${refreshKey}|${[...selectedIds].sort((a, b) => a - b).join(',')}`;
 
   useEffect(() => {
     if (selectedIds.length === 0) {
