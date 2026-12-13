@@ -321,9 +321,8 @@ public class SalonKDbContext : DbContext
             entity.Property(r => r.endDateTime)
                 .IsRequired();
 
-            //Will be changed when I will do my owned use-case - Thomas
             entity.Property(r => r.note)
-                .HasMaxLength(2000);
+                .HasMaxLength(300);
 
             entity.Property(r => r.status)
                 .HasConversion<string>()

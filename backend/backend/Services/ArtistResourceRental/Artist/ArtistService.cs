@@ -1,6 +1,6 @@
+using ArtistModel = backend.Models.ArtistResourceRental.Artist.Artist;
 using backend.Models.ArtistResourceRental.Artist;
 using backend.Repositories.ArtistResourceRental.Artist;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
 
 namespace backend.Services.ArtistResourceRental.Artist;
 
@@ -37,7 +37,7 @@ public class ArtistService : IArtistService
             throw new ArgumentException("Email is required.");
         }
 
-        var artist = new Models.ArtistResourceRental.Artist.Artist
+        var artist = new ArtistModel
         {
             AuthUserId = authUserId,
             Name = name.Trim(),
@@ -48,6 +48,24 @@ public class ArtistService : IArtistService
 
         await _artistRepository.CreateAsync(
             artist,
+            cancellationToken);
+    }
+
+    public async Task<ArtistModel?> GetByAuthUserIdAsync(
+        string authUserId,
+        CancellationToken cancellationToken = default)
+    {
+        return await _artistRepository.GetByAuthUserIdAsync(
+            authUserId,
+            cancellationToken);
+    }
+
+    public async Task<ArtistModel?> GetByIdAsync(
+        ArtistId artistId,
+        CancellationToken cancellationToken = default)
+    {
+        return await _artistRepository.GetByIdAsync(
+            artistId,
             cancellationToken);
     }
 }

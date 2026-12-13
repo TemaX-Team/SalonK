@@ -15,6 +15,7 @@ using backend.Repositories.ArtistResourceRental.Artist;
 using backend.Repositories.ArtistResourceRental.Reservation;
 using backend.Repositories.ArtistResourceRental.Resource;
 using backend.Services.ArtistResourceRental.Reservation;
+using backend.Services.ArtistResourceRental.Resource;
 
 
 // Automatically load .env during local development.
@@ -101,6 +102,10 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     IResourceRepository,
     ResourceRepository>();
+
+builder.Services.AddScoped<
+    IResourceService,
+    ResourceService>();
 
 builder.Services.AddScoped<
     IReservationService,
