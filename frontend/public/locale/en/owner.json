@@ -2,5 +2,38 @@
   "SidebarLabel": "Owner tools",
   "Overview": "Owner Overview",
   "Title": "Owner dashboard",
-  "Intro": "Everything you manage, in one place."
+  "Intro": "Everything you manage, in one place.",
+  "Services": "Services",
+  "serviceManagement": {
+    "title": "Services",
+    "intro": "Add the services your salon offers.",
+    "listTitle": "Current services",
+    "loading": "Loading services…",
+    "loadError": "We couldn't load the services. Please try again later.",
+    "empty": "No services yet.",
+    "add": "Add a service",
+    "formTitle": "New service",
+    "requiredHint": "Fields marked * are required.",
+    "nameFr": "Name (French)",
+    "nameEn": "Name (English)",
+    "descriptionFr": "Description (French)",
+    "descriptionEn": "Description (English)",
+    "duration": "Duration (minutes)",
+    "price": "Price ($)",
+    "resources": "Resources needed",
+    "resourceChair": "Chair",
+    "resourceBed": "Bed",
+    "save": "Save service",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "created": "“{{name}}” was added.",
+    "createError": "We couldn't add the service. Please try again.",
+    "durationMinutes": "{{count}} min",
+    "errors": {
+      "required": "This field is required.",
+      "tooLong": "Use at most {{max}} characters.",
+      "invalidDuration": "Enter a whole number of minutes from 1 to 1440.",
+      "invalidPrice": "Enter a price from $0 to $99,999,999.99, with at most two decimals."
+    }
+  }
 }
