@@ -77,6 +77,8 @@ function mockApi(
       body = { startTimes: bookableStarts };
     } else if (/\/clients\/me$/.test(url)) {
       body = { clientId: '42' };
+    } else if (/\/api\/v2\/clients(\?|$)/.test(url)) {
+      body = ownerClients;
     } else if (init?.method === 'POST') {
       ({ status, body } = post);
     }
@@ -93,7 +95,14 @@ function mockApi(
   return fetchMock;
 }
 
-function renderPage(url = '/book', language = 'en') {
+const ownerClients = [
+  { clientId: '7', fullName: 'Shirley Temple', email: 'shirley@email.com', phoneNumber: '514-555-0107' },
+  { clientId: '8', fullName: 'Drag Race', email: 'drag@email.com', phoneNumber: '514-555-0108' },
+];
+
+const ownerAuth: AuthState = { ...clientAuth, role: 'Owner' };
+
+function renderPage(url = '/book', language = 'en', auth: AuthState = clientAuth) {
   vi.mocked(useTranslation).mockReturnValue({
     t: (key: string, options?: Record<string, unknown>) =>
       options && 'count' in options ? `${key}:${String(options.count)}` : key,
@@ -102,7 +111,7 @@ function renderPage(url = '/book', language = 'en') {
 
   return render(
     <MemoryRouter initialEntries={[url]}>
-      <AuthContext.Provider value={clientAuth}>
+      <AuthContext.Provider value={auth}>
         <BookAppointmentPage />
       </AuthContext.Provider>
     </MemoryRouter>,
@@ -187,7 +196,9 @@ describe('BookAppointmentPage (SLK-27)', () => {
     const review = screen.getByRole('region', { name: 'book.review.title' });
     expect(review).toHaveTextContent('09:00 – 09:45');
     expect(review).toHaveTextContent('Manicure');
-    expect(review).toHaveTextContent('50.00');
+    // Whole numbers, no "$" and no ",00" (review comment on PR #18).
+    expect(review).toHaveTextContent('book.minutes:45 · 50');
+    expect(review).not.toHaveTextContent('50.00');
     expect(review).not.toHaveTextContent('$');
     expect(within(review).getByRole('button', { name: 'book.review.confirm' })).toBeEnabled();
   });
@@ -269,5 +280,60 @@ describe('BookAppointmentPage (SLK-27)', () => {
 
     expect(await screen.findByRole('checkbox', { name: /Manicure/ })).not.toBeChecked();
     expect(screen.getByRole('heading', { level: 1, name: 'book.title' })).toBeInTheDocument();
+  });
+
+  describe('owner booking for a client', () => {
+    it('asks which client first, then books for that client', async () => {
+      const user = userEvent.setup();
+      const fetchMock = mockApi();
+      renderPage('/book', 'en', ownerAuth);
+
+      expect(screen.getByText('book.time.pickClientFirst')).toBeInTheDocument();
+
+      await user.click(await screen.findByRole('button', { name: /Shirley Temple/ }));
+      expect(screen.getByRole('button', { name: 'book.client.change' })).toBeInTheDocument();
+
+      await user.click(await screen.findByRole('checkbox', { name: /Manicure/ }));
+      await screen.findByRole('region', { name: /8/ });
+      await user.click(startButtons()[0]);
+
+      const review = screen.getByRole('region', { name: 'book.review.title' });
+      expect(review).toHaveTextContent('Shirley Temple');
+
+      await user.click(screen.getByRole('button', { name: 'book.review.confirm' }));
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'book.confirmed.title' }),
+      ).toBeInTheDocument();
+
+      const urls = fetchMock.mock.calls.map(([u]) => u as string);
+      // Never asks for "my" client profile: the owner has none.
+      expect(urls.some(u => /\/clients\/me$/.test(u))).toBe(false);
+      expect(urls.some(u => /\/clients\/7\/appointments\?date=/.test(u))).toBe(true);
+      expect(urls.some(u => u.includes('/clients/7/appointments/bookable-starts?'))).toBe(true);
+
+      const [postUrl] = fetchMock.mock.calls.find(
+        ([, options]) => (options as RequestInit | undefined)?.method === 'POST',
+      ) as [string, RequestInit];
+      expect(postUrl).toMatch(/\/api\/v1\/clients\/7\/appointments$/);
+
+      // The client-only links are not offered to the owner.
+      expect(screen.queryByRole('link', { name: 'book.confirmed.myAppointments' })).not.toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'book.confirmed.ownerSchedule' })).toHaveAttribute(
+        'href',
+        '/owner/schedule',
+      );
+    });
+
+    it('lets the owner change the client', async () => {
+      const user = userEvent.setup();
+      mockApi();
+      renderPage('/book', 'en', ownerAuth);
+
+      await user.click(await screen.findByRole('button', { name: /Shirley Temple/ }));
+      await user.click(screen.getByRole('button', { name: 'book.client.change' }));
+
+      expect(await screen.findByRole('button', { name: /Drag Race/ })).toBeInTheDocument();
+      expect(screen.getByText('book.time.pickClientFirst')).toBeInTheDocument();
+    });
   });
 });

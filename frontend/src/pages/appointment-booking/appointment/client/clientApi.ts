@@ -130,8 +130,10 @@ export async function getMySchedule(
   view: ScheduleView,
   token: string | null,
   signal?: AbortSignal,
+  /** SLK-27: the owner passes the client they book for. */
+  forClientId?: string,
 ): Promise<ClientScheduleResponse> {
-  const clientId = await getMyClientId(token, signal);
+  const clientId = forClientId ?? (await getMyClientId(token, signal));
 
   const query = new URLSearchParams({
     date,
@@ -179,8 +181,10 @@ export interface BookedAppointment {
 export async function bookAppointment(
   booking: BookAppointmentRequest,
   token: string | null,
+  /** SLK-27: the owner passes the client they book for. */
+  forClientId?: string,
 ): Promise<BookedAppointment> {
-  const clientId = await getMyClientId(token);
+  const clientId = forClientId ?? (await getMyClientId(token));
 
   try {
     return await apiClient.post<BookedAppointment>(
@@ -204,8 +208,10 @@ export async function getBookableStarts(
   view: ScheduleView,
   token: string | null,
   signal?: AbortSignal,
+  /** SLK-27: the owner passes the client they book for. */
+  forClientId?: string,
 ): Promise<string[]> {
-  const clientId = await getMyClientId(token, signal);
+  const clientId = forClientId ?? (await getMyClientId(token, signal));
   const query = new URLSearchParams({ date, view });
   serviceIds.forEach(id => query.append('serviceIds', id));
 

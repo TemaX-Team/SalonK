@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { clientLogin, openInApp, signIn } from '../auth/signIn';
+import { clientLogin, openInApp, ownerLogin, signIn } from '../auth/signIn';
 import { confirmBooking, pickServiceAndTime } from './bookAppointment';
 
 // No smooth scrolling (Bootstrap's default), so clicks land where Playwright aims.
@@ -89,5 +89,35 @@ test.describe('SLK-27 signed in as a client', () => {
     await expect(
       main.getByRole('heading', { level: 2, name: '1. Choose your services' })
     ).toBeVisible();
+  });
+});
+
+test.describe('SLK-27 signed in as the owner', () => {
+  test.skip(
+    !ownerLogin.email || !ownerLogin.password,
+    'Auth0 owner test credentials are not set.'
+  );
+  test.describe.configure({ timeout: 120_000 });
+
+  test('the owner books an appointment for a client', async ({ page }) => {
+    await signIn(page, ownerLogin);
+    await openInApp(page, '/book');
+
+    const main = page.getByRole('main');
+    await expect(
+      main.getByRole('heading', { level: 2, name: 'Pour quel client ?' })
+    ).toBeVisible();
+
+    // Pick the first client the search finds.
+    const clients = main.getByRole('list', { name: 'Clients trouvés' });
+    await clients.getByRole('button').first().click();
+    await expect(main.getByRole('button', { name: 'Changer de client' })).toBeVisible();
+
+    await pickServiceAndTime(page);
+    await confirmBooking(page);
+
+    await expect(
+      main.getByRole('link', { name: "Voir l'horaire du salon" })
+    ).toHaveAttribute('href', '/owner/schedule');
   });
 });

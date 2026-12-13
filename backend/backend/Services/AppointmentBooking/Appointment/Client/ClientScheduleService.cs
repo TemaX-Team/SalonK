@@ -5,6 +5,7 @@ using backend.DTOs.AppointmentBooking.Appointment.Client;
 using backend.Models.AppointmentBooking.Appointments;
 using backend.Repositories.ClientManagement;
 using backend.Repositories.AppointmentBooking.Appointment;
+using backend.Services.AppointmentBooking.Appointment.Booking;
 using backend.Services.AppointmentBooking.Appointment.Scheduling;
 using backend.Mappers;
 using backend.Utils;
@@ -28,17 +29,12 @@ public class ClientScheduleService : IClientScheduleService
         ClaimsPrincipal user,
         DateOnly selectedDate,
         string view,
+        string? clientId = null,
         CancellationToken cancellationToken = default)
     {
         var (startDate, endDate) = SalonTime.GetDateRange(selectedDate, view);
 
-        var authUserId = user.GetAuthUserId();
-        if (string.IsNullOrWhiteSpace(authUserId))
-        {
-            return null;
-        }
-
-        var client = await _clientRepository.GetByAuthUserIdAsync(authUserId, cancellationToken);
+        var client = await BookingClient.ResolveAsync(_clientRepository, user, clientId, cancellationToken);
         if (client is null)
         {
             return null;

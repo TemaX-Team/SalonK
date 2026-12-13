@@ -388,6 +388,65 @@ public class AppointmentBookingServiceTests
         Assert.Equal(BookingErrorCodes.ServiceNotFound, result.ErrorCode);
     }
 
+    private static ClaimsPrincipal OwnerUser() =>
+        new(new ClaimsIdentity(
+            new[] { new Claim("sub", "auth0|owner"), new Claim(ClaimTypes.Role, Roles.Owner) },
+            "Test"));
+
+    [Fact]
+    public async Task Owner_BooksForAClient_ByTheirId()
+    {
+        var result = await _booking.BookAsync(OwnerUser(), Request(At(Tuesday, 10), 1), clientId: "1");
+
+        Assert.True(result.Succeeded);
+        Assert.Equal(_maria.ClientId, Assert.Single(_appointments.Added).ClientId);
+        Assert.Same(_maria, Assert.Single(_confirmations.Sent).Client);
+    }
+
+    [Theory]
+    [InlineData("999")]
+    [InlineData("abc")]
+    [InlineData(null)]
+    public async Task Owner_BookingForAnUnknownClient_IsRefused(string? clientId)
+    {
+        var result = await _booking.BookAsync(OwnerUser(), Request(At(Tuesday, 10), 1), clientId);
+
+        Assert.Equal(ErrorCodes.ClientProfileNotFound, result.ErrorCode);
+        Assert.Empty(_appointments.Added);
+    }
+
+    [Fact]
+    public async Task Owner_CannotBookForABannedClient()
+    {
+        _maria.Status = ClientStatus.Banned;
+
+        var result = await _booking.BookAsync(OwnerUser(), Request(At(Tuesday, 10), 1), clientId: "1");
+
+        Assert.Equal(BookingErrorCodes.ClientCannotBook, result.ErrorCode);
+    }
+
+    [Fact]
+    public async Task Owner_SeesTheSameBookableTimesForTheClient()
+    {
+        ReserveChairForArtist(12, 13);
+
+        var forClient = await BookableStarts("1");
+        var forOwner = await _booking.GetBookableStartsAsync(OwnerUser(), new[] { "1" }, Tuesday, "day", clientId: "1");
+
+        Assert.Equal(forClient, forOwner.StartTimes);
+    }
+
+    [Fact]
+    public async Task AClient_BooksForThemselves_WhateverIdIsPassed()
+    {
+        // The controller already refuses other ids (403); the service never
+        // lets a client act as someone else.
+        var result = await _booking.BookAsync(ClientUser(), Request(At(Tuesday, 10), 1), clientId: "999");
+
+        Assert.Equal(_maria.ClientId, Assert.Single(_appointments.Added).ClientId);
+        Assert.True(result.Succeeded);
+    }
+
     private static AppointmentDetailsDTO Existing(DateTimeOffset start, int minutes) => new()
     {
         AppointmentId = "50",

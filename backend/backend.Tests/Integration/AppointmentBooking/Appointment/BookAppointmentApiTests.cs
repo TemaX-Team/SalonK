@@ -163,16 +163,53 @@ public class BookAppointmentApiTests
         await AssertCode(response, HttpStatusCode.Forbidden, "ACCESS_DENIED");
     }
 
-    [Theory]
-    [InlineData("Owner")]
-    [InlineData("Artist")]
-    public async Task OtherRoles_CannotBook(string role)
+    [Fact]
+    public async Task Artist_CannotBook()
     {
-        using var http = _fixture.Factory.CreateRoleClient(role);
+        using var http = _fixture.Factory.CreateRoleClient("Artist");
 
         var response = await http.PostAsJsonAsync(BookUrl, Request(NextTuesdayAt(10, weeksAhead: 3)));
 
         await AssertCode(response, HttpStatusCode.Forbidden, "ACCESS_DENIED");
+    }
+
+    [Fact]
+    public async Task Owner_BooksForAClient_AndSeesItInThatClientsSchedule()
+    {
+        using var http = _fixture.Factory.CreateRoleClient("Owner");
+        var start = NextTuesdayAt(11, weeksAhead: 5);
+        var date = DateOnly.FromDateTime(start.DateTime).ToString("yyyy-MM-dd");
+
+        var starts = await http.GetFromJsonAsync<BookableStartsDTO>(
+            $"{BookUrl}/bookable-starts?date={date}&view=day&serviceIds={_fixture.ServiceId.Value}");
+        Assert.Contains(starts!.StartTimes, t => t == start);
+
+        var response = await http.PostAsJsonAsync(BookUrl, Request(start));
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        using (var scope = _fixture.Factory.Services.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<SalonKDbContext>();
+            var booked = await response.Content.ReadFromJsonAsync<BookedAppointmentDTO>();
+            var saved = await context.Appointments.SingleAsync(
+                a => a.AppointmentId == new AppointmentId(uint.Parse(booked!.AppointmentId)));
+            Assert.Equal(_fixture.ClientId, saved.ClientId);
+        }
+
+        var schedule = await http.GetFromJsonAsync<ClientScheduleResponseDTO>($"{BookUrl}?date={date}&view=day");
+        Assert.Equal(ClientSlotStatus.Mine, schedule!.TimeSlots.Single(s => s.StartTime == start).Status);
+    }
+
+    [Fact]
+    public async Task Owner_BookingForAnUnknownClient_IsNotFound()
+    {
+        using var http = _fixture.Factory.CreateRoleClient("Owner");
+
+        var response = await http.PostAsJsonAsync(
+            "/api/v1/clients/999999/appointments",
+            Request(NextTuesdayAt(10, weeksAhead: 5)));
+
+        await AssertCode(response, HttpStatusCode.NotFound, "CLIENT_PROFILE_NOT_FOUND");
     }
 
     [Fact]

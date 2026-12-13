@@ -47,6 +47,8 @@ interface ClientTimetableProps {
   /** Opens one day (the day headings become buttons). */
   onOpenDay?: (date: string) => void;
   booking?: TimetableBooking;
+  /** SLK-27: the owner books for a client; their appointments are "the client's". */
+  forOwner?: boolean;
 }
 
 function clip(startIso: string, endIso: string, date: string) {
@@ -85,6 +87,7 @@ export default function ClientTimetable({
   today,
   onOpenDay,
   booking,
+  forOwner = false,
 }: ClientTimetableProps) {
   const { t, i18n } = useTranslation('client');
   const isFrench = i18n.language.startsWith('fr');
@@ -119,7 +122,10 @@ export default function ClientTimetable({
     }
 
     const time = `${hhmm(start)} – ${hhmm(end)}`;
-    const status = t(`browse.status.${block.status}`);
+    const status =
+      forOwner && block.status === 'MINE'
+        ? t('timetable.clientAppointment')
+        : t(`browse.status.${block.status}`);
     const size =
       (end - start <= 15 ? ' tt-tiny' : end - start < 45 ? ' tt-compact' : '') +
       (flow ? ' tt-flow' : '');
@@ -127,7 +133,7 @@ export default function ClientTimetable({
       ? { height: `${((end - start) / 15) * ROW_PX}px` }
       : position(start, end);
 
-    if (block.status === 'MINE') {
+    if (block.status === 'MINE' && !forOwner) {
       const services = serviceNames(block.appointmentId);
       return (
         <li
@@ -155,6 +161,9 @@ export default function ClientTimetable({
       >
         <span className="tt-time">{time}</span>
         <span className="tt-label">{status}</span>
+        {block.status === 'MINE' && serviceNames(block.appointmentId) && (
+          <span className="tt-detail">{serviceNames(block.appointmentId)}</span>
+        )}
       </li>
     );
   }

@@ -59,9 +59,10 @@ public class AppointmentBookingService : IAppointmentBookingService
     public async Task<BookingResult> BookAsync(
         ClaimsPrincipal user,
         BookAppointmentRequestDTO request,
+        string? clientId = null,
         CancellationToken cancellationToken = default)
     {
-        var client = await FindSignedInClientAsync(user, cancellationToken);
+        var client = await BookingClient.ResolveAsync(_clientRepository, user, clientId, cancellationToken);
         if (client is null)
         {
             return BookingResult.Fail(ErrorCodes.ClientProfileNotFound);
@@ -123,17 +124,6 @@ public class AppointmentBookingService : IAppointmentBookingService
         booked.ConfirmationSent = true;
 
         return BookingResult.Ok(booked);
-    }
-
-    private async Task<ClientModel?> FindSignedInClientAsync(
-        ClaimsPrincipal user,
-        CancellationToken cancellationToken)
-    {
-        var authUserId = user.GetAuthUserId();
-
-        return string.IsNullOrWhiteSpace(authUserId)
-            ? null
-            : await _clientRepository.GetByAuthUserIdAsync(authUserId, cancellationToken);
     }
 
     /// <summary>Loads each picked service once; unknown or inactive ones cannot be booked.</summary>
@@ -294,9 +284,10 @@ public class AppointmentBookingService : IAppointmentBookingService
         IReadOnlyCollection<string>? serviceIds,
         DateOnly date,
         string view,
+        string? clientId = null,
         CancellationToken cancellationToken = default)
     {
-        var client = await FindSignedInClientAsync(user, cancellationToken);
+        var client = await BookingClient.ResolveAsync(_clientRepository, user, clientId, cancellationToken);
         if (client is null)
         {
             return BookableStartsResult.Fail(ErrorCodes.ClientProfileNotFound);

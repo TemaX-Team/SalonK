@@ -35,9 +35,10 @@ export const routes: RouteObject[] = [
         },
         {
           // SLK-27 Book appointment (reads ?serviceId= from a service's page).
+          // The owner can book too, for a client they pick.
           path: 'book',
           element: (
-            <RequireRole roles={[ROLES.Client]}>
+            <RequireRole roles={[ROLES.Client, ROLES.Owner]}>
               <BookAppointmentPage />
             </RequireRole>
           ),

@@ -16,6 +16,12 @@ namespace backend.Controllers.ClientManagement;
 [Route(ApiRoutes.V2 + "/clients")]
 public class ClientsController : ControllerBase
 {
+    /// <summary>
+    /// SLK-27: the owner books for a client (e.g. by phone) with the same
+    /// endpoints; CanViewClientAsync still keeps a client to their own id.
+    /// </summary>
+    private const string ClientOrOwner = Roles.Client + "," + Roles.Owner;
+
     private readonly IClientService _clientService;
     private readonly IClientScheduleService _clientScheduleService;
     private readonly IAppointmentBookingService _bookingService;
@@ -36,7 +42,7 @@ public class ClientsController : ControllerBase
     /// checks as booking itself, including a free chair/bed for each service.
     /// </summary>
     [HttpGet("{clientId}/appointments/bookable-starts")]
-    [Authorize(Roles = Roles.Client)]
+    [Authorize(Roles = ClientOrOwner)]
     public async Task<ActionResult<BookableStartsDTO>> GetBookableStarts(
         string clientId,
         [FromQuery] DateOnly? date,
@@ -67,7 +73,7 @@ public class ClientsController : ControllerBase
         }
 
         var result = await _bookingService.GetBookableStartsAsync(
-            User, serviceIds, date.Value, normalizedView, cancellationToken);
+            User, serviceIds, date.Value, normalizedView, clientId, cancellationToken);
 
         if (result.StartTimes is not null)
         {
@@ -83,11 +89,11 @@ public class ClientsController : ControllerBase
 
     /// <summary>
     /// POST clients/{clientId}/appointments: books an appointment for this client
-    /// (SLK-27 / UC02). Only the client themself may book; anyone else gets 403.
+    /// (SLK-27 / UC02). The client books for themself, or the owner books for this client; others get 403.
     /// 201 with the appointment; 400/409 with a { code } when it cannot be booked.
     /// </summary>
     [HttpPost("{clientId}/appointments")]
-    [Authorize(Roles = Roles.Client)]
+    [Authorize(Roles = ClientOrOwner)]
     public async Task<ActionResult<BookedAppointmentDTO>> BookAppointment(
         string clientId,
         [FromBody] BookAppointmentRequestDTO request,
@@ -98,7 +104,7 @@ public class ClientsController : ControllerBase
             return StatusCode(StatusCodes.Status403Forbidden, new { code = ErrorCodes.AccessDenied });
         }
 
-        var result = await _bookingService.BookAsync(User, request, cancellationToken);
+        var result = await _bookingService.BookAsync(User, request, clientId, cancellationToken);
 
         if (result.Succeeded)
         {
@@ -144,11 +150,11 @@ public class ClientsController : ControllerBase
 
     /// <summary>
     /// GET clients/{clientId}/appointments?date=YYYY-MM-DD&amp;view=day|week: the salon
-    /// schedule as this client sees it (SLK-39). Only the client themself may ask;
+    /// schedule as this client sees it (SLK-39). The client themself or the owner may ask;
     /// anyone else gets 403. Browse only; nothing can be booked here.
     /// </summary>
     [HttpGet("{clientId}/appointments")]
-    [Authorize(Roles = Roles.Client)]
+    [Authorize(Roles = ClientOrOwner)]
     public async Task<ActionResult<ClientScheduleResponseDTO>> GetClientSchedule(
         string clientId,
         [FromQuery] DateOnly? date,
@@ -178,7 +184,7 @@ public class ClientsController : ControllerBase
         }
 
         var schedule = await _clientScheduleService.GetScheduleAsync(
-            User, date.Value, normalizedView, cancellationToken);
+            User, date.Value, normalizedView, clientId, cancellationToken);
 
         return schedule is null
             ? NotFound(new { code = ErrorCodes.ClientProfileNotFound })

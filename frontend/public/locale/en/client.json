@@ -45,7 +45,8 @@
     "pick": "Choose {{day}} at {{time}}",
     "selected": "Your choice",
     "earlier": "15 minutes earlier",
-    "later": "15 minutes later"
+    "later": "15 minutes later",
+    "clientAppointment": "Client's appointment"
   },
   "book": {
     "title": "Book an appointment",
@@ -64,7 +65,8 @@
     "time": {
       "title": "2. Choose a time",
       "pickServicesFirst": "Choose at least one service to see the available times.",
-      "hint": "Times where your {{minutes}} minutes fit are shown as buttons."
+      "hint": "Times where your {{minutes}} minutes fit are shown as buttons.",
+      "pickClientFirst": "Choose the client first."
     },
     "review": {
       "title": "3. Review and confirm",
@@ -77,14 +79,17 @@
       "notes": "Notes for the salon (optional)",
       "noPayment": "No payment is taken online.",
       "confirm": "Confirm appointment",
-      "confirming": "Booking…"
+      "confirming": "Booking…",
+      "client": "Client"
     },
     "confirmed": {
       "title": "Your appointment is booked",
       "sent": "A confirmation has been sent to you.",
       "viewSchedule": "See it in the salon schedule",
       "myAppointments": "My appointments",
-      "another": "Book another appointment"
+      "another": "Book another appointment",
+      "sentToClient": "A confirmation has been sent to {{name}}.",
+      "ownerSchedule": "See the salon schedule"
     },
     "errors": {
       "TIME_UNAVAILABLE": "That time was just taken. Please choose another time.",
@@ -96,6 +101,17 @@
       "CLIENT_PROFILE_NOT_FOUND": "Your client profile was not found.",
       "NOTES_TOO_LONG": "Your notes are too long (2000 characters at most).",
       "GENERIC": "The appointment could not be booked. Please try again."
+    },
+    "ownerIntro": "Book for a client (for example on the phone): choose the client, their services, then a time.",
+    "client": {
+      "title": "Which client is it for?",
+      "search": "Find the client",
+      "searchPlaceholder": "Name, email or phone",
+      "results": "Clients found",
+      "loading": "Searching…",
+      "error": "The clients could not be loaded. Please try again.",
+      "none": "No client found.",
+      "change": "Change client"
     }
   },
   "ownerClients": {

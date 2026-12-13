@@ -104,3 +104,17 @@ appointment is saved as `Booked` with its total price, and nothing is charged.
 - The phone e2e test fails if the booking page is wider than the screen and
   names the elements that stick out. (It caught the visually-hidden day names
   escaping the timetable's scroll box; `.client-timetable` is now positioned.)
+
+## Owner books for a client (added after review on PR #18)
+
+- Same page and endpoints. `POST …/appointments`, `GET …/appointments`
+  (schedule) and `GET …/bookable-starts` now accept the Owner role as well:
+  for the owner the `{clientId}` in the URL says which client the booking is
+  for (`BookingClient.ResolveAsync`); a client is still limited to their own id
+  (403 otherwise). Artists are refused. Banned clients can't be booked for.
+- `/book` is open to the owner: they first pick the client (search from SLK-45,
+  `ClientPicker`), then the same steps. The client's appointments show as
+  "Rendez-vous du client"; the confirmation is sent to the client and links to
+  the owner's schedule.
+- Prices on the booking page are whole numbers ("50"), cents only when there
+  are some (review comment).

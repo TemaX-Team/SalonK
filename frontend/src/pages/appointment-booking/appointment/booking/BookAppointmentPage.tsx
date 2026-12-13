@@ -2,6 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/auth/AuthContext';
+import { ROLES } from '@/auth/roles';
+import type { OwnerClientSummary } from '@/pages/client-management/owner/ownerClientTypes';
+import ClientPicker from './ClientPicker';
 import {
   getServices,
   serviceName,
@@ -40,12 +43,12 @@ const TIME_ERRORS = ['TIME_UNAVAILABLE', 'NO_RESOURCE_AVAILABLE', 'INVALID_START
 
 /**
  * Price without a currency sign, as the client asked for the booking page:
- * "50,00" in French, "50.00" in English. (The shared formatPrice, used by the
- * services pages, keeps the "$".)
+ * whole numbers ("50"), cents only when there are some ("49,99"). (The shared
+ * formatPrice, used by the services pages, keeps the "$".)
  */
 function formatAmount(amount: number, language: string): string {
   return new Intl.NumberFormat(language.startsWith('fr') ? 'fr-CA' : 'en-CA', {
-    minimumFractionDigits: 2,
+    minimumFractionDigits: 0,
     maximumFractionDigits: 2,
   }).format(amount);
 }
@@ -67,8 +70,15 @@ function endTime(start: string, minutes: number): string {
  */
 export default function BookAppointmentPage() {
   const { t, i18n } = useTranslation(['client', 'auth']);
-  const { getAccessToken } = useAuth();
+  const { getAccessToken, role } = useAuth();
   const [params] = useSearchParams();
+
+  // SLK-27: the owner can book for a client (e.g. on the phone); they pick
+  // the client first, then the same steps apply.
+  const isOwner = role === ROLES.Owner;
+  const [forClient, setForClient] = useState<OwnerClientSummary | null>(null);
+  const forClientId = isOwner ? forClient?.clientId : undefined;
+  const ready = !isOwner || forClient !== null;
 
   const language = i18n.language;
   const locale = language.startsWith('fr') ? 'fr-CA' : 'en-CA';
@@ -79,7 +89,8 @@ export default function BookAppointmentPage() {
   const [schedule, setSchedule] = useState<ScheduleState>({ status: 'loading' });
   const [refreshKey, setRefreshKey] = useState(0);
   const [selectedStart, setSelectedStart] = useState<string | null>(null);
-  const [bookable, setBookable] = useState<{ key: string; starts: Set<string> } | null>(null);
+  // starts: null when the backend could not answer (the schedule alone is used then).
+  const [bookable, setBookable] = useState<{ key: string; starts: Set<string> | null } | null>(null);
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [errorCode, setErrorCode] = useState<string | null>(null);
@@ -120,10 +131,14 @@ export default function BookAppointmentPage() {
   }, [params]);
 
   useEffect(() => {
+    if (!ready) {
+      return;
+    }
+
     const controller = new AbortController();
 
     getAccessToken()
-      .then(token => getMySchedule(week, 'week', token, controller.signal))
+      .then(token => getMySchedule(week, 'week', token, controller.signal, forClientId))
       .then(data => {
         if (!controller.signal.aborted) {
           setSchedule({ status: 'loaded', data });
@@ -139,14 +154,14 @@ export default function BookAppointmentPage() {
       });
 
     return () => controller.abort();
-  }, [week, refreshKey, getAccessToken]);
+  }, [week, refreshKey, getAccessToken, ready, forClientId]);
 
   // Times the backend really accepts for the chosen services (it also checks
   // that a chair or bed is free), so we never offer a time that will be refused.
-  const bookableKey = `${week}|${refreshKey}|${[...selectedIds].sort((a, b) => a - b).join(',')}`;
+  const bookableKey = `${forClientId ?? ''}|${week}|${refreshKey}|${[...selectedIds].sort((a, b) => a - b).join(',')}`;
 
   useEffect(() => {
-    if (selectedIds.length === 0) {
+    if (selectedIds.length === 0 || !ready) {
       return;
     }
 
@@ -154,7 +169,14 @@ export default function BookAppointmentPage() {
 
     getAccessToken()
       .then(token =>
-        getBookableStarts(selectedIds.map(String), week, 'week', token, controller.signal),
+        getBookableStarts(
+          selectedIds.map(String),
+          week,
+          'week',
+          token,
+          controller.signal,
+          forClientId,
+        ),
       )
       .then(starts => {
         if (!controller.signal.aborted) {
@@ -164,10 +186,13 @@ export default function BookAppointmentPage() {
       .catch(() => {
         // Booking itself still checks everything; the timetable just falls
         // back to the schedule.
+        if (!controller.signal.aborted) {
+          setBookable({ key: bookableKey, starts: null });
+        }
       });
 
     return () => controller.abort();
-  }, [bookableKey, selectedIds, week, getAccessToken]);
+  }, [bookableKey, selectedIds, week, getAccessToken, ready, forClientId]);
 
   useEffect(() => {
     if (booked) {
@@ -240,6 +265,7 @@ export default function BookAppointmentPage() {
           notes: notes.trim() || undefined,
         },
         token,
+        forClientId,
       );
       setBooked(result);
     } catch (error) {
@@ -256,8 +282,16 @@ export default function BookAppointmentPage() {
     }
   }
 
+  function chooseClient(client: OwnerClientSummary | null) {
+    setForClient(client);
+    setSelectedStart(null);
+    setErrorCode(null);
+    setSchedule({ status: 'loading' });
+  }
+
   function bookAnother() {
     setBooked(null);
+    setForClient(null);
     setSelectedIds([]);
     setSelectedStart(null);
     setNotes('');
@@ -277,10 +311,20 @@ export default function BookAppointmentPage() {
             {t('book.confirmed.title')}
           </h1>
           {booked.confirmationSent && (
-            <p role="status">{t('book.confirmed.sent')}</p>
+            <p role="status">
+              {isOwner && forClient
+                ? t('book.confirmed.sentToClient', { name: forClient.fullName })
+                : t('book.confirmed.sent')}
+            </p>
           )}
 
           <dl className="book-summary">
+            {isOwner && forClient && (
+              <>
+                <dt>{t('book.review.client')}</dt>
+                <dd>{forClient.fullName}</dd>
+              </>
+            )}
             <dt>{t('book.review.date')}</dt>
             <dd>{formatDay(booked.startTime)}</dd>
             <dt>{t('book.review.time')}</dt>
@@ -304,12 +348,20 @@ export default function BookAppointmentPage() {
           </dl>
 
           <div className="book-actions">
-            <Link to="/client/available-schedule" className="btn btn-dark">
-              {t('book.confirmed.viewSchedule')}
-            </Link>
-            <Link to="/client/schedule" className="btn btn-outline-dark">
-              {t('book.confirmed.myAppointments')}
-            </Link>
+            {isOwner ? (
+              <Link to="/owner/schedule" className="btn btn-dark">
+                {t('book.confirmed.ownerSchedule')}
+              </Link>
+            ) : (
+              <Link to="/client/available-schedule" className="btn btn-dark">
+                {t('book.confirmed.viewSchedule')}
+              </Link>
+            )}
+            {!isOwner && (
+              <Link to="/client/schedule" className="btn btn-outline-dark">
+                {t('book.confirmed.myAppointments')}
+              </Link>
+            )}
             <button type="button" className="btn btn-outline-dark" onClick={bookAnother}>
               {t('book.confirmed.another')}
             </button>
@@ -323,8 +375,16 @@ export default function BookAppointmentPage() {
     <main className="book-appointment container py-4">
       <header className="mb-4">
         <h1>{t('book.title')}</h1>
-        <p className="text-muted">{t('book.intro')}</p>
+        <p className="text-muted">{isOwner ? t('book.ownerIntro') : t('book.intro')}</p>
       </header>
+
+      {/* Owner only: which client the appointment is for */}
+      {isOwner && (
+        <section className="book-step" aria-labelledby="book-step-client">
+          <h2 id="book-step-client">{t('book.client.title')}</h2>
+          <ClientPicker value={forClient} onChange={chooseClient} />
+        </section>
+      )}
 
       {/* Step 1: services */}
       <section className="book-step" aria-labelledby="book-step-services">
@@ -385,7 +445,9 @@ export default function BookAppointmentPage() {
       <section className="book-step" aria-labelledby="book-step-time">
         <h2 id="book-step-time">{t('book.time.title')}</h2>
 
-        {chosen.length === 0 ? (
+        {!ready ? (
+          <p className="text-muted">{t('book.time.pickClientFirst')}</p>
+        ) : chosen.length === 0 ? (
           <p className="text-muted">{t('book.time.pickServicesFirst')}</p>
         ) : (
           <>
@@ -436,8 +498,14 @@ export default function BookAppointmentPage() {
               )}
             </div>
 
-            {schedule.status === 'loaded' && (
+            {/* Wait for the times the backend accepts, so no button appears
+                and then vanishes under the client's finger. */}
+            {schedule.status === 'loaded' && bookable?.key !== bookableKey && (
+              <p role="status">{t('browse.loading')}</p>
+            )}
+            {schedule.status === 'loaded' && bookable?.key === bookableKey && (
               <ClientTimetable
+                forOwner={isOwner}
                 days={days}
                 myAppointments={schedule.data.myAppointments}
                 today={salonToday()}
@@ -446,7 +514,7 @@ export default function BookAppointmentPage() {
                   durationMinutes: totalMinutes,
                   selectedStart,
                   bookableStarts:
-                    bookable?.key === bookableKey ? bookable.starts : undefined,
+                    bookable.starts ?? undefined,
                   summary:
                     chosen.map(service => serviceName(service, language)).join(', ') +
                     ` · ${formatAmount(totalPrice, language)}`,
@@ -478,6 +546,12 @@ export default function BookAppointmentPage() {
         ) : (
           <>
             <dl className="book-summary">
+              {isOwner && forClient && (
+                <>
+                  <dt>{t('book.review.client')}</dt>
+                  <dd>{forClient.fullName}</dd>
+                </>
+              )}
               <dt>{t('book.review.date')}</dt>
               <dd>{formatDay(selectedStart)}</dd>
               <dt>{t('book.review.time')}</dt>

@@ -5,10 +5,14 @@ namespace backend.Services.AppointmentBooking.Appointment.Booking;
 
 public interface IAppointmentBookingService
 {
-    /// <summary>Books an appointment for the signed-in client (SLK-27).</summary>
+    /// <summary>
+    /// Books an appointment (SLK-27): for the signed-in client, or, when the
+    /// owner is signed in, for the client with this id.
+    /// </summary>
     Task<BookingResult> BookAsync(
         ClaimsPrincipal user,
         BookAppointmentRequestDTO request,
+        string? clientId = null,
         CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -20,5 +24,6 @@ public interface IAppointmentBookingService
         IReadOnlyCollection<string>? serviceIds,
         DateOnly date,
         string view,
+        string? clientId = null,
         CancellationToken cancellationToken = default);
 }

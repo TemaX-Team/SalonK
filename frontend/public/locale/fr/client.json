@@ -45,7 +45,8 @@
     "pick": "Choisir le {{day}} à {{time}}",
     "selected": "Votre choix",
     "earlier": "15 minutes plus tôt",
-    "later": "15 minutes plus tard"
+    "later": "15 minutes plus tard",
+    "clientAppointment": "Rendez-vous du client"
   },
   "book": {
     "title": "Prendre rendez-vous",
@@ -64,7 +65,8 @@
     "time": {
       "title": "2. Choisissez l'heure",
       "pickServicesFirst": "Choisissez au moins un service pour voir les heures disponibles.",
-      "hint": "Les heures où vos {{minutes}} minutes conviennent sont affichées en boutons."
+      "hint": "Les heures où vos {{minutes}} minutes conviennent sont affichées en boutons.",
+      "pickClientFirst": "Choisissez d'abord le client."
     },
     "review": {
       "title": "3. Vérifiez et confirmez",
@@ -77,14 +79,17 @@
       "notes": "Notes pour le salon (facultatif)",
       "noPayment": "Aucun paiement n'est demandé en ligne.",
       "confirm": "Confirmer le rendez-vous",
-      "confirming": "Réservation…"
+      "confirming": "Réservation…",
+      "client": "Client"
     },
     "confirmed": {
       "title": "Votre rendez-vous est réservé",
       "sent": "Une confirmation vous a été envoyée.",
       "viewSchedule": "Le voir dans l'horaire du salon",
       "myAppointments": "Mes rendez-vous",
-      "another": "Prendre un autre rendez-vous"
+      "another": "Prendre un autre rendez-vous",
+      "sentToClient": "Une confirmation a été envoyée à {{name}}.",
+      "ownerSchedule": "Voir l'horaire du salon"
     },
     "errors": {
       "TIME_UNAVAILABLE": "Cette heure vient d'être prise. Veuillez choisir une autre heure.",
@@ -96,6 +101,17 @@
       "CLIENT_PROFILE_NOT_FOUND": "Votre profil client est introuvable.",
       "NOTES_TOO_LONG": "Vos notes sont trop longues (2000 caractères au maximum).",
       "GENERIC": "Le rendez-vous n'a pas pu être réservé. Veuillez réessayer."
+    },
+    "ownerIntro": "Réservez pour un client (par exemple au téléphone) : choisissez le client, ses services, puis l'heure.",
+    "client": {
+      "title": "Pour quel client ?",
+      "search": "Trouver le client",
+      "searchPlaceholder": "Nom, courriel ou téléphone",
+      "results": "Clients trouvés",
+      "loading": "Recherche…",
+      "error": "Les clients n'ont pas pu être chargés. Veuillez réessayer.",
+      "none": "Aucun client trouvé.",
+      "change": "Changer de client"
     }
   },
   "ownerClients": {

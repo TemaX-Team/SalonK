@@ -361,3 +361,9 @@
     transition: box-shadow 120ms ease;
   }
 }
+
+/* SLK-27: in the owner's view the client's appointments are not links. */
+.client-timetable li.tt-mine:not(:has(a)) {
+  padding: 2px 6px;
+  color: #802446;
+}
