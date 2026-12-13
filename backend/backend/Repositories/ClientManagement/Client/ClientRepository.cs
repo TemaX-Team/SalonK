@@ -54,4 +54,35 @@ public class ClientRepository : IClientRepository
             .OrderBy(a => a.AppointmentStartTime)
             .ToListAsync(cancellationToken);
     }
+
+    // OWN-SLK-45
+
+    public async Task<IReadOnlyList<Client>> SearchAsync(
+        string? searchTerm,
+        CancellationToken cancellationToken = default)
+    {
+        var query = _context.Clients.AsNoTracking();
+
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            var term = searchTerm.Trim().ToLowerInvariant();
+
+            query = query.Where(c =>
+                c.FullName.ToLower().Contains(term) ||
+                (c.Email != null &&
+                 c.Email.ToLower().Contains(term)) ||
+                c.PhoneNumber.Contains(term));
+        }
+
+        return await query
+            .OrderBy(c => c.FullName)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task UpdateAsync(
+        Client client,
+        CancellationToken cancellationToken = default)
+    {
+        await _context.SaveChangesAsync(cancellationToken);
+    }
 }

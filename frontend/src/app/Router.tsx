@@ -1,4 +1,4 @@
-import { createBrowserRouter, type RouteObject } from 'react-router-dom';
+import { createBrowserRouter, Navigate, type RouteObject } from 'react-router-dom';
 import App from './App';
 import Home from '@/pages/home/Home';
 import BookAppointmentPage from '@/pages/appointment-booking/appointment/booking/BookAppointmentPage';
@@ -11,6 +11,10 @@ import { ROLES } from '@/auth/roles';
 import OwnerSchedule from '@/pages/appointment-booking/appointment/owner/OwnerSchedule';
 import AppointmentDetails from '@/pages/appointment-booking/appointment/owner/AppointmentDetails';
 import ResourceSchedule from '@/pages/artist-resource-rental/reservation/ResourceSchedule';
+import OwnerClients from '@/pages/client-management/owner/OwnerClients';
+import OwnerDashboard from '@/pages/owner/dashboard/OwnerDashboard';
+import OwnerLayout from '@/pages/owner/OwnerLayout';
+
 
 export const routes: RouteObject[] = [
   {
@@ -70,6 +74,15 @@ export const routes: RouteObject[] = [
             </RequireRole>
           ),
         },
+        {
+          // OWN-SLK-45: Browse and manage client profiles.
+          path: 'owner/clients',
+          element: (
+            <RequireRole roles={[ROLES.Owner]}>
+              <OwnerClients />
+            </RequireRole>
+          ),
+        },
       {
         path: 'artist/schedule',
         element: (
@@ -78,7 +91,18 @@ export const routes: RouteObject[] = [
           </RequireRole>
         ),
       },
-
+      {
+          path: 'owner',
+          element: (
+            <RequireRole roles={[ROLES.Owner]}>
+              <OwnerLayout />
+            </RequireRole>
+          ),
+          children: [
+            { index: true, element: <Navigate to="dashboard" replace /> },
+            { path: 'dashboard', element: <OwnerDashboard /> },
+          ],
+        },
       
     ],
   },

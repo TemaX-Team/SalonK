@@ -18,6 +18,17 @@ public class TestArtistRepository : IArtistRepository
                 a => a.AuthUserId == authUserId));
     }
 
+    public Task<Artist?> GetByIdAsync(
+        ArtistId artistId,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        return Task.FromResult(
+            Artists.FirstOrDefault(
+                a => a.ArtistId == artistId));
+    }
+
     public Task CreateAsync(
         Artist artist,
         CancellationToken cancellationToken = default)

@@ -4,6 +4,7 @@ import { apiClient } from '@/shared/api/apiClient';
 import {
   getResourceSchedule,
   normalizeResourceSchedule,
+  getReservationDetails,
 } from '@/pages/artist-resource-rental/reservation/resourceScheduleApi';
 
 vi.mock('@/shared/api/apiClient', () => ({
@@ -154,4 +155,35 @@ describe('resourceScheduleApi', () => {
       getResourceSchedule('2026-12-08', '2026-12-09'),
     ).rejects.toThrow('Network error');
   });
+
+
+  it('requests details for the selected reservation', async () => {
+    const details = {
+      reservationId: 10,
+      resourceId: 1,
+      resourceType: 'Chair',
+      artistName: 'Test Artist',
+      startTime: '2026-12-08T14:00:00Z',
+      endTime: '2026-12-08T15:00:00Z',
+      status: 'Active',
+      note: 'Test reservation',
+    };
+
+    mockedGet.mockResolvedValueOnce(details);
+
+    const controller = new AbortController();
+
+    const result = await getReservationDetails(
+      10,
+      controller.signal,
+    );
+
+    expect(mockedGet).toHaveBeenCalledWith(
+      '/api/v1/reservation/10',
+      { signal: controller.signal },
+    );
+
+    expect(result).toEqual(details);
+  });
+
 });

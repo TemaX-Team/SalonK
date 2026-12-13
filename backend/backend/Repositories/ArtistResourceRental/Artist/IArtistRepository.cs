@@ -12,4 +12,8 @@ public interface IArtistRepository
     Task CreateAsync(
         ArtistModel artist,
         CancellationToken cancellationToken = default);
+
+    Task<ArtistModel?> GetByIdAsync(
+        ArtistId artistId,
+        CancellationToken cancellationToken = default);
 }
