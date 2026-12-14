@@ -3,6 +3,7 @@ import { test, expect, type Page } from '@playwright/test';
 import {
   clientLogin,
   signIn,
+  signInFresh,
   openInApp,
 } from '../auth/signIn';
 
@@ -32,7 +33,7 @@ async function expectDenied(page: Page) {
   ).toBeVisible({ timeout: 30_000 });
 }
 
-test.describe.configure({ timeout: 120_000 });
+test.describe.configure({ timeout: 30_000 });
 
 test.describe('Unauthenticated access', () => {
   test('displays the sign-in button', async ({ page }) => {
@@ -196,4 +197,42 @@ test.describe('Authenticated client', () => {
       await expectDenied(page);
     },
   );
+
+  test.describe('Client logout isolation', () => {
+    test.describe.configure({
+      mode: 'default',
+      timeout: 40_000,
+    });
+
+    test.skip(
+      !clientLogin.email || !clientLogin.password,
+      'Client test credentials are missing.',
+    );
+
+    test.beforeEach(async ({ page }) => {
+      await signInFresh(page, clientLogin);
+    });
+
+    test('user can sign out', async ({ page }) => {
+      await logout(page);
+
+      await expect(
+        page.getByRole('button', {
+          name: profileButton,
+        }),
+      ).not.toBeVisible();
+    });
+
+    test('signed-out user loses protected-route access',
+      async ({ page }) => {
+        await openInApp(page, '/client/schedule');
+
+        await logout(page);
+
+        await page.goto('/client/schedule');
+
+        await expectDenied(page);
+      },
+    );
+  });
 });
