@@ -16,6 +16,9 @@ using backend.Services.ClientManagement;
 using backend.Tests.TestDoubles;
 using AppointmentModel = backend.Models.AppointmentBooking.Appointments.Appointment;
 using ResourceModel = backend.Models.ArtistResourceRental.Resource.Resource;
+using backend.Services.ArtistResourceRental.Resource;
+using backend.Services.ArtistResourceRental.Artist;
+using backend.Services.AppointmentBooking.Appointment.Scheduling;
 
 namespace backend.Tests.Services;
 
@@ -63,7 +66,11 @@ public class AppointmentBookingServiceTests
         _booking = new AppointmentBookingService(
             new ClientService(_clients),
             new ServiceService(_services),
-            new ReservationService(_reservations, _resources, new TestArtistRepository(), _appointments),
+            new ReservationService(
+                _reservations,
+                new ResourceService(_resources),
+                new ArtistService(new TestArtistRepository()),
+                new AppointmentService(_appointments)),
             _appointments,
             _confirmations,
             clock);

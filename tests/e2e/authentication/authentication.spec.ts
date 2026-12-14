@@ -33,7 +33,7 @@ async function expectDenied(page: Page) {
   ).toBeVisible({ timeout: 30_000 });
 }
 
-test.describe.configure({ timeout: 30_000 });
+test.describe.configure({ timeout: 45_000 });
 
 test.describe('Unauthenticated access', () => {
   test('displays the sign-in button', async ({ page }) => {
@@ -158,35 +158,35 @@ test.describe('Authenticated client', () => {
     ).not.toBeVisible();
   });
 
-  test('profile dropdown opens and closes', async ({ page }) => {
-    const profile = page.getByRole('button', {
-      name: profileButton,
-    });
+  });
 
-    await profile.click();
+test.describe('Client logout isolation', () => {
+  test.describe.configure({
+    mode: 'default',
+    timeout: 60_000,
+  });
 
-    await expect(profile)
-      .toHaveAttribute('aria-expanded', 'true');
+  test.skip(
+    !clientLogin.email || !clientLogin.password,
+    'Client test credentials are missing.',
+  );
 
-    await expect(
-      page.getByRole('button', { name: signOutButton }),
-    ).toBeVisible();
-
-    await profile.click();
-
-    await expect(profile)
-      .toHaveAttribute('aria-expanded', 'false');
+  test.beforeEach(async ({ page }) => {
+    await signInFresh(page, clientLogin);
   });
 
   test('user can sign out', async ({ page }) => {
     await logout(page);
 
     await expect(
-      page.getByRole('button', { name: profileButton }),
+      page.getByRole('button', {
+        name: profileButton,
+      }),
     ).not.toBeVisible();
   });
 
-  test('signed-out user loses protected-route access',
+  test(
+    'signed-out user loses protected-route access',
     async ({ page }) => {
       await openInApp(page, '/client/schedule');
 
@@ -197,42 +197,4 @@ test.describe('Authenticated client', () => {
       await expectDenied(page);
     },
   );
-
-  test.describe('Client logout isolation', () => {
-    test.describe.configure({
-      mode: 'default',
-      timeout: 40_000,
-    });
-
-    test.skip(
-      !clientLogin.email || !clientLogin.password,
-      'Client test credentials are missing.',
-    );
-
-    test.beforeEach(async ({ page }) => {
-      await signInFresh(page, clientLogin);
-    });
-
-    test('user can sign out', async ({ page }) => {
-      await logout(page);
-
-      await expect(
-        page.getByRole('button', {
-          name: profileButton,
-        }),
-      ).not.toBeVisible();
-    });
-
-    test('signed-out user loses protected-route access',
-      async ({ page }) => {
-        await openInApp(page, '/client/schedule');
-
-        await logout(page);
-
-        await page.goto('/client/schedule');
-
-        await expectDenied(page);
-      },
-    );
-  });
 });

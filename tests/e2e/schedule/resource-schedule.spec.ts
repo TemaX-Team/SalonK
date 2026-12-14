@@ -42,56 +42,104 @@ function nextTuesday(): string {
 }
 
 
-async function loadRealSchedule(page: Page): Promise<Resource[]> {
+
+async function loadRealSchedule(
+  page: Page
+): Promise<Resource[]> {
   await openInApp(page, scheduleUrl);
+
+  const calendar = page.locator(
+    '.resource-calendar'
+  );
+
+  // Wait for the initial schedule request to finish.
+  await expect(calendar).toBeVisible({
+    timeout: 15_000,
+  });
 
   const selectedDate = nextTuesday();
 
-  // Select the Tuesday containing the seeded reservations.
-  await page
-    .locator('.resource-schedule input[type="date"]')
-    .fill(selectedDate);
+  const dateInput = page.locator(
+    '.resource-schedule input[type="date"]'
+  );
 
-  // Match only requests whose date range includes our Tuesday.
-  const responsePromise = page.waitForResponse(response => {
-    if (
-      !apiPath.test(response.url()) ||
-      response.request().method() !== 'GET'
-    ) {
-      return false;
-    }
+  await dateInput.fill(selectedDate);
 
-    const url = new URL(response.url());
-    const start = url.searchParams.get('start');
-    const end = url.searchParams.get('end');
+  await expect(dateInput).toHaveValue(
+    selectedDate
+  );
 
-    if (!start || !end) {
-      return false;
-    }
+  const refresh = page
+    .locator('.resource-schedule')
+    .getByRole('button', {
+      name: /actualiser|refresh/i,
+    });
 
-    const selected = new Date(`${selectedDate}T12:00:00Z`);
-
-    return (
-      new Date(start) <= selected &&
-      selected < new Date(end)
-    );
+  // Changing the date already triggers a request.
+  // Wait until it has completed before refreshing.
+  await expect(refresh).toBeEnabled({
+    timeout: 15_000,
   });
 
-  await page
-    .locator('.resource-schedule')
-    .getByRole('button', { name: /actualiser|refresh/i })
-    .click();
+  await expect(calendar).toBeVisible({
+    timeout: 15_000,
+  });
 
-  const response = await responsePromise;
+  const responsePromise = page
+    .waitForResponse(response => {
+      if (
+        !apiPath.test(response.url()) ||
+        response.request().method() !== 'GET'
+      ) {
+        return false;
+      }
 
-  expect(response.status()).toBe(200);
+      const url = new URL(response.url());
 
-  return response.json() as Promise<Resource[]>;
+      const start = url.searchParams.get('start');
+      const end = url.searchParams.get('end');
+
+      if (!start || !end) {
+        return false;
+      }
+
+      const selected = new Date(
+        `${selectedDate}T12:00:00Z`
+      );
+
+      return (
+        new Date(start) <= selected &&
+        selected < new Date(end)
+      );
+    }, {
+      timeout: 15_000,
+    })
+    .then(async response => {
+      expect(response.status()).toBe(200);
+
+      return await response.json() as Resource[];
+    });
+
+  const [resources] = await Promise.all([
+    responsePromise,
+    refresh.click(),
+  ]);
+
+  await expect(calendar).toBeVisible({
+    timeout: 15_000,
+  });
+
+  await expect(
+    page.locator('.resource-schedule-error')
+  ).toHaveCount(0);
+
+  return resources;
 }
 
 
+
 test.describe('SLK-35 Artist resource schedule', () => {
-  test.describe.configure({ mode: 'serial', timeout: 120_000 });
+  test.describe.configure({ mode: 'serial', timeout: 45_000 });
 
   test('Artist retrieves real Chair and Bed reservations', async ({
     page,

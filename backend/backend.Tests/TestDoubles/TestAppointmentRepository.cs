@@ -89,8 +89,8 @@ public class TestAppointmentRepository : IAppointmentRepository
         IReadOnlyList<global::backend.Models.AppointmentBooking.Appointments.Appointment> result =
             ResourceAppointments
                 .Where(a =>
-                    a.AppointmentStartTime < new DateTimeOffset(end) &&
-                    a.AppointmentEndTime > new DateTimeOffset(start))
+                    a.AppointmentStartTime < end &&
+                    a.AppointmentEndTime > start)
                 .ToList();
 
         return Task.FromResult(result);
@@ -105,7 +105,7 @@ public class TestAppointmentRepository : IAppointmentRepository
     /// <summary>When set, TryAddAsync acts as if another booking took the time first.</summary>
     public bool SimulateTakenMeanwhile { get; set; }
 
-    public Task<bool> TryAddAsync(
+    public Task<bool> TryAddAppointmentAsync(
         global::backend.Models.AppointmentBooking.Appointments.Appointment appointment,
         CancellationToken cancellationToken = default)
     {

@@ -325,5 +325,13 @@ public class ReservationControllerTests
         {
             return Task.FromResult<ReservationDetailsDTO?>(null);
         }
+
+        public Task<ResourceOccupancy> GetResourceOccupancyAsync(
+            DateTime start,
+            DateTime end,
+            CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult(ResourceOccupancy.None);
+        }
     }
 }

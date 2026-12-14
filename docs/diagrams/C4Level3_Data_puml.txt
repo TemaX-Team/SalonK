@@ -1,0 +1,244 @@
+workspace "SalonK" "C4 Level 3 - Data Access Tier" {
+
+    model {
+        salonk = softwareSystem "SalonK" "Salon management system" {
+
+            data = container "SalonK Data Access Tier" "Repository, EF Core, and PostgreSQL table view" "EF Core / PostgreSQL" {
+
+                group "Repositories" {
+                    clientR = component "ClientRepository" "IClientRepository" "EF Core" {
+                        tags "Repository"
+                    }
+                    artistR = component "ArtistRepository" "IArtistRepository" "EF Core" {
+                        tags "Repository"
+                    }
+                    appointmentR = component "AppointmentRepository" "IAppointmentRepository" "EF Core" {
+                        tags "Repository"
+                    }
+                    serviceR = component "ServiceRepository" "IServiceRepository" "EF Core" {
+                        tags "Repository"
+                    }
+                    reservationR = component "ReservationRepository" "IReservationRepository" "EF Core" {
+                        tags "Repository"
+                    }
+                    resourceR = component "ResourceRepository" "IResourceRepository" "EF Core" {
+                        tags "Repository"
+                    }
+                    waiverR = component "WaiverTemplateRepository" "Waiver persistence" "EF Core" {
+                        tags "Repository"
+                    }
+                    waitingR = component "WaitingListEntryRepository" "Waiting list persistence" "EF Core" {
+                        tags "Repository"
+                    }
+                    eventR = component "EventRepository" "Event persistence" "EF Core" {
+                        tags "Repository"
+                    }
+                    contractR = component "ContractTemplateRepository" "Contract persistence" "EF Core" {
+                        tags "Repository"
+                    }
+                    paymentR = component "PaymentRepository" "Payment persistence" "EF Core" {
+                        tags "Repository"
+                    }
+                    invoiceR = component "InvoiceRepository" "Invoice persistence" "EF Core" {
+                        tags "Repository"
+                    }
+                }
+
+                ef = component "SalonKDbContext" "Entity Framework Core / Npgsql mapping layer" "EF Core" {
+                    tags "DbContext"
+                }
+
+                group "Client & Consent Tables" {
+                    clients = component "clients" "PK client_id" "PostgreSQL table" {
+                        tags "Table"
+                    }
+                    clientReports = component "client_reports" "PK report_id, FK client_id" "PostgreSQL table" {
+                        tags "Table"
+                    }
+                    waiverTemplates = component "waiver_templates" "PK template_id" "PostgreSQL table" {
+                        tags "Table"
+                    }
+                    signedWaivers = component "signed_waivers" "PK signed_waiver_id, FK client_id, template_id" "PostgreSQL table" {
+                        tags "Table"
+                    }
+                }
+
+                group "Booking & Scheduling Tables" {
+                    appointments = component "appointments" "PK appointment_id, FK client_id" "PostgreSQL table" {
+                        tags "Table"
+                    }
+                    services = component "services" "PK service_id" "PostgreSQL table" {
+                        tags "Table"
+                    }
+                    appointmentServices = component "appointment_services" "PK/FK appointment_id, service_id" "PostgreSQL table" {
+                        tags "Table"
+                    }
+                    blockedPeriods = component "blocked_periods" "PK blocked_period_id" "PostgreSQL table" {
+                        tags "Table"
+                    }
+                    waitingListEntries = component "waiting_list_entries" "PK waiting_list_entry_id, FK client_id, service_id" "PostgreSQL table" {
+                        tags "Table"
+                    }
+                    appointmentResources = component "appointment_resources" "PK/FK appointment_id, resource_id" "PostgreSQL table" {
+                        tags "Table"
+                    }
+                }
+
+                group "Artist & Resource Rental Tables" {
+                    artists = component "artists" "PK artist_id" "PostgreSQL table" {
+                        tags "Table"
+                    }
+                    resources = component "resources" "PK resource_id" "PostgreSQL table" {
+                        tags "Table"
+                    }
+                    reservations = component "reservations" "PK reservation_id, FK artist_id, resource_id" "PostgreSQL table" {
+                        tags "Table"
+                    }
+                }
+
+                group "Event & Contract Tables" {
+                    events = component "events" "PK event_id, FK client_id" "PostgreSQL table" {
+                        tags "Table"
+                    }
+                    contractTemplates = component "contract_templates" "PK template_id" "PostgreSQL table" {
+                        tags "Table"
+                    }
+                    signedContracts = component "signed_contracts" "PK signed_contract_id, FK event_id, template_id" "PostgreSQL table" {
+                        tags "Table"
+                    }
+                }
+
+                group "Billing & Payment Tables" {
+                    payments = component "payments" "PK payment_id" "PostgreSQL table" {
+                        tags "Table"
+                    }
+                    refunds = component "refunds" "PK refund_id, FK payment_id" "PostgreSQL table" {
+                        tags "Table"
+                    }
+                    invoices = component "invoices" "PK invoice_id, FK payment_id" "PostgreSQL table" {
+                        tags "Table"
+                    }
+                }
+            }
+        }
+
+        clientR -> ef "Reads / writes"
+        artistR -> ef "Reads / writes"
+        appointmentR -> ef "Reads / writes"
+        serviceR -> ef "Reads / writes"
+        reservationR -> ef "Reads / writes"
+        resourceR -> ef "Reads / writes"
+        waiverR -> ef "Reads / writes"
+        waitingR -> ef "Reads / writes"
+        eventR -> ef "Reads / writes"
+        contractR -> ef "Reads / writes"
+        paymentR -> ef "Reads / writes"
+        invoiceR -> ef "Reads / writes"
+
+        ef -> clients "Maps"
+        ef -> clientReports "Maps"
+        ef -> waiverTemplates "Maps"
+        ef -> signedWaivers "Maps"
+
+        ef -> appointments "Maps"
+        ef -> services "Maps"
+        ef -> appointmentServices "Maps"
+        ef -> blockedPeriods "Maps"
+        ef -> waitingListEntries "Maps"
+
+        ef -> artists "Maps"
+        ef -> resources "Maps"
+        ef -> reservations "Maps"
+
+        ef -> events "Maps"
+        ef -> contractTemplates "Maps"
+        ef -> signedContracts "Maps"
+
+        ef -> payments "Maps"
+        ef -> refunds "Maps"
+        ef -> invoices "Maps"
+        ef -> appointmentResources "Maps"
+
+        appointmentResources -> appointments "FK appointment_id"
+        appointmentResources -> resources "FK resource_id"
+
+        appointments -> clients "FK client_id"
+        appointmentServices -> appointments "FK appointment_id"
+        appointmentServices -> services "FK service_id"
+        waitingListEntries -> clients "FK client_id"
+        waitingListEntries -> services "FK service_id"
+
+        reservations -> artists "FK artist_id"
+        reservations -> resources "FK resource_id"
+
+        clientReports -> clients "FK client_id"
+        signedWaivers -> clients "FK client_id"
+        signedWaivers -> waiverTemplates "FK template_id"
+
+        events -> clients "FK client_id"
+        signedContracts -> events "FK event_id"
+        signedContracts -> contractTemplates "FK template_id"
+
+        refunds -> payments "FK payment_id"
+        invoices -> payments "FK payment_id"
+    }
+
+    views {
+        component data "DataAccessTier" "C4 Level 3 - Data Access Tier" {
+            include *
+            autoLayout tb 140 180
+        }
+
+        styles {
+            element "Element" {
+                fontSize 22
+            }
+
+            element "Container" {
+                background "#FFFFFF"
+                color "#15283B"
+                stroke "#999999"
+                fontSize 24
+                shape RoundedBox
+            }
+
+            element "Component" {
+                background "#DCEBFA"
+                color "#15283B"
+                stroke "#4776A8"
+                fontSize 22
+                shape Box
+            }
+
+            element "Repository" {
+                background "#91BFEA"
+                color "#15283B"
+                stroke "#4776A8"
+                fontSize 22
+                shape RoundedBox
+            }
+
+            element "DbContext" {
+                background "#5B9BD5"
+                color "#FFFFFF"
+                stroke "#3C78A8"
+                fontSize 22
+                shape Box
+            }
+
+            element "Table" {
+                background "#CFE8DC"
+                color "#15283B"
+                stroke "#5E9C76"
+                fontSize 21
+                shape Cylinder
+            }
+
+            relationship "Relationship" {
+                color "#555555"
+                thickness 2
+                fontSize 18
+            }
+        }
+    }
+}
