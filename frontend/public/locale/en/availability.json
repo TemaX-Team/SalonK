@@ -1,0 +1,53 @@
+{
+  "workspace": "Owner workspace",
+  "title": "Availability",
+  "intro": "Block the dates when you are unavailable. Clients won't be able to book on those days.",
+  "range": "{{start}} to {{end}}",
+  "blocked": "Dates blocked: {{dates}}.",
+  "stillBooked_one": "{{count}} appointment is still booked on these dates: remember to contact the client.",
+  "stillBooked_other": "{{count}} appointments are still booked on these dates: remember to contact the clients.",
+  "removed": "The block was removed. These dates are available again: {{dates}}.",
+  "form": {
+    "title": "Block dates",
+    "requiredHint": "Fields marked * are required.",
+    "startDate": "Start date",
+    "endDate": "End date",
+    "endDateHint": "Leave empty to block a single day.",
+    "reason": "Reason (optional)",
+    "reasonHint": "Only you can see it. At most {{max}} characters.",
+    "save": "Block these dates",
+    "saving": "Saving…"
+  },
+  "errors": {
+    "required": "Choose a start date.",
+    "notFuture": "Choose a date from tomorrow on.",
+    "invalidDate": "Enter a valid date.",
+    "beforeStart": "The end date can't be before the start date.",
+    "rangeTooLong": "You can block at most 366 days at a time.",
+    "tooLong": "Use at most {{max}} characters."
+  },
+  "saveErrors": {
+    "BLOCKED_PERIOD_IN_PAST": "These dates are in the past. Choose a date from tomorrow on. Nothing was changed.",
+    "BLOCKED_PERIOD_ALREADY_BLOCKED": "Some of these dates are already blocked. Nothing was changed.",
+    "invalid": "These dates aren't valid. Nothing was changed.",
+    "failed": "We couldn't save the dates. Nothing was changed. Please try again."
+  },
+  "overlap": {
+    "title_one": "{{count}} appointment falls on these dates",
+    "title_other": "{{count}} appointments fall on these dates",
+    "explanation": "They won't be cancelled. If you block these dates anyway, you'll need to contact these clients yourself.",
+    "confirm": "Block anyway",
+    "cancel": "Don't block"
+  },
+  "list": {
+    "title": "Blocked dates",
+    "scheduleLink": "View the schedule",
+    "loading": "Loading blocked dates…",
+    "loadError": "We couldn't load the blocked dates. Please try again later.",
+    "empty": "No upcoming blocked dates.",
+    "remove": "Remove",
+    "removing": "Removing…",
+    "removeLabel": "Remove the block: {{dates}}",
+    "removeError": "We couldn't remove the block. Nothing was changed. Please try again."
+  }
+}
