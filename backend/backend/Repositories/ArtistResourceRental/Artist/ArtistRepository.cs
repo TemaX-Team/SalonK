@@ -34,13 +34,51 @@ public class ArtistRepository : IArtistRepository
     }
 
     public async Task<ArtistModel?> GetByIdAsync(
-    ArtistId artistId,
-    CancellationToken cancellationToken = default)
+        ArtistId artistId,
+        CancellationToken cancellationToken = default)
     {
         return await _context.Artists
             .AsNoTracking()
             .FirstOrDefaultAsync(
                 a => a.ArtistId == artistId,
                 cancellationToken);
+    }
+
+    public async Task<List<ArtistModel>> SearchArtistsAsync(
+        string? searchTerm,
+        CancellationToken cancellationToken = default)
+    {
+        var query = _context.Artists.AsNoTracking();
+
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            var term = searchTerm.Trim().ToLower();
+
+            query = query.Where(a =>
+                a.Name.ToLower().Contains(term) ||
+                (a.Email != null &&
+                    a.Email.ToLower().Contains(term)) ||
+                a.PhoneNumber.Contains(term));
+        }
+
+        return await query
+            .OrderBy(a => a.Name)
+            .ToListAsync(cancellationToken);
+    }
+
+    public Task<ArtistModel?> GetTrackedByIdAsync(
+        ArtistId artistId,
+        CancellationToken cancellationToken = default)
+    {
+        return _context.Artists
+            .FirstOrDefaultAsync(
+                a => a.ArtistId == artistId,
+                cancellationToken);
+    }
+
+    public async Task SaveChangesAsync(
+        CancellationToken cancellationToken = default)
+    {
+        await _context.SaveChangesAsync(cancellationToken);
     }
 }
