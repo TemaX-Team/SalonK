@@ -15,6 +15,8 @@ using backend.Repositories.ArtistResourceRental.Artist;
 using backend.Repositories.ArtistResourceRental.Reservation;
 using backend.Repositories.ArtistResourceRental.Resource;
 using backend.Services.ArtistResourceRental.Reservation;
+using CloudinaryDotNet;
+using backend.Services.FileStorage;
 
 
 // Automatically load .env during local development.
@@ -81,6 +83,9 @@ builder.Services.AddScoped<
     IClientService,
     ClientService
 >();
+builder.Services.AddScoped<
+    IFileStorageService,
+    FileStorageService>();
 
 
 // Artist dependency injection
@@ -135,6 +140,25 @@ builder.Services.AddSingleton<
     JsonAuthorizationResultHandler>();
 
 builder.Services.AddHttpContextAccessor();
+
+builder.Services.AddSingleton<Cloudinary>(_ =>
+{
+    var cloudName = Environment.GetEnvironmentVariable("CLOUDINARY_CLOUD_NAME");
+    var apiKey = Environment.GetEnvironmentVariable("CLOUDINARY_API_KEY");
+    var apiSecret = Environment.GetEnvironmentVariable("CLOUDINARY_API_SECRET");
+
+    if (string.IsNullOrWhiteSpace(cloudName) ||
+        string.IsNullOrWhiteSpace(apiKey) ||
+        string.IsNullOrWhiteSpace(apiSecret))
+    {
+        throw new InvalidOperationException(
+            "Cloudinary credentials are missing.");
+    }
+
+    var account = new Account(cloudName, apiKey, apiSecret);
+
+    return new Cloudinary(account);
+});
 
 var app = builder.Build();
 
