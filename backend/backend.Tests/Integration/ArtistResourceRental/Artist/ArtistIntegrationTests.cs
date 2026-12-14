@@ -18,6 +18,7 @@ public class ArtistIntegrationTests
     private readonly ReservationIntegrationFixture _fixture;
 
     private const string BaseUrl = "/api/v1/artists";
+    private const string AuthorizedUrl = BaseUrl + "/authorized";
 
     public ArtistIntegrationTests(
         ReservationIntegrationFixture fixture)
@@ -248,7 +249,7 @@ public class ArtistIntegrationTests
         using var client =
             _fixture.Factory.CreateRoleClient(role);
 
-        var response = await client.GetAsync(BaseUrl);
+        var response = await client.GetAsync(BaseUrl + "/authorized");
 
         Assert.Equal(
             HttpStatusCode.Forbidden,

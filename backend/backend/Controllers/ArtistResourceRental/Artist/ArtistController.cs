@@ -59,7 +59,7 @@ public class ArtistController : ControllerBase
         });
     }
 
-    [HttpGet]
+    [HttpGet("authorized")]
     [Authorize(Roles = Roles.Owner)]
     public async Task<ActionResult<IReadOnlyList<ArtistSelectionDTO>>>
         GetAuthorizedArtists(
