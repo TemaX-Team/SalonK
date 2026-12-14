@@ -2,10 +2,21 @@ import { useTranslation } from 'react-i18next';
 import OwnerProfileManagement from '@/shared/components/profile-management/OwnerProfileManagement';
 import type { ProfileForm } from '@/shared/components/profile-management/OwnerProfileManagement';
 import { ownerClientApi } from './ownerClientApi';
-import type { OwnerClientSummary, OwnerClientProfile, UpdateClientProfile } from './ownerClientTypes';
+import type {
+  OwnerClientSummary,
+  OwnerClientProfile,
+  UpdateClientProfile,
+} from './ownerClientTypes';
+import ClientReportsSection from './ClientReportsSection';
 
-function normalizeProfile<T extends OwnerClientSummary | OwnerClientProfile>(profile: T) {
-  return { ...profile, id: profile.clientId, name: profile.fullName };
+function normalizeProfile<T extends OwnerClientSummary | OwnerClientProfile>(
+  profile: T
+) {
+  return {
+    ...profile,
+    id: profile.clientId,
+    name: profile.fullName,
+  };
 }
 
 async function searchProfiles(search: string, signal: AbortSignal) {
@@ -24,7 +35,10 @@ async function updateProfile(id: string, form: ProfileForm) {
     phoneNumber: form.phoneNumber,
     notes: form.notes,
   };
-  return normalizeProfile(await ownerClientApi.updateClientProfile(id, payload));
+
+  return normalizeProfile(
+    await ownerClientApi.updateClientProfile(id, payload)
+  );
 }
 
 const clientKeys: Record<string, string> = {
@@ -38,6 +52,7 @@ const clientKeys: Record<string, string> = {
 
 export default function OwnerClients() {
   const { t, i18n, ready } = useTranslation(['client', 'schedule']);
+
   const isFrench = i18n.language.startsWith('fr');
 
   function formatDate(value: string) {
@@ -62,39 +77,47 @@ export default function OwnerClients() {
       getProfile={getProfile}
       updateProfile={updateProfile}
       renderExtra={profile => (
-        <section
-          className="owner-client-history"
-          aria-labelledby="appointment-history-title"
-        >
-          <h3 id="appointment-history-title">
-            {t('ownerClients.appointmentHistory')}
-          </h3>
+        <>
+          <ClientReportsSection
+            key={profile.clientId}
+            clientId={profile.clientId}
+            clientName={profile.fullName}
+          />
 
-          {profile.appointmentHistory.length === 0 ? (
-            <p>{t('ownerClients.noAppointments')}</p>
-          ) : (
-            <ul className="owner-client-appointments">
-              {profile.appointmentHistory.map(appointment => (
-                <li key={appointment.appointmentId}>
-                  <strong>
-                    {(isFrench
-                      ? appointment.serviceNamesFr
-                      : appointment.serviceNamesEn
-                    ).join(', ')}
-                  </strong>
+          <section
+            className="owner-client-history"
+            aria-labelledby="appointment-history-title"
+          >
+            <h3 id="appointment-history-title">
+              {t('ownerClients.appointmentHistory')}
+            </h3>
 
-                  <span>{formatDate(appointment.startTime)}</span>
+            {profile.appointmentHistory.length === 0 ? (
+              <p>{t('ownerClients.noAppointments')}</p>
+            ) : (
+              <ul className="owner-client-appointments">
+                {profile.appointmentHistory.map(appointment => (
+                  <li key={appointment.appointmentId}>
+                    <strong>
+                      {(isFrench
+                        ? appointment.serviceNamesFr
+                        : appointment.serviceNamesEn
+                      ).join(', ')}
+                    </strong>
 
-                  <span className="owner-appointment-status">
-                    {t(`schedule:statuses.${appointment.status}`, {
-                      defaultValue: appointment.status,
-                    })}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+                    <span>{formatDate(appointment.startTime)}</span>
+
+                    <span className="owner-appointment-status">
+                      {t(`schedule:statuses.${appointment.status}`, {
+                        defaultValue: appointment.status,
+                      })}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </>
       )}
     />
   );

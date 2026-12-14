@@ -345,6 +345,36 @@ namespace backend.Data.Migrations
                     b.ToTable("Clients");
                 });
 
+            modelBuilder.Entity("backend.Models.ClientManagement.ClientReport", b =>
+                {
+                    b.Property<long>("ClientReportId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("ClientReportId"));
+
+                    b.Property<long>("ClientId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.HasKey("ClientReportId");
+
+                    b.HasIndex("ClientId");
+
+                    b.ToTable("ClientReports");
+                });
+
             modelBuilder.Entity("AppointmentResources", b =>
                 {
                     b.HasOne("backend.Models.AppointmentBooking.Appointments.Appointment", null)
@@ -399,6 +429,17 @@ namespace backend.Data.Migrations
                         .HasForeignKey("resourceId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("backend.Models.ClientManagement.ClientReport", b =>
+                {
+                    b.HasOne("backend.Models.ClientManagement.Client", "Client")
+                        .WithMany()
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Client");
                 });
 #pragma warning restore 612, 618
         }

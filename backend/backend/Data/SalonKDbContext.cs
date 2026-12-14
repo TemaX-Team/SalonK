@@ -19,6 +19,8 @@ public class SalonKDbContext : DbContext
 
     public DbSet<Client> Clients => Set<Client>();
 
+    public DbSet<ClientReport> ClientReports => Set<ClientReport>();
+
     public DbSet<Service> Services => Set<Service>();
 
     public DbSet<Artist> Artists => Set<Artist>();
@@ -32,7 +34,43 @@ public class SalonKDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+modelBuilder.Entity<ClientReport>(entity =>
+{
+    entity.HasKey(r => r.ClientReportId);
 
+    entity.Property(r => r.ClientReportId)
+        .HasConversion(
+            id => (long)id.Value,
+            value => new ClientReportId(checked((uint)value)))
+        .ValueGeneratedOnAdd()
+        .HasValueGenerator((_, _) =>
+            new TemporaryUIntIdGenerator<ClientReportId>(
+                value => new ClientReportId(value)));
+
+    entity.Property(r => r.ClientId)
+        .HasConversion(
+            id => (long)id.Value,
+            value => new ClientId(checked((uint)value)))
+        .IsRequired();
+
+    entity.Property(r => r.Reason)
+        .HasConversion<string>()
+        .HasMaxLength(30)
+        .IsRequired();
+
+    entity.Property(r => r.Notes)
+        .HasMaxLength(2000);
+
+    entity.Property(r => r.CreatedAt)
+        .IsRequired();
+
+    entity.HasOne(r => r.Client)
+        .WithMany()
+        .HasForeignKey(r => r.ClientId)
+        .OnDelete(DeleteBehavior.Restrict);
+
+    entity.HasIndex(r => r.ClientId);
+});
         modelBuilder.Entity<Client>(entity =>
         {
             entity.HasKey(c => c.ClientId);

@@ -25,15 +25,18 @@ public class ClientsController : ControllerBase
     private readonly IClientService _clientService;
     private readonly IClientScheduleService _clientScheduleService;
     private readonly IAppointmentBookingService _bookingService;
+    private readonly IClientReportService _clientReportService;
 
     public ClientsController(
         IClientService clientService,
         IClientScheduleService clientScheduleService,
-        IAppointmentBookingService bookingService)
+        IAppointmentBookingService bookingService,
+        IClientReportService clientReportService)
     {
         _clientService = clientService;
         _clientScheduleService = clientScheduleService;
         _bookingService = bookingService;
+        _clientReportService = clientReportService;
     }
 
     /// <summary>
@@ -266,4 +269,51 @@ public async Task<ActionResult<OwnerClientProfileDTO>> UpdateClientProfile(
 
     return Ok(profile);
 }
+
+
+    [HttpGet("{clientId}/reports")]
+    [Authorize(Roles = Roles.Owner)]
+    public async Task<ActionResult<ClientReportsDTO>> GetClientReports(
+        string clientId,
+        CancellationToken cancellationToken)
+    {
+        var reports = await _clientReportService.GetReportsAsync(
+            clientId,
+            cancellationToken);
+
+        if (reports is null)
+        {
+            return NotFound(new
+            {
+                code = ErrorCodes.ClientProfileNotFound
+            });
+        }
+
+        return Ok(reports);
+    }
+
+    [HttpPost("{clientId}/reports")]
+    [Authorize(Roles = Roles.Owner)]
+    public async Task<ActionResult<ClientReportDTO>> CreateClientReport(
+        string clientId,
+        [FromBody] CreateClientReportDTO request,
+        CancellationToken cancellationToken)
+    {
+        var report = await _clientReportService.CreateReportAsync(
+            clientId,
+            request,
+            cancellationToken);
+
+        if (report is null)
+        {
+            return NotFound(new
+            {
+                code = ErrorCodes.ClientProfileNotFound
+            });
+        }
+
+        return StatusCode(
+            StatusCodes.Status201Created,
+            report);
+    }
 }

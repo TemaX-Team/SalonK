@@ -78,6 +78,14 @@ builder.Services.AddScoped<
     IClientRepository,
     ClientRepository
  >();
+ builder.Services.AddScoped<
+     IClientReportRepository,
+     ClientReportRepository>();
+
+     builder.Services.AddScoped<
+         IClientReportService,
+         ClientReportService>();
+
 builder.Services.AddScoped<
     IClientService,
     ClientService
