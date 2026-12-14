@@ -14,6 +14,11 @@ public class AppointmentRepository : IAppointmentRepository
     private static readonly TimeZoneInfo SalonTimeZone =
         TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
 
+    /// <summary>
+    /// Key of the lock that saves bookings one at a time.
+    /// </summary>
+    private const long BookingLockKey = 270_027;
+
     public AppointmentRepository(SalonKDbContext context)
     {
         _context = context;
@@ -83,7 +88,6 @@ public class AppointmentRepository : IAppointmentRepository
             ClientPhoneNumber =
                 appointment.Client.PhoneNumber,
 
-
             ServiceNamesFr = summary.ServiceNamesFr,
 
             ServiceNamesEn = summary.ServiceNamesEn,
@@ -138,7 +142,7 @@ public class AppointmentRepository : IAppointmentRepository
     }
 
     private static AppointmentSummaryDTO MapToSummary(
-    Models.AppointmentBooking.Appointments.Appointment appointment)
+        Models.AppointmentBooking.Appointments.Appointment appointment)
     {
         return new AppointmentSummaryDTO
         {
@@ -149,7 +153,6 @@ public class AppointmentRepository : IAppointmentRepository
 
             ClientEmail = appointment.Client.Email
                 ?? string.Empty,
-
 
             ServiceNamesFr = appointment.Services
                 .Select(s => s.NameFr)
@@ -171,7 +174,6 @@ public class AppointmentRepository : IAppointmentRepository
         };
     }
 
-
     public async Task<IReadOnlyList<global::backend.Models.AppointmentBooking.Appointments.Appointment>>
         GetOverlappingResourceAppointmentsAsync(
             DateTimeOffset start,
@@ -185,10 +187,11 @@ public class AppointmentRepository : IAppointmentRepository
             .AsNoTracking()
             .Include(a => a.Resources)
             .Where(a =>
-                a.Status != global::backend.Models.AppointmentBooking.Appointments.AppointmentStatus.Cancelled &&
-                a.Status != global::backend.Models.AppointmentBooking.Appointments.AppointmentStatus.NoShow &&
+                a.Status != AppointmentStatus.Cancelled &&
+                a.Status != AppointmentStatus.NoShow &&
                 a.AppointmentStartTime < endUtc &&
-                a.AppointmentStartTime.AddMinutes((double)a.Duration) > startUtc)
+                a.AppointmentStartTime.AddMinutes(
+                    (double)a.Duration) > startUtc)
             .ToListAsync(cancellationToken);
     }
 
@@ -197,21 +200,93 @@ public class AppointmentRepository : IAppointmentRepository
         DateTimeOffset start,
         DateTimeOffset end,
         CancellationToken cancellationToken = default)
-        {
+    {
         var startUtc = start.ToUniversalTime();
         var endUtc = end.ToUniversalTime();
 
         return await _context.Appointments
-                .AsNoTracking()
-                .Where(a =>
-                    a.Status != AppointmentStatus.Cancelled &&
-                    a.Status != AppointmentStatus.NoShow &&
-                    a.AppointmentStartTime < endUtc &&
-                    a.AppointmentStartTime.AddMinutes((double)a.Duration) > startUtc)
-                .SelectMany(a => a.Resources)
-                .Where(r => resourceIds.Contains(r.resourceId))
-                .Select(r => r.resourceId)
-                .Distinct()
-                .ToListAsync(cancellationToken);
+            .AsNoTracking()
+            .Where(a =>
+                a.Status != AppointmentStatus.Cancelled &&
+                a.Status != AppointmentStatus.NoShow &&
+                a.AppointmentStartTime < endUtc &&
+                a.AppointmentStartTime.AddMinutes(
+                    (double)a.Duration) > startUtc)
+            .SelectMany(a => a.Resources)
+            .Where(r => resourceIds.Contains(r.resourceId))
+            .Select(r => r.resourceId)
+            .Distinct()
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<bool> TryAddAppointmentAsync(
+        global::backend.Models.AppointmentBooking.Appointments.Appointment appointment,
+        CancellationToken cancellationToken = default)
+    {
+        await using var transaction =
+            await _context.Database.BeginTransactionAsync(
+                cancellationToken);
+
+        // Held until the transaction ends: a second booking waits here, then
+        // sees the first one in the overlap check below.
+        await _context.Database.ExecuteSqlRawAsync(
+            "SELECT pg_advisory_xact_lock({0})",
+            new object[] { BookingLockKey },
+            cancellationToken);
+
+        var start = appointment.AppointmentStartTime;
+        var end = start.AddMinutes((double)appointment.Duration);
+
+        var overlaps = await _context.Appointments.AnyAsync(a =>
+            a.Status != AppointmentStatus.Cancelled &&
+            a.Status != AppointmentStatus.NoShow &&
+            a.AppointmentStartTime < end &&
+            a.AppointmentStartTime.AddMinutes(
+                (double)a.Duration) > start,
+            cancellationToken);
+
+        if (overlaps)
+        {
+            return false;
         }
+
+        // The services and resources come from no-tracking reads: link the
+        // stored rows instead of inserting copies of them.
+        var services =
+            new List<global::backend.Models.AppointmentBooking.Services.Service>();
+
+        foreach (var service in appointment.Services)
+        {
+            services.Add(
+                await _context.Services.FindAsync(
+                    new object[] { service.ServiceId },
+                    cancellationToken)
+                ?? throw new InvalidOperationException(
+                    $"Service {service.ServiceId.Value} not found."));
+        }
+
+        var resources =
+            new List<global::backend.Models.ArtistResourceRental.Resource.Resource>();
+
+        foreach (var resource in appointment.Resources)
+        {
+            resources.Add(
+                await _context.Resources.FindAsync(
+                    new object[] { resource.resourceId },
+                    cancellationToken)
+                ?? throw new InvalidOperationException(
+                    $"Resource {resource.resourceId.Value} not found."));
+        }
+
+        appointment.Services = services;
+        appointment.Resources = resources;
+
+        _context.Appointments.Add(appointment);
+
+        await _context.SaveChangesAsync(cancellationToken);
+
+        await transaction.CommitAsync(cancellationToken);
+
+        return true;
+    }
 }

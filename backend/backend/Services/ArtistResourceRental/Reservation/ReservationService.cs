@@ -1,4 +1,3 @@
-
 using backend.Authorization;
 using backend.DTOs.ArtistResourceRental.Reservation;
 using backend.Mappers.ArtistResourceRental.Reservation;
@@ -235,7 +234,6 @@ public class ReservationService : IReservationService
             Note = reservation.note
         };
     }
-
     public async Task<ReservationResponseDTO> MakeReservationAsync(
     CreateReservationRequestDTO req,
     ArtistId artistId,
@@ -455,17 +453,70 @@ public class ReservationService : IReservationService
         }
         
     }
-    private void ValidateReservationOwnership(ReservationModel? reservation, ArtistId artistId)
+        private void ValidateReservationOwnership(
+        ReservationModel? reservation,
+        ArtistId artistId)
     {
-       if ( reservation == null)
+        if (reservation == null)
         {
-            throw new KeyNotFoundException("Reservation not found");
+            throw new KeyNotFoundException(
+                "Reservation not found");
         }
 
-       if (reservation.artistId != artistId)
+        if (reservation.artistId != artistId)
         {
-            throw new UnauthorizedAccessException("Not the same artist");
+            throw new UnauthorizedAccessException(
+                "Not the same artist");
         }
-
     }
+
+    /// <summary>
+    /// Returns resource occupancy from active artist reservations
+    /// and client appointments for SLK-27 appointment booking.
+    /// </summary>
+    public async Task<ResourceOccupancy> GetResourceOccupancyAsync(
+        DateTime start,
+        DateTime end,
+        CancellationToken cancellationToken = default)
+    {
+        var startUtc = new DateTimeOffset(
+            DateTime.SpecifyKind(start, DateTimeKind.Utc));
+
+        var endUtc = new DateTimeOffset(
+            DateTime.SpecifyKind(end, DateTimeKind.Utc));
+
+        var resources = await _resourceService
+            .GetAllAsync(cancellationToken);
+
+        var reservations = await _reservationRepository
+            .GetOverlappingReservationsAsync(
+                startUtc,
+                endUtc,
+                cancellationToken);
+
+        var uses = reservations
+            .Where(r => r.status == ReservationStatus.Active)
+            .Select(r => new ResourceUse(
+                r.resourceId,
+                r.reservationDateTime.ToUniversalTime(),
+                r.endDateTime.ToUniversalTime()))
+            .ToList();
+
+        var appointments = await _appointmentService
+            .GetOverlappingResourceAppointmentsAsync(
+                startUtc,
+                endUtc,
+                cancellationToken);
+
+        uses.AddRange(
+            appointments.SelectMany(a =>
+                a.Resources.Select(r =>
+                    new ResourceUse(
+                        r.resourceId,
+                        a.AppointmentStartTime,
+                        a.AppointmentEndTime))));
+
+        return new ResourceOccupancy(resources, uses);
+    }
+
 }

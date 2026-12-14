@@ -86,10 +86,42 @@ public class TestAppointmentRepository : IAppointmentRepository
             DateTimeOffset end,
             CancellationToken cancellationToken = default)
     {
-        return Task.FromResult<
-            IReadOnlyList<global::backend.Models.AppointmentBooking.Appointments.Appointment>>(
-                Array.Empty<global::backend.Models.AppointmentBooking.Appointments.Appointment>()
-            );
+        IReadOnlyList<global::backend.Models.AppointmentBooking.Appointments.Appointment> result =
+            ResourceAppointments
+                .Where(a =>
+                    a.AppointmentStartTime < new DateTimeOffset(end) &&
+                    a.AppointmentEndTime > new DateTimeOffset(start))
+                .ToList();
+
+        return Task.FromResult(result);
+    }
+
+    /// <summary>Appointments holding chairs/beds (empty unless a test adds some).</summary>
+    public List<global::backend.Models.AppointmentBooking.Appointments.Appointment> ResourceAppointments { get; } = new();
+
+    /// <summary>Appointments saved through AddAsync (SLK-27 booking).</summary>
+    public List<global::backend.Models.AppointmentBooking.Appointments.Appointment> Added { get; } = new();
+
+    /// <summary>When set, TryAddAsync acts as if another booking took the time first.</summary>
+    public bool SimulateTakenMeanwhile { get; set; }
+
+    public Task<bool> TryAddAsync(
+        global::backend.Models.AppointmentBooking.Appointments.Appointment appointment,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        if (SimulateTakenMeanwhile)
+        {
+            return Task.FromResult(false);
+        }
+
+        appointment.AppointmentId =
+            new global::backend.Models.AppointmentBooking.Appointments.AppointmentId(
+                (uint)(Added.Count + 100));
+        Added.Add(appointment);
+
+        return Task.FromResult(true);
     }
 
 }
