@@ -1,0 +1,119 @@
+using backend.Data;
+using backend.Models.ClientManagement.Waivers;
+using backend.Repositories.ClientManagement.Waivers;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
+
+namespace backend.Tests.Integration;
+
+/// <summary>
+/// WaiverRepository against PostgreSQL, and the database rule that a saved
+/// waiver version can never be changed or deleted (TR_WaiverVersions_Immutable).
+/// </summary>
+public class WaiverRepositoryTests(ScheduleIntegrationFixture fixture)
+    : IClassFixture<ScheduleIntegrationFixture>
+{
+    [Fact]
+    public async Task Add_StoresTheWaiverWithVersionOne_AndAddVersionKeepsBoth()
+    {
+        var (waiverId, _) = await AddWaiverAsync("Cils");
+
+        using (var scope = fixture.Factory.Services.CreateScope())
+        {
+            var repository = scope.ServiceProvider.GetRequiredService<IWaiverRepository>();
+            await repository.AddVersionAsync(Version(waiverId, 2, "Cils v2"));
+        }
+
+        using (var scope = fixture.Factory.Services.CreateScope())
+        {
+            var repository = scope.ServiceProvider.GetRequiredService<IWaiverRepository>();
+            var loaded = await repository.FindByIdAsync(waiverId);
+
+            Assert.NotNull(loaded);
+            Assert.Equal([1, 2], loaded.Versions.Select(v => v.VersionNumber).Order());
+            Assert.Equal("Cils v1", loaded.Versions.Single(v => v.VersionNumber == 1).BodyFr);
+            Assert.Equal(2, loaded.CurrentVersion.VersionNumber);
+            Assert.Contains(await repository.FindByIdsAsync([waiverId, new WaiverId(999999)]), w => w.WaiverId == waiverId);
+            Assert.Single(await repository.FindByIdsAsync([waiverId, new WaiverId(999999)]));
+        }
+    }
+
+    [Fact]
+    public async Task UpdatingASavedVersion_IsRefusedByTheDatabase()
+    {
+        var (_, versionId) = await AddWaiverAsync("Teinture");
+
+        var error = await Assert.ThrowsAsync<PostgresException>(() => ExecuteAsync(
+            "UPDATE \"WaiverVersions\" SET \"BodyFr\" = 'Réécrit' WHERE \"WaiverVersionId\" = {0}", versionId));
+
+        Assert.Contains("cannot be changed or deleted", error.MessageText);
+        Assert.Equal("Teinture v1", await BodyFrAsync(versionId));
+    }
+
+    [Fact]
+    public async Task DeletingASavedVersion_IsRefusedByTheDatabase()
+    {
+        var (_, versionId) = await AddWaiverAsync("Épilation");
+
+        await Assert.ThrowsAsync<PostgresException>(() => ExecuteAsync(
+            "DELETE FROM \"WaiverVersions\" WHERE \"WaiverVersionId\" = {0}", versionId));
+
+        Assert.Equal("Épilation v1", await BodyFrAsync(versionId));
+    }
+
+    [Fact]
+    public async Task TwoVersionsWithTheSameNumber_AreRefusedByTheDatabase()
+    {
+        var (waiverId, _) = await AddWaiverAsync("Microblading");
+
+        using var scope = fixture.Factory.Services.CreateScope();
+        var repository = scope.ServiceProvider.GetRequiredService<IWaiverRepository>();
+
+        await Assert.ThrowsAsync<DbUpdateException>(() => repository.AddVersionAsync(Version(waiverId, 1, "Doublon")));
+    }
+
+    private async Task<(WaiverId WaiverId, long VersionId)> AddWaiverAsync(string title)
+    {
+        using var scope = fixture.Factory.Services.CreateScope();
+        var repository = scope.ServiceProvider.GetRequiredService<IWaiverRepository>();
+        var waiver = await repository.AddAsync(new Waiver
+        {
+            CreatedAt = DateTimeOffset.UtcNow,
+            Versions = [Version(default, 1, $"{title} v1", title)],
+        });
+
+        Assert.NotEqual(0u, waiver.WaiverId.Value);
+        var version = Assert.Single(waiver.Versions);
+        Assert.Equal(waiver.WaiverId, version.WaiverId);
+        return (waiver.WaiverId, version.WaiverVersionId.Value);
+    }
+
+    private static WaiverVersion Version(WaiverId waiverId, int number, string bodyFr, string title = "Décharge") => new()
+    {
+        WaiverId = waiverId,
+        VersionNumber = number,
+        TitleFr = title,
+        TitleEn = title,
+        BodyFr = bodyFr,
+        BodyEn = bodyFr,
+        CreatedAt = DateTimeOffset.UtcNow,
+    };
+
+    private async Task ExecuteAsync(string sql, long versionId)
+    {
+        using var scope = fixture.Factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<SalonKDbContext>();
+        await db.Database.ExecuteSqlRawAsync(sql, versionId);
+    }
+
+    private async Task<string> BodyFrAsync(long versionId)
+    {
+        using var scope = fixture.Factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<SalonKDbContext>();
+        return await db.WaiverVersions
+            .Where(v => v.WaiverVersionId == new WaiverVersionId((uint)versionId))
+            .Select(v => v.BodyFr)
+            .SingleAsync();
+    }
+}

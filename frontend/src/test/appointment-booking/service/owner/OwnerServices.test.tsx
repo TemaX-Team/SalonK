@@ -12,6 +12,7 @@ import {
   RESOURCE_TYPES,
   type SalonService,
 } from '@/pages/appointment-booking/service/servicesApi';
+import { getWaivers, type Waiver } from '@/pages/client-management/waiver/waiversApi';
 import { expectNoAxeViolations } from '@/test/axe';
 import { createTestI18n } from '@/test/i18nTestInstance';
 
@@ -22,6 +23,34 @@ vi.mock('@/pages/appointment-booking/service/servicesApi', async importOriginal 
     await importOriginal<typeof import('@/pages/appointment-booking/service/servicesApi')>();
   return { ...actual, getServices: vi.fn(), createService: vi.fn() };
 });
+
+vi.mock('@/pages/client-management/waiver/waiversApi', async importOriginal => {
+  const actual =
+    await importOriginal<typeof import('@/pages/client-management/waiver/waiversApi')>();
+  return { ...actual, getWaivers: vi.fn() };
+});
+
+const lashWaiver: Waiver = {
+  waiverId: 3,
+  active: true,
+  versionNumber: 2,
+  titleFr: 'Extensions de cils',
+  titleEn: 'Eyelash extensions',
+  bodyFr: 'Je comprends les risques.',
+  bodyEn: 'I understand the risks.',
+  createdAt: '2026-12-01T12:00:00Z',
+  updatedAt: '2026-12-10T12:00:00Z',
+};
+
+const allergyWaiver: Waiver = {
+  ...lashWaiver,
+  waiverId: 5,
+  versionNumber: 1,
+  titleFr: 'Allergies et consentement',
+  titleEn: 'Allergies and consent',
+};
+
+const serviceWaiver = { waiverId: 3, titleFr: 'Extensions de cils', titleEn: 'Eyelash extensions' };
 
 const makeup: SalonService = {
   serviceId: 1,
@@ -83,6 +112,7 @@ describe('OwnerServices', () => {
   beforeEach(() => {
     vi.mocked(getServices).mockReset();
     vi.mocked(createService).mockReset();
+    vi.mocked(getWaivers).mockReset();
   });
 
   it('lists the current services in French and marks Services in the sidebar', async () => {
@@ -179,6 +209,7 @@ describe('OwnerServices', () => {
       duration: 90,
       price: 120.5,
       resourcesNeeded: [RESOURCE_TYPES.Bed],
+      waiverIds: [],
     });
     expect(await screen.findByRole('status')).toHaveTextContent(
       'Le service « Pose de cils » a été ajouté.'
@@ -356,80 +387,177 @@ describe('OwnerServices', () => {
     expect(screen.getByRole('form', { name: 'Nouveau service' })).toBeInTheDocument();
   });
 
-  it('offers to assign a waiver only when the service needs one', async () => {
-    const user = userEvent.setup();
-    vi.mocked(getServices).mockResolvedValue([]);
-    await renderPage();
-
-    await openForm(user);
-    const needsWaiver = screen.getByRole('checkbox', { name: 'Ce service nécessite une décharge' });
-    expect(needsWaiver).not.toBeChecked();
-    expect(screen.queryByRole('button', { name: 'Assigner une décharge' })).not.toBeInTheDocument();
-
-    await user.click(needsWaiver);
-
-    const assign = screen.getByRole('button', { name: 'Assigner une décharge' });
-    expect(assign).toHaveAttribute('aria-disabled', 'true');
-    expect(assign).toHaveAccessibleDescription('Bientôt disponible');
-    await user.click(assign);
-    expect(createService).not.toHaveBeenCalled();
-
-    await user.click(needsWaiver);
-
-    expect(screen.queryByRole('button', { name: 'Assigner une décharge' })).not.toBeInTheDocument();
-  });
-
-  it('does not send the waiver choice yet', async () => {
-    const user = userEvent.setup();
-    vi.mocked(getServices).mockResolvedValue([]);
-    vi.mocked(createService).mockResolvedValue(lashes);
-    await renderPage();
-
-    await openForm(user);
-    await fillValidForm(user);
-    await user.click(screen.getByRole('checkbox', { name: 'Ce service nécessite une décharge' }));
-    await user.click(screen.getByRole('button', { name: 'Enregistrer le service' }));
-
-    expect(createService).toHaveBeenCalledWith({
-      nameFr: 'Pose de cils',
-      nameEn: 'Lash extensions',
-      descriptionFr: null,
-      descriptionEn: 'Classic extensions',
-      duration: 90,
-      price: 120.5,
-      resourcesNeeded: [RESOURCE_TYPES.Bed],
-    });
-  });
-
-  it('shows the photo and waiver placeholders in English', async () => {
+  it('shows the photo placeholder in English', async () => {
     const user = userEvent.setup();
     vi.mocked(getServices).mockResolvedValue([]);
     await renderPage('en');
 
     await user.click(await screen.findByRole('button', { name: 'Add a service' }));
-    await user.click(screen.getByRole('checkbox', { name: 'This service requires a waiver' }));
 
     expect(screen.getByRole('button', { name: 'Add a photo' })).toHaveAccessibleDescription(
       'Coming soon'
     );
-    expect(screen.getByRole('button', { name: 'Assign a waiver' })).toHaveAccessibleDescription(
-      'Coming soon'
-    );
   });
 
-  it('cancelling also clears the waiver choice', async () => {
+  // Assign waiver to service: the owner chooses which waivers a client must sign.
+  it('lists the waivers to choose from only when the service requires one', async () => {
     const user = userEvent.setup();
     vi.mocked(getServices).mockResolvedValue([]);
+    vi.mocked(getWaivers).mockResolvedValue([lashWaiver, allergyWaiver]);
+    await renderPage();
+
+    await openForm(user);
+    const needsWaiver = screen.getByRole('checkbox', { name: 'Ce service nécessite une décharge' });
+    expect(needsWaiver).not.toBeChecked();
+    expect(screen.queryByRole('group', { name: 'Décharges à faire signer' })).not.toBeInTheDocument();
+    expect(getWaivers).not.toHaveBeenCalled();
+
+    await user.click(needsWaiver);
+
+    const choices = await screen.findByRole('group', { name: 'Décharges à faire signer' });
+    expect(within(choices).getByRole('checkbox', { name: 'Extensions de cils' })).not.toBeChecked();
+    expect(within(choices).getByRole('checkbox', { name: 'Allergies et consentement' })).not.toBeChecked();
+    expect(screen.queryByRole('button', { name: 'Assigner une décharge' })).not.toBeInTheDocument();
+
+    await user.click(needsWaiver);
+
+    expect(screen.queryByRole('group', { name: 'Décharges à faire signer' })).not.toBeInTheDocument();
+  });
+
+  it('sends the waivers the owner chose', async () => {
+    const user = userEvent.setup();
+    vi.mocked(getServices).mockResolvedValue([]);
+    vi.mocked(getWaivers).mockResolvedValue([lashWaiver, allergyWaiver]);
+    vi.mocked(createService).mockResolvedValue({ ...lashes, waivers: [serviceWaiver] });
+    await renderPage();
+
+    await openForm(user);
+    await fillValidForm(user);
+    await user.click(screen.getByRole('checkbox', { name: 'Ce service nécessite une décharge' }));
+    await user.click(await screen.findByRole('checkbox', { name: 'Allergies et consentement' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Extensions de cils' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Allergies et consentement' }));
+    await user.click(screen.getByRole('button', { name: 'Enregistrer le service' }));
+
+    expect(createService).toHaveBeenCalledWith(expect.objectContaining({ waiverIds: [3] }));
+    const list = await screen.findByRole('list', { name: 'Services offerts' });
+    expect(within(list).getByText('Décharges requises : Extensions de cils')).toBeInTheDocument();
+  });
+
+  it('asks the owner to choose a waiver and saves nothing until they do', async () => {
+    const user = userEvent.setup();
+    vi.mocked(getServices).mockResolvedValue([]);
+    vi.mocked(getWaivers).mockResolvedValue([lashWaiver]);
+    await renderPage();
+
+    await openForm(user);
+    await fillValidForm(user);
+    await user.click(screen.getByRole('checkbox', { name: 'Ce service nécessite une décharge' }));
+    await screen.findByRole('checkbox', { name: 'Extensions de cils' });
+    await user.click(screen.getByRole('button', { name: 'Enregistrer le service' }));
+
+    const choices = screen.getByRole('group', { name: 'Décharges à faire signer' });
+    expect(choices).toHaveAccessibleDescription('Choisissez au moins une décharge.');
+    expect(screen.getByRole('checkbox', { name: 'Extensions de cils' })).toHaveFocus();
+    expect(createService).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('checkbox', { name: 'Extensions de cils' }));
+
+    expect(screen.queryByText('Choisissez au moins une décharge.')).not.toBeInTheDocument();
+  });
+
+  it('focuses the "requires a waiver" box when no waiver can be chosen', async () => {
+    const user = userEvent.setup();
+    vi.mocked(getServices).mockResolvedValue([]);
+    vi.mocked(getWaivers).mockResolvedValue([]);
+    await renderPage();
+
+    await openForm(user);
+    await fillValidForm(user);
+    await user.click(screen.getByRole('checkbox', { name: 'Ce service nécessite une décharge' }));
+    await screen.findByText("Aucune décharge pour l'instant.");
+    await user.click(screen.getByRole('button', { name: 'Enregistrer le service' }));
+
+    expect(screen.getByRole('checkbox', { name: 'Ce service nécessite une décharge' })).toHaveFocus();
+    expect(screen.getByText('Choisissez au moins une décharge.')).toBeInTheDocument();
+    expect(createService).not.toHaveBeenCalled();
+  });
+
+  it('points to the Waivers page when there are no waivers yet', async () => {
+    const user = userEvent.setup();
+    vi.mocked(getServices).mockResolvedValue([]);
+    vi.mocked(getWaivers).mockResolvedValue([]);
     await renderPage();
 
     await openForm(user);
     await user.click(screen.getByRole('checkbox', { name: 'Ce service nécessite une décharge' }));
+
+    expect(await screen.findByText("Aucune décharge pour l'instant.")).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ajouter une décharge' })).toHaveAttribute(
+      'href',
+      '/owner/waivers'
+    );
+  });
+
+  it('shows a loading message, then an error when the waivers cannot be loaded', async () => {
+    const user = userEvent.setup();
+    vi.mocked(getServices).mockResolvedValue([]);
+    let fail: (reason: Error) => void = () => {};
+    vi.mocked(getWaivers).mockReturnValue(new Promise((_, reject) => { fail = reject; }));
+    await renderPage();
+
+    await openForm(user);
+    await user.click(screen.getByRole('checkbox', { name: 'Ce service nécessite une décharge' }));
+    expect(screen.getByText('Chargement des décharges…')).toBeInTheDocument();
+
+    fail(new Error('offline'));
+
+    expect(await screen.findByText(
+      'Impossible de charger les décharges. Veuillez réessayer plus tard.'
+    )).toBeInTheDocument();
+  });
+
+  it('lists the waivers in English', async () => {
+    const user = userEvent.setup();
+    vi.mocked(getServices).mockResolvedValue([{ ...makeup, waivers: [serviceWaiver] }]);
+    vi.mocked(getWaivers).mockResolvedValue([lashWaiver]);
+    await renderPage('en');
+
+    await user.click(await screen.findByRole('button', { name: 'Add a service' }));
+    await user.click(screen.getByRole('checkbox', { name: 'This service requires a waiver' }));
+
+    const choices = await screen.findByRole('group', { name: 'Waivers to sign' });
+    expect(within(choices).getByRole('checkbox', { name: 'Eyelash extensions' })).toBeInTheDocument();
+    const list = screen.getByRole('list', { name: 'Current services' });
+    expect(within(list).getByText('Required waivers: Eyelash extensions')).toBeInTheDocument();
+  });
+
+  it('cancelling also clears the waiver choice, and the waivers load only once', async () => {
+    const user = userEvent.setup();
+    vi.mocked(getServices).mockResolvedValue([]);
+    vi.mocked(getWaivers).mockResolvedValue([lashWaiver]);
+    await renderPage();
+
+    await openForm(user);
+    await user.click(screen.getByRole('checkbox', { name: 'Ce service nécessite une décharge' }));
+    await user.click(await screen.findByRole('checkbox', { name: 'Extensions de cils' }));
     await user.click(screen.getByRole('button', { name: 'Annuler' }));
     await openForm(user);
 
-    expect(
-      screen.getByRole('checkbox', { name: 'Ce service nécessite une décharge' })
-    ).not.toBeChecked();
+    const needsWaiver = screen.getByRole('checkbox', { name: 'Ce service nécessite une décharge' });
+    expect(needsWaiver).not.toBeChecked();
+    await user.click(needsWaiver);
+    expect(await screen.findByRole('checkbox', { name: 'Extensions de cils' })).not.toBeChecked();
+    expect(getWaivers).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows no waiver line on a service that requires none', async () => {
+    vi.mocked(getServices).mockResolvedValue([{ ...makeup, waivers: [] }]);
+
+    await renderPage();
+
+    const list = await screen.findByRole('list', { name: 'Services offerts' });
+    expect(within(list).queryByText(/Décharges requises/)).not.toBeInTheDocument();
   });
 
   it('cancelling closes the form and forgets what was typed', async () => {
@@ -458,11 +586,15 @@ describe('OwnerServices', () => {
 
   it('has no WCAG 2.1 A/AA violations with the form open and showing errors', async () => {
     const user = userEvent.setup();
-    vi.mocked(getServices).mockResolvedValue([makeup]);
+    vi.mocked(getServices).mockResolvedValue([{ ...makeup, waivers: [serviceWaiver] }]);
+    vi.mocked(getWaivers).mockResolvedValue([lashWaiver, allergyWaiver]);
     const { container } = await renderPage();
 
     await openForm(user);
+    await user.click(screen.getByRole('checkbox', { name: 'Ce service nécessite une décharge' }));
+    await screen.findByRole('group', { name: 'Décharges à faire signer' });
     await user.click(screen.getByRole('button', { name: 'Enregistrer le service' }));
+    expect(screen.getByText('Choisissez au moins une décharge.')).toBeInTheDocument();
 
     await expectNoAxeViolations(container);
   });

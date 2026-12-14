@@ -1,5 +1,6 @@
 
 using backend.Models.ArtistResourceRental.Resource;
+using backend.Models.ClientManagement.Waivers;
 
 namespace backend.Models.AppointmentBooking.Services;
 
@@ -19,4 +20,7 @@ public class Service
     public bool Active { get; set; } = true;
 
     public List<ResourceType> resourceNeeded { get; set; } = new();
+
+    /// <summary>The waivers a client must sign for this service (Assign waiver to service).</summary>
+    public List<Waiver> RequiredWaivers { get; set; } = new();
 }

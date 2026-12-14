@@ -15,6 +15,7 @@ import OwnerClients from '@/pages/client-management/owner/OwnerClients';
 import OwnerDashboard from '@/pages/owner/dashboard/OwnerDashboard';
 import OwnerLayout from '@/pages/owner/OwnerLayout';
 import OwnerServices from '@/pages/appointment-booking/service/owner/OwnerServices';
+import OwnerWaivers from '@/pages/client-management/waiver/owner/OwnerWaivers';
 
 
 export const routes: RouteObject[] = [
@@ -100,6 +101,8 @@ export const routes: RouteObject[] = [
             { path: 'dashboard', element: <OwnerDashboard /> },
             // Add Service: the Owner manages the salon's services.
             { path: 'services', element: <OwnerServices /> },
+            // Waivers: the Owner writes the waivers services can require.
+            { path: 'waivers', element: <OwnerWaivers /> },
           ],
         },
       
