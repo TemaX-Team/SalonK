@@ -39,4 +39,15 @@ public class TestArtistRepository : IArtistRepository
 
         return Task.CompletedTask;
     }
+
+    public Task<IReadOnlyList<Artist>> GetAuthorizedArtistsAsync(
+    CancellationToken cancellationToken = default)
+    {
+        IReadOnlyList<Artist> result = Artists
+            .Where(artist => artist.IsAuthorized)
+            .OrderBy(artist => artist.Name)
+            .ToList();
+
+        return Task.FromResult(result);
+    }
 }
