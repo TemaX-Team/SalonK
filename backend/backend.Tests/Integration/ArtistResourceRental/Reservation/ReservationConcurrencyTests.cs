@@ -508,5 +508,14 @@ public class ReservationConcurrencyTests
         {
             throw new NotSupportedException();
         }
+
+        public Task<IReadOnlyList<AppointmentSummaryDTO>> GetActiveAppointmentsAsync(
+            DateOnly startDate,
+            DateOnly endDate,
+            CancellationToken cancellationToken = default)
+                {
+                    return Task.FromResult<IReadOnlyList<AppointmentSummaryDTO>>(
+                        Array.Empty<AppointmentSummaryDTO>());
+                }
     }
 }

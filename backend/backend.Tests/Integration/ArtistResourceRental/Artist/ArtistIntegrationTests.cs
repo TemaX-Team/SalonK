@@ -262,7 +262,7 @@ public class ArtistIntegrationTests
         using var client =
             _fixture.Factory.CreateRoleClient();
 
-        var response = await client.GetAsync(AuthorizedUrlS);
+        var response = await client.GetAsync(AuthorizedUrl);
 
         Assert.Equal(
             HttpStatusCode.Unauthorized,
