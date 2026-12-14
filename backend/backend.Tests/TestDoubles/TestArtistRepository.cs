@@ -49,6 +49,7 @@ public class TestArtistRepository : IArtistRepository
             .ToList();
 
         return Task.FromResult(result);
+    }
     public Task<List<Artist>> SearchArtistsAsync(
         string? searchTerm,
         CancellationToken cancellationToken = default)

@@ -60,7 +60,7 @@ public class ArtistController : ControllerBase
     }
 
     [HttpGet]
-    [Authorize(Roles = "Owner")]
+    [Authorize(Roles = Roles.Owner)]
     public async Task<ActionResult<IReadOnlyList<ArtistSelectionDTO>>>
         GetAuthorizedArtists(
             CancellationToken cancellationToken = default)
@@ -69,8 +69,6 @@ public class ArtistController : ControllerBase
             .GetAuthorizedArtistsAsync(cancellationToken);
 
         return Ok(artists);
-    {
-        _artistService = artistService;
     }
 
     [HttpGet]

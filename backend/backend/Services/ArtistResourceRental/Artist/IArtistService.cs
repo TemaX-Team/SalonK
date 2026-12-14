@@ -1,4 +1,3 @@
- feat/ATS-SLK-29_Make_Reservation
 using ArtistModel = backend.Models.ArtistResourceRental.Artist.Artist;
 using backend.Models.ArtistResourceRental.Artist;
 using backend.DTOs.ArtistResourceRental.Artist;
@@ -27,6 +26,8 @@ public interface IArtistService
         CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<ArtistSelectionDTO>> GetAuthorizedArtistsAsync(
+        CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<OwnerArtistSummaryDTO>> SearchArtistsAsync(
         string? searchTerm,
         CancellationToken cancellationToken = default);
