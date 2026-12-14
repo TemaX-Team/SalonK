@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using backend.DTOs.AppointmentBooking.Appointment.Owner;
 using backend.DTOs.AppointmentBooking.Scheduling;
 using backend.Models.AppointmentBooking.Scheduling;
@@ -34,7 +35,7 @@ public class BlockedPeriodServiceTests
     [Fact]
     public async Task Create_SingleFutureDate_StoresThatDate()
     {
-        var result = await _sut.CreateAsync(Request(Day(20), reason: "  Vacances  "));
+        var result = await _sut.CreateBlockedPeriodAsync(Request(Day(20), reason: "  Vacances  "));
 
         Assert.True(result.Succeeded);
         var stored = Assert.Single(_blocked.BlockedPeriods);
@@ -48,7 +49,7 @@ public class BlockedPeriodServiceTests
     [Fact]
     public async Task Create_FutureDateRange_StoresTheRange()
     {
-        var result = await _sut.CreateAsync(Request(Day(22), Day(26)));
+        var result = await _sut.CreateBlockedPeriodAsync(Request(Day(22), Day(26)));
 
         Assert.True(result.Succeeded);
         var stored = Assert.Single(_blocked.BlockedPeriods);
@@ -63,7 +64,7 @@ public class BlockedPeriodServiceTests
     [InlineData(1)]
     public async Task Create_TodayOrPast_IsRefusedAndStoresNothing(int day)
     {
-        var result = await _sut.CreateAsync(Request(Day(day), Day(20)));
+        var result = await _sut.CreateBlockedPeriodAsync(Request(Day(day), Day(20)));
 
         Assert.False(result.Succeeded);
         Assert.Equal(BlockedPeriodErrorCodes.InPast, result.ErrorCode);
@@ -71,18 +72,18 @@ public class BlockedPeriodServiceTests
     }
 
     [Fact]
-    public async Task Create_EndBeforeStart_Throws()
+    public async Task Create_InvalidRequest_ThrowsAndStoresNothing()
     {
-        await Assert.ThrowsAsync<ArgumentException>(() => _sut.CreateAsync(Request(Day(20), Day(18))));
+        await Assert.ThrowsAsync<ValidationException>(() => _sut.CreateBlockedPeriodAsync(Request(Day(20), Day(18))));
         Assert.Empty(_blocked.BlockedPeriods);
     }
 
     [Fact]
     public async Task Create_PartlyAlreadyBlocked_IsRefusedAndStoresNothingNew()
     {
-        await _sut.CreateAsync(Request(Day(20), Day(22)));
+        await _sut.CreateBlockedPeriodAsync(Request(Day(20), Day(22)));
 
-        var result = await _sut.CreateAsync(Request(Day(22), Day(24)));
+        var result = await _sut.CreateBlockedPeriodAsync(Request(Day(22), Day(24)));
 
         Assert.Equal(BlockedPeriodErrorCodes.AlreadyBlocked, result.ErrorCode);
         Assert.Single(_blocked.BlockedPeriods);
@@ -91,9 +92,9 @@ public class BlockedPeriodServiceTests
     [Fact]
     public async Task Create_RightAfterAnotherPeriod_IsAllowed()
     {
-        await _sut.CreateAsync(Request(Day(20), Day(22)));
+        await _sut.CreateBlockedPeriodAsync(Request(Day(20), Day(22)));
 
-        var result = await _sut.CreateAsync(Request(Day(23)));
+        var result = await _sut.CreateBlockedPeriodAsync(Request(Day(23)));
 
         Assert.True(result.Succeeded);
         Assert.Equal(2, _blocked.BlockedPeriods.Count);
@@ -105,7 +106,7 @@ public class BlockedPeriodServiceTests
     {
         var appointment = AddAppointment("41", Day(21), 10);
 
-        var result = await _sut.CreateAsync(Request(Day(20), Day(22)));
+        var result = await _sut.CreateBlockedPeriodAsync(Request(Day(20), Day(22)));
 
         Assert.False(result.Succeeded);
         Assert.Equal(BlockedPeriodErrorCodes.AppointmentsOverlap, result.ErrorCode);
@@ -120,7 +121,7 @@ public class BlockedPeriodServiceTests
     {
         var appointment = AddAppointment("42", Day(21), 10);
 
-        var result = await _sut.CreateAsync(Request(Day(20), Day(22), confirmOverlap: true));
+        var result = await _sut.CreateBlockedPeriodAsync(Request(Day(20), Day(22), confirmOverlap: true));
 
         Assert.True(result.Succeeded);
         Assert.Single(_blocked.BlockedPeriods);
@@ -136,7 +137,7 @@ public class BlockedPeriodServiceTests
     {
         AddAppointment("43", Day(21), 10, status);
 
-        var result = await _sut.CreateAsync(Request(Day(21)));
+        var result = await _sut.CreateBlockedPeriodAsync(Request(Day(21)));
 
         Assert.True(result.Succeeded);
         Assert.Empty(result.OverlappingAppointments);
@@ -148,7 +149,7 @@ public class BlockedPeriodServiceTests
         AddAppointment("44", Day(19), 16);
         AddAppointment("45", Day(23), 9);
 
-        var result = await _sut.CreateAsync(Request(Day(20), Day(22)));
+        var result = await _sut.CreateBlockedPeriodAsync(Request(Day(20), Day(22)));
 
         Assert.True(result.Succeeded);
         Assert.Empty(result.OverlappingAppointments);
@@ -159,7 +160,7 @@ public class BlockedPeriodServiceTests
     [Fact]
     public async Task BlockedDate_ShowsAsBlockedInTheSchedule()
     {
-        await _sut.CreateAsync(Request(Day(22)));
+        await _sut.CreateBlockedPeriodAsync(Request(Day(22)));
 
         var schedule = await _appointmentService.GetScheduleAsync(Day(22), "day");
 
@@ -171,9 +172,9 @@ public class BlockedPeriodServiceTests
     [Fact]
     public async Task Remove_MakesTheDateAvailableAgain()
     {
-        var created = await _sut.CreateAsync(Request(Day(22)));
+        var created = await _sut.CreateBlockedPeriodAsync(Request(Day(22)));
 
-        var removed = await _sut.RemoveAsync(created.BlockedPeriod!.BlockedPeriodId);
+        var removed = await _sut.RemoveBlockedPeriodAsync(created.BlockedPeriod!.BlockedPeriodId);
 
         Assert.True(removed);
         Assert.Empty(_blocked.BlockedPeriods);
@@ -187,9 +188,9 @@ public class BlockedPeriodServiceTests
     public async Task Remove_AppointmentStillKeepsItsTimeBooked()
     {
         AddAppointment("46", Day(22), 10);
-        var created = await _sut.CreateAsync(Request(Day(22), confirmOverlap: true));
+        var created = await _sut.CreateBlockedPeriodAsync(Request(Day(22), confirmOverlap: true));
 
-        await _sut.RemoveAsync(created.BlockedPeriod!.BlockedPeriodId);
+        await _sut.RemoveBlockedPeriodAsync(created.BlockedPeriod!.BlockedPeriodId);
 
         var schedule = await _appointmentService.GetScheduleAsync(Day(22), "day");
         var tenOClock = schedule.TimeSlots.Single(slot => slot.StartTime == new DateTimeOffset(2026, 12, 22, 10, 0, 0, Est));
@@ -200,9 +201,9 @@ public class BlockedPeriodServiceTests
     [Fact]
     public async Task Remove_Unknown_ReturnsFalse()
     {
-        await _sut.CreateAsync(Request(Day(21)));
+        await _sut.CreateBlockedPeriodAsync(Request(Day(21)));
 
-        var removed = await _sut.RemoveAsync(new BlockedPeriodId(999));
+        var removed = await _sut.RemoveBlockedPeriodAsync(new BlockedPeriodId(999));
 
         Assert.False(removed);
         Assert.Single(_blocked.BlockedPeriods);
@@ -216,7 +217,7 @@ public class BlockedPeriodServiceTests
         _blocked.BlockedPeriods.Add(Period(3, Day(10), Day(14)));  // ends today: still shown
         _blocked.BlockedPeriods.Add(Period(4, Day(20), Day(20)));
 
-        var result = await _sut.GetUpcomingAsync();
+        var result = await _sut.GetUpcomingBlockedPeriodsAsync();
 
         Assert.Equal(new uint[] { 3, 4, 2 }, result.Select(b => b.BlockedPeriodId.Value));
     }

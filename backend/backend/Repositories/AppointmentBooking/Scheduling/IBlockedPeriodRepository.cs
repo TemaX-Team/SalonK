@@ -6,22 +6,22 @@ namespace backend.Repositories.AppointmentBooking.Scheduling;
 public interface IBlockedPeriodRepository
 {
     /// <summary>Periods whose end date is on or after the given date, earliest first.</summary>
-    Task<IReadOnlyList<BlockedPeriod>> GetEndingOnOrAfterAsync(
+    Task<IReadOnlyList<BlockedPeriod>> GetCurrentAndUpcomingBlockedPeriodsAsync(
         DateOnly date,
         CancellationToken cancellationToken = default);
 
     /// <summary>Whether any stored period shares a date with startDate..endDate (inclusive).</summary>
-    Task<bool> AnyOverlappingAsync(
+    Task<bool> IsAnyDateAlreadyBlockedAsync(
         DateOnly startDate,
         DateOnly endDate,
         CancellationToken cancellationToken = default);
 
-    Task<BlockedPeriod> AddAsync(
+    Task<BlockedPeriod> AddBlockedPeriodAsync(
         BlockedPeriod period,
         CancellationToken cancellationToken = default);
 
     /// <summary>Deletes the period. False when it does not exist.</summary>
-    Task<bool> RemoveAsync(
+    Task<bool> DeleteBlockedPeriodAsync(
         BlockedPeriodId blockedPeriodId,
         CancellationToken cancellationToken = default);
 }

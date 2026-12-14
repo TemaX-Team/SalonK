@@ -7,7 +7,7 @@ namespace backend.Repositories.AppointmentBooking.Scheduling;
 /// <summary>EF Core implementation of IBlockedPeriodRepository (SLK-34).</summary>
 public sealed class BlockedPeriodRepository(SalonKDbContext db) : IBlockedPeriodRepository
 {
-    public async Task<IReadOnlyList<BlockedPeriod>> GetEndingOnOrAfterAsync(
+    public async Task<IReadOnlyList<BlockedPeriod>> GetCurrentAndUpcomingBlockedPeriodsAsync(
         DateOnly date,
         CancellationToken cancellationToken = default) =>
         await db.BlockedPeriods
@@ -17,7 +17,7 @@ public sealed class BlockedPeriodRepository(SalonKDbContext db) : IBlockedPeriod
             .ThenBy(b => b.EndDate)
             .ToListAsync(cancellationToken);
 
-    public Task<bool> AnyOverlappingAsync(
+    public Task<bool> IsAnyDateAlreadyBlockedAsync(
         DateOnly startDate,
         DateOnly endDate,
         CancellationToken cancellationToken = default) =>
@@ -25,7 +25,7 @@ public sealed class BlockedPeriodRepository(SalonKDbContext db) : IBlockedPeriod
             b => b.StartDate <= endDate && b.EndDate >= startDate,
             cancellationToken);
 
-    public async Task<BlockedPeriod> AddAsync(
+    public async Task<BlockedPeriod> AddBlockedPeriodAsync(
         BlockedPeriod period,
         CancellationToken cancellationToken = default)
     {
@@ -34,7 +34,7 @@ public sealed class BlockedPeriodRepository(SalonKDbContext db) : IBlockedPeriod
         return period;
     }
 
-    public async Task<bool> RemoveAsync(
+    public async Task<bool> DeleteBlockedPeriodAsync(
         BlockedPeriodId blockedPeriodId,
         CancellationToken cancellationToken = default)
     {

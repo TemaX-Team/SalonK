@@ -22,7 +22,7 @@ public sealed class BlockedPeriodController(IBlockedPeriodService blockedPeriodS
     public async Task<ActionResult<IReadOnlyList<BlockedPeriodDTO>>> GetBlockedPeriods(
         CancellationToken cancellationToken)
     {
-        var periods = await blockedPeriodService.GetUpcomingAsync(cancellationToken);
+        var periods = await blockedPeriodService.GetUpcomingBlockedPeriodsAsync(cancellationToken);
         return Ok(periods.Select(BlockedPeriodDTO.From).ToList());
     }
 
@@ -36,7 +36,7 @@ public sealed class BlockedPeriodController(IBlockedPeriodService blockedPeriodS
         [FromBody] CreateBlockedPeriodDTO request,
         CancellationToken cancellationToken)
     {
-        var result = await blockedPeriodService.CreateAsync(request, cancellationToken);
+        var result = await blockedPeriodService.CreateBlockedPeriodAsync(request, cancellationToken);
 
         if (result is { Succeeded: true, BlockedPeriod: not null })
         {
@@ -68,7 +68,7 @@ public sealed class BlockedPeriodController(IBlockedPeriodService blockedPeriodS
         uint blockedPeriodId,
         CancellationToken cancellationToken)
     {
-        var removed = await blockedPeriodService.RemoveAsync(
+        var removed = await blockedPeriodService.RemoveBlockedPeriodAsync(
             new BlockedPeriodId(blockedPeriodId),
             cancellationToken);
 

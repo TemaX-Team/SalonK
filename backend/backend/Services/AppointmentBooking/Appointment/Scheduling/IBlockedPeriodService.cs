@@ -7,15 +7,15 @@ namespace backend.Services.AppointmentBooking.Appointment.Scheduling;
 public interface IBlockedPeriodService
 {
     /// <summary>Blocked periods that have not ended yet (ending today or later), earliest first.</summary>
-    Task<IReadOnlyList<BlockedPeriod>> GetUpcomingAsync(CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<BlockedPeriod>> GetUpcomingBlockedPeriodsAsync(CancellationToken cancellationToken = default);
 
     /// <summary>Blocks a future date or date range (request already checked by CreateBlockedPeriodDTO).</summary>
-    Task<BlockedPeriodResult> CreateAsync(
+    Task<BlockedPeriodResult> CreateBlockedPeriodAsync(
         CreateBlockedPeriodDTO request,
         CancellationToken cancellationToken = default);
 
     /// <summary>Removes a blocked period. False when it does not exist.</summary>
-    Task<bool> RemoveAsync(
+    Task<bool> RemoveBlockedPeriodAsync(
         BlockedPeriodId blockedPeriodId,
         CancellationToken cancellationToken = default);
 }

@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using backend.DTOs.AppointmentBooking.Scheduling;
 using backend.Models.AppointmentBooking.Scheduling;
 using backend.Repositories.AppointmentBooking.Scheduling;
@@ -31,33 +32,25 @@ public sealed class BlockedPeriodService : IBlockedPeriodService
         _timeProvider = timeProvider ?? TimeProvider.System;
     }
 
-    public Task<IReadOnlyList<BlockedPeriod>> GetUpcomingAsync(
+    public Task<IReadOnlyList<BlockedPeriod>> GetUpcomingBlockedPeriodsAsync(
         CancellationToken cancellationToken = default) =>
-        _repository.GetEndingOnOrAfterAsync(SalonToday(), cancellationToken);
+        _repository.GetCurrentAndUpcomingBlockedPeriodsAsync(SalonToday(), cancellationToken);
 
-    public async Task<BlockedPeriodResult> CreateAsync(
+    public async Task<BlockedPeriodResult> CreateBlockedPeriodAsync(
         CreateBlockedPeriodDTO request,
         CancellationToken cancellationToken = default)
     {
-        if (request.StartDate is null)
-        {
-            throw new ArgumentException("A start date is required.", nameof(request));
-        }
+        ValidateRequest(request);
 
-        var startDate = request.StartDate.Value;
+        var startDate = request.StartDate!.Value;
         var endDate = request.EndDate ?? startDate;
-
-        if (endDate < startDate)
-        {
-            throw new ArgumentException("The end date cannot be before the start date.", nameof(request));
-        }
 
         if (startDate <= SalonToday())
         {
             return BlockedPeriodResult.Failed(BlockedPeriodErrorCodes.InPast);
         }
 
-        if (await _repository.AnyOverlappingAsync(startDate, endDate, cancellationToken))
+        if (await _repository.IsAnyDateAlreadyBlockedAsync(startDate, endDate, cancellationToken))
         {
             return BlockedPeriodResult.Failed(BlockedPeriodErrorCodes.AlreadyBlocked);
         }
@@ -81,15 +74,25 @@ public sealed class BlockedPeriodService : IBlockedPeriodService
             Reason = string.IsNullOrWhiteSpace(request.Reason) ? null : request.Reason.Trim(),
         };
 
-        await _repository.AddAsync(period, cancellationToken);
+        await _repository.AddBlockedPeriodAsync(period, cancellationToken);
 
         return BlockedPeriodResult.Created(period, overlapping);
     }
 
-    public Task<bool> RemoveAsync(
+    public Task<bool> RemoveBlockedPeriodAsync(
         BlockedPeriodId blockedPeriodId,
         CancellationToken cancellationToken = default) =>
-        _repository.RemoveAsync(blockedPeriodId, cancellationToken);
+        _repository.DeleteBlockedPeriodAsync(blockedPeriodId, cancellationToken);
+
+    /// <summary>
+    /// Checks the request with CreateBlockedPeriodDTO's rules (start date required,
+    /// end not before start, at most 366 days, reason length). The controller already
+    /// rejects invalid requests with 400; this protects other callers.
+    /// </summary>
+    private static void ValidateRequest(CreateBlockedPeriodDTO request)
+    {
+        Validator.ValidateObject(request, new ValidationContext(request), validateAllProperties: true);
+    }
 
     private DateOnly SalonToday() =>
         DateOnly.FromDateTime(

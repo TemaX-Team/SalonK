@@ -13,7 +13,7 @@ public class TestBlockedPeriodRepository(List<BlockedPeriod>? store = null) : IB
 
     public List<BlockedPeriod> BlockedPeriods { get; } = store ?? new();
 
-    public Task<IReadOnlyList<BlockedPeriod>> GetEndingOnOrAfterAsync(
+    public Task<IReadOnlyList<BlockedPeriod>> GetCurrentAndUpcomingBlockedPeriodsAsync(
         DateOnly date,
         CancellationToken cancellationToken = default)
     {
@@ -26,13 +26,13 @@ public class TestBlockedPeriodRepository(List<BlockedPeriod>? store = null) : IB
         return Task.FromResult(result);
     }
 
-    public Task<bool> AnyOverlappingAsync(
+    public Task<bool> IsAnyDateAlreadyBlockedAsync(
         DateOnly startDate,
         DateOnly endDate,
         CancellationToken cancellationToken = default) =>
         Task.FromResult(BlockedPeriods.Any(b => b.StartDate <= endDate && b.EndDate >= startDate));
 
-    public Task<BlockedPeriod> AddAsync(
+    public Task<BlockedPeriod> AddBlockedPeriodAsync(
         BlockedPeriod period,
         CancellationToken cancellationToken = default)
     {
@@ -41,7 +41,7 @@ public class TestBlockedPeriodRepository(List<BlockedPeriod>? store = null) : IB
         return Task.FromResult(period);
     }
 
-    public Task<bool> RemoveAsync(
+    public Task<bool> DeleteBlockedPeriodAsync(
         BlockedPeriodId blockedPeriodId,
         CancellationToken cancellationToken = default) =>
         Task.FromResult(BlockedPeriods.RemoveAll(b => b.BlockedPeriodId == blockedPeriodId) > 0);
