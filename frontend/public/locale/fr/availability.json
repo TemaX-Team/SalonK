@@ -1,0 +1,53 @@
+{
+  "workspace": "Espace propriétaire",
+  "title": "Disponibilités",
+  "intro": "Bloquez les dates où vous n'êtes pas disponible. Les clients ne pourront pas réserver ces jours-là.",
+  "range": "du {{start}} au {{end}}",
+  "blocked": "Dates bloquées : {{dates}}.",
+  "stillBooked_one": "{{count}} rendez-vous est toujours prévu pendant ces dates : pensez à contacter le client.",
+  "stillBooked_other": "{{count}} rendez-vous sont toujours prévus pendant ces dates : pensez à contacter les clients.",
+  "removed": "Le blocage a été retiré. Ces dates sont de nouveau disponibles : {{dates}}.",
+  "form": {
+    "title": "Bloquer des dates",
+    "requiredHint": "Les champs marqués d'un * sont obligatoires.",
+    "startDate": "Date de début",
+    "endDate": "Date de fin",
+    "endDateHint": "Laissez vide pour bloquer une seule journée.",
+    "reason": "Raison (facultatif)",
+    "reasonHint": "Visible par vous seulement. {{max}} caractères au maximum.",
+    "save": "Bloquer ces dates",
+    "saving": "Enregistrement…"
+  },
+  "errors": {
+    "required": "Choisissez une date de début.",
+    "notFuture": "Choisissez une date à partir de demain.",
+    "invalidDate": "Entrez une date valide.",
+    "beforeStart": "La date de fin ne peut pas être avant la date de début.",
+    "rangeTooLong": "Vous pouvez bloquer au plus 366 jours à la fois.",
+    "tooLong": "{{max}} caractères au maximum."
+  },
+  "saveErrors": {
+    "BLOCKED_PERIOD_IN_PAST": "Ces dates sont passées. Choisissez une date à partir de demain. Rien n'a été modifié.",
+    "BLOCKED_PERIOD_ALREADY_BLOCKED": "Une partie de ces dates est déjà bloquée. Rien n'a été modifié.",
+    "invalid": "Ces dates ne sont pas valides. Rien n'a été modifié.",
+    "failed": "Impossible d'enregistrer les dates. Rien n'a été modifié. Veuillez réessayer."
+  },
+  "overlap": {
+    "title_one": "{{count}} rendez-vous tombe pendant ces dates",
+    "title_other": "{{count}} rendez-vous tombent pendant ces dates",
+    "explanation": "Ils ne seront pas annulés. Si vous bloquez quand même ces dates, vous devrez contacter ces clients vous-même.",
+    "confirm": "Bloquer quand même",
+    "cancel": "Ne pas bloquer"
+  },
+  "list": {
+    "title": "Dates bloquées",
+    "scheduleLink": "Voir l'horaire",
+    "loading": "Chargement des dates bloquées…",
+    "loadError": "Impossible de charger les dates bloquées. Veuillez réessayer plus tard.",
+    "empty": "Aucune date bloquée à venir.",
+    "remove": "Retirer",
+    "removing": "Retrait…",
+    "removeLabel": "Retirer le blocage : {{dates}}",
+    "removeError": "Impossible de retirer le blocage. Rien n'a été modifié. Veuillez réessayer."
+  }
+}

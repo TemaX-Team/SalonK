@@ -17,6 +17,7 @@ using backend.Repositories.ArtistResourceRental.Reservation;
 using backend.Repositories.ArtistResourceRental.Resource;
 using backend.Services.ArtistResourceRental.Reservation;
 using backend.Services.ArtistResourceRental.Resource;
+using backend.Repositories.AppointmentBooking.Scheduling;
 
 
 // Automatically load .env during local development.
@@ -69,6 +70,15 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     IAppointmentService,
     AppointmentService>();
+
+// Blocked dates (SLK-34 Manage appointment availability)
+builder.Services.AddScoped<
+    IBlockedPeriodRepository,
+    BlockedPeriodRepository>();
+
+builder.Services.AddScoped<
+    IBlockedPeriodService,
+    BlockedPeriodService>();
 
 builder.Services.AddScoped<
     IRegistrationService,

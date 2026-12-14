@@ -3,6 +3,7 @@ import { initReactI18next } from 'react-i18next';
 
 import enAuth from '../../public/locale/en/auth.json';
 import enClient from '../../public/locale/en/client.json';
+import enAvailability from '../../public/locale/en/availability.json';
 import enFooter from '../../public/locale/en/footer.json';
 import enNavbar from '../../public/locale/en/navbar.json';
 import enOwner from '../../public/locale/en/owner.json';
@@ -12,6 +13,7 @@ import enServices from '../../public/locale/en/services.json';
 
 import frAuth from '../../public/locale/fr/auth.json';
 import frClient from '../../public/locale/fr/client.json';
+import frAvailability from '../../public/locale/fr/availability.json';
 import frFooter from '../../public/locale/fr/footer.json';
 import frNavbar from '../../public/locale/fr/navbar.json';
 import frOwner from '../../public/locale/fr/owner.json';
@@ -30,15 +32,16 @@ export async function createTestI18n(language = 'fr'): Promise<I18n> {
     lng: language,
     fallbackLng: 'fr',
     ns: [
-      'services',
-      'navbar',
-      'footer',
-      'client',
-      'auth',
-      'schedule',
-      'owner',
-      'reservation',
-    ],
+    'services',
+    'navbar',
+    'footer',
+    'client',
+    'auth',
+    'schedule',
+    'owner',
+    'reservation',
+    'availability',
+  ],
     defaultNS: 'services',
     resources: {
       fr: {
@@ -50,6 +53,7 @@ export async function createTestI18n(language = 'fr'): Promise<I18n> {
         schedule: frSchedule,
         owner: frOwner,
         reservation: frReservation,
+        availability: frAvailability,
       },
       en: {
         services: enServices,
@@ -60,6 +64,7 @@ export async function createTestI18n(language = 'fr'): Promise<I18n> {
         schedule: enSchedule,
         owner: enOwner,
         reservation: enReservation,
+        availability: enAvailability,
       },
     },
     interpolation: { escapeValue: false },

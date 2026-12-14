@@ -6,6 +6,7 @@
   "Title": "Tableau de bord du propriétaire",
   "Intro": "Tout ce que vous gérez, au même endroit.",
   "Services": "Services",
+  "Availability": "Disponibilités",
   "serviceManagement": {
     "workspace": "Espace propriétaire",
     "title": "Services",
