@@ -219,7 +219,7 @@ public class ArtistIntegrationTests
         using var client =
             _fixture.Factory.CreateRoleClient("Owner");
 
-        var response = await client.GetAsync(BaseUrl);
+        var response = await client.GetAsync(AuthorizedUrl);
 
         Assert.Equal(
             HttpStatusCode.OK,
@@ -249,7 +249,7 @@ public class ArtistIntegrationTests
         using var client =
             _fixture.Factory.CreateRoleClient(role);
 
-        var response = await client.GetAsync(BaseUrl + "/authorized");
+        var response = await client.GetAsync(AuthorizedUrl);
 
         Assert.Equal(
             HttpStatusCode.Forbidden,
@@ -262,7 +262,7 @@ public class ArtistIntegrationTests
         using var client =
             _fixture.Factory.CreateRoleClient();
 
-        var response = await client.GetAsync(BaseUrl);
+        var response = await client.GetAsync(AuthorizedUrlS);
 
         Assert.Equal(
             HttpStatusCode.Unauthorized,
