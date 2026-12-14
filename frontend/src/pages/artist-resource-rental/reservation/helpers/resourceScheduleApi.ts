@@ -196,7 +196,7 @@ export async function getArtists(
   signal?: AbortSignal,
 ): Promise<ArtistSelection[]> {
   return apiClient.get<ArtistSelection[]>(
-    '/api/v1/artists',
+    '/api/v1/artists/authorized',
     { signal },
   );
 }

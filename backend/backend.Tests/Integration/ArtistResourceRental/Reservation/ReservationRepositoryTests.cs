@@ -233,7 +233,7 @@ public class ReservationRepositoryTests
         var context = scope.ServiceProvider
             .GetRequiredService<SalonKDbContext>();
 
-        IReservationRepository repository =
+        ReservationRepository repository =
             new ReservationRepository(context);
 
         var result = await repository.FindOverlappingResourceIdsAsynch(
@@ -259,7 +259,7 @@ public class ReservationRepositoryTests
         var context = scope.ServiceProvider
             .GetRequiredService<SalonKDbContext>();
 
-        IReservationRepository repository =
+        ReservationRepository repository =
             new ReservationRepository(context);
 
         var result = await repository.FindOverlappingResourceIdsAsynch(
@@ -281,7 +281,7 @@ public class ReservationRepositoryTests
         var context = scope.ServiceProvider
             .GetRequiredService<SalonKDbContext>();
 
-        IReservationRepository repository =
+        ReservationRepository repository =
             new ReservationRepository(context);
 
         var result = await repository.FindOverlappingResourceIdsAsynch(
@@ -303,7 +303,7 @@ public class ReservationRepositoryTests
         var context = scope.ServiceProvider
             .GetRequiredService<SalonKDbContext>();
 
-        IReservationRepository repository =
+        ReservationRepository repository =
             new ReservationRepository(context);
 
         var result = await repository.FindOverlappingResourceIdsAsynch(
@@ -325,7 +325,7 @@ public class ReservationRepositoryTests
         var context = scope.ServiceProvider
             .GetRequiredService<SalonKDbContext>();
 
-        IReservationRepository repository =
+        ReservationRepository repository =
             new ReservationRepository(context);
 
         var result = await repository.FindOverlappingResourceIdsAsynch(

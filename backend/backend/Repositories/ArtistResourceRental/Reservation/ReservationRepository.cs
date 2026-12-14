@@ -74,7 +74,7 @@ public class ReservationRepository : IReservationRepository
                     cancellationToken);
     }
 
-    public async Task<List<ResourceId>> FindOverlappingResourceIdsAsynch(List<ResourceId> resourceIds, DateTimeOffset start, DateTimeOffset end, CancellationToken cancellationToken)
+    public async Task<List<ResourceId>> FindOverlappingResourceIdsAsynch(List<ResourceId> resourceIds, DateTimeOffset start, DateTimeOffset end, CancellationToken cancellationToken = default)
     {
         return await _context.Reservations
             .AsNoTracking()

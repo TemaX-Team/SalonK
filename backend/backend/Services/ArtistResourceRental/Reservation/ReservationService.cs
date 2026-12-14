@@ -378,7 +378,7 @@ public class ReservationService : IReservationService
         }
     }
 
-    private void ValidateReservationInformation(CreateReservationRequestDTO req)
+    private static void ValidateReservationInformation(CreateReservationRequestDTO req)
     {
         ArgumentNullException.ThrowIfNull(req);
         Console.WriteLine($"Received start time: {req.StartTime:O}");
@@ -420,12 +420,12 @@ public class ReservationService : IReservationService
         }
     }
 
-    private DateTimeOffset CalculateEndTime(DateTimeOffset start, int durationMinutes)
+    private static DateTimeOffset CalculateEndTime(DateTimeOffset start, int durationMinutes)
     {
         return start.AddMinutes(durationMinutes);
     }
 
-    private void ValidateNote(string? note)
+    private static void ValidateNote(string? note)
     {
         if (string.IsNullOrWhiteSpace(note))
         {
@@ -437,7 +437,7 @@ public class ReservationService : IReservationService
         }
         
     }
-        private void ValidateReservationOwnership(
+        private static void ValidateReservationOwnership(
         ReservationModel? reservation,
         ArtistId artistId)
     {

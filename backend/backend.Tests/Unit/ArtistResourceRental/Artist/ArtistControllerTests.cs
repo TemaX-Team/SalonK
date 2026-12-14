@@ -13,6 +13,12 @@ namespace backend.Tests.Unit.ArtistResourceRental.Artist;
 
 public class ArtistControllerTests
 {
+    private static readonly string[] ExpectedArtistNames =
+    {
+        "Alice",
+        "Cam",
+        "Zoe"
+    };
     private readonly TestArtistRepository _repository;
     private readonly ArtistController _controller;
 
@@ -208,11 +214,11 @@ public class ArtistControllerTests
                 response.Value);
 
         Assert.Equal(
-            new[] { "Alice", "Cam", "Zoe" },
+            ExpectedArtistNames,
             artists.Select(a => a.Name).ToArray());
     }
 
-    [Fact]
+        [Fact]
     public async Task GetAuthorizedArtists_NoArtists_ReturnsEmptyList()
     {
         SetUser("auth0|owner", "Owner");

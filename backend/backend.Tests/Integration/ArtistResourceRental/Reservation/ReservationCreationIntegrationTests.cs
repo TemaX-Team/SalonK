@@ -13,9 +13,16 @@ using ResourceModel = backend.Models.ArtistResourceRental.Resource.Resource;
 
 namespace backend.Tests.Integration.ArtistResourceRental.Reservation;
 
+
+
 public class ReservationCreationIntegrationTests
     : IClassFixture<ReservationIntegrationFixture>
 {
+    private static readonly string[] ExpectedConflictCodes =
+    {
+        "NO_AVAILABLE_RESOURCES",
+        "RESERVATION_CONFLICT"
+    };
     private readonly ReservationIntegrationFixture _fixture;
 
     private const string BaseUrl = "/api/v1/reservations";
@@ -761,11 +768,7 @@ public class ReservationCreationIntegrationTests
 
             var code = await ReadErrorCode(conflict);
 
-            Assert.Contains(code, new[]
-            {
-            "NO_AVAILABLE_RESOURCES",
-            "RESERVATION_CONFLICT"
-        });
+            Assert.Contains(code, ExpectedConflictCodes);
 
             using var scope =
                 _fixture.Factory.Services.CreateScope();

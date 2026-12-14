@@ -23,7 +23,7 @@ const noteApi =
   /\/api\/v1\/reservations\/\d+\/\d+\/note$/;
 
 const artistApi =
-  /\/api\/v1\/artists$/;
+ /\/api\/v1\/artists\/authorized$/;;
 
 const currentArtistApi =
   /\/api\/v1\/artists\/me$/;
