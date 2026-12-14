@@ -1,4 +1,6 @@
 {
+  "ClientManagement": "Client management",
+  "ArtistManagement": "Artist management",
   "SidebarLabel": "Owner tools",
   "Overview": "Owner Overview",
   "Title": "Owner dashboard",

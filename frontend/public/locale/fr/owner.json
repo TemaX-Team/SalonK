@@ -1,4 +1,6 @@
 {
+  "ClientManagement": "Gestion des clients",
+  "ArtistManagement": "Gestion des artistes",
   "SidebarLabel": "Outils du propriétaire",
   "Overview": "Aperçu du propriétaire",
   "Title": "Tableau de bord du propriétaire",

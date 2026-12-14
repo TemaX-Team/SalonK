@@ -16,4 +16,15 @@ public interface IArtistRepository
     Task<ArtistModel?> GetByIdAsync(
         ArtistId artistId,
         CancellationToken cancellationToken = default);
+
+    Task<List<ArtistModel>> SearchArtistsAsync(
+        string? searchTerm,
+        CancellationToken cancellationToken = default);
+
+    Task<ArtistModel?> GetTrackedByIdAsync(
+        ArtistId artistId,
+        CancellationToken cancellationToken = default);
+
+    Task SaveChangesAsync(
+        CancellationToken cancellationToken = default);
 }
