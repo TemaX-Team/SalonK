@@ -39,4 +39,43 @@ public class TestArtistRepository : IArtistRepository
 
         return Task.CompletedTask;
     }
+
+    public Task<List<Artist>> SearchArtistsAsync(
+        string? searchTerm,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        IEnumerable<Artist> query = Artists;
+
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            var term = searchTerm.Trim();
+
+            query = query.Where(a =>
+                a.Name.Contains(
+                    term, StringComparison.OrdinalIgnoreCase) ||
+                (a.Email?.Contains(
+                    term, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                a.PhoneNumber.Contains(term));
+        }
+
+        return Task.FromResult(
+            query.OrderBy(a => a.Name).ToList());
+    }
+
+    public Task<Artist?> GetTrackedByIdAsync(
+        ArtistId artistId,
+        CancellationToken cancellationToken = default)
+    {
+        return GetByIdAsync(artistId, cancellationToken);
+    }
+
+    public Task SaveChangesAsync(
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        return Task.CompletedTask;
+    }
 }
