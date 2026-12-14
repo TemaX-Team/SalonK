@@ -1,0 +1,271 @@
+/*
+ * SLK-34 Owner availability page. The hero band and messages come from the
+ * public Services page (services.css); the form follows the owner Services form.
+ */
+.owner-availability {
+  /* The design is light only; without this, dark-mode systems draw dark date pickers. */
+  color-scheme: light;
+}
+
+.owner-availability h2,
+.owner-availability h3 {
+  font-family: var(--font-title);
+}
+
+.owner-availability-card {
+  max-width: 900px;
+  margin-bottom: 48px;
+  padding: 24px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-card);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-small);
+  text-align: left;
+}
+
+.owner-availability-card h2 {
+  font-size: var(--size-h3);
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+
+.owner-availability .owner-availability-hint {
+  color: var(--color-text-muted);
+  font-size: var(--size-caption);
+  margin-bottom: 20px;
+}
+
+.owner-availability-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+}
+
+.owner-availability-field {
+  margin-bottom: 16px;
+}
+
+.owner-availability-field label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.owner-availability-required {
+  color: var(--color-text-link);
+}
+
+.owner-availability-input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 8px;
+  background: var(--color-bg-surface);
+  color: var(--color-text-default);
+  font: inherit;
+}
+
+textarea.owner-availability-input {
+  resize: vertical;
+}
+
+.owner-availability-input[aria-invalid='true'] {
+  border: 2px solid #992929;
+}
+
+.owner-availability .owner-availability-field-hint {
+  color: var(--color-text-muted);
+  font-size: var(--size-caption);
+  margin-top: 6px;
+}
+
+.owner-availability .owner-availability-field-error {
+  color: #992929;
+  font-size: var(--size-body-sm);
+  margin-top: 6px;
+}
+
+.owner-availability-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* ---------- Warning: appointments in the period ---------- */
+
+.owner-availability-warning {
+  margin-top: 8px;
+  padding: 16px;
+  border: 1px solid #b7791f;
+  border-radius: 8px;
+  background: #fff8e6;
+  color: #5c3d00;
+}
+
+.owner-availability-warning h3 {
+  font-size: var(--size-h4);
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.owner-availability-warning h3:focus {
+  outline: none;
+}
+
+.owner-availability-warning ul {
+  margin: 12px 0 16px;
+  padding-left: 20px;
+}
+
+.owner-availability-warning li {
+  margin-bottom: 4px;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Blocked periods ---------- */
+
+.owner-availability-list-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+  max-width: 900px;
+  margin-bottom: 16px;
+}
+
+.owner-availability-list-header h2 {
+  font-size: var(--size-h3);
+  font-weight: 600;
+  margin: 0;
+}
+
+.owner-availability-link {
+  color: var(--color-text-link);
+  font-weight: 600;
+}
+
+.owner-availability-list {
+  max-width: 900px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.owner-availability-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 16px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-card);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-small);
+}
+
+.owner-availability .owner-availability-dates {
+  font-weight: 600;
+  margin: 0;
+}
+
+.owner-availability .owner-availability-dates::first-letter {
+  text-transform: uppercase;
+}
+
+.owner-availability .owner-availability-reason {
+  color: var(--color-text-muted);
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Buttons and messages ---------- */
+
+.owner-availability-primary,
+.owner-availability-secondary {
+  min-height: 44px;
+  border-radius: var(--radius-full);
+  padding: 10px 20px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.owner-availability-primary {
+  border: 1px solid var(--color-text-link);
+  background: var(--color-text-link);
+  color: #ffffff;
+}
+
+.owner-availability-primary:hover:not(:disabled) {
+  background: #87264c;
+}
+
+.owner-availability-secondary {
+  border: 1px solid var(--color-text-link);
+  background: var(--color-bg-surface);
+  color: var(--color-text-link);
+}
+
+.owner-availability-secondary:hover:not(:disabled) {
+  background: var(--color-blush);
+}
+
+.owner-availability button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.owner-availability-input:focus-visible,
+.owner-availability button:focus-visible,
+.owner-availability-link:focus-visible {
+  outline: 3px solid var(--color-text-link);
+  outline-offset: 3px;
+}
+
+.owner-availability .owner-availability-success {
+  max-width: 900px;
+  margin-bottom: 32px;
+  padding: 14px;
+  border-radius: 8px;
+  background: #e8f5eb;
+  color: #235c38;
+  text-align: left;
+}
+
+.owner-availability .owner-availability-error {
+  max-width: 900px;
+  margin-bottom: 20px;
+  padding: 14px;
+  border-radius: 8px;
+  background: #fce9e9;
+  color: #992929;
+  text-align: left;
+}
+
+@media (max-width: 768px) {
+  .owner-availability-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .owner-availability-card {
+    padding: 18px;
+  }
+
+  .owner-availability-actions button {
+    flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .owner-availability button {
+    transition: none;
+  }
+}

@@ -1,6 +1,7 @@
 
 using backend.DTOs.AppointmentBooking.Appointment.Owner;
 using backend.Models.ArtistResourceRental.Resource;
+using backend.Models.AppointmentBooking.Appointments;
 using backend.Repositories.AppointmentBooking.Appointment;
 using AppointmentModel = backend.Models.AppointmentBooking.Appointments.Appointment;
 
@@ -112,6 +113,24 @@ public class AppointmentService : IAppointmentService
         return await _scheduleRepository.GetAppointmentByIdAsync(
             appointmentId.Trim(),
             cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<AppointmentSummaryDTO>> GetActiveAppointmentsAsync(
+        DateOnly startDate,
+        DateOnly endDate,
+        CancellationToken cancellationToken = default)
+    {
+        var appointments = await _scheduleRepository.GetAppointmentsAsync(
+            ToSalonDateTimeOffset(startDate),
+            ToSalonDateTimeOffset(endDate.AddDays(1)),
+            cancellationToken);
+
+        return appointments
+            .Where(appointment =>
+                appointment.Status != nameof(AppointmentStatus.Cancelled) &&
+                appointment.Status != nameof(AppointmentStatus.NoShow))
+            .OrderBy(appointment => appointment.StartTime)
+            .ToList();
     }
 
     private static DateTimeOffset ToSalonDateTimeOffset(DateOnly date)
