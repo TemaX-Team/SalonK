@@ -18,13 +18,10 @@ public sealed class WaiverService(IWaiverRepository repository)
         repository.FindByIdAsync(waiverId, cancellationToken);
 
     /// <summary>Every version of the waiver, newest first; null when the waiver is unknown.</summary>
-    public async Task<IReadOnlyList<WaiverVersion>?> GetVersionsAsync(
+    public Task<IReadOnlyList<WaiverVersion>?> GetVersionsAsync(
         WaiverId waiverId,
-        CancellationToken cancellationToken = default)
-    {
-        var waiver = await repository.FindByIdAsync(waiverId, cancellationToken);
-        return waiver?.Versions.OrderByDescending(v => v.VersionNumber).ToList();
-    }
+        CancellationToken cancellationToken = default) =>
+        repository.GetVersionsAsync(waiverId, cancellationToken);
 
     /// <summary>Adds a waiver from a request already checked by CreateWaiverDTO's rules.</summary>
     public Task<Waiver> CreateWaiverAsync(CreateWaiverDTO request, CancellationToken cancellationToken = default)

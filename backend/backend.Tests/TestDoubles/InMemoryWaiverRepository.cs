@@ -3,7 +3,11 @@ using backend.Repositories.ClientManagement.Waivers;
 
 namespace backend.Tests.TestDoubles;
 
-/// <summary>Keeps waivers and their versions in lists, for unit tests without a database.</summary>
+/// <summary>
+/// Keeps waivers and their versions in lists, for unit tests without a database.
+/// Like WaiverRepository, reads return each waiver with only its newest version,
+/// and GetVersionsAsync returns the whole history.
+/// </summary>
 public sealed class InMemoryWaiverRepository(params Waiver[] waivers) : IWaiverRepository
 {
     private readonly List<Waiver> _waivers = waivers.ToList();
@@ -14,15 +18,23 @@ public sealed class InMemoryWaiverRepository(params Waiver[] waivers) : IWaiverR
     public List<WaiverVersion> AddedVersions { get; } = new();
 
     public Task<IReadOnlyList<Waiver>> GetAllAsync(CancellationToken cancellationToken = default) =>
-        Task.FromResult<IReadOnlyList<Waiver>>(_waivers.OrderBy(w => w.WaiverId.Value).ToList());
+        Task.FromResult<IReadOnlyList<Waiver>>(_waivers.OrderBy(w => w.WaiverId.Value).Select(WithNewestVersion).ToList());
 
     public Task<Waiver?> FindByIdAsync(WaiverId waiverId, CancellationToken cancellationToken = default) =>
-        Task.FromResult(_waivers.SingleOrDefault(w => w.WaiverId == waiverId));
+        Task.FromResult(_waivers.Where(w => w.WaiverId == waiverId).Select(WithNewestVersion).SingleOrDefault());
 
     public Task<IReadOnlyList<Waiver>> FindByIdsAsync(
         IReadOnlyCollection<WaiverId> waiverIds,
         CancellationToken cancellationToken = default) =>
-        Task.FromResult<IReadOnlyList<Waiver>>(_waivers.Where(w => waiverIds.Contains(w.WaiverId)).ToList());
+        Task.FromResult<IReadOnlyList<Waiver>>(
+            _waivers.Where(w => waiverIds.Contains(w.WaiverId)).Select(WithNewestVersion).ToList());
+
+    public Task<IReadOnlyList<WaiverVersion>?> GetVersionsAsync(
+        WaiverId waiverId,
+        CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<WaiverVersion>?>(_waivers
+            .SingleOrDefault(w => w.WaiverId == waiverId)?
+            .Versions.OrderByDescending(v => v.VersionNumber).ToList());
 
     public Task<Waiver> AddAsync(Waiver waiver, CancellationToken cancellationToken = default)
     {
@@ -61,6 +73,14 @@ public sealed class InMemoryWaiverRepository(params Waiver[] waivers) : IWaiverR
             BodyEn = $"{titleFr} v{number} (EN)",
             CreatedAt = new DateTimeOffset(2026, 12, number, 12, 0, 0, TimeSpan.Zero),
         }).ToList(),
+    };
+
+    private static Waiver WithNewestVersion(Waiver waiver) => new()
+    {
+        WaiverId = waiver.WaiverId,
+        CreatedAt = waiver.CreatedAt,
+        Active = waiver.Active,
+        Versions = [waiver.Versions.MaxBy(v => v.VersionNumber)!],
     };
 
     private static WaiverVersion Copy(WaiverVersion version, WaiverId waiverId, WaiverVersionId versionId) => new()

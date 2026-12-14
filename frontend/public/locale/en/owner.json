@@ -7,6 +7,7 @@
   "Intro": "Everything you manage, in one place.",
   "Services": "Services",
   "Waivers": "Waivers",
+  "Availability": "Availability",
   "serviceManagement": {
     "workspace": "Owner workspace",
     "title": "Services",

@@ -59,7 +59,7 @@ public class WaiverServiceTests
 
         var result = await sut.GetWaiversAsync();
 
-        Assert.Equal([first, second], result);
+        Assert.Equal([1u, 2u], result.Select(w => w.WaiverId.Value));
     }
 
     [Fact]
@@ -68,7 +68,7 @@ public class WaiverServiceTests
         var waiver = InMemoryWaiverRepository.Waiver(3);
         var sut = new WaiverService(new InMemoryWaiverRepository(waiver));
 
-        Assert.Same(waiver, await sut.GetWaiverAsync(new WaiverId(3)));
+        Assert.Equal(waiver.WaiverId, (await sut.GetWaiverAsync(new WaiverId(3)))?.WaiverId);
         Assert.Null(await sut.GetWaiverAsync(new WaiverId(99)));
     }
 
@@ -117,8 +117,10 @@ public class WaiverServiceTests
         Assert.Equal("Risque d'allergie à la colle.", added.BodyFr);
         Assert.InRange(added.CreatedAt, before, DateTimeOffset.UtcNow);
         Assert.Equal(3, result.Waiver.CurrentVersion.VersionNumber);
-        Assert.Equal(earlier, result.Waiver.Versions
+        var history = await repository.GetVersionsAsync(new WaiverId(1));
+        Assert.Equal(earlier, history!
             .Where(v => v.VersionNumber < 3)
+            .OrderBy(v => v.VersionNumber)
             .Select(v => (v.WaiverVersionId, v.VersionNumber, v.BodyFr, v.BodyEn)));
     }
 
@@ -152,7 +154,8 @@ public class WaiverServiceTests
         });
 
         Assert.Equal(WaiverVersionOutcome.Unchanged, result.Outcome);
-        Assert.Same(waiver, result.Waiver);
+        Assert.Equal(waiver.WaiverId, result.Waiver?.WaiverId);
+        Assert.Equal(2, result.Waiver!.CurrentVersion.VersionNumber);
         Assert.Empty(repository.AddedVersions);
     }
 

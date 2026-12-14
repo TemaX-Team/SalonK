@@ -32,5 +32,6 @@ public sealed class ServiceRepository(SalonKDbContext db) : IServiceRepository
         db.Services
             .AsNoTracking()
             .Include(s => s.RequiredWaivers)
-            .ThenInclude(w => w.Versions);
+            // Only the newest version: a service shows its waivers' current titles.
+            .ThenInclude(w => w.Versions.OrderByDescending(v => v.VersionNumber).Take(1));
 }

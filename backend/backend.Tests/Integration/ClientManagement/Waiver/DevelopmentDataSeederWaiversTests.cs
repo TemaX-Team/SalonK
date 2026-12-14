@@ -18,6 +18,11 @@ public class DevelopmentDataSeederWaiversTests(SalonKApiFactory factory)
         await factory.ReplaceCatalogAsync();
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<SalonKDbContext>();
+        // Other tests in this collection add waivers, and the seeder only adds its
+        // samples to a database without any. TRUNCATE is allowed: the immutability
+        // trigger only refuses UPDATE and DELETE.
+        await db.Database.ExecuteSqlRawAsync(
+            "TRUNCATE \"ServiceWaivers\", \"WaiverVersions\", \"Waivers\" RESTART IDENTITY CASCADE");
 
         await DevelopmentDataSeeder.SeedAsync(db);
         var afterFirstSeed = await db.Waivers.CountAsync();

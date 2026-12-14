@@ -28,15 +28,51 @@ public class WaiverRepositoryTests(ScheduleIntegrationFixture fixture)
         using (var scope = fixture.Factory.Services.CreateScope())
         {
             var repository = scope.ServiceProvider.GetRequiredService<IWaiverRepository>();
-            var loaded = await repository.FindByIdAsync(waiverId);
+            var history = await repository.GetVersionsAsync(waiverId);
 
-            Assert.NotNull(loaded);
-            Assert.Equal([1, 2], loaded.Versions.Select(v => v.VersionNumber).Order());
-            Assert.Equal("Cils v1", loaded.Versions.Single(v => v.VersionNumber == 1).BodyFr);
-            Assert.Equal(2, loaded.CurrentVersion.VersionNumber);
+            Assert.NotNull(history);
+            Assert.Equal([2, 1], history.Select(v => v.VersionNumber));
+            Assert.Equal("Cils v1", history[1].BodyFr);
+            Assert.Equal(2, (await repository.FindByIdAsync(waiverId))!.CurrentVersion.VersionNumber);
             Assert.Contains(await repository.FindByIdsAsync([waiverId, new WaiverId(999999)]), w => w.WaiverId == waiverId);
             Assert.Single(await repository.FindByIdsAsync([waiverId, new WaiverId(999999)]));
         }
+    }
+
+    // Only the history needs every version: other reads load just the newest one,
+    // so a waiver edited many times costs no more to show than a new one.
+    [Fact]
+    public async Task Reads_LoadOnlyTheNewestVersion()
+    {
+        var (waiverId, _) = await AddWaiverAsync("Lifting");
+        using (var scope = fixture.Factory.Services.CreateScope())
+        {
+            var repository = scope.ServiceProvider.GetRequiredService<IWaiverRepository>();
+            await repository.AddVersionAsync(Version(waiverId, 2, "Lifting v2"));
+            await repository.AddVersionAsync(Version(waiverId, 3, "Lifting v3"));
+        }
+
+        using (var scope = fixture.Factory.Services.CreateScope())
+        {
+            var repository = scope.ServiceProvider.GetRequiredService<IWaiverRepository>();
+
+            var one = await repository.FindByIdAsync(waiverId);
+            var all = await repository.GetAllAsync();
+            var some = await repository.FindByIdsAsync([waiverId]);
+
+            Assert.Equal("Lifting v3", Assert.Single(one!.Versions).BodyFr);
+            Assert.Equal("Lifting v3", Assert.Single(all.Single(w => w.WaiverId == waiverId).Versions).BodyFr);
+            Assert.Equal("Lifting v3", Assert.Single(Assert.Single(some).Versions).BodyFr);
+        }
+    }
+
+    [Fact]
+    public async Task GetVersions_ForUnknownWaiver_ReturnsNull()
+    {
+        using var scope = fixture.Factory.Services.CreateScope();
+        var repository = scope.ServiceProvider.GetRequiredService<IWaiverRepository>();
+
+        Assert.Null(await repository.GetVersionsAsync(new WaiverId(999999)));
     }
 
     [Fact]

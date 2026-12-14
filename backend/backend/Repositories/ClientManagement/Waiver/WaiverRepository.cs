@@ -8,21 +8,35 @@ namespace backend.Repositories.ClientManagement.Waivers;
 public sealed class WaiverRepository(SalonKDbContext db) : IWaiverRepository
 {
     public async Task<IReadOnlyList<Waiver>> GetAllAsync(CancellationToken cancellationToken = default) =>
-        await WaiversWithVersions()
+        await WaiversWithCurrentVersion()
             .OrderBy(w => w.WaiverId)
             .ToListAsync(cancellationToken);
 
     public Task<Waiver?> FindByIdAsync(WaiverId waiverId, CancellationToken cancellationToken = default) =>
-        WaiversWithVersions()
+        WaiversWithCurrentVersion()
             .SingleOrDefaultAsync(w => w.WaiverId == waiverId, cancellationToken);
 
     public async Task<IReadOnlyList<Waiver>> FindByIdsAsync(
         IReadOnlyCollection<WaiverId> waiverIds,
         CancellationToken cancellationToken = default) =>
-        await WaiversWithVersions()
+        await WaiversWithCurrentVersion()
             .Where(w => waiverIds.Contains(w.WaiverId))
             .OrderBy(w => w.WaiverId)
             .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<WaiverVersion>?> GetVersionsAsync(
+        WaiverId waiverId,
+        CancellationToken cancellationToken = default)
+    {
+        if (!await db.Waivers.AnyAsync(w => w.WaiverId == waiverId, cancellationToken))
+            return null;
+
+        return await db.WaiverVersions
+            .AsNoTracking()
+            .Where(v => v.WaiverId == waiverId)
+            .OrderByDescending(v => v.VersionNumber)
+            .ToListAsync(cancellationToken);
+    }
 
     public async Task<Waiver> AddAsync(Waiver waiver, CancellationToken cancellationToken = default)
     {
@@ -38,8 +52,12 @@ public sealed class WaiverRepository(SalonKDbContext db) : IWaiverRepository
         return version;
     }
 
-    private IQueryable<Waiver> WaiversWithVersions() =>
+    /// <summary>
+    /// Each waiver with only its newest version: a waiver edited many times costs
+    /// no more to read than a new one. The history is read by GetVersionsAsync.
+    /// </summary>
+    private IQueryable<Waiver> WaiversWithCurrentVersion() =>
         db.Waivers
             .AsNoTracking()
-            .Include(w => w.Versions);
+            .Include(w => w.Versions.OrderByDescending(v => v.VersionNumber).Take(1));
 }

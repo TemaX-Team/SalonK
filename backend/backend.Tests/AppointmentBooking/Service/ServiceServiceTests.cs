@@ -164,7 +164,7 @@ public class ServiceServiceTests
         var created = await sut.CreateServiceAsync(WithWaivers(2, 1, 2));
 
         Assert.NotNull(created);
-        Assert.Equal([lashes, allergies], created.RequiredWaivers.OrderBy(w => w.WaiverId.Value));
+        Assert.Equal([lashes.WaiverId, allergies.WaiverId], created.RequiredWaivers.Select(w => w.WaiverId).OrderBy(id => id.Value));
         Assert.Single(repository.Added);
     }
 
