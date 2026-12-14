@@ -452,7 +452,11 @@ describe('OwnerServices', () => {
 
     await renderPage('fr', role);
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('accessDenied.forbidden');
+    // The test i18n instance loads the auth namespace (SLK-27), so the real
+    // French message is shown.
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "Vous n'avez pas la permission d'accéder à cette page."
+    );
     expect(screen.queryByRole('button', { name: 'Ajouter un service' })).not.toBeInTheDocument();
   });
 

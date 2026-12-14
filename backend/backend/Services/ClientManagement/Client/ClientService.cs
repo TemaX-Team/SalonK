@@ -95,6 +95,21 @@ public class ClientService : IClientService
             .ToList();
     }
 
+    public async Task<Client?> FindClientToBookForAsync(
+        ClaimsPrincipal user,
+        string? clientId,
+        CancellationToken cancellationToken = default)
+    {
+        if (user.IsInRole(Roles.Owner))
+        {
+            return clientId is not null && ClientMapper.TryParseClientId(clientId, out var id)
+                ? await _clientRepository.GetByIdAsync(id, cancellationToken)
+                : null;
+        }
+
+        return await FindSignedInClientAsync(user, cancellationToken);
+    }
+
     public async Task<bool> CanViewClientAsync(
         ClaimsPrincipal user,
         string clientId,
