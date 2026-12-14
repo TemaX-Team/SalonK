@@ -12,5 +12,6 @@
   "ResourceSchedule": "Horaire des ressources",
   "ClientManagement": "Gestion des clients",
   "OwnerDashboard": "Espace propriétaire",
-  "OwnerOverview": "Vue d'ensemble"
+  "OwnerOverview": "Vue d'ensemble",
+  "ArtistManagement": "Gestion des artistes"
 }
