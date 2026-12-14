@@ -9,7 +9,7 @@ import {
 } from '../auth/signIn';
 
 const scheduleUrl = '/artist/schedule';
-const apiPath = /\/api\/v1\/reservation\/schedule\?/;
+const apiPath = /\/api\/v1\/reservations\/schedule\?/;
 
 type Occupancy = {
   referenceId: number;
