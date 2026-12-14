@@ -15,6 +15,7 @@ import OwnerClients from '@/pages/client-management/owner/OwnerClients';
 import OwnerDashboard from '@/pages/owner/dashboard/OwnerDashboard';
 import OwnerLayout from '@/pages/owner/OwnerLayout';
 import OwnerServices from '@/pages/appointment-booking/service/owner/OwnerServices';
+import OwnerAvailability from '@/pages/appointment-booking/appointment/owner/availability/OwnerAvailability';
 
 
 export const routes: RouteObject[] = [
@@ -101,6 +102,8 @@ export const routes: RouteObject[] = [
             { path: 'dashboard', element: <OwnerDashboard /> },
             // Add Service: the Owner manages the salon's services.
             { path: 'services', element: <OwnerServices /> },
+            // SLK-34 Manage appointment availability: the Owner blocks dates.
+            { path: 'availability', element: <OwnerAvailability /> },
           ],
         },
       
