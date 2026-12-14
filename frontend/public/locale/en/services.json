@@ -17,12 +17,5 @@
   "waiverTitle_one": "Waiver required",
   "waiverTitle_other": "Waivers required",
   "waiverNotice_one": "You will need to sign the “{{titles}}” waiver before this service.",
-  "waiverNotice_other": "You will need to sign these waivers before this service: {{titles}}.",
-  "booking": {
-    "title": "Book appointment",
-    "subtitle": "Choose your services, date and time.",
-    "comingSoonTitle": "Coming soon",
-    "comingSoon": "Online booking is coming soon.",
-    "callUs": "In the meantime, call us at"
-  }
+  "waiverNotice_other": "You will need to sign these waivers before this service: {{titles}}."
 }

@@ -29,6 +29,15 @@ public interface IClientService
         ClaimsPrincipal user,
         CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// The client a booking is for (SLK-27): the signed-in client, or for the
+    /// owner the client with this id. Null when there is no such client.
+    /// </summary>
+    Task<backend.Models.ClientManagement.Client?> FindClientToBookForAsync(
+        ClaimsPrincipal user,
+        string? clientId,
+        CancellationToken cancellationToken = default);
+
     Task<bool> CanViewClientAsync(
         ClaimsPrincipal user,
         string clientId,

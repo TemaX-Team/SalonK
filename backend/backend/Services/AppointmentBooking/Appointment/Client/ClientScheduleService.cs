@@ -5,6 +5,7 @@ using backend.DTOs.AppointmentBooking.Appointment.Client;
 using backend.Models.AppointmentBooking.Appointments;
 using backend.Repositories.ClientManagement;
 using backend.Repositories.AppointmentBooking.Appointment;
+using backend.Services.ClientManagement;
 using backend.Services.AppointmentBooking.Appointment.Scheduling;
 using backend.Mappers;
 using backend.Utils;
@@ -15,30 +16,28 @@ public class ClientScheduleService : IClientScheduleService
 {
     private readonly IClientRepository _clientRepository;
     private readonly IAppointmentRepository _scheduleRepository;
+    private readonly IClientService _clientService;
 
     public ClientScheduleService(
         IClientRepository clientRepository,
-        IAppointmentRepository scheduleRepository)
+        IAppointmentRepository scheduleRepository,
+        IClientService clientService)
     {
         _clientRepository = clientRepository;
         _scheduleRepository = scheduleRepository;
+        _clientService = clientService;
     }
 
     public async Task<ClientScheduleResponseDTO?> GetScheduleAsync(
         ClaimsPrincipal user,
         DateOnly selectedDate,
         string view,
+        string? clientId = null,
         CancellationToken cancellationToken = default)
     {
         var (startDate, endDate) = SalonTime.GetDateRange(selectedDate, view);
 
-        var authUserId = user.GetAuthUserId();
-        if (string.IsNullOrWhiteSpace(authUserId))
-        {
-            return null;
-        }
-
-        var client = await _clientRepository.GetByAuthUserIdAsync(authUserId, cancellationToken);
+        var client = await _clientService.FindClientToBookForAsync(user, clientId, cancellationToken);
         if (client is null)
         {
             return null;

@@ -432,7 +432,9 @@ describe('OwnerWaivers', () => {
 
     await renderPage('fr', role);
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('accessDenied.forbidden');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "Vous n'avez pas la permission d'accéder à cette page."
+    );
     expect(screen.queryByRole('button', { name: 'Ajouter une décharge' })).not.toBeInTheDocument();
   });
 

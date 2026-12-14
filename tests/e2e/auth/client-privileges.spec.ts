@@ -108,12 +108,14 @@ test.describe('SLK-39 signed in as a client', () => {
       page.getByRole('button', { name: /réserver|book/i })
     ).toHaveCount(0);
 
-    // The backend answered with real slots: no error, and the week has a slot table.
+    // The backend answered with real slots: no error, and the week is drawn.
     const main = page.getByRole('main');
     await main.getByRole('button', { name: 'Semaine', exact: true }).click();
     await expect(main.getByRole('status')).toHaveCount(0, { timeout: 30_000 });
     await expect(main.getByRole('alert')).toHaveCount(0);
-    await expect(main.getByRole('table').first()).toBeVisible();
+    // SLK-27: the schedule is a timetable (hours down the side, a column per day).
+    await expect(main.locator('.client-timetable')).toBeVisible();
+    await expect(main.getByRole('region').first()).toBeVisible();
   });
 
   test('a client cannot open the owner schedule', async ({ page }) => {

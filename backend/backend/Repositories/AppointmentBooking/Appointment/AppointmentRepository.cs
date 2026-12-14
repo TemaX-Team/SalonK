@@ -191,5 +191,64 @@ public class AppointmentRepository : IAppointmentRepository
             .ToListAsync(cancellationToken);
     }
 
+    /// <summary>Any constant: the key of the lock that saves bookings one at a time.</summary>
+    private const long BookingLockKey = 270_027;
+
+    public async Task<bool> TryAddAsync(
+        global::backend.Models.AppointmentBooking.Appointments.Appointment appointment,
+        CancellationToken cancellationToken = default)
+    {
+        await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
+
+        // Held until the transaction ends: a second booking waits here, then
+        // sees the first one in the overlap check below.
+        await _context.Database.ExecuteSqlRawAsync(
+            "SELECT pg_advisory_xact_lock({0})",
+            new object[] { BookingLockKey },
+            cancellationToken);
+
+        var start = appointment.AppointmentStartTime;
+        var end = start.AddMinutes((double)appointment.Duration);
+
+        var overlaps = await _context.Appointments.AnyAsync(a =>
+            a.Status != global::backend.Models.AppointmentBooking.Appointments.AppointmentStatus.Cancelled &&
+            a.Status != global::backend.Models.AppointmentBooking.Appointments.AppointmentStatus.NoShow &&
+            a.AppointmentStartTime < end &&
+            a.AppointmentStartTime.AddMinutes((double)a.Duration) > start,
+            cancellationToken);
+
+        if (overlaps)
+        {
+            return false;
+        }
+
+        // The services and resources come from no-tracking reads: link the
+        // stored rows instead of inserting copies of them.
+        var services = new List<global::backend.Models.AppointmentBooking.Services.Service>();
+        foreach (var service in appointment.Services)
+        {
+            services.Add(
+                await _context.Services.FindAsync(new object[] { service.ServiceId }, cancellationToken)
+                ?? throw new InvalidOperationException($"Service {service.ServiceId.Value} not found."));
+        }
+
+        var resources = new List<global::backend.Models.ArtistResourceRental.Resource.Resource>();
+        foreach (var resource in appointment.Resources)
+        {
+            resources.Add(
+                await _context.Resources.FindAsync(new object[] { resource.resourceId }, cancellationToken)
+                ?? throw new InvalidOperationException($"Resource {resource.resourceId.Value} not found."));
+        }
+
+        appointment.Services = services;
+        appointment.Resources = resources;
+
+        _context.Appointments.Add(appointment);
+        await _context.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+
+        return true;
+    }
+
 
 }

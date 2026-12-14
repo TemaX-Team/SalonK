@@ -1,4 +1,5 @@
 using backend.Authorization;
+using backend.Services.AppointmentBooking.Appointment.Booking;
 using backend.Data;
 using backend.Repositories.AppointmentBooking.Services;
 using backend.Repositories.ClientManagement.Waivers;
@@ -117,6 +118,15 @@ builder.Services.AddScoped<
     IClientScheduleService,
     ClientScheduleService>();
 
+// Book appointment (SLK-27)
+builder.Services.AddScoped<
+    IAppointmentBookingService,
+    AppointmentBookingService>();
+
+builder.Services.AddSingleton<
+    IBookingConfirmationSender,
+    LoggingBookingConfirmationSender>();
+
 
 // Authentication and authorization
 // Auth0 authentication
@@ -194,6 +204,6 @@ app.UseAuthorization();
 // Controller routing
 app.MapControllers();
 
-app.Run();
+await app.RunAsync();
 
 public partial class Program { }
