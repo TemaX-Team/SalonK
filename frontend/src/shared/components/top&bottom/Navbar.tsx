@@ -86,10 +86,7 @@ export function NavBar() {
           )}
 
           <Can permission="viewResourceSchedule">
-            <NavLink
-              to="/artist/schedule"
-              onClick={closeMenu}
-            >
+            <NavLink to="/artist/schedule" onClick={closeMenu}>
               {t('ResourceSchedule')}
             </NavLink>
           </Can>
@@ -116,6 +113,12 @@ export function NavBar() {
               <Can permission="manageClientProfiles">
                 <NavLink to="/owner/clients" onClick={closeMenu}>
                   {t('ClientManagement')}
+                </NavLink>
+              </Can>
+
+              <Can permission="manageArtistProfiles">
+                <NavLink to="/owner/artists" onClick={closeMenu}>
+                  {t('ArtistManagement')}
                 </NavLink>
               </Can>
 
@@ -226,6 +229,16 @@ export function NavBar() {
                         onClick={closeMenu}
                       >
                         {t('ClientManagement')}
+                      </Link>
+                    </Can>
+
+                    <Can permission="manageArtistProfiles">
+                      <Link
+                        to="/owner/artists"
+                        className="profile-dropdown-link"
+                        onClick={closeMenu}
+                      >
+                        {t('ArtistManagement')}
                       </Link>
                     </Can>
 

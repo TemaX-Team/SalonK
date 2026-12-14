@@ -94,6 +94,8 @@ public class SalonKDbContext : DbContext
                 .HasValueGenerator((_, _) =>
                     new TemporaryUIntIdGenerator<ArtistId>(
                         value => new ArtistId(value)));
+            entity.Property(a => a.Notes)
+            .HasMaxLength(2000);
 
             entity.Property(a => a.Name)
                 .IsRequired()
