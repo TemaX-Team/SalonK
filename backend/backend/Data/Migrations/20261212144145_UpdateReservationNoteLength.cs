@@ -4,12 +4,16 @@
 
 namespace backend.Data.Migrations
 {
-    /// <inheritdoc />
     public partial class UpdateReservationNoteLength : Migration
     {
-        /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.Sql("""
+                UPDATE "Reservations"
+                SET "note" = LEFT("note", 300)
+                WHERE CHAR_LENGTH("note") > 300;
+                """);
+
             migrationBuilder.AlterColumn<string>(
                 name: "note",
                 table: "Reservations",
@@ -22,7 +26,6 @@ namespace backend.Data.Migrations
                 oldNullable: true);
         }
 
-        /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.AlterColumn<string>(

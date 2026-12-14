@@ -8,13 +8,10 @@ using backend.Repositories.ArtistResourceRental.Reservation;
 using backend.Services.AppointmentBooking.Appointment.Scheduling;
 using backend.Services.ArtistResourceRental.Artist;
 using backend.Services.ArtistResourceRental.Resource;
-using System.Security.Claims;
 using ReservationModel = backend.Models.ArtistResourceRental.Reservation.Reservation;
 using ResourceModel = backend.Models.ArtistResourceRental.Resource.Resource;
 namespace backend.Services.ArtistResourceRental.Reservation;
 using Npgsql;
-using Microsoft.EntityFrameworkCore;
-using Org.BouncyCastle.Asn1.Cms;
 
 public class ReservationService : IReservationService
 {
@@ -290,20 +287,7 @@ public class ReservationService : IReservationService
                 return ReservationMapper.ToReservationResponse(
                     reservation, resList[0].resourceType);
             }
-            catch (PostgresException ex)
-                when (ex.SqlState == PostgresErrorCodes.SerializationFailure)
-            {
-                _reservationRepository.ClearChangeTracker();
-
-                if (attempt == maxAttempts)
-                {
-                    throw new InvalidOperationException(
-                        "RESERVATION_CONFLICT", ex);
-                }
-            }
-            catch (DbUpdateException ex)
-                when (ex.InnerException is PostgresException pgEx &&
-                      pgEx.SqlState == PostgresErrorCodes.SerializationFailure)
+            catch (Exception ex) when (IsSerializationFailure(ex))
             {
                 _reservationRepository.ClearChangeTracker();
 
@@ -517,6 +501,25 @@ public class ReservationService : IReservationService
                         a.AppointmentEndTime))));
 
         return new ResourceOccupancy(resources, uses);
+    }
+
+    private static bool IsSerializationFailure(Exception exception)
+    {
+        Exception? current = exception;
+
+        while (current is not null)
+        {
+            if (current is PostgresException postgresException &&
+                postgresException.SqlState ==
+                    PostgresErrorCodes.SerializationFailure)
+            {
+                return true;
+            }
+
+            current = current.InnerException;
+        }
+
+        return false;
     }
 
 }
