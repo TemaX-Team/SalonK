@@ -11,15 +11,19 @@ namespace backend.Controllers.AppointmentBooking.Services;
 /// ServiceController (Figure 4-4, Table 4-4): browsing endpoints for US-12.1,
 /// under the team's versioned prefix (Routing/ApiRoutes.cs; approved departure from
 /// the unversioned /api/services in Table 4-4).
-/// Public, like the Public Website's service catalogue (Table 4-1; decision D6).
+/// Browsing is public, like the Public Website's service catalogue (Table 4-1;
+/// decision D6). Adding a service is for the Owner only. [AllowAnonymous] sits on
+/// the browsing actions, not the class: on the class it would also open the
+/// Owner-only actions to everyone.
 /// </summary>
 [ApiController]
-[AllowAnonymous]
+[Authorize]
 [Route(ApiRoutes.V1 + "/services")]
 public sealed class ServiceController(ServiceService serviceService) : ControllerBase
 {
     /// <summary>Get All Services: the available (active) services.</summary>
     [HttpGet]
+    [AllowAnonymous]
     public async Task<ActionResult<IReadOnlyList<ServiceResponseDTO>>> GetAllServices(CancellationToken cancellationToken)
     {
         var services = await serviceService.GetAvailableServicesAsync(cancellationToken);
@@ -28,9 +32,24 @@ public sealed class ServiceController(ServiceService serviceService) : Controlle
 
     /// <summary>Get Service Details: 404 when the service is unknown or unavailable (decision D5).</summary>
     [HttpGet("{serviceId}")]
+    [AllowAnonymous]
     public async Task<ActionResult<ServiceResponseDTO>> GetServiceDetails(uint serviceId, CancellationToken cancellationToken)
     {
         var service = await serviceService.GetServiceDetailsAsync(new ServiceId(serviceId), cancellationToken);
         return service is null ? NotFound() : Ok(ServiceResponseDTO.From(service));
+    }
+
+    /// <summary>Add Service: the Owner creates a new, active service (201 with its location).</summary>
+    [HttpPost]
+    [Authorize(Roles = Roles.Owner)]
+    public async Task<ActionResult<ServiceResponseDTO>> CreateService(
+        [FromBody] CreateServiceDTO request,
+        CancellationToken cancellationToken)
+    {
+        var service = await serviceService.CreateServiceAsync(request, cancellationToken);
+        return CreatedAtAction(
+            nameof(GetServiceDetails),
+            new { serviceId = service.ServiceId.Value },
+            ServiceResponseDTO.From(service));
     }
 }

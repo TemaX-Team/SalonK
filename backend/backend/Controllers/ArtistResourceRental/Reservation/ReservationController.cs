@@ -45,4 +45,27 @@ public class ReservationController : ControllerBase
 
         return Ok(schedule);
     }
+
+    [HttpGet("{reservationId}")]
+    [Authorize(Roles = "Owner,Artist")]
+    public async Task<ActionResult<ReservationDetailsDTO>>
+    GetReservationDetails(
+        uint reservationId,
+        CancellationToken cancellationToken)
+    {
+        var reservation = await _reservationService
+            .GetReservationDetailsAsync(
+                reservationId,
+                cancellationToken);
+
+        if (reservation is null)
+        {
+            return NotFound(new
+            {
+                code = "RESERVATION_NOT_FOUND"
+            });
+        }
+
+        return Ok(reservation);
+    }
 }

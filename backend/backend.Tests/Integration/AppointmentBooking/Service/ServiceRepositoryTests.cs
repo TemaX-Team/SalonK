@@ -1,3 +1,5 @@
+using backend.Models.AppointmentBooking.Services;
+using backend.Models.ArtistResourceRental.Resource;
 using backend.Repositories.AppointmentBooking.Services;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -32,6 +34,33 @@ public class ServiceRepositoryTests(SalonKApiFactory factory)
         Assert.Equal(75, loaded.Duration.Duration);
         Assert.Equal(45.50m, loaded.Price.Amount);
         Assert.False(loaded.Active);
+    }
+
+    // Add Service: AddAsync stores the service, assigns its id and keeps the resources it needs.
+    [Fact]
+    public async Task Add_StoresServiceAndAssignsAnId()
+    {
+        await factory.ReplaceCatalogAsync();
+        var service = TestServices.Active("Pose de cils", "Lash extensions", durationMinutes: 90, price: 120.50m);
+        service.resourceNeeded = [ResourceType.Chair, ResourceType.Bed];
+
+        uint id;
+        using (var scope = factory.Services.CreateScope())
+        {
+            var repository = scope.ServiceProvider.GetRequiredService<IServiceRepository>();
+            var added = await repository.AddAsync(service);
+            id = added.ServiceId.Value;
+        }
+
+        Assert.NotEqual(0u, id);
+        using var readScope = factory.Services.CreateScope();
+        var loaded = await readScope.ServiceProvider.GetRequiredService<IServiceRepository>()
+            .FindByIdAsync(new ServiceId(id));
+        Assert.NotNull(loaded);
+        Assert.Equal("Lash extensions", loaded.NameEn);
+        Assert.Equal(120.50m, loaded.Price.Amount);
+        Assert.Equal([ResourceType.Chair, ResourceType.Bed], loaded.resourceNeeded);
+        Assert.True(loaded.Active);
     }
 
     // I8b: the repository returns the whole catalogue; filtering is a business rule in ServiceService.

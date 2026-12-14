@@ -1,4 +1,4 @@
-import { createBrowserRouter, type RouteObject } from 'react-router-dom';
+import { createBrowserRouter, Navigate, type RouteObject } from 'react-router-dom';
 import App from './App';
 import Home from '@/pages/home/Home';
 import BookingComingSoonPage from '@/pages/appointment-booking/appointment/booking/BookingComingSoonPage';
@@ -11,61 +11,75 @@ import { ROLES } from '@/auth/roles';
 import OwnerSchedule from '@/pages/appointment-booking/appointment/owner/OwnerSchedule';
 import AppointmentDetails from '@/pages/appointment-booking/appointment/owner/AppointmentDetails';
 import ResourceSchedule from '@/pages/artist-resource-rental/reservation/ResourceSchedule';
+import OwnerClients from '@/pages/client-management/owner/OwnerClients';
+import OwnerDashboard from '@/pages/owner/dashboard/OwnerDashboard';
+import OwnerLayout from '@/pages/owner/OwnerLayout';
+import OwnerServices from '@/pages/appointment-booking/service/owner/OwnerServices';
+
 
 export const routes: RouteObject[] = [
   {
     path: '/',
     element: <App />,
     children: [
-        {
-          index: true,
-          element: <Home />,
-        },
-        {
-          path: 'services',
-          element: <ServicesPage />,
-        },
-        {
-          path: 'services/:serviceId',
-          element: <ServiceDetailsPage />,
-        },
-        {
-          // Placeholder until booking (US-1.3) is built.
-          path: 'book',
-          element: <BookingComingSoonPage />,
-        },
-        {
-          path: 'client/schedule',
-          element: (
-            <RequireRole roles={[ROLES.Client]}>
-              <ClientSchedule />
-            </RequireRole>
-          ),
-        },
-        {
-          path: 'client/available-schedule',
-          element: (
-            <RequireRole roles={[ROLES.Client]}>
-              <ClientAvailableSchedule />
-            </RequireRole>
-          ),
-        },
-        {
-          path: 'owner/schedule',
-          element: (
-            <RequireRole roles={[ROLES.Owner]}>
-              <OwnerSchedule />
-            </RequireRole>
-          ),
-        },
-        {
-          path: 'owner/schedule/appointments/:appointmentId',
-          element: (
-            <RequireRole roles={[ROLES.Owner]}>
-              <AppointmentDetails />
-            </RequireRole>
-          ),
-        },
+      {
+        index: true,
+        element: <Home />,
+      },
+      {
+        path: 'services',
+        element: <ServicesPage />,
+      },
+      {
+        path: 'services/:serviceId',
+        element: <ServiceDetailsPage />,
+      },
+      {
+        // Placeholder until booking (US-1.3) is built.
+        path: 'book',
+        element: <BookingComingSoonPage />,
+      },
+      {
+        path: 'client/schedule',
+        element: (
+          <RequireRole roles={[ROLES.Client]}>
+            <ClientSchedule />
+          </RequireRole>
+        ),
+      },
+      {
+        path: 'client/available-schedule',
+        element: (
+          <RequireRole roles={[ROLES.Client]}>
+            <ClientAvailableSchedule />
+          </RequireRole>
+        ),
+      },
+      {
+        path: 'owner/schedule',
+        element: (
+          <RequireRole roles={[ROLES.Owner]}>
+            <OwnerSchedule />
+          </RequireRole>
+        ),
+      },
+      {
+        path: 'owner/schedule/appointments/:appointmentId',
+        element: (
+          <RequireRole roles={[ROLES.Owner]}>
+            <AppointmentDetails />
+          </RequireRole>
+        ),
+      },
+      {
+        // OWN-SLK-45: Browse and manage client profiles.
+        path: 'owner/clients',
+        element: (
+          <RequireRole roles={[ROLES.Owner]}>
+            <OwnerClients />
+          </RequireRole>
+        ),
+      },
       {
         path: 'artist/schedule',
         element: (
@@ -74,7 +88,20 @@ export const routes: RouteObject[] = [
           </RequireRole>
         ),
       },
-
+      {
+          path: 'owner',
+          element: (
+            <RequireRole roles={[ROLES.Owner]}>
+              <OwnerLayout />
+            </RequireRole>
+          ),
+          children: [
+            { index: true, element: <Navigate to="dashboard" replace /> },
+            { path: 'dashboard', element: <OwnerDashboard /> },
+            // Add Service: the Owner manages the salon's services.
+            { path: 'services', element: <OwnerServices /> },
+          ],
+        },
       
     ],
   },

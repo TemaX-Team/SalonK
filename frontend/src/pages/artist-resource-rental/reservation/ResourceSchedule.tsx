@@ -7,6 +7,7 @@ import type { ResourceSchedule as ResourceScheduleData, ResourceType, ScheduleVi
 import { addDays, formatDate, scheduleRange, today, weekDays } from './resourceScheduleUtils';
 import './ResourceSchedule.css';
 import './ResourceCalendar.css';
+import ReservationDetailsModal from './ReservationDetailsModal';
 
 export default function ResourceSchedule() {
   const { i18n } = useTranslation();
@@ -20,6 +21,8 @@ export default function ResourceSchedule() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [selectedReservationId, setSelectedReservationId] =
+  useState<number | null>(null);
 
   const dates = view === 'week' ? weekDays(selectedDate) : [selectedDate];
   const visibleResources = filter === 'all' ? resources : resources.filter(r => r.resourceType === filter);
@@ -106,7 +109,15 @@ export default function ResourceSchedule() {
           {loading ? (
             <p className="resource-schedule-loading" role="status">{french ? 'Chargement...' : 'Loading schedule...'}</p>
           ) : !error ? (
-            <ResourceCalendar dates={dates} resources={visibleResources} view={view} locale={locale} />
+            <ResourceCalendar
+              dates={dates}
+              resources={visibleResources}
+              view={view}
+              locale={locale}
+              onReservationClick={event => {
+                setSelectedReservationId(event.referenceId);
+              }}
+            />
           ) : null}
 
           <div
@@ -126,6 +137,13 @@ export default function ResourceSchedule() {
           <div><strong>{french ? 'Prêt pour votre prochain rendez-vous?' : 'Ready for your next appointment?'}</strong><p>{french ? 'Consultez les plages disponibles avant de réserver.' : 'Check available slots before making a reservation.'}</p></div>
         </footer>
       </div>
+
+      {selectedReservationId !== null && (
+          <ReservationDetailsModal
+            reservationId={selectedReservationId}
+            onClose={() => setSelectedReservationId(null)}
+          />
+        )}
     </main>
   );
 }
