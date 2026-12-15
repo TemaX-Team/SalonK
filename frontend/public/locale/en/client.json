@@ -46,7 +46,7 @@
     "selected": "Your choice",
     "earlier": "15 minutes earlier",
     "later": "15 minutes later",
-    "clientAppointment": "Client's appointment"
+    "clientAppointment": "Client\u0027s appointment"
   },
   "book": {
     "title": "Book an appointment",
@@ -176,8 +176,29 @@
       "reasons": {
         "NoShow": "No-show",
         "RequestedModification": "Requested modification",
-        "DifficultClient": "Difficult client"
+        "DifficultClient": "Difficult client",
+        "flagging": {
+          "flagged": "Flagged",
+          "description": "This client requires further attention.",
+          "warningTitle": "Flagged client account",
+          "warningDescription": "This client has reached the reporting threshold of {{threshold}} reports.",
+          "threshold": "Automatic flagging threshold: {{threshold}} reports",
+          "flagging": {
+            "flagged": "Flagged",
+            "description": "This client requires further attention.",
+            "warningTitle": "Flagged client account",
+            "warningDescription": "This client has reached the reporting threshold of {{threshold}} reports.",
+            "threshold": "Automatic flagging threshold: {{threshold}} reports"
+          }
+        }
       }
+    },
+    "flagging": {
+      "warningDescription": "This client has reached the reporting threshold of {{threshold}} reports.",
+      "flagged": "Flagged",
+      "description": "This client requires further attention.",
+      "warningTitle": "Flagged client account",
+      "threshold": "Automatic flagging threshold: {{threshold}} reports"
     }
   }
 }

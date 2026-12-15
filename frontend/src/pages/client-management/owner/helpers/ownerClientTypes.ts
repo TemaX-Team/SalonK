@@ -3,6 +3,7 @@ export interface OwnerClientSummary {
   fullName: string;
   email: string | null;
   phoneNumber: string;
+  isFlagged: boolean;
 }
 
 export interface ClientAppointment {
@@ -48,4 +49,6 @@ export interface ClientReports {
   clientId: string;
   totalReports: number;
   reports: ClientReport[];
+  isFlagged: boolean;
+  flagThreshold: number;
 }

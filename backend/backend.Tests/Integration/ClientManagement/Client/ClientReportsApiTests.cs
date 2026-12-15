@@ -568,5 +568,193 @@ public class ClientReportsApiTests
             _clientId);
 
         Assert.Equal(3, count);
+        }
+        [Theory]
+        [InlineData(0, false)]
+        [InlineData(1, false)]
+        [InlineData(2, false)]
+        [InlineData(3, true)]
+        [InlineData(4, true)]
+        [InlineData(10, true)]
+        public async Task SLK47_ReportHistory_ReturnsCorrectFlag(
+            int reportCount,
+            bool expectedFlag)
+        {
+            using var http =
+                _fixture.Factory.CreateRoleClient("Owner");
+
+            for (var i = 0; i < reportCount; i++)
+            {
+                var response = await http.PostAsJsonAsync(
+                    ReportsUrl(),
+                    ValidRequest());
+
+                response.EnsureSuccessStatusCode();
+            }
+
+            var reports = await http
+                .GetFromJsonAsync<ClientReportsDTO>(
+                    ReportsUrl());
+
+            Assert.NotNull(reports);
+            Assert.Equal(reportCount, reports.TotalReports);
+            Assert.Equal(expectedFlag, reports.IsFlagged);
+            Assert.Equal(3, reports.FlagThreshold);
+        }
+
+        [Theory]
+        [InlineData(0, false)]
+        [InlineData(2, false)]
+        [InlineData(3, true)]
+        [InlineData(5, true)]
+        public async Task SLK47_OwnerProfile_ReturnsCorrectFlag(
+            int reportCount,
+            bool expectedFlag)
+        {
+            using var http =
+                _fixture.Factory.CreateRoleClient("Owner");
+
+            for (var i = 0; i < reportCount; i++)
+            {
+                var response = await http.PostAsJsonAsync(
+                    ReportsUrl(),
+                    ValidRequest());
+
+                response.EnsureSuccessStatusCode();
+            }
+
+            var profile = await http
+                .GetFromJsonAsync<OwnerClientProfileDTO>(
+                    $"/api/v2/clients/{_clientId.Value}/owner-profile");
+
+            Assert.NotNull(profile);
+            Assert.Equal(expectedFlag, profile.IsFlagged);
+        }
+
+        [Fact]
+        public async Task SLK47_ClientCannotSeeOwnFlag()
+        {
+            using var owner =
+                _fixture.Factory.CreateRoleClient("Owner");
+
+            for (var i = 0; i < 3; i++)
+            {
+                var response = await owner.PostAsJsonAsync(
+                    ReportsUrl(),
+                    ValidRequest());
+
+                response.EnsureSuccessStatusCode();
+            }
+
+            using var client =
+                _fixture.Factory.CreateRoleClient("Client");
+
+            var profileResponse = await client.GetAsync(
+                "/api/v2/clients/me");
+
+            profileResponse.EnsureSuccessStatusCode();
+
+            var json = await profileResponse.Content
+                .ReadAsStringAsync();
+
+            using var document = JsonDocument.Parse(json);
+
+            Assert.False(
+                document.RootElement.TryGetProperty(
+                    "isFlagged", out _));
+
+            Assert.False(
+                document.RootElement.TryGetProperty(
+                    "flagThreshold", out _));
+
+            Assert.False(
+                document.RootElement.TryGetProperty(
+                    "totalReports", out _));
+        }
+
+        [Theory]
+        [InlineData("Client")]
+        [InlineData("Artist")]
+        public async Task SLK47_NonOwnersCannotReadFlaggedProfile(
+            string role)
+        {
+            using var owner =
+                _fixture.Factory.CreateRoleClient("Owner");
+
+            for (var i = 0; i < 3; i++)
+            {
+                var response = await owner.PostAsJsonAsync(
+                    ReportsUrl(),
+                    ValidRequest());
+
+                response.EnsureSuccessStatusCode();
+            }
+
+            using var http =
+                _fixture.Factory.CreateRoleClient(role);
+
+            var result = await http.GetAsync(
+                $"/api/v2/clients/{_clientId.Value}/owner-profile");
+
+            Assert.Equal(
+                HttpStatusCode.Forbidden,
+                result.StatusCode);
+        }
+
+        [Fact]
+        public async Task SLK47_Repository_ReturnsGroupedReportCounts()
+        {
+            using var http =
+                _fixture.Factory.CreateRoleClient("Owner");
+
+            for (var i = 0; i < 3; i++)
+            {
+                var response = await http.PostAsJsonAsync(
+                    ReportsUrl(),
+                    ValidRequest());
+
+                response.EnsureSuccessStatusCode();
+            }
+
+            using var scope =
+                _fixture.Factory.Services.CreateScope();
+
+            var repository = scope.ServiceProvider
+                .GetRequiredService<IClientReportRepository>();
+
+            var counts = await repository.GetReportCountsAsync();
+
+            Assert.True(counts.ContainsKey(_clientId));
+            Assert.Equal(3, counts[_clientId]);
+        }
+
+        [Fact]
+        public async Task SLK47_Repository_HandlesClientsWithoutReports()
+        {
+            using var scope =
+                _fixture.Factory.Services.CreateScope();
+
+            var repository = scope.ServiceProvider
+                .GetRequiredService<IClientReportRepository>();
+
+            var counts = await repository.GetReportCountsAsync();
+
+            Assert.False(counts.ContainsKey(_clientId));
+        }
+
+        [Theory]
+        [InlineData(0, false)]
+        [InlineData(1, false)]
+        [InlineData(2, false)]
+        [InlineData(3, true)]
+        [InlineData(4, true)]
+        [InlineData(100, true)]
+        public void SLK47_FlaggingPolicy_HandlesThreshold(
+            int reportCount,
+            bool expectedFlag)
+        {
+            Assert.Equal(
+                expectedFlag,
+                ClientFlaggingPolicy.IsFlagged(reportCount));
+        }
     }
-}

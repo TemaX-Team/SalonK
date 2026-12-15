@@ -43,4 +43,22 @@ public class ClientReportRepository : IClientReportRepository
                 r => r.ClientId == clientId,
                 cancellationToken);
     }
+
+    public async Task<IReadOnlyDictionary<ClientId, int>>
+        GetReportCountsAsync(
+            CancellationToken cancellationToken = default)
+    {
+        return await _context.ClientReports
+            .AsNoTracking()
+            .GroupBy(report => report.ClientId)
+            .Select(group => new
+            {
+                ClientId = group.Key,
+                Count = group.Count()
+            })
+            .ToDictionaryAsync(
+                item => item.ClientId,
+                item => item.Count,
+                cancellationToken);
+    }
 }

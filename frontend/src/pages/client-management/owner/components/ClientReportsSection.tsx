@@ -1,21 +1,31 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ownerClientApi } from '@/pages/client-management/owner/helpers/ownerClientApi';
-import type { ClientReports, CreateClientReport } from '@/pages/client-management/owner/helpers/ownerClientTypes';
-import ClientReportModal from '@/pages/client-management/owner/modals/ClientReportModal';
-import '@/pages/client-management/owner/components/ClientReports.css';
+import { ownerClientApi } from '../helpers/ownerClientApi';
+import type {
+  ClientReports,
+  CreateClientReport,
+} from '../helpers/ownerClientTypes';
+import ClientReportModal from '../modals/ClientReportModal';
+import ClientFlagBadge from './ClientFlagBadge';
+import './ClientReports.css';
 
 interface ClientReportsSectionProps {
   clientId: string;
   clientName: string;
+  onReportCreated?: () => void;
 }
 
 export default function ClientReportsSection({
   clientId,
   clientName,
+  onReportCreated,
 }: Readonly<ClientReportsSectionProps>) {
   const { t, i18n } = useTranslation('client', {
     keyPrefix: 'ownerClients.reports',
+  });
+
+  const { t: tFlag } = useTranslation('client', {
+    keyPrefix: 'ownerClients.flagging',
   });
 
   const [data, setData] = useState<ClientReports | null>(null);
@@ -57,6 +67,8 @@ export default function ClientReportsSection({
 
     setSuccess(true);
     setReloadKey(previous => previous + 1);
+
+    onReportCreated?.();
   }
 
   function formatDate(value: string) {
@@ -117,10 +129,30 @@ export default function ClientReportsSection({
 
       {!loading && !loadError && data && (
         <>
+          {data.isFlagged && (
+            <div className="client-flag-warning" role="status">
+              <ClientFlagBadge isFlagged={true} />
+
+              <strong>{tFlag('warningTitle')}</strong>
+
+              <p>
+                {tFlag('warningDescription', {
+                  threshold: data.flagThreshold,
+                })}
+              </p>
+            </div>
+          )}
+
           <div className="client-reports-counter">
             <span>{t('totalReports')}</span>
             <strong>{data.totalReports}</strong>
           </div>
+
+          <p className="client-report-private-notice">
+            {tFlag('threshold', {
+              threshold: data.flagThreshold,
+            })}
+          </p>
 
           {data.reports.length === 0 ? (
             <p className="client-reports-empty">{t('noReports')}</p>
