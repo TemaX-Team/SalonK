@@ -329,7 +329,7 @@ export default function BookAppointmentPage() {
             <dd>{formatDay(booked.startTime)}</dd>
             <dt>{t('book.review.time')}</dt>
             <dd>
-              {salonTime(booked.startTime)} â€“ {salonTime(booked.endTime)}
+              {salonTime(booked.startTime)} – {salonTime(booked.endTime)}
             </dd>
             <dt>{t('book.review.services')}</dt>
             <dd>
@@ -424,7 +424,7 @@ export default function BookAppointmentPage() {
                         </span>
                         <span className="book-service-meta">
                           {t('book.minutes', { count: service.duration })}
-                          {' Â· '}
+                          {' · '}
                           {formatAmount(service.price, language)}
                         </span>
                       </span>
@@ -472,7 +472,7 @@ export default function BookAppointmentPage() {
                 onClick={() => changeWeek(addDays(week, -7))}
                 aria-label={t('browse.previous.week')}
               >
-                â€¹
+                ‹
               </button>
               <button
                 type="button"
@@ -487,7 +487,7 @@ export default function BookAppointmentPage() {
                 onClick={() => changeWeek(addDays(week, 7))}
                 aria-label={t('browse.next.week')}
               >
-                â€º
+                ›
               </button>
             </div>
 
@@ -523,7 +523,7 @@ export default function BookAppointmentPage() {
                     bookable.starts ?? undefined,
                   summary:
                     chosen.map(service => serviceName(service, language)).join(', ') +
-                    ` Â· ${formatAmount(totalPrice, language)}`,
+                    ` · ${formatAmount(totalPrice, language)}`,
                   onSelect: start => {
                     setSelectedStart(start);
                     setErrorCode(null);
@@ -562,7 +562,7 @@ export default function BookAppointmentPage() {
               <dd>{formatDay(selectedStart)}</dd>
               <dt>{t('book.review.time')}</dt>
               <dd>
-                {salonTime(selectedStart)} â€“ {endTime(selectedStart, totalMinutes)}
+                {salonTime(selectedStart)} – {endTime(selectedStart, totalMinutes)}
               </dd>
               <dt>{t('book.review.services')}</dt>
               <dd>

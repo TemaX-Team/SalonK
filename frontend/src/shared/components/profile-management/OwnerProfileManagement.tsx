@@ -83,7 +83,7 @@ function isValidField(field: ProfileField, value: string): boolean {
       return (
         trimmed.length <= 150 &&
         /\p{L}/u.test(trimmed) &&
-        /^[\p{L}\p{M} .'â€™Â·\p{Pd}]+$/u.test(trimmed)
+        /^[\p{L}\p{M} .'’·\p{Pd}]+$/u.test(trimmed)
       );
     case 'email':
       return (
@@ -148,7 +148,7 @@ export default function OwnerProfileManagement<Profile extends ManagedProfile>({
   const validationMessages: Record<ProfileField, string> = {
     name: t('invalidName', {
       defaultValue: isFrench
-        ? 'Entrez un nom valide, sans chiffres ni symboles non autorisÃ©s.'
+        ? 'Entrez un nom valide, sans chiffres ni symboles non autorisés.'
         : 'Enter a valid name without numbers or unsupported symbols.',
     }),
     email: t('invalidEmail', {
@@ -163,7 +163,7 @@ export default function OwnerProfileManagement<Profile extends ManagedProfile>({
     }),
     notes: t('invalidNotes', {
       defaultValue: isFrench
-        ? 'Les notes ne doivent pas dÃ©passer 2 000 caractÃ¨res.'
+        ? 'Les notes ne doivent pas dépasser 2 000 caractères.'
         : 'Notes cannot exceed 2,000 characters.',
     }),
   };
@@ -668,7 +668,7 @@ export default function OwnerProfileManagement<Profile extends ManagedProfile>({
                 onClick={closeProfile}
                 disabled={saving}
               >
-                <span aria-hidden="true">â†</span>
+                <span aria-hidden="true">←</span>
                 {t('backToList')}
               </button>
             </Modal.Title>
