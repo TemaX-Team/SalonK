@@ -15,7 +15,6 @@ public static class DevelopmentDataSeeder
     private const string SeedArtistEmail = "cam@email.com";
     public const string LashWaiverTitleFr = "Extensions de cils";
     public const string AllergyWaiverTitleFr = "Allergies et consentement";
-    private const string SeedArtistEmail = "seed.artist@salonk.test";
     private static readonly TimeZoneInfo SalonTimeZone =
         TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
 
