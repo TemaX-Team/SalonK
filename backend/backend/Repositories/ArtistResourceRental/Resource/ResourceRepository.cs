@@ -1,4 +1,3 @@
-
 using backend.Data;
 using backend.Models.ArtistResourceRental.Resource;
 using Microsoft.EntityFrameworkCore;
@@ -36,10 +35,23 @@ public class ResourceRepository : IResourceRepository
                 cancellationToken);
     }
 
+    public async Task<IReadOnlyList<global::backend.Models.ArtistResourceRental.Resource.Resource>>
+        GetAvailableResourcesByTypeAsynch(
+            ResourceType resourceType,
+            CancellationToken cancellationToken = default)
+    {
+        return await _context.Resources
+            .AsNoTracking()
+            .Where(r =>
+                r.availabilityStatus == ResourceAvailabilityStatus.Available
+                && r.resourceType == resourceType)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<bool> UpdateAvailabilityAsync(
-    ResourceId resourceId,
-    ResourceAvailabilityStatus availabilityStatus,
-    CancellationToken cancellationToken = default)
+        ResourceId resourceId,
+        ResourceAvailabilityStatus availabilityStatus,
+        CancellationToken cancellationToken = default)
     {
         var resource = await _context.Resources
             .FirstOrDefaultAsync(

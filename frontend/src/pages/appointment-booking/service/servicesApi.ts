@@ -9,6 +9,35 @@ export interface SalonService {
   descriptionEn: string | null;
   duration: number;
   price: number;
+  /** The waivers a client must sign for this service, named by their current version. */
+  waivers?: ServiceWaiver[];
+}
+
+export interface ServiceWaiver {
+  waiverId: number;
+  titleFr: string;
+  titleEn: string;
+}
+
+/** Resource types a service can need, as the API numbers them (ResourceType). */
+export const RESOURCE_TYPES = {
+  Chair: 0,
+  Bed: 1,
+} as const;
+
+export type ResourceType = (typeof RESOURCE_TYPES)[keyof typeof RESOURCE_TYPES];
+
+/** Add Service: what the Owner sends to create a service (CreateServiceDTO). */
+export interface NewService {
+  nameFr: string;
+  nameEn: string;
+  descriptionFr: string | null;
+  descriptionEn: string | null;
+  duration: number;
+  price: number;
+  resourcesNeeded: ResourceType[];
+  /** Assign waiver to service: the waivers a client must sign. */
+  waiverIds: number[];
 }
 
 export class ServiceNotFoundError extends Error {
@@ -55,6 +84,28 @@ export async function getServiceDetails(
 
       throw new Error(
         `Failed to load service ${serviceId} (HTTP ${error.status}).`,
+      );
+    }
+
+    throw error;
+  }
+}
+
+/**
+ * Add Service: create a new service (Owner only). The new service is active.
+ */
+export async function createService(
+  service: NewService,
+): Promise<SalonService> {
+  try {
+    return await apiClient.post<SalonService>(
+      '/api/v1/services',
+      service,
+    );
+  } catch (error) {
+    if (error instanceof ApiError) {
+      throw new Error(
+        `Failed to create service (HTTP ${error.status}).`,
       );
     }
 

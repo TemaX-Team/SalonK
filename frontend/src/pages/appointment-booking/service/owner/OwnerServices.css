@@ -1,0 +1,295 @@
+/*
+ * Owner Services page. The hero band, service cards and grid come from the
+ * public Services page (../services.css); this file adds the owner's form,
+ * styled like the client profiles form (OwnerClients.css).
+ */
+.owner-services {
+  /* The design is light only; without this, dark-mode systems draw dark checkboxes. */
+  color-scheme: light;
+}
+
+/* A <button> styled as the Figma primary button (services.css styles links). */
+.owner-services .button-primary {
+  border: 0;
+  cursor: pointer;
+}
+
+.owner-services h2,
+.owner-services legend {
+  font-family: var(--font-title);
+}
+
+.owner-services-list-title {
+  font-size: var(--size-h3);
+  font-weight: 600;
+  margin: 0 0 24px;
+}
+
+/* The owner's cards are not links, so they do not lift on hover. */
+.owner-services .owner-service-card:hover {
+  box-shadow: var(--shadow-small);
+  transform: none;
+}
+
+/* ---------- New service form ---------- */
+
+.owner-services-form-card {
+  max-width: 900px;
+  margin-bottom: 48px;
+  padding: 24px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-card);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-small);
+}
+
+.owner-services-form-card h2 {
+  font-size: var(--size-h3);
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+
+.owner-services .owner-services-hint {
+  color: var(--color-text-muted);
+  font-size: var(--size-caption);
+  margin-bottom: 20px;
+}
+
+.owner-services-field {
+  margin-bottom: 16px;
+}
+
+.owner-services-field label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.owner-services-required {
+  color: var(--color-text-link);
+}
+
+.owner-services-input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 8px;
+  background: var(--color-bg-surface);
+  color: var(--color-text-default);
+  font: inherit;
+}
+
+textarea.owner-services-input {
+  resize: vertical;
+}
+
+.owner-services-input[aria-invalid='true'] {
+  border: 2px solid #992929;
+}
+
+.owner-services .owner-services-field-hint {
+  color: var(--color-text-muted);
+  font-size: var(--size-caption);
+  margin-top: 6px;
+}
+
+.owner-services .owner-services-field-error {
+  color: #992929;
+  font-size: var(--size-body-sm);
+  margin-top: 6px;
+}
+
+/* Names side by side, and duration with price, on wide screens. */
+.owner-services-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+}
+
+.owner-services fieldset {
+  border: 0;
+  min-width: 0;
+  margin: 0 0 24px;
+  padding: 0;
+}
+
+.owner-services legend {
+  font-size: var(--size-h4);
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.owner-services-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.owner-services-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+
+.owner-services-check:has(input:checked) {
+  background: var(--color-blush);
+  border-color: var(--color-text-link);
+}
+
+.owner-services-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-text-link);
+  margin: 0;
+}
+
+.owner-services-check label {
+  cursor: pointer;
+}
+
+.owner-services-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Placeholder for a feature that is not built yet (photos, waivers). */
+.owner-services-placeholder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.owner-services-checks + .owner-services-placeholder {
+  margin-top: 12px;
+}
+
+.owner-services .owner-services-secondary[aria-disabled='true'] {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.owner-services .owner-services-secondary[aria-disabled='true']:hover {
+  background: var(--color-bg-surface);
+}
+
+.owner-services-soon {
+  padding: 4px 12px;
+  border: 1px solid var(--color-bow);
+  border-radius: var(--radius-full);
+  background: var(--color-blush);
+  font-size: var(--size-caption);
+  font-weight: 600;
+}
+
+/* ---------- Buttons and messages ---------- */
+
+.owner-services-primary,
+.owner-services-secondary {
+  min-height: 44px;
+  border-radius: var(--radius-full);
+  padding: 10px 20px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.owner-services-primary {
+  border: 1px solid var(--color-text-link);
+  background: var(--color-text-link);
+  color: #ffffff;
+}
+
+.owner-services-primary:hover:not(:disabled) {
+  background: #87264c;
+}
+
+.owner-services-secondary {
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-text-link);
+  color: var(--color-text-link);
+}
+
+.owner-services-secondary:hover:not(:disabled) {
+  background: var(--color-blush);
+}
+
+.owner-services button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.owner-services-input:focus-visible,
+.owner-services-check:has(input:focus-visible),
+.owner-services-placeholder button:focus-visible,
+.owner-services-actions button:focus-visible {
+  outline: 3px solid var(--color-text-link);
+  outline-offset: 3px;
+}
+
+.owner-services .owner-services-success {
+  color: #235c38;
+  background: #e8f5eb;
+  padding: 14px;
+  border-radius: 8px;
+  margin-bottom: 32px;
+}
+
+.owner-services .owner-services-error {
+  color: #992929;
+  background: #fce9e9;
+  padding: 14px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+/* Assign waiver to service: the waivers to choose from, under "requires a waiver". */
+.owner-services .owner-services-waivers {
+  margin: 16px 0 0;
+}
+
+.owner-services .owner-services-waivers legend {
+  font-size: var(--size-body);
+}
+
+.owner-services .owner-services-field-hint a {
+  color: var(--color-text-link);
+  font-weight: 700;
+}
+
+.owner-services .owner-service-card__waivers {
+  margin: 0;
+  font-size: var(--size-body-sm);
+  font-weight: 600;
+  color: var(--color-text-link);
+}
+
+@media (max-width: 768px) {
+  .owner-services-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .owner-services-form-card {
+    padding: 18px;
+  }
+
+  .owner-services-actions button {
+    flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .owner-services button {
+    transition: none;
+  }
+}

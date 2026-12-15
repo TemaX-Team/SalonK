@@ -4,6 +4,8 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { NavBar } from '@/shared/components/top&bottom/Navbar';
+import { AuthContext } from '@/auth/AuthContext';
+import { ROLES, type Role } from '@/auth/roles';
 
 vi.mock('react-i18next', () => ({
     useTranslation: vi.fn(),
@@ -36,6 +38,25 @@ function renderNavBar() {
     return render(
         <MemoryRouter>
             <NavBar />
+        </MemoryRouter>
+    );
+}
+
+function renderNavBarAs(role: Role) {
+    auth.isAuthenticated = true;
+
+    return render(
+        <MemoryRouter>
+            <AuthContext.Provider
+                value={{
+                    isLoading: false,
+                    isAuthenticated: true,
+                    role,
+                    getAccessToken: () => Promise.resolve(null),
+                }}
+            >
+                <NavBar />
+            </AuthContext.Provider>
         </MemoryRouter>
     );
 }
@@ -80,20 +101,21 @@ describe('NavBar', () => {
         renderNavBar();
 
         expect(screen.getByRole('link', { name: 'Home' }))
-            .toHaveAttribute('href', '#home');
+            .toHaveAttribute('href', '/');
 
         // US-12.1: the Services tab navigates to the services page (decision D4).
         expect(screen.getByRole('link', { name: 'Services' }))
             .toHaveAttribute('href', '/services');
 
+        // SLK-27: the Book tab opens the booking page.
         expect(screen.getByRole('link', { name: 'Book' }))
-            .toHaveAttribute('href', '#booking');
+            .toHaveAttribute('href', '/book');
 
         expect(screen.getByRole('link', { name: 'Events' }))
             .toHaveAttribute('href', '#events');
 
         expect(screen.getByRole('link', { name: 'Gallery' }))
-            .toHaveAttribute('href', '#gallery');
+            .toHaveAttribute('href', '/gallery');
 
         expect(screen.getByRole('link', { name: 'Contact' }))
             .toHaveAttribute('href', '#contact');
@@ -366,5 +388,77 @@ describe('NavBar', () => {
 
         expect(screen.queryByRole('button', { name: 'Profile menu' }))
             .not.toBeInTheDocument();
+    });
+
+        // Owner dashboard link (SLK-90)
+
+    it('shows the Owner a dashboard link in the profile menu', async () => {
+        const user = userEvent.setup();
+
+        renderNavBarAs(ROLES.Owner);
+
+        await user.click(
+            screen.getByRole('button', { name: 'Profile menu' })
+        );
+
+        expect(screen.getByRole('link', { name: 'OwnerDashboard' }))
+            .toHaveAttribute('href', '/owner/dashboard');
+    });
+
+    it.each([ROLES.Client, ROLES.Artist])(
+        'hides the dashboard link from %s',
+        async (role) => {
+            const user = userEvent.setup();
+
+            renderNavBarAs(role);
+
+            await user.click(
+                screen.getByRole('button', { name: 'Profile menu' })
+            );
+
+            expect(screen.queryByRole('link', { name: 'OwnerDashboard' }))
+                .not.toBeInTheDocument();
+        }
+    );
+
+        it('shows the Owner a dashboard link in the mobile menu', async () => {
+        const user = userEvent.setup();
+
+        renderNavBarAs(ROLES.Owner);
+
+        await user.click(
+            screen.getByRole('button', { name: 'Open navigation menu' })
+        );
+
+        expect(screen.getByRole('link', { name: 'OwnerDashboard' }))
+            .toHaveAttribute('href', '/owner/dashboard');
+    });
+
+    it('hides the mobile dashboard link from a Client', async () => {
+        const user = userEvent.setup();
+
+        renderNavBarAs(ROLES.Client);
+
+        await user.click(
+            screen.getByRole('button', { name: 'Open navigation menu' })
+        );
+
+        expect(screen.queryByRole('link', { name: 'OwnerDashboard' }))
+            .not.toBeInTheDocument();
+    });
+
+    // SLK-27 review: artists can't book, so they don't see the Book tab.
+    it('hides the Book tab from artists', () => {
+        mockLanguage('en');
+        renderNavBarAs(ROLES.Artist);
+
+        expect(screen.queryByRole('link', { name: 'Book' })).not.toBeInTheDocument();
+    });
+
+    it.each([ROLES.Client, ROLES.Owner])('shows the Book tab to %s', role => {
+        mockLanguage('en');
+        renderNavBarAs(role);
+
+        expect(screen.getByRole('link', { name: 'Book' })).toHaveAttribute('href', '/book');
     });
 });

@@ -1,0 +1,120 @@
+/* Owner waivers: the form and buttons come from OwnerServices.css, the hero from services.css. */
+
+.owner-waivers .owner-waiver-note {
+  margin: 0 0 18px;
+  padding: 12px 16px;
+  border-left: 4px solid var(--color-text-link);
+  border-radius: 8px;
+  background: var(--color-background-subtle, #fdf2f6);
+  font-size: var(--size-body-sm);
+  line-height: 1.5;
+  color: var(--color-text-default);
+}
+
+.owner-waivers-list {
+  display: grid;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.owner-waiver-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 24px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-card);
+  background: var(--color-background-default, #fff);
+  text-align: left;
+}
+
+.owner-waivers .owner-waiver-card__title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: var(--size-h4);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.owner-waivers .owner-waiver-card__version {
+  margin: 0;
+  font-size: var(--size-body-sm);
+  color: var(--color-text-muted);
+}
+
+/* The current text, cut after a few lines: the history shows every version in full. */
+.owner-waivers .owner-waiver-card__body {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  font-size: var(--size-body-sm);
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.owner-waiver-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.owner-waiver-card__actions button:focus-visible,
+.owner-waiver-history summary:focus-visible {
+  outline: 3px solid var(--color-text-link);
+  outline-offset: 2px;
+}
+
+.owner-waiver-history {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border-default);
+}
+
+.owner-waivers .owner-waiver-history__title {
+  margin: 0 0 8px;
+  font-size: var(--size-body);
+  font-weight: 700;
+}
+
+.owner-waiver-history__list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.owner-waiver-history summary {
+  cursor: pointer;
+  font-size: var(--size-body-sm);
+  font-weight: 600;
+}
+
+.owner-waivers .owner-waiver-history__version-title {
+  margin: 8px 0 4px;
+  font-weight: 700;
+}
+
+.owner-waivers .owner-waiver-history__body {
+  margin: 0;
+  font-size: var(--size-body-sm);
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.owner-waivers .owner-waiver-history__message {
+  margin: 0;
+  font-size: var(--size-body-sm);
+  color: var(--color-text-muted);
+}
+
+.owner-waivers .owner-waiver-history__message--error {
+  color: var(--color-text-link);
+  font-weight: 700;
+}

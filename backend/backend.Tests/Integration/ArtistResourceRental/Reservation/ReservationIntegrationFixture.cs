@@ -38,6 +38,7 @@ public class ReservationIntegrationFixture : IAsyncLifetime
     public uint BedReservationId { get; private set; }
     public uint ChairReservationId { get; private set; }
     public uint CancelledReservationId { get; private set; }
+    public uint OtherArtistReservationId { get; private set; }
 
     private TestDatabase? _testDatabase;
 
@@ -79,7 +80,16 @@ public class ReservationIntegrationFixture : IAsyncLifetime
             Name = "Test Artist",
             Email = "reservation-test@salonk.test",
             PhoneNumber = "5145551234",
-            IsAuthorized = true
+            IsAuthorized = true,
+            AuthUserId = "test-artist"
+        };
+        var otherArtist = new Artist
+        {
+            Name = "Other Artist",
+            Email = "other-artist@salonk.test",
+            PhoneNumber = "5145559876",
+            IsAuthorized = true,
+            AuthUserId = "test-other-artist"
         };
 
         var client = new Client
@@ -162,7 +172,7 @@ public class ReservationIntegrationFixture : IAsyncLifetime
         };
 
         context.Resources.AddRange(chair, bed);
-        context.Artists.Add(artist);
+        context.Artists.AddRange(artist, otherArtist);
         context.Clients.Add(client);
         context.Services.AddRange(chairService, combinedService);
 
@@ -187,7 +197,8 @@ public class ReservationIntegrationFixture : IAsyncLifetime
             resourceId = bed.resourceId,
             reservationDateTime = At(14).UtcDateTime,
             endDateTime = At(15).UtcDateTime,
-            status = ReservationStatus.Active
+            status = ReservationStatus.Active,
+            note = "Test reservation note",
         };
 
         var chairReservation = new ReservationModel
@@ -207,11 +218,21 @@ public class ReservationIntegrationFixture : IAsyncLifetime
             endDateTime = At(18).UtcDateTime,
             status = ReservationStatus.Cancelled
         };
+        var otherArtistReservation = new ReservationModel
+        {
+            artistId = otherArtist.ArtistId,
+            resourceId = chair.resourceId,
+            reservationDateTime = At(20).UtcDateTime,
+            endDateTime = At(21).UtcDateTime,
+            status = ReservationStatus.Active,
+            note = "Private reservation note"
+        };
 
         context.Reservations.AddRange(
             bedReservation,
             chairReservation,
-            cancelledReservation);
+            cancelledReservation,
+            otherArtistReservation);
 
         await context.SaveChangesAsync();
 
@@ -228,6 +249,9 @@ public class ReservationIntegrationFixture : IAsyncLifetime
         ChairReservationId = chairReservation.reservationId.Value;
         CancelledReservationId =
             cancelledReservation.reservationId.Value;
+
+        OtherArtistReservationId =
+            otherArtistReservation.reservationId.Value;
     }
 
     public async Task DisposeAsync()

@@ -1,0 +1,54 @@
+{
+  "hero": {
+    "overline": "Maquillage Kelly-Sue · Laval",
+    "title": "La beauté, à votre façon.",
+    "subtitle": "Maquillage · Sourcils · Extensions de cils",
+    "description": "Découvrez un univers où votre beauté rencontre notre créativité. De l'élégance naturelle aux transformations artistiques audacieuses, trouvez un look qui vous ressemble vraiment.",
+    "bookAppointment": "Prendre rendez-vous",
+    "viewServices": "Découvrir nos services",
+    "brandCaption": "Beauté, créativité et expression de soi.",
+    "experience": "Années de passion et d'expérience"
+  },
+  "services": {
+    "overline": "Nos spécialités",
+    "title": "Révélez votre beauté",
+    "subtitle": "Des services de beauté personnalisés pour mettre en valeur vos traits et exprimer votre personnalité.",
+    "makeup": {
+      "title": "Maquillage",
+      "description": "Du maquillage naturel aux créations artistiques et aux occasions spéciales, découvrez un style qui reflète votre personnalité."
+    },
+    "brows": {
+      "title": "Sourcils",
+      "description": "Mettez en valeur vos traits naturels grâce à des services adaptés à la forme de votre visage."
+    },
+    "lashes": {
+      "title": "Extensions de cils",
+      "description": "Donnez du caractère et de la définition à votre regard avec des extensions adaptées à votre style."
+    },
+    "viewAll": "Découvrir tous nos services"
+  },
+  "about": {
+    "overline": "Derrière la beauté",
+    "title": "Qui est Kelly-Sue?",
+    "quote": "Je vis, je mange, je respire et je rêve de maquillage.",
+    "paragraphOne": "Avec plus de 25 ans d'expérience comme maquilleuse, Kelly-Sue a exploré de nombreuses tendances, techniques et styles, des classiques intemporels aux créations artistiques les plus audacieuses.",
+    "paragraphTwo": "Sa plus grande passion est le maquillage créatif et fantaisie, qui lui permet d'explorer de nouvelles possibilités et de célébrer la liberté d'expression artistique.",
+    "paragraphThree": "Que vous préfériez un look naturel ou que vous souhaitiez essayer quelque chose de complètement différent, Kelly-Sue vous accompagne dans la découverte d'un style qui vous ressemble."
+  },
+  "portfolio": {
+    "overline": "Notre portfolio",
+    "title": "L'art derrière chaque regard",
+    "subtitle": "Découvrez la créativité et la passion derrière nos réalisations.",
+    "discoverTitle": "Trouvez votre prochaine inspiration",
+    "description": "Explorez notre galerie pour découvrir une sélection de nos créations et trouver de l'inspiration pour votre prochain rendez-vous.",
+    "viewGallery": "Explorer la galerie",
+    "privacy": "La vie privée de notre clientèle nous tient à cœur. Contactez-nous si vous souhaitez découvrir un portfolio plus personnalisé."
+  },
+  "booking": {
+    "overline": "Votre prochaine transformation",
+    "title": "Prêt à découvrir votre nouveau look?",
+    "subtitle": "Découvrez nos services et laissez-nous vous accompagner dans la réalisation de vos envies beauté.",
+    "button": "Prendre rendez-vous",
+    "callUs": "Appelez-nous : 450-688-4008"
+  }
+}

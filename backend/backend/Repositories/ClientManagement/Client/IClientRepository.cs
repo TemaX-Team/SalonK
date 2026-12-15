@@ -24,4 +24,14 @@ public interface IClientRepository
     Task<IReadOnlyList<Appointment>> GetAppointmentsForClientAsync(
         ClientId clientId,
         CancellationToken cancellationToken = default);
+
+    // Browse client profiles (OWN-SLK-45)
+
+    Task<IReadOnlyList<Client>> SearchAsync(
+        string? searchTerm,
+        CancellationToken cancellationToken = default);
+
+    Task UpdateAsync(
+        Client client,
+        CancellationToken cancellationToken = default);
 }

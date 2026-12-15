@@ -1,4 +1,3 @@
-
 using backend.Models.ArtistResourceRental.Resource;
 
 namespace backend.Repositories.ArtistResourceRental.Resource;
@@ -14,8 +13,13 @@ public interface IResourceRepository
             ResourceId resourceId,
             CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<global::backend.Models.ArtistResourceRental.Resource.Resource>>
+        GetAvailableResourcesByTypeAsynch(
+            ResourceType resourceType,
+            CancellationToken cancellationToken = default);
+
     Task<bool> UpdateAvailabilityAsync(
-    ResourceId resourceId,
-    ResourceAvailabilityStatus availabilityStatus,
-    CancellationToken cancellationToken = default);
+        ResourceId resourceId,
+        ResourceAvailabilityStatus availabilityStatus,
+        CancellationToken cancellationToken = default);
 }

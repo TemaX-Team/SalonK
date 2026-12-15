@@ -45,7 +45,9 @@ test.describe('SLK-39 signed in as a client on mobile', () => {
     await main.getByRole('button', { name: 'Semaine', exact: true }).click();
     await expect(main.getByRole('status')).toHaveCount(0, { timeout: 30_000 });
     await expect(main.getByRole('alert')).toHaveCount(0);
-    await expect(main.getByRole('table').first()).toBeVisible();
+    // SLK-27: the schedule is a timetable (hours down the side, a column per day).
+    await expect(main.locator('.client-timetable')).toBeVisible();
+    await expect(main.getByRole('region').first()).toBeVisible();
 
     // The day/week toolbar stays usable on a phone screen.
     await expect(

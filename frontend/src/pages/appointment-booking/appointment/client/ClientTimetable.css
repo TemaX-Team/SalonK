@@ -1,0 +1,369 @@
+/* SLK-27: client timetable, in the style of the owner's weekly calendar
+   (owner/Schedule.css). Every class is scoped under .client-timetable. */
+
+.client-timetable {
+  --tt-border: #ead7df;
+  --tt-hour-height: 80px;
+
+  /* Positioned, so absolutely placed children (Bootstrap's visually-hidden
+     day names) are clipped by this scroll box instead of widening the page
+     on phones. */
+  position: relative;
+  overflow-x: auto;
+  padding-bottom: 1rem;
+}
+
+.client-timetable .tt-grid {
+  display: grid;
+  grid-template-columns: 60px repeat(var(--tt-days, 7), minmax(110px, 1fr));
+  border: 1px solid var(--tt-border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.client-timetable .tt-grid[data-days='7'] {
+  min-width: 840px;
+}
+
+.client-timetable .tt-heading-spacer,
+.client-timetable .tt-day-heading {
+  height: 52px;
+  margin: 0;
+  background: #faedf3;
+  border-bottom: 1px solid var(--tt-border);
+}
+
+.client-timetable .tt-day-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.client-timetable .tt-day-heading button {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.client-timetable .tt-day-heading button:hover {
+  background: #f3dce7;
+}
+
+.client-timetable .tt-today .tt-day-heading {
+  background: #9e315d;
+  color: #ffffff;
+}
+
+.client-timetable .tt-day {
+  min-width: 0;
+  border-left: 1px solid var(--tt-border);
+}
+
+.client-timetable .tt-track {
+  position: relative;
+  height: calc(var(--tt-hour-height) * 9);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.client-timetable .tt-hour-label {
+  position: absolute;
+  right: 8px;
+  transform: translateY(-50%);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #73636a;
+}
+
+.client-timetable .tt-hour-label:first-child {
+  transform: translateY(2px);
+}
+
+.client-timetable .tt-hour-label:last-child {
+  transform: translateY(-100%);
+}
+
+.client-timetable .tt-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid #eee5e9;
+  pointer-events: none;
+}
+
+.client-timetable .tt-block {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  text-align: center;
+  overflow: hidden;
+}
+
+.client-timetable .tt-time,
+.client-timetable .tt-detail,
+.client-timetable .tt-label,
+.client-timetable .tt-block strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.client-timetable .tt-time {
+  font-size: 0.65rem;
+}
+
+/* Colours are always paired with a text label. */
+.client-timetable .tt-available {
+  background: #e6f4ea;
+  color: #1e5631;
+}
+
+.client-timetable .tt-unavailable {
+  background: #eceff1;
+  color: #4a4f54;
+}
+
+.client-timetable .tt-closed {
+  left: 0;
+  right: 0;
+  border-radius: 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    #efedef,
+    #efedef 6px,
+    #f7f5f7 6px,
+    #f7f5f7 12px
+  );
+  color: #61555b;
+}
+
+.client-timetable .tt-mine {
+  z-index: 2;
+  padding: 0;
+  background: #f8dfeb;
+  border-left: 3px solid #9e315d;
+  text-align: left;
+}
+
+.client-timetable .tt-mine a {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  height: 100%;
+  padding: 2px 6px;
+  color: #802446;
+  text-decoration: none;
+}
+
+.client-timetable .tt-mine a:hover,
+.client-timetable .tt-mine a:focus-visible {
+  box-shadow: 0 2px 10px rgb(0 0 0 / 18%);
+}
+
+.client-timetable .tt-tiny .tt-time,
+.client-timetable .tt-tiny .tt-detail,
+.client-timetable .tt-compact .tt-detail {
+  display: none;
+}
+
+/* Booking mode (SLK-27): no hours column; each day is drawn top to bottom
+   so the card for the chosen time pushes the later rows down. */
+.client-timetable .tt-grid[data-mode='booking'] {
+  grid-template-columns: repeat(var(--tt-days, 7), minmax(120px, 1fr));
+}
+
+.client-timetable .tt-grid[data-mode='booking'] .tt-day:first-child {
+  border-left: 0;
+}
+
+.client-timetable .tt-flow-day {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 3px;
+  list-style: none;
+}
+
+.client-timetable .tt-flow {
+  position: static;
+  flex-shrink: 0;
+  margin: 0;
+  border-radius: 0;
+  /* A clear line above and below each block, so it stands apart from the
+     15-minute rows around it. */
+  border-top: 1px solid rgb(74 79 84 / 35%);
+  border-bottom: 1px solid rgb(74 79 84 / 35%);
+}
+
+.client-timetable .tt-flow + .tt-row {
+  border-top: 0;
+}
+
+.client-timetable .tt-row {
+  display: flex;
+  flex-shrink: 0;
+  height: 20px;
+  background: #e6f4ea;
+  border-top: 1px dashed rgb(30 86 49 / 15%);
+}
+
+.client-timetable .tt-row-major {
+  border-top-style: solid;
+}
+
+.client-timetable .tt-row > span,
+.client-timetable .tt-row button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  font-size: 0.7rem;
+  line-height: 1;
+}
+
+.client-timetable .tt-row button {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #1e5631;
+  cursor: pointer;
+}
+
+.client-timetable .tt-row:not(.tt-row-major) button {
+  color: #4f7a5c;
+}
+
+.client-timetable .tt-row button:hover,
+.client-timetable .tt-row button:focus-visible {
+  background: #c8e6d0;
+  font-weight: 700;
+}
+
+.client-timetable .tt-row button:focus-visible {
+  outline: 2px solid #1e5631;
+  outline-offset: -2px;
+}
+
+/* Free, but too short for the chosen services: grey like "Non disponible",
+   with the time struck through. */
+.client-timetable .tt-row-short {
+  background: #eceff1;
+  border-top-color: rgb(74 79 84 / 15%);
+}
+
+.client-timetable .tt-row-short > span {
+  color: #6b7176;
+  text-decoration: line-through;
+}
+
+/* The chosen appointment: one block over all the rows it takes (it grows
+   taller only if its text needs more room). */
+.client-timetable .tt-choice-block {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  border-radius: 6px;
+  background: #9e315d;
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgb(0 0 0 / 22%);
+}
+
+.client-timetable .tt-choice-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 0.8rem;
+  line-height: 1.3;
+  text-align: center;
+  cursor: default;
+}
+
+.client-timetable .tt-choice-summary {
+  font-size: 0.75rem;
+  opacity: 0.9;
+}
+
+.client-timetable .tt-choice-shift {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 6px 6px;
+}
+
+.client-timetable .tt-choice-shift:empty {
+  display: none;
+}
+
+.client-timetable .tt-choice-shift button {
+  padding: 1px 8px;
+  border: 1px solid rgb(255 255 255 / 60%);
+  border-radius: 4px;
+  background: transparent;
+  color: #ffffff;
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+
+.client-timetable .tt-choice-shift button:hover,
+.client-timetable .tt-choice-shift button:focus-visible {
+  background: rgb(255 255 255 / 20%);
+}
+
+.client-timetable .tt-choice-main:focus-visible,
+.client-timetable .tt-choice-shift button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .client-timetable .tt-choice-block {
+    animation: tt-choice-in 150ms ease-out;
+  }
+
+  @keyframes tt-choice-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .client-timetable .tt-mine a {
+    transition: box-shadow 120ms ease;
+  }
+}
+
+/* SLK-27: in the owner's view the client's appointments are not links. */
+.client-timetable li.tt-mine:not(:has(a)) {
+  padding: 2px 6px;
+  color: #802446;
+}

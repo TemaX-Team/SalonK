@@ -210,16 +210,26 @@ public class ClientsApiTests
         await AssertCode(response, HttpStatusCode.Forbidden, "ACCESS_DENIED");
     }
 
-    [Theory]
-    [InlineData("Owner")]
-    [InlineData("Artist")]
-    public async Task OtherRoles_CannotUseTheClientSchedule(string role)
+    [Fact]
+    public async Task Artist_CannotUseTheClientSchedule()
     {
-        using var http = _fixture.Factory.CreateRoleClient(role);
+        using var http = _fixture.Factory.CreateRoleClient("Artist");
 
         var response = await http.GetAsync(
             $"/api/v1/clients/{_fixture.ClientId.Value}/appointments?date=2026-12-01&view=day");
 
         await AssertCode(response, HttpStatusCode.Forbidden, "ACCESS_DENIED");
+    }
+
+    [Fact]
+    public async Task Owner_CanSeeAClientsSchedule_ToBookForThem()
+    {
+        // SLK-27: the owner books on a client's behalf from the same page.
+        using var http = _fixture.Factory.CreateRoleClient("Owner");
+
+        var response = await http.GetAsync(
+            $"/api/v1/clients/{_fixture.ClientId.Value}/appointments?date=2026-12-01&view=day");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 }

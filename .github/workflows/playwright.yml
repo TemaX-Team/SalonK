@@ -25,6 +25,9 @@ jobs:
 
       ARTIST_AUTH_USER_ID: ${{ secrets.ARTIST_AUTH_USER_ID }}
       MARIA_AUTH_USER_ID: ${{ secrets.MARIA_AUTH_USER_ID }}
+      CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+      CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+      CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
 
     defaults:
       run:

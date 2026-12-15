@@ -9,5 +9,11 @@ namespace backend.Models.ArtistResourceRental.Resource
         public ResourceType resourceType { get; set; }
 
         public ResourceAvailabilityStatus availabilityStatus { get; set; }
+        public bool IsAvailable()
+        {
+            return availabilityStatus == ResourceAvailabilityStatus.Available;
+        }
     }
 }
+
+    

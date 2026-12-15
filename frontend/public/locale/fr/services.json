@@ -14,11 +14,8 @@
   "overline": "Maquillage Kelly-Sue",
   "subtitle": "Découvrez tous nos services de maquillage, de cils et de sourcils, avec leurs prix.",
   "bookAppointment": "Prendre rendez-vous",
-  "booking": {
-    "title": "Prendre rendez-vous",
-    "subtitle": "Choisissez vos services, votre date et votre heure.",
-    "comingSoonTitle": "Bientôt disponible",
-    "comingSoon": "La réservation en ligne arrive bientôt.",
-    "callUs": "En attendant, appelez-nous au"
-  }
+  "waiverTitle_one": "Décharge requise",
+  "waiverTitle_other": "Décharges requises",
+  "waiverNotice_one": "Vous devrez signer la décharge « {{titles}} » avant ce service.",
+  "waiverNotice_other": "Vous devrez signer ces décharges avant ce service : {{titles}}."
 }

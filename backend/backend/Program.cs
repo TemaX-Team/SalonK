@@ -1,6 +1,9 @@
 using backend.Authorization;
+using backend.Services.AppointmentBooking.Appointment.Booking;
 using backend.Data;
 using backend.Repositories.AppointmentBooking.Services;
+using backend.Repositories.ClientManagement.Waivers;
+using backend.Services.ClientManagement.Waivers;
 using backend.Repositories.AppointmentBooking.Appointment;
 using backend.Services.AppointmentBooking.Services;
 using backend.Services.AppointmentBooking.Appointment.Scheduling;
@@ -15,6 +18,12 @@ using backend.Repositories.ArtistResourceRental.Artist;
 using backend.Repositories.ArtistResourceRental.Reservation;
 using backend.Repositories.ArtistResourceRental.Resource;
 using backend.Services.ArtistResourceRental.Reservation;
+using CloudinaryDotNet;
+using backend.Services.FileStorage;
+using backend.Repositories.Gallery;
+using backend.Services.Gallery;
+using backend.Services.ArtistResourceRental.Resource;
+using backend.Repositories.AppointmentBooking.Scheduling;
 
 
 // Automatically load .env during local development.
@@ -59,6 +68,10 @@ builder.Services.AddDbContext<SalonKDbContext>(options =>
 builder.Services.AddScoped<IServiceRepository, ServiceRepository>();
 builder.Services.AddScoped<ServiceService>();
 
+// Waivers (Assign waiver to service)
+builder.Services.AddScoped<IWaiverRepository, WaiverRepository>();
+builder.Services.AddScoped<WaiverService>();
+
 // Schedule dependency injection
 builder.Services.AddScoped<
     IAppointmentRepository,
@@ -67,6 +80,15 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     IAppointmentService,
     AppointmentService>();
+
+// Blocked dates (SLK-34 Manage appointment availability)
+builder.Services.AddScoped<
+    IBlockedPeriodRepository,
+    BlockedPeriodRepository>();
+
+builder.Services.AddScoped<
+    IBlockedPeriodService,
+    BlockedPeriodService>();
 
 builder.Services.AddScoped<
     IRegistrationService,
@@ -81,6 +103,9 @@ builder.Services.AddScoped<
     IClientService,
     ClientService
 >();
+builder.Services.AddScoped<
+    IFileStorageService,
+    FileStorageService>();
 
 
 // Artist dependency injection
@@ -103,6 +128,10 @@ builder.Services.AddScoped<
     ResourceRepository>();
 
 builder.Services.AddScoped<
+    IResourceService,
+    ResourceService>();
+
+builder.Services.AddScoped<
     IReservationService,
     ReservationService>();
 
@@ -110,6 +139,24 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     IClientScheduleService,
     ClientScheduleService>();
+
+
+builder.Services.AddScoped<
+    IGalleryRepository,
+    GalleryRepository>();
+
+builder.Services.AddScoped<
+    IGalleryService,
+    GalleryService>();
+
+// Book appointment (SLK-27)
+builder.Services.AddScoped<
+    IAppointmentBookingService,
+    AppointmentBookingService>();
+
+builder.Services.AddSingleton<
+    IBookingConfirmationSender,
+    LoggingBookingConfirmationSender>();
 
 
 // Authentication and authorization
@@ -135,6 +182,25 @@ builder.Services.AddSingleton<
     JsonAuthorizationResultHandler>();
 
 builder.Services.AddHttpContextAccessor();
+
+builder.Services.AddSingleton<Cloudinary>(_ =>
+{
+    var cloudName = Environment.GetEnvironmentVariable("CLOUDINARY_CLOUD_NAME");
+    var apiKey = Environment.GetEnvironmentVariable("CLOUDINARY_API_KEY");
+    var apiSecret = Environment.GetEnvironmentVariable("CLOUDINARY_API_SECRET");
+
+    if (string.IsNullOrWhiteSpace(cloudName) ||
+        string.IsNullOrWhiteSpace(apiKey) ||
+        string.IsNullOrWhiteSpace(apiSecret))
+    {
+        throw new InvalidOperationException(
+            "Cloudinary credentials are missing.");
+    }
+
+    var account = new Account(cloudName, apiKey, apiSecret);
+
+    return new Cloudinary(account);
+});
 
 var app = builder.Build();
 
@@ -188,6 +254,6 @@ app.UseAuthorization();
 // Controller routing
 app.MapControllers();
 
-app.Run();
+await app.RunAsync();
 
 public partial class Program { }

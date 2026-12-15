@@ -1,11 +1,13 @@
 using backend.Models.AppointmentBooking.Appointments;
-using backend.Models.ClientManagement;
-using backend.Models.AppointmentBooking.Services;
 using backend.Models.AppointmentBooking.Scheduling;
-using Microsoft.EntityFrameworkCore;
+using backend.Models.AppointmentBooking.Services;
 using backend.Models.ArtistResourceRental.Artist;
 using backend.Models.ArtistResourceRental.Reservation;
 using backend.Models.ArtistResourceRental.Resource;
+using backend.Models.ClientManagement;
+using backend.Models.ClientManagement.Waivers;
+using backend.Models.Gallery;
+using Microsoft.EntityFrameworkCore;
 
 namespace backend.Data;
 
@@ -28,6 +30,11 @@ public class SalonKDbContext : DbContext
 
     public DbSet<Reservation> Reservations => Set<Reservation>();
     public DbSet<Resource> Resources => Set<Resource>();
+
+    public DbSet<GalleryImage> GalleryImages { get; set; }
+
+    public DbSet<Waiver> Waivers => Set<Waiver>();
+    public DbSet<WaiverVersion> WaiverVersions => Set<WaiverVersion>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -57,6 +64,9 @@ public class SalonKDbContext : DbContext
             entity.Property(c => c.PhoneNumber)
                 .HasMaxLength(16);
 
+            entity.Property(c => c.Notes)
+                .HasMaxLength(2000);
+
             entity.Property(c => c.Status)
                 .HasConversion<string>()
                 .HasMaxLength(30)
@@ -68,7 +78,7 @@ public class SalonKDbContext : DbContext
                 .IsRequired();
 
             entity.Property(c => c.AuthUserId)
-            .HasMaxLength(128);
+                .HasMaxLength(128);
 
             entity.HasIndex(c => c.AuthUserId)
                 .IsUnique();
@@ -87,6 +97,9 @@ public class SalonKDbContext : DbContext
                 .HasValueGenerator((_, _) =>
                     new TemporaryUIntIdGenerator<ArtistId>(
                         value => new ArtistId(value)));
+
+            entity.Property(a => a.Notes)
+                .HasMaxLength(2000);
 
             entity.Property(a => a.Name)
                 .IsRequired()
@@ -152,6 +165,21 @@ public class SalonKDbContext : DbContext
                 .HasColumnType("integer[]")
                 .IsRequired();
 
+            // Assign waiver to service: a service can require several waivers.
+            // A waiver that a service requires cannot be deleted.
+            entity.HasMany(s => s.RequiredWaivers)
+                .WithMany()
+                .UsingEntity<Dictionary<string, object>>(
+                    "ServiceWaivers",
+                    waiver => waiver.HasOne<Waiver>()
+                        .WithMany()
+                        .HasForeignKey("WaiverId")
+                        .OnDelete(DeleteBehavior.Restrict),
+                    service => service.HasOne<Service>()
+                        .WithMany()
+                        .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.Cascade));
+
             entity.ToTable(table =>
             {
                 table.HasCheckConstraint(
@@ -161,6 +189,80 @@ public class SalonKDbContext : DbContext
                 table.HasCheckConstraint(
                     "CK_Service_Price",
                     "\"Price\" >= 0");
+            });
+        });
+
+        modelBuilder.Entity<Waiver>(entity =>
+        {
+            entity.HasKey(w => w.WaiverId);
+
+            entity.Property(w => w.WaiverId)
+                .HasConversion(
+                    id => (long)id.Value,
+                    value => new WaiverId(checked((uint)value)))
+                .ValueGeneratedOnAdd()
+                .HasValueGenerator((_, _) =>
+                    new TemporaryUIntIdGenerator<WaiverId>(
+                        value => new WaiverId(value)));
+
+            entity.Property(w => w.CreatedAt)
+                .IsRequired();
+
+            entity.HasMany(w => w.Versions)
+                .WithOne()
+                .HasForeignKey(v => v.WaiverId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.Ignore(w => w.CurrentVersion);
+        });
+
+        // Waiver versions are immutable: the AddWaivers migration also adds a
+        // trigger (TR_WaiverVersions_Immutable) that refuses UPDATE and DELETE.
+        modelBuilder.Entity<WaiverVersion>(entity =>
+        {
+            entity.HasKey(v => v.WaiverVersionId);
+
+            entity.Property(v => v.WaiverVersionId)
+                .HasConversion(
+                    id => (long)id.Value,
+                    value => new WaiverVersionId(checked((uint)value)))
+                .ValueGeneratedOnAdd()
+                .HasValueGenerator((_, _) =>
+                    new TemporaryUIntIdGenerator<WaiverVersionId>(
+                        value => new WaiverVersionId(value)));
+
+            entity.Property(v => v.WaiverId)
+                .HasConversion(
+                    id => (long)id.Value,
+                    value => new WaiverId(checked((uint)value)));
+
+            entity.Property(v => v.TitleFr)
+                .IsRequired()
+                .HasMaxLength(150);
+
+            entity.Property(v => v.TitleEn)
+                .IsRequired()
+                .HasMaxLength(150);
+
+            entity.Property(v => v.BodyFr)
+                .IsRequired()
+                .HasMaxLength(20000);
+
+            entity.Property(v => v.BodyEn)
+                .IsRequired()
+                .HasMaxLength(20000);
+
+            entity.Property(v => v.CreatedAt)
+                .IsRequired();
+
+            entity.HasIndex(v => new { v.WaiverId, v.VersionNumber })
+                .IsUnique();
+
+            entity.ToTable(table =>
+            {
+                table.HasCheckConstraint(
+                    "CK_WaiverVersion_VersionNumber",
+                    "\"VersionNumber\" >= 1");
             });
         });
 
@@ -220,7 +322,6 @@ public class SalonKDbContext : DbContext
 
             entity.HasIndex(a => a.Status);
 
-
             entity.HasMany(a => a.Resources)
                 .WithMany()
                 .UsingEntity<Dictionary<string, object>>(
@@ -233,7 +334,6 @@ public class SalonKDbContext : DbContext
                         .WithMany()
                         .HasForeignKey("AppointmentId")
                         .OnDelete(DeleteBehavior.Cascade));
-
 
             entity.ToTable(table =>
             {
@@ -321,9 +421,8 @@ public class SalonKDbContext : DbContext
             entity.Property(r => r.endDateTime)
                 .IsRequired();
 
-            //Will be changed when I will do my owned use-case - Thomas
             entity.Property(r => r.note)
-                .HasMaxLength(2000);
+                .HasMaxLength(300);
 
             entity.Property(r => r.status)
                 .HasConversion<string>()
@@ -363,6 +462,36 @@ public class SalonKDbContext : DbContext
             entity.HasIndex(r => r.availabilityStatus);
         });
 
+        modelBuilder.Entity<GalleryImage>(entity =>
+        {
+            entity.HasKey(x => x.Id);
 
+            entity.Property(x => x.Id)
+                .HasConversion(
+                    id => (long)id,
+                    value => checked((uint)value))
+                .ValueGeneratedOnAdd()
+                .HasValueGenerator((_, _) =>
+                    new TemporaryUIntIdGenerator<uint>(
+                        value => value));
+
+            entity.HasIndex(x => x.PublicId)
+                .IsUnique();
+
+            entity.Property(x => x.PublicId)
+                .IsRequired()
+                .HasMaxLength(255);
+
+            entity.Property(x => x.Url)
+                .IsRequired()
+                .HasMaxLength(2048);
+
+            entity.Property(x => x.Description)
+                .HasMaxLength(500);
+
+            entity.Property(x => x.UploadedBy)
+                .IsRequired()
+                .HasMaxLength(255);
+        });
     }
 }

@@ -1,0 +1,486 @@
+.gallery-page {
+    --gallery-primary: #c74475;
+    --gallery-primary-hover: #a8325e;
+    --gallery-background: #fffafb;
+    --gallery-text: #292329;
+    --gallery-muted: #75656c;
+    --gallery-border: #ead5de;
+    width: 100%;
+    min-height: 65vh;
+    padding: 64px 5% 80px;
+    background: var(--gallery-background);
+    color: var(--gallery-text);
+    font-family: 'Lato', sans-serif;
+    box-sizing: border-box;
+}
+
+/* Gallery heading */
+
+.gallery-header {
+    max-width: 800px;
+    margin: 0 auto 48px;
+    text-align: center;
+}
+
+.gallery-eyebrow {
+    display: block;
+    color: #ad3963;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+}
+
+.gallery-header h1 {
+    font-family: 'Montserrat', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 600;
+    line-height: 1.2;
+    margin: 0 0 24px;
+    color: var(--gallery-text);
+}
+
+    .gallery-header h1::after {
+        content: '';
+        display: block;
+        width: 48px;
+        height: 3px;
+        margin: 20px auto 0;
+        border-radius: 3px;
+        background: var(--gallery-primary);
+    }
+
+.gallery-header p {
+    font-size: 1.05rem;
+    color: var(--gallery-muted);
+    line-height: 1.7;
+    margin-bottom: 28px;
+}
+
+/* Primary buttons */
+
+.gallery-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 12px 28px;
+    border: 1px solid transparent;
+    border-radius: 30px;
+    background: var(--gallery-primary);
+    color: #ffffff;
+    font-family: 'Lato', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .gallery-button:hover:not(:disabled) {
+        background: var(--gallery-primary-hover);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(199, 68, 117, 0.2);
+    }
+
+    .gallery-button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+/* Upload form */
+
+.gallery-upload-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    max-width: 580px;
+    margin: 0 auto 48px;
+    padding: 32px;
+    box-sizing: border-box;
+    text-align: left;
+    background: #ffffff;
+    border: 1px solid var(--gallery-border);
+    border-radius: 18px;
+    box-shadow: 0 8px 30px rgba(100, 40, 65, 0.05);
+}
+
+    .gallery-upload-form label {
+        display: block;
+        color: var(--gallery-text);
+        font-size: 0.95rem;
+        font-weight: 700;
+        margin-bottom: -6px;
+    }
+
+    .gallery-upload-form input[type='file'] {
+        display: block;
+        width: 100%;
+        padding: 20px;
+        box-sizing: border-box;
+        border: 2px dashed #dfb4c5;
+        border-radius: 12px;
+        background: #fff8fa;
+        color: var(--gallery-muted);
+        font-family: inherit;
+        font-size: 0.9rem;
+        cursor: pointer;
+    }
+
+        .gallery-upload-form input[type='file']::file-selector-button {
+            padding: 10px 16px;
+            margin-right: 12px;
+            border: 1px solid var(--gallery-border);
+            border-radius: 20px;
+            background: #ffffff;
+            color: #ad3963;
+            font-family: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+            .gallery-upload-form input[type='file']::file-selector-button:hover {
+                background: #fce8ef;
+            }
+
+    .gallery-upload-form textarea {
+        display: block;
+        width: 100%;
+        min-height: 110px;
+        padding: 14px;
+        box-sizing: border-box;
+        border: 1px solid var(--gallery-border);
+        border-radius: 10px;
+        background: #ffffff;
+        color: var(--gallery-text);
+        font-family: inherit;
+        font-size: 1rem;
+        line-height: 1.5;
+        resize: vertical;
+    }
+
+    .gallery-upload-form .gallery-button {
+        width: 100%;
+        margin-top: 8px;
+    }
+
+/* Image grid */
+
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+    width: 100%;
+    max-width: 1250px;
+    margin: 0 auto;
+    align-items: stretch;
+}
+
+/* Gallery cards */
+
+.gallery-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid var(--gallery-border);
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(80, 35, 55, 0.06);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+    .gallery-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 30px rgba(80, 35, 55, 0.1);
+    }
+
+/* Image container */
+
+.gallery-image-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 350px;
+    padding: 12px;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 0;
+    background: #faf5f7;
+    cursor: zoom-in;
+    overflow: hidden;
+}
+
+    /* Preserve original image proportions */
+
+    .gallery-image-button img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        object-position: center;
+        transform: none;
+    }
+
+    /* Prevent unwanted zoom on hover */
+
+    .gallery-image-button:hover img {
+        transform: none;
+    }
+
+/* Image descriptions */
+
+.gallery-caption {
+    flex-grow: 1;
+    margin: 0;
+    padding: 18px 20px;
+    color: var(--gallery-muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+/* Delete button */
+
+.gallery-delete-button {
+    display: block;
+    align-self: center;
+    min-height: 44px;
+    margin: auto 20px 20px;
+    padding: 8px 18px;
+    border: 1px solid #e6b9c5;
+    border-radius: 20px;
+    background: #ffffff;
+    color: #a83250;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+    .gallery-delete-button:hover {
+        background: #fce8ed;
+        border-color: #a83250;
+    }
+
+.gallery-image-button + .gallery-delete-button {
+    margin-top: 20px;
+}
+
+/* Loading and empty states */
+
+.gallery-status {
+    max-width: 650px;
+    margin: 32px auto;
+    padding: 48px 24px;
+    border: 1px dashed var(--gallery-border);
+    border-radius: 16px;
+    background: #ffffff;
+    color: var(--gallery-muted);
+    text-align: center;
+    font-size: 1rem;
+    line-height: 1.7;
+}
+
+/* Error messages */
+
+.gallery-error {
+    max-width: 700px;
+    margin: 20px auto 32px;
+    padding: 16px 20px;
+    border: 1px solid #efbcc9;
+    border-radius: 10px;
+    background: #fff0f3;
+    color: #9d294b;
+    font-size: 0.95rem;
+    text-align: center;
+}
+
+/* Image preview overlay */
+
+.gallery-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(30, 20, 25, 0.85);
+    backdrop-filter: blur(5px);
+}
+
+/* Full-size image preview */
+
+.gallery-preview {
+    position: relative;
+    inset: auto;
+    margin: 0;
+    padding: 12px;
+    width: fit-content;
+    max-width: 90vw;
+    max-height: 90vh;
+    box-sizing: border-box;
+    overflow: auto;
+    border: none;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 16px 60px rgba(0, 0, 0, 0.3);
+}
+
+    .gallery-preview img {
+        display: block;
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 75vh;
+        margin: 0 auto;
+        object-fit: contain;
+        object-position: center;
+        border-radius: 10px;
+    }
+
+    .gallery-preview p {
+        margin: 0;
+        padding: 16px;
+        color: var(--gallery-text);
+        text-align: center;
+        overflow-wrap: anywhere;
+    }
+
+/* Close preview button */
+
+.gallery-close-button {
+    position: absolute;
+    top: 22px;
+    right: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #292329;
+    font-size: 1.75rem;
+    cursor: pointer;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+}
+
+    .gallery-close-button:hover {
+        background: #fce8ef;
+    }
+
+/* Accessibility */
+
+.gallery-page button:focus-visible,
+.gallery-page input:focus-visible,
+.gallery-page textarea:focus-visible {
+    outline: 3px solid #ad3963;
+    outline-offset: 4px;
+}
+
+.gallery-image-button:focus-visible {
+    outline-offset: -4px;
+}
+
+/* Tablet layout */
+
+@media (max-width: 900px) {
+    .gallery-page {
+        padding: 48px 24px 60px;
+    }
+
+    .gallery-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .gallery-image-button {
+        height: 300px;
+    }
+}
+
+/* Mobile layout */
+
+@media (max-width: 550px) {
+    .gallery-page {
+        padding: 36px 16px 48px;
+    }
+
+    .gallery-header {
+        margin-bottom: 30px;
+    }
+
+    .gallery-eyebrow {
+        font-size: 0.65rem;
+        letter-spacing: 2px;
+    }
+
+    .gallery-header h1 {
+        font-size: 2rem;
+    }
+
+    .gallery-header p {
+        font-size: 0.95rem;
+    }
+
+    .gallery-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .gallery-image-button {
+        height: 280px;
+        padding: 10px;
+    }
+
+    .gallery-upload-form {
+        padding: 20px;
+        border-radius: 12px;
+    }
+
+        .gallery-upload-form input[type='file'] {
+            padding: 12px;
+        }
+
+    .gallery-overlay {
+        padding: 12px;
+    }
+
+    .gallery-preview {
+        max-width: 95vw;
+    }
+
+    .gallery-status {
+        padding: 32px 16px;
+    }
+}
+
+/* Reduced motion preference */
+
+@media (prefers-reduced-motion: reduce) {
+    .gallery-page *,
+    .gallery-page *::before,
+    .gallery-page *::after {
+        transition: none;
+        animation: none;
+    }
+
+    .gallery-card:hover,
+    .gallery-button:hover,
+    .gallery-image-button:hover img {
+        transform: none;
+    }
+}

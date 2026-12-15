@@ -6,7 +6,7 @@ public class ResourceOccupancyDTO
     public uint ReferenceId { get; set; }
     //If appointment with Kelly vs Reservation
     public string Source { get; set; } = string.Empty;
-    public DateTime StartTime { get; set; }
-    public DateTime EndTime { get; set; }
+    public DateTimeOffset StartTime { get; set; }
+    public DateTimeOffset EndTime { get; set; }
     public bool IsMine { get; set; }
 }

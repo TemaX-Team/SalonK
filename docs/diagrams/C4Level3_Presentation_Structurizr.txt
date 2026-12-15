@@ -1,0 +1,198 @@
+workspace "SalonK" "C4 Level 3 - Presentation Tier" {
+
+    model {
+
+        visitor = person "Anonymous Visitor" "Browses public services and gallery"
+
+        client = person "Client" "Books appointments and views schedules"
+
+        artist = person "Artist" "Manages resource rentals and reservations"
+
+        owner = person "Owner" "Manages the salon"
+
+        auth0 = softwareSystem "Auth0" "Authentication and identity provider" {
+            tags "External"
+        }
+
+        cloudinary = softwareSystem "Cloudinary" "Gallery image hosting and delivery" {
+            tags "External"
+        }
+
+        salonk = softwareSystem "SalonK" {
+
+            webapp = container "SalonK Web Application" "Frontend" "React / TypeScript" {
+
+                public = component "Public Website" "Home and service catalogue" "React"
+                gallery = component "Gallery" "Public image browsing and previews. Owner-only image uploads and deletion" "React"
+                booking = component "Appointment Booking" "Select services and available appointment times" "React"
+                clientArea = component "Client Profile & Scheduling" "Client profiles, consent and schedules" "React"
+                artistArea = component "Artist Resource Rental" "Resource schedules, reservation creation, details and notes" "React"
+                ownerArea = component "Owner Management" "Owner dashboard, schedules, service catalogue, artist and client management" "React"
+                ownerAvailability = component "Owner Availability" "View, create and remove blocked appointment periods" "React"
+                ownerWaivers = component "Owner Waivers" "Create, edit, version and manage waivers" "React"
+                clientReports = component "Client Reports" "View and create client reports" "React"
+                events = component "Events & Contracts" "Manage events and contracts (planned)" "React" {
+                    tags "Planned"
+                }
+                billing = component "Billing" "Payments, invoices and refunds (planned)" "React" {
+                    tags "Planned"
+                }
+                auth = component "Authentication" "Login, registration, token management and role-based access" "Auth0 / React"
+                apiClient = component "Shared API Client" "Centralized HTTP requests and access tokens" "TypeScript" {
+                    tags "Shared"
+                }
+                galleryApi = component "Gallery API" "galleryApi.ts - Image retrieval, upload and deletion using fetch" "TypeScript" {
+                    tags "Shared"
+                }
+            }
+
+            api = container "SalonK API" "Backend REST API" "ASP.NET Core"
+        }
+
+        // ==============================================
+        // USERS TO FRONTEND FEATURES
+        // ==============================================
+
+        visitor -> public "Browses homepage and services"
+
+        visitor -> gallery "Browses gallery images"
+
+        client -> public "Browses services"
+
+        client -> gallery "Browses gallery images"
+
+        client -> booking "Books appointments"
+
+        client -> clientArea "Views profile and schedule"
+
+        client -> events "Books events (planned)"
+
+        artist -> artistArea "Manages rentals and reservations"
+
+        artist -> gallery "Browses gallery images"
+
+        owner -> ownerArea "Manages salon"
+
+        owner -> artistArea "Views resource schedules"
+
+        owner -> booking "Books appointments"
+
+        owner -> ownerAvailability "Manages blocked dates"
+
+        owner -> ownerWaivers "Manages waivers"
+
+        owner -> clientReports "Manages client reports"
+
+        owner -> gallery "Uploads, views and deletes images"
+
+        owner -> billing "Views payments (planned)"
+
+        // ==============================================
+        // FRONTEND COMPONENT DEPENDENCIES
+        // ==============================================
+
+        public -> gallery "Provides navigation to gallery"
+
+        public -> booking "Provides booking navigation"
+
+        ownerArea -> ownerAvailability "Provides management navigation"
+
+        ownerArea -> ownerWaivers "Provides management navigation"
+
+        ownerArea -> clientReports "Provides report management"
+
+        gallery -> auth "Obtains authentication and owner role"
+
+        gallery -> galleryApi "Retrieves, uploads and deletes images"
+
+        // ==============================================
+        // SHARED API CLIENT
+        // ==============================================
+
+        public -> apiClient "Retrieves service catalogue"
+
+        booking -> apiClient "Retrieves availability and creates appointments"
+
+        clientArea -> apiClient "Retrieves client information and schedules"
+
+        artistArea -> apiClient "Retrieves schedules and manages reservations"
+
+        ownerArea -> apiClient "Manages salon operations"
+
+        ownerAvailability -> apiClient "Manages blocked periods"
+
+        ownerWaivers -> apiClient "Manages waivers and versions"
+
+        clientReports -> apiClient "Retrieves and creates reports"
+
+        events -> apiClient "Uses (planned)"
+
+        billing -> apiClient "Uses (planned)"
+
+        auth -> apiClient "Registers users"
+
+        // ==============================================
+        // EXTERNAL COMMUNICATION
+        // ==============================================
+
+        auth -> auth0 "Authenticates and retrieves access tokens"
+
+        apiClient -> api "HTTPS / JSON"
+
+        galleryApi -> api "HTTPS / JSON / multipart form data"
+
+        gallery -> cloudinary "Loads hosted gallery images through HTTPS"
+    }
+
+    views {
+
+        component webapp "PresentationTier" {
+
+            include *
+
+            autoLayout tb
+        }
+
+        styles {
+
+            element "Person" {
+                shape Person
+                background "#084B83"
+                color "#FFFFFF"
+            }
+
+            element "Component" {
+                shape Box
+                background "#91BFEA"
+                color "#15283B"
+                stroke "#4776A8"
+            }
+
+            element "Shared" {
+                background "#559BD2"
+                color "#FFFFFF"
+            }
+
+            element "Container" {
+                background "#2779BD"
+                color "#FFFFFF"
+            }
+
+            element "External" {
+                background "#999999"
+                color "#FFFFFF"
+            }
+
+            element "Planned" {
+                background "#E5E7EB"
+                color "#555555"
+                stroke "#999999"
+            }
+
+            relationship "Relationship" {
+                color "#666666"
+                thickness 2
+            }
+        }
+    }
+}
