@@ -176,21 +176,7 @@
       "reasons": {
         "NoShow": "No-show",
         "RequestedModification": "Requested modification",
-        "DifficultClient": "Difficult client",
-        "flagging": {
-          "flagged": "Flagged",
-          "description": "This client requires further attention.",
-          "warningTitle": "Flagged client account",
-          "warningDescription": "This client has reached the reporting threshold of {{threshold}} reports.",
-          "threshold": "Automatic flagging threshold: {{threshold}} reports",
-          "flagging": {
-            "flagged": "Flagged",
-            "description": "This client requires further attention.",
-            "warningTitle": "Flagged client account",
-            "warningDescription": "This client has reached the reporting threshold of {{threshold}} reports.",
-            "threshold": "Automatic flagging threshold: {{threshold}} reports"
-          }
-        }
+        "DifficultClient": "Difficult client"
       }
     },
     "flagging": {

@@ -96,6 +96,10 @@ builder.Services.AddScoped<
 >();
 
 builder.Services.AddScoped<
+    IClientReportQueryService,
+    ClientReportQueryService>();
+
+builder.Services.AddScoped<
     IClientRepository,
     ClientRepository
  >();

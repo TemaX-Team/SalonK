@@ -12,14 +12,14 @@ namespace backend.Services.ClientManagement;
 public class ClientService : IClientService
 {
     private readonly IClientRepository _clientRepository;
-    private readonly IClientReportRepository _reportRepository;
+    private readonly IClientReportQueryService _reportQueryService;
 
     public ClientService(
         IClientRepository clientRepository,
-        IClientReportRepository reportRepository)
+        IClientReportQueryService reportQueryService)
     {
         _clientRepository = clientRepository;
-        _reportRepository = reportRepository;
+        _reportQueryService = reportQueryService;
     }
 
 
@@ -185,7 +185,7 @@ public class ClientService : IClientService
             cancellationToken);
 
         var reportCounts =
-            await _reportRepository.GetReportCountsAsync(
+            await _reportQueryService.GetReportCountsAsync(
                 cancellationToken);
 
         return clients
@@ -293,7 +293,7 @@ public class ClientService : IClientService
         CancellationToken cancellationToken)
     {
         var reportCount =
-            await _reportRepository.CountByClientIdAsync(
+            await _reportQueryService.CountByClientIdAsync(
                 clientId,
                 cancellationToken);
 

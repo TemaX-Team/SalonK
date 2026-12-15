@@ -53,7 +53,7 @@ public class OwnerClientServiceTests
             CreateAppointment(3, _sophie, 6, manicure)
         });
 
-        _service = new ClientService(_repository, new TestClientReportRepository());
+        _service = new ClientService(_repository, new ClientReportQueryService(new TestClientReportRepository()));
     }
 
     private static Appointment CreateAppointment(

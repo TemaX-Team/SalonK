@@ -43,7 +43,7 @@ public class ClientScheduleServiceTests
     public ClientScheduleServiceTests()
     {
         _clients.Clients.Add(_maria);
-        _service = new ClientScheduleService(_clients, _schedule, new ClientService(_clients, new TestClientReportRepository()));
+        _service = new ClientScheduleService(_clients, _schedule, new ClientService(_clients, new ClientReportQueryService(new TestClientReportRepository())));
     }
 
     private static DateTimeOffset At(DateOnly date, int hour, int minute = 0) =>

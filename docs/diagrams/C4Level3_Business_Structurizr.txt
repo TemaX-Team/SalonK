@@ -101,6 +101,8 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
                     invoiceS = component "InvoiceService" "Invoice management" "C#"
 
                     calc = component "ScheduleAvailabilityCalculator" "Opening hours, bookings and blocked periods" "C#"
+
+                    clientReportQueryS = component "ClientReportQueryService" "IClientReportQueryService - Individual and grouped report counts" "C#"
                 }
 
                 group "4 - Repositories" {
@@ -217,7 +219,8 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
         // ==============================================
 
         clientS -> clientR "Client data"
-        clientS -> reportR "Retrieve individual and grouped report counts"
+        clientS -> clientReportQueryS "Retrieve report counts"
+        clientReportQueryS -> reportR "Query report counts"
         reportS -> reportR "Create and retrieve client reports"
         blockedS -> blockedR "Retrieve, create and remove blocked periods"
 
@@ -612,7 +615,8 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
         // ==============================================
 
         clientS -> clientR "Client data"
-        clientS -> reportR "Retrieve individual and grouped report counts"
+        clientS -> clientReportQueryS "Retrieve report counts"
+        clientReportQueryS -> reportR "Query report counts"
         reportS -> reportR "Create and retrieve client reports"
         blockedS -> blockedR "Retrieve, create and remove blocked periods"
 

@@ -25,7 +25,7 @@ public class RegistrationControllerTests
         _artistRepository = new TestArtistRepository();
 
         var registrationService = new RegistrationService(
-            new ClientService(_clientRepository, new TestClientReportRepository()),
+            new ClientService(_clientRepository, new ClientReportQueryService(new TestClientReportRepository())),
             new ArtistService(_artistRepository));
 
         _controller = new RegistrationController(registrationService);

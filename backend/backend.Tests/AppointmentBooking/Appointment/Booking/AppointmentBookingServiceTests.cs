@@ -64,7 +64,7 @@ public class AppointmentBookingServiceTests
 
         // Other contexts through their real services, over in-memory repositories.
         _booking = new AppointmentBookingService(
-            new ClientService(_clients, new TestClientReportRepository()),
+            new ClientService(_clients, new ClientReportQueryService(new TestClientReportRepository())),
             new ServiceService(_services, new InMemoryWaiverRepository()),
             new ReservationService(
                 _reservations,

@@ -176,21 +176,7 @@
       "reasons": {
         "NoShow": "Absence au rendez-vous",
         "RequestedModification": "Demande de modification",
-        "DifficultClient": "Client difficile",
-        "flagging": {
-          "flagged": "Signalé",
-          "description": "Ce client nécessite une attention particulière.",
-          "warningTitle": "Compte client signalé",
-          "warningDescription": "Ce client a atteint le seuil de {{threshold}} signalements.",
-          "threshold": "Seuil de signalement automatique : {{threshold}} signalements",
-          "flagging": {
-            "flagged": "Signalé",
-            "description": "Ce client nécessite une attention particulière.",
-            "warningTitle": "Compte client signalé",
-            "warningDescription": "Ce client a atteint le seuil de {{threshold}} signalements.",
-            "threshold": "Seuil de signalement automatique : {{threshold}} signalements"
-          }
-        }
+        "DifficultClient": "Client difficile"
       }
     },
     "flagging": {
