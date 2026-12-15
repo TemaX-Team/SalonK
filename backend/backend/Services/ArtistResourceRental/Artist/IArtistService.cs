@@ -40,4 +40,13 @@ public interface IArtistService
         string artistId,
         UpdateArtistProfileDTO request,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// SLK-64: approves or removes the approval of an artist. Null when the
+    /// artist does not exist.
+    /// </summary>
+    Task<OwnerArtistProfileDTO?> SetArtistAuthorizationAsync(
+        string artistId,
+        bool isAuthorized,
+        CancellationToken cancellationToken = default);
 }

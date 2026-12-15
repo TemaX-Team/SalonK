@@ -11,6 +11,7 @@ namespace backend.Controllers;
 
 [ApiController]
 [Authorize]
+[AllowUnapprovedArtist] // SLK-64: a new artist registers before being approved.
 [Route("api/[controller]")]
 public class RegistrationController : ControllerBase
 {

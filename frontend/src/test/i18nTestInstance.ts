@@ -1,6 +1,7 @@
 import i18next, { type i18n as I18n } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
+import enArtist from '../../public/locale/en/artist.json';
 import enAuth from '../../public/locale/en/auth.json';
 import enClient from '../../public/locale/en/client.json';
 import enAvailability from '../../public/locale/en/availability.json';
@@ -11,6 +12,7 @@ import enReservation from '../../public/locale/en/reservation.json';
 import enSchedule from '../../public/locale/en/schedule.json';
 import enServices from '../../public/locale/en/services.json';
 
+import frArtist from '../../public/locale/fr/artist.json';
 import frAuth from '../../public/locale/fr/auth.json';
 import frClient from '../../public/locale/fr/client.json';
 import frAvailability from '../../public/locale/fr/availability.json';
@@ -41,6 +43,7 @@ export async function createTestI18n(language = 'fr'): Promise<I18n> {
     'owner',
     'reservation',
     'availability',
+    'artist',
   ],
     defaultNS: 'services',
     resources: {
@@ -54,6 +57,7 @@ export async function createTestI18n(language = 'fr'): Promise<I18n> {
         owner: frOwner,
         reservation: frReservation,
         availability: frAvailability,
+        artist: frArtist,
       },
       en: {
         services: enServices,
@@ -65,6 +69,7 @@ export async function createTestI18n(language = 'fr'): Promise<I18n> {
         owner: enOwner,
         reservation: enReservation,
         availability: enAvailability,
+        artist: enArtist,
       },
     },
     interpolation: { escapeValue: false },
