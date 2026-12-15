@@ -1,13 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import OwnerProfileManagement from '@/shared/components/profile-management/OwnerProfileManagement';
 import type { ProfileForm } from '@/shared/components/profile-management/OwnerProfileManagement';
-import { ownerClientApi } from './ownerClientApi';
+import { ownerClientApi } from '@/pages/client-management/owner/helpers/ownerClientApi';
 import type {
   OwnerClientSummary,
   OwnerClientProfile,
   UpdateClientProfile,
-} from './ownerClientTypes';
-import ClientReportsSection from './ClientReportsSection';
+} from '@/pages/client-management/owner/helpers/ownerClientTypes';
+import ClientReportsSection from '@/pages/client-management/owner/components/ClientReportsSection';
 
 function normalizeProfile<T extends OwnerClientSummary | OwnerClientProfile>(
   profile: T

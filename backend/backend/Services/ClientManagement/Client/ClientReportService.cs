@@ -8,14 +8,14 @@ namespace backend.Services.ClientManagement;
 
 public class ClientReportService : IClientReportService
 {
-    private readonly IClientRepository _clientRepository;
+    private readonly IClientService _clientService;
     private readonly IClientReportRepository _reportRepository;
 
     public ClientReportService(
-        IClientRepository clientRepository,
+        IClientService clientService,
         IClientReportRepository reportRepository)
     {
-        _clientRepository = clientRepository;
+        _clientService = clientService;
         _reportRepository = reportRepository;
     }
 
@@ -34,8 +34,8 @@ public class ClientReportService : IClientReportService
             return null;
         }
 
-        var client = await _clientRepository.GetByIdAsync(
-            id,
+        var client = await _clientService.GetClientAsync(
+            clientId,
             cancellationToken);
 
         if (client is null)
@@ -69,8 +69,8 @@ public class ClientReportService : IClientReportService
             return null;
         }
 
-        var client = await _clientRepository.GetByIdAsync(
-            id,
+        var client = await _clientService.GetClientAsync(
+            clientId,
             cancellationToken);
 
         if (client is null)

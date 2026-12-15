@@ -1,6 +1,6 @@
-﻿import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import ClientReportModal from '@/pages/client-management/owner/ClientReportModal';
+import ClientReportModal from '@/pages/client-management/owner/modals/ClientReportModal';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({

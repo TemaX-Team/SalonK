@@ -1,8 +1,8 @@
-﻿import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import ClientReportsSection from '@/pages/client-management/owner/ClientReportsSection';
-import { ownerClientApi } from '@/pages/client-management/owner/ownerClientApi';
-import type { ClientReports } from '@/pages/client-management/owner/ownerClientTypes';
+import ClientReportsSection from '@/pages/client-management/owner/components/ClientReportsSection';
+import { ownerClientApi } from '@/pages/client-management/owner/helpers/ownerClientApi';
+import type { ClientReports } from '@/pages/client-management/owner/helpers/ownerClientTypes';
 
 const language = vi.hoisted(() => ({
   value: 'en',
@@ -15,14 +15,14 @@ vi.mock('react-i18next', () => ({
   }),
 }));
 
-vi.mock('@/pages/client-management/owner/ownerClientApi', () => ({
+vi.mock('@/pages/client-management/owner/helpers/ownerClientApi', () => ({
   ownerClientApi: {
     getClientReports: vi.fn(),
     createClientReport: vi.fn(),
   },
 }));
 
-vi.mock('@/pages/client-management/owner/ClientReportModal', () => ({
+vi.mock('@/pages/client-management/owner/modals/ClientReportModal', () => ({
   default: ({
     onClose,
     onSubmit,

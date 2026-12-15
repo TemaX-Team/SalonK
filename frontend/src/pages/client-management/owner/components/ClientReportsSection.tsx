@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ownerClientApi } from './ownerClientApi';
-import type { ClientReports, CreateClientReport } from './ownerClientTypes';
-import ClientReportModal from './ClientReportModal';
-import './ClientReports.css';
+import { ownerClientApi } from '@/pages/client-management/owner/helpers/ownerClientApi';
+import type { ClientReports, CreateClientReport } from '@/pages/client-management/owner/helpers/ownerClientTypes';
+import ClientReportModal from '@/pages/client-management/owner/modals/ClientReportModal';
+import '@/pages/client-management/owner/components/ClientReports.css';
 
 interface ClientReportsSectionProps {
   clientId: string;

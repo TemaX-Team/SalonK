@@ -11,14 +11,14 @@ import {
 import userEvent from '@testing-library/user-event';
 import { useTranslation } from 'react-i18next';
 
-import OwnerClients from '@/pages/client-management/owner/OwnerClients';
+import OwnerClients from '@/pages/client-management/owner/pages/OwnerClients';
 
-import { ownerClientApi } from '@/pages/client-management/owner/ownerClientApi';
+import { ownerClientApi } from '@/pages/client-management/owner/helpers/ownerClientApi';
 
 import type {
   OwnerClientSummary,
   OwnerClientProfile,
-} from '@/pages/client-management/owner/ownerClientTypes';
+} from '@/pages/client-management/owner/helpers/ownerClientTypes';
 
 import { expectNoAxeViolations } from '@/test/axe';
 
@@ -26,7 +26,7 @@ vi.mock('react-i18next', () => ({
   useTranslation: vi.fn(),
 }));
 
-vi.mock('@/pages/client-management/owner/ownerClientApi', () => ({
+vi.mock('@/pages/client-management/owner/helpers/ownerClientApi', () => ({
   ownerClientApi: {
     searchClients: vi.fn(),
     getClientProfile: vi.fn(),

@@ -7,7 +7,7 @@ import type {
   CreateClientReport,
   ClientReport,
   ClientReports,
-} from './ownerClientTypes';
+} from '@/pages/client-management/owner/helpers/ownerClientTypes';
 
 const BASE_URL = '/api/v2/clients';
 

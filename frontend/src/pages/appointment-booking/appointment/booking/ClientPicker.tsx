@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ownerClientApi } from '@/pages/client-management/owner/ownerClientApi';
-import type { OwnerClientSummary } from '@/pages/client-management/owner/ownerClientTypes';
+import { ownerClientApi } from '@/pages/client-management/owner/helpers/ownerClientApi';
+import type { OwnerClientSummary } from '@/pages/client-management/owner/helpers/ownerClientTypes';
 
 type SearchState =
   | { status: 'loading' }
@@ -55,8 +55,8 @@ export default function ClientPicker({ value, onChange }: ClientPickerProps) {
       <div className="book-client-chosen">
         <p>
           <strong>{value.fullName}</strong>
-          {value.email && <span className="text-muted"> · {value.email}</span>}
-          <span className="text-muted"> · {value.phoneNumber}</span>
+          {value.email && <span className="text-muted"> Â· {value.email}</span>}
+          <span className="text-muted"> Â· {value.phoneNumber}</span>
         </p>
         <button
           type="button"

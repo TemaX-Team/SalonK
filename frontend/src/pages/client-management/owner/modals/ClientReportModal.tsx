@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ClientReportReason } from './ownerClientTypes';
-import type { CreateClientReport } from './ownerClientTypes';
-import './ClientReports.css';
+import { ClientReportReason } from '@/pages/client-management/owner/helpers/ownerClientTypes';
+import type { CreateClientReport } from '@/pages/client-management/owner/helpers/ownerClientTypes';
+import '@/pages/client-management/owner/components/ClientReports.css';
 
 interface ClientReportModalProps {
   clientName: string;
@@ -92,7 +92,7 @@ export default function ClientReportModal({
           disabled={submitting}
           onClick={onClose}
         >
-          ×
+          Ã—
         </button>
       </header>
 

@@ -1,7 +1,7 @@
-﻿import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiClient } from '@/shared/api/apiClient';
-import { ownerClientApi } from '@/pages/client-management/owner/ownerClientApi';
-import { ClientReportReason } from '@/pages/client-management/owner/ownerClientTypes';
+import { ownerClientApi } from '@/pages/client-management/owner/helpers/ownerClientApi';
+import { ClientReportReason } from '@/pages/client-management/owner/helpers/ownerClientTypes';
 
 vi.mock('@/shared/api/apiClient', () => ({
   apiClient: {
