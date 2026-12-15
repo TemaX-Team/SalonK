@@ -3,7 +3,6 @@ using System.Net.Http.Json;
 using backend.Data;
 using backend.DTOs.ClientManagement;
 using backend.DTOs.AppointmentBooking.Appointment.Client;
-using backend.Models.ArtistResourceRental.Artist;
 using backend.Models.ClientManagement;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -48,20 +47,6 @@ public class ClientsApiTests
                 AuthUserId = "someone-else"
             };
             context.Clients.Add(other);
-        }
-
-        // SLK-64: the test Artist login needs an approved account, otherwise the
-        // approval gate answers first and these tests never reach the client checks.
-        if (!await context.Artists.AnyAsync(a => a.AuthUserId == "test-artist"))
-        {
-            context.Artists.Add(new Artist
-            {
-                Name = "Test Artist",
-                Email = "clients-test-artist@salonk.test",
-                PhoneNumber = "5145551234",
-                IsAuthorized = true,
-                AuthUserId = "test-artist"
-            });
         }
 
         await context.SaveChangesAsync();
