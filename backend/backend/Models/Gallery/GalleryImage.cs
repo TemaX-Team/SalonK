@@ -2,7 +2,7 @@
 
 public class GalleryImage
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public uint Id { get; set; }
 
     public string PublicId { get; set; } = string.Empty;
 

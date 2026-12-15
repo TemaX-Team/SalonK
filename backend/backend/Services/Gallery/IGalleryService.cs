@@ -13,7 +13,7 @@ public interface IGalleryService
         string authUserId);
 
     Task<bool> DeleteAsync(
-        Guid id,
+        uint id,
         string authUserId,
         bool isOwner);
 }

@@ -6,7 +6,7 @@ public interface IGalleryRepository
 {
     Task<List<GalleryImage>> GetAllAsync();
 
-    Task<GalleryImage?> GetByIdAsync(Guid id);
+    Task<GalleryImage?> GetByIdAsync(uint id);
 
     Task<GalleryImage> AddAsync(GalleryImage image);
 

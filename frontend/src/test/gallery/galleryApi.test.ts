@@ -18,7 +18,7 @@ import type {
 } from '@/pages/gallery/galleryTypes';
 
 const image: GalleryImage = {
-    id: 'image-123',
+    id: 123,
     url: 'https://example.com/gallery/image.png',
     description: 'Larry the Evil King',
     createdAt: '2026-12-14T12:00:00Z',
@@ -85,6 +85,7 @@ describe('Gallery API', () => {
         );
 
         expect(result).toEqual(image);
+        expect(typeof result.id).toBe('number');
 
         const [url, options] = fetchMock.mock.calls[0];
 
@@ -110,7 +111,8 @@ describe('Gallery API', () => {
 
         await uploadGalleryImage({ file }, 'test-token');
 
-        const body = fetchMock.mock.calls[0][1]?.body as FormData;
+        const body =
+            fetchMock.mock.calls[0][1]?.body as FormData;
 
         expect(body.get('file')).toEqual(file);
         expect(body.has('description')).toBe(false);
@@ -135,10 +137,28 @@ describe('Gallery API', () => {
             new Response(null, { status: 204 })
         );
 
-        await deleteGalleryImage('image-123', 'test-token');
+        await deleteGalleryImage(123, 'test-token');
 
         expect(fetchMock).toHaveBeenCalledWith(
-            '/api/gallery/image-123',
+            '/api/gallery/123',
+            {
+                method: 'DELETE',
+                headers: {
+                    Authorization: 'Bearer test-token',
+                },
+            }
+        );
+    });
+
+    it('supports the maximum unsigned integer ID', async () => {
+        fetchMock.mockResolvedValue(
+            new Response(null, { status: 204 })
+        );
+
+        await deleteGalleryImage(4294967295, 'test-token');
+
+        expect(fetchMock).toHaveBeenCalledWith(
+            '/api/gallery/4294967295',
             {
                 method: 'DELETE',
                 headers: {
@@ -154,7 +174,7 @@ describe('Gallery API', () => {
         );
 
         await expect(
-            deleteGalleryImage('image-123', 'test-token')
+            deleteGalleryImage(123, 'test-token')
         ).rejects.toThrow('Failed to delete image.');
     });
 

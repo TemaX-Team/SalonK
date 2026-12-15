@@ -1,7 +1,7 @@
 ﻿namespace backend.DTOs.Gallery;
 
 public record GalleryImageResponse(
-    Guid Id,
+    uint Id,
     string Url,
     string? Description,
     DateTime CreatedAt

@@ -43,7 +43,7 @@ export async function uploadGalleryImage(
 }
 
 export async function deleteGalleryImage(
-    id: string,
+    id: number,
     token: string,
 ): Promise<void> {
     const response = await fetch(`${API_URL}/${id}`, {

@@ -250,6 +250,14 @@ export function registerGalleryScenarios(
                 const images = await response.json();
 
                 expect(Array.isArray(images)).toBe(true);
+
+                // Verify that existing gallery IDs are numeric.
+                for (const image of images) {
+                    expect(typeof image.id).toBe('number');
+                    expect(Number.isInteger(image.id)).toBe(true);
+                    expect(image.id).toBeGreaterThan(0);
+                    expect(image.id).toBeLessThanOrEqual(4294967295);
+                }
             });
 
             test('homepage and gallery fit the viewport', async ({
@@ -325,7 +333,7 @@ export function registerGalleryScenarios(
                         hasText: description,
                     });
 
-                let imageId: string | undefined;
+                let imageId: number | undefined;
                 let authorization: string | undefined;
 
                 try {
@@ -367,7 +375,11 @@ export function registerGalleryScenarios(
 
                     imageId = uploadedImage.id;
 
-                    expect(imageId).toBeTruthy();
+                    // Verify the new uint entity ID.
+                    expect(typeof imageId).toBe('number');
+                    expect(Number.isInteger(imageId)).toBe(true);
+                    expect(imageId).toBeGreaterThan(0);
+                    expect(imageId).toBeLessThanOrEqual(4294967295);
 
                     expect(uploadedImage.description).toBe(
                         description
@@ -496,7 +508,7 @@ export function registerGalleryScenarios(
 
                     expect(
                         remaining.some(
-                            (item: { id: string }) =>
+                            (item: { id: number }) =>
                                 item.id === imageId
                         )
                     ).toBe(false);
@@ -504,7 +516,7 @@ export function registerGalleryScenarios(
                     imageId = undefined;
                 } finally {
                     // Cleanup if an assertion fails during the test.
-                    if (imageId && authorization) {
+                    if (imageId !== undefined && authorization) {
                         const cleanup = await page.request.delete(
                             `/api/gallery/${imageId}`,
                             {

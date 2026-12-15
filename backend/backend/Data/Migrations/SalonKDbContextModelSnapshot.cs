@@ -235,14 +235,14 @@ namespace backend.Data.Migrations
                     b.Property<long>("artistId")
                         .HasColumnType("bigint");
 
-                    b.Property<DateTime>("endDateTime")
+                    b.Property<DateTimeOffset>("endDateTime")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("note")
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
 
-                    b.Property<DateTime>("reservationDateTime")
+                    b.Property<DateTimeOffset>("reservationDateTime")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<long>("resourceId")
@@ -347,9 +347,11 @@ namespace backend.Data.Migrations
 
             modelBuilder.Entity("backend.Models.Gallery.GalleryImage", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");

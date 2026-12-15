@@ -93,13 +93,6 @@ export default function Home() {
                             >
                                 {t('hero.bookAppointment')}
                             </Link>
-
-                            <Link
-                                to="/services"
-                                className="home-button home-button-outline"
-                            >
-                                {t('hero.viewServices')}
-                            </Link>
                         </div>
                     </div>
 

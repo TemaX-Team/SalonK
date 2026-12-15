@@ -40,7 +40,6 @@ public class GalleryService : IGalleryService
 
         var image = new GalleryImage
         {
-            Id = Guid.NewGuid(),
             PublicId = uploadResult.PublicId,
             Url = uploadResult.Url,
             Description = string.IsNullOrWhiteSpace(description)
@@ -76,7 +75,7 @@ public class GalleryService : IGalleryService
     }
 
     public async Task<bool> DeleteAsync(
-        Guid id,
+        uint id,
         string authUserId,
         bool isOwner)
     {

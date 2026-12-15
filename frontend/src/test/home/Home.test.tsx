@@ -55,7 +55,10 @@ describe('SLK-87 Home page', () => {
 
         for (const name of ['Makeup', 'Brows', 'Lash extensions']) {
             expect(
-                screen.getByRole('heading', { name, exact: true })
+                screen.getByRole('heading', {
+                    name,
+                    exact: true,
+                })
             ).toBeInTheDocument();
         }
     });
@@ -80,20 +83,28 @@ describe('SLK-87 Home page', () => {
         ).toBeInTheDocument();
     });
 
-    it('links to the services page', async () => {
+    it('provides exactly one link to the services page', async () => {
         await renderHome('en');
 
         expect(
-            screen.getByRole('link', {
+            screen.queryByRole('link', {
                 name: 'Explore our services',
             })
-        ).toHaveAttribute('href', '/services');
+        ).not.toBeInTheDocument();
 
         expect(
             screen.getByRole('link', {
                 name: 'Discover all our services',
             })
         ).toHaveAttribute('href', '/services');
+
+        const servicesLinks = screen
+            .getAllByRole('link')
+            .filter(
+                link => link.getAttribute('href') === '/services'
+            );
+
+        expect(servicesLinks).toHaveLength(1);
     });
 
     it('links to the gallery', async () => {

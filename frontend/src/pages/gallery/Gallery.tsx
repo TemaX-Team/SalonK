@@ -1,7 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useAuth0 } from '@auth0/auth0-react';
 import { useTranslation } from 'react-i18next';
-import './Gallery.css';
 
 import {
     getGalleryImages,
@@ -11,22 +10,18 @@ import {
 
 import type { GalleryImage } from './galleryTypes';
 
-import './Gallery.css';
-
 import { useAuth } from '@/auth/AuthContext';
 import { ROLES } from '@/auth/roles';
 
+import './Gallery.css';
 
 export default function Gallery() {
     const { t } = useTranslation('gallery');
     const { isAuthenticated, getAccessTokenSilently } = useAuth0();
     const { role } = useAuth();
 
-    const canUpload =
-        role === ROLES.Owner
-
+    const canUpload = role === ROLES.Owner;
     const canDelete = role === ROLES.Owner;
-
 
     const [images, setImages] = useState<GalleryImage[]>([]);
     const [loading, setLoading] = useState(true);
@@ -96,7 +91,7 @@ export default function Gallery() {
         }
     }
 
-    async function handleDelete(id: string) {
+    async function handleDelete(id: number) {
         if (!window.confirm(t('confirmDelete'))) return;
 
         try {
@@ -167,7 +162,9 @@ export default function Gallery() {
                         accept="image/jpeg,image/png,image/webp"
                         required
                         onChange={(event) =>
-                            setSelectedFile(event.target.files?.[0] ?? null)
+                            setSelectedFile(
+                                event.target.files?.[0] ?? null
+                            )
                         }
                     />
 
@@ -210,7 +207,10 @@ export default function Gallery() {
                     aria-label={t('title')}
                 >
                     {images.map((image) => (
-                        <article className="gallery-card" key={image.id}>
+                        <article
+                            className="gallery-card"
+                            key={image.id}
+                        >
                             <button
                                 className="gallery-image-button"
                                 onClick={() => setSelectedImage(image)}
@@ -263,6 +263,7 @@ function GalleryPreview({
     onClose: () => void;
 }) {
     const { t } = useTranslation('gallery');
+
     return (
         <div
             className="gallery-overlay"

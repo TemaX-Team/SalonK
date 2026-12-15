@@ -23,7 +23,7 @@ public class GalleryServiceTests
     {
         return new GalleryImage
         {
-            Id = Guid.NewGuid(),
+            Id = 1u,
             PublicId = "salonk/gallery/test",
             Url = "https://example.com/test.png",
             Description = "Larry",
@@ -77,7 +77,7 @@ public class GalleryServiceTests
         Assert.Equal(_storage.Result.Url, image.Url);
         Assert.Equal(1, _storage.UploadCount);
         Assert.Empty(_storage.DeletedIds);
-        Assert.NotEqual(Guid.Empty, image.Id);
+        Assert.NotEqual(0u, image.Id);
     }
 
     [Theory]
@@ -176,7 +176,7 @@ public class GalleryServiceTests
     public async Task DeleteAsync_ReturnsFalseWhenImageDoesNotExist()
     {
         var result = await CreateService().DeleteAsync(
-            Guid.NewGuid(),
+            999u,
             "auth0|owner",
             true);
 
@@ -198,6 +198,7 @@ public class GalleryServiceTests
 
         Assert.True(result);
         Assert.Empty(_repository.Images);
+
         Assert.Contains(
             image.PublicId,
             _storage.DeletedIds);
@@ -219,6 +220,7 @@ public class GalleryServiceTests
 
         Assert.True(result);
         Assert.Empty(_repository.Images);
+
         Assert.Contains(
             image.PublicId,
             _storage.DeletedIds);
@@ -242,11 +244,56 @@ public class GalleryServiceTests
         Assert.Single(_repository.Images);
     }
 
+    [Fact]
+    public async Task DeleteAsync_RejectsUnauthorizedUser()
+    {
+        var image = CreateImage();
+
+        _repository.Images.Add(image);
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(
+            () => CreateService().DeleteAsync(
+                image.Id,
+                "auth0|another-user",
+                false));
+
+        Assert.Single(_repository.Images);
+        Assert.Empty(_storage.DeletedIds);
+    }
+
+    [Fact]
+    public async Task UploadAsync_ReturnsDistinctNumericIds()
+    {
+        using var firstStream = new MemoryStream([1, 2, 3]);
+        using var secondStream = new MemoryStream([4, 5, 6]);
+
+        var service = CreateService();
+
+        var first = await service.UploadAsync(
+            firstStream,
+            "first.png",
+            null,
+            "auth0|owner");
+
+        var second = await service.UploadAsync(
+            secondStream,
+            "second.png",
+            null,
+            "auth0|owner");
+
+        Assert.NotEqual(0u, first.Id);
+        Assert.NotEqual(0u, second.Id);
+        Assert.NotEqual(first.Id, second.Id);
+        Assert.Equal(2, _repository.Images.Count);
+    }
+
     // Repository test double
 
     private sealed class FakeGalleryRepository
         : IGalleryRepository
     {
+        private uint _nextId = 1;
+
         public List<GalleryImage> Images { get; } = [];
 
         public bool FailAdd { get; set; }
@@ -257,7 +304,7 @@ public class GalleryServiceTests
                 Images.ToList());
         }
 
-        public Task<GalleryImage?> GetByIdAsync(Guid id)
+        public Task<GalleryImage?> GetByIdAsync(uint id)
         {
             return Task.FromResult(
                 Images.FirstOrDefault(
@@ -271,6 +318,17 @@ public class GalleryServiceTests
             {
                 throw new InvalidOperationException(
                     "Database failure");
+            }
+
+            if (image.Id == 0)
+            {
+                while (Images.Any(
+                    existing => existing.Id == _nextId))
+                {
+                    _nextId++;
+                }
+
+                image.Id = _nextId++;
             }
 
             Images.Add(image);

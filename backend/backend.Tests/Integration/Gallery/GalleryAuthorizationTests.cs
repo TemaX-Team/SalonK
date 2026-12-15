@@ -32,8 +32,7 @@ public class GalleryAuthorizationTests
             {
                 builder.ConfigureTestServices(services =>
                 {
-                    services
-                        .RemoveAll<IGalleryService>();
+                    services.RemoveAll<IGalleryService>();
 
                     services.AddScoped<
                         IGalleryService,
@@ -98,8 +97,6 @@ public class GalleryAuthorizationTests
         return content;
     }
 
-    // Public gallery retrieval
-
     [Theory]
     [InlineData("Owner")]
     [InlineData("Artist")]
@@ -117,8 +114,6 @@ public class GalleryAuthorizationTests
             HttpStatusCode.OK,
             response.StatusCode);
     }
-
-    // Owner-only upload
 
     [Theory]
     [InlineData("Owner", HttpStatusCode.Created)]
@@ -142,8 +137,6 @@ public class GalleryAuthorizationTests
             response.StatusCode);
     }
 
-    // Owner-only deletion
-
     [Theory]
     [InlineData("Owner", HttpStatusCode.NoContent)]
     [InlineData("Artist", HttpStatusCode.Forbidden)]
@@ -155,7 +148,7 @@ public class GalleryAuthorizationTests
     {
         using var client = CreateClient(role);
 
-        var imageId = Guid.NewGuid();
+        const uint imageId = 1u;
 
         var response = await client.DeleteAsync(
             $"/api/gallery/{imageId}");
@@ -165,7 +158,18 @@ public class GalleryAuthorizationTests
             response.StatusCode);
     }
 
-    // Authentication handler used exclusively by tests
+    [Fact]
+    public async Task Delete_AcceptsFullUnsignedIntegerRange()
+    {
+        using var client = CreateClient("Owner");
+
+        var response = await client.DeleteAsync(
+            $"/api/gallery/{uint.MaxValue}");
+
+        Assert.Equal(
+            HttpStatusCode.NoContent,
+            response.StatusCode);
+    }
 
     public sealed class GalleryTestAuthenticationHandler
         : AuthenticationHandler<AuthenticationSchemeOptions>
@@ -231,8 +235,6 @@ public class GalleryAuthorizationTests
         }
     }
 
-    // Prevents actual Cloudinary operations.
-
     private sealed class FakeGalleryService
         : IGalleryService
     {
@@ -250,7 +252,7 @@ public class GalleryAuthorizationTests
             string authUserId)
         {
             var response = new GalleryImageResponse(
-                Guid.NewGuid(),
+                1u,
                 "https://example.com/test-gallery.png",
                 description,
                 DateTime.UtcNow);
@@ -259,7 +261,7 @@ public class GalleryAuthorizationTests
         }
 
         public Task<bool> DeleteAsync(
-            Guid id,
+            uint id,
             string authUserId,
             bool isOwner)
         {

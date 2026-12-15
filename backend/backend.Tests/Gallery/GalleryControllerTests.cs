@@ -91,6 +91,11 @@ public class GalleryControllerTests
         Assert.Equal(
             "auth0|owner",
             _service.LastAuthUserId);
+
+        var image = Assert.IsType<GalleryImageResponse>(
+            response.Value);
+
+        Assert.Equal(1u, image.Id);
     }
 
     [Fact]
@@ -215,7 +220,7 @@ public class GalleryControllerTests
     [Fact]
     public async Task Delete_ReturnsNoContent()
     {
-        var id = Guid.NewGuid();
+        const uint id = 1u;
 
         var result = await CreateController().Delete(id);
 
@@ -229,7 +234,7 @@ public class GalleryControllerTests
     public async Task Delete_ReturnsUnauthorizedWithoutIdentity()
     {
         var result = await CreateController(null).Delete(
-            Guid.NewGuid());
+            1u);
 
         Assert.True(
             result is UnauthorizedResult ||
@@ -244,14 +249,12 @@ public class GalleryControllerTests
         _service.DeleteResult = false;
 
         var result = await CreateController().Delete(
-            Guid.NewGuid());
+            999u);
 
         Assert.True(
             result is NotFoundResult ||
             result is NotFoundObjectResult);
     }
-
-    // Gallery service test double
 
     private sealed class FakeGalleryService
         : IGalleryService
@@ -264,7 +267,7 @@ public class GalleryControllerTests
 
         public bool LastIsOwner { get; private set; }
 
-        public Guid LastDeletedId { get; private set; }
+        public uint LastDeletedId { get; private set; }
 
         public string? LastDescription { get; private set; }
 
@@ -285,32 +288,27 @@ public class GalleryControllerTests
             UploadCalled = true;
 
             LastDescription = description;
-
             LastAuthUserId = authUserId;
 
             return Task.FromResult(
                 new GalleryImageResponse(
-                    Guid.NewGuid(),
+                    1u,
                     "https://example.com/larry.png",
                     description,
                     DateTime.UtcNow));
         }
 
         public Task<bool> DeleteAsync(
-            Guid id,
+            uint id,
             string authUserId,
             bool isOwner)
         {
             DeleteCalled = true;
 
             LastDeletedId = id;
-
             LastIsOwner = isOwner;
 
-            LastAuthUserId = authUserId;
-
-            return Task.FromResult(
-                DeleteResult);
+            return Task.FromResult(DeleteResult);
         }
     }
 }

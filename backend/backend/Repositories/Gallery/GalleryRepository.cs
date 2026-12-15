@@ -9,7 +9,7 @@ public class GalleryRepository : IGalleryRepository
     private readonly SalonKDbContext _context;
 
     public GalleryRepository(SalonKDbContext context)
-    {
+    {   
         _context = context;
     }
 
@@ -21,7 +21,7 @@ public class GalleryRepository : IGalleryRepository
             .ToListAsync();
     }
 
-    public async Task<GalleryImage?> GetByIdAsync(Guid id)
+    public async Task<GalleryImage?> GetByIdAsync(uint id)
     {
         return await _context.GalleryImages
             .FirstOrDefaultAsync(x => x.Id == id);

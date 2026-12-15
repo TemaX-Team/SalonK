@@ -60,8 +60,8 @@ public class SalonKDbContext : DbContext
             entity.Property(c => c.PhoneNumber)
                 .HasMaxLength(16);
 
-                entity.Property(c => c.Notes)
-                    .HasMaxLength(2000);
+            entity.Property(c => c.Notes)
+                .HasMaxLength(2000);
 
             entity.Property(c => c.Status)
                 .HasConversion<string>()
@@ -74,7 +74,7 @@ public class SalonKDbContext : DbContext
                 .IsRequired();
 
             entity.Property(c => c.AuthUserId)
-            .HasMaxLength(128);
+                .HasMaxLength(128);
 
             entity.HasIndex(c => c.AuthUserId)
                 .IsUnique();
@@ -93,8 +93,9 @@ public class SalonKDbContext : DbContext
                 .HasValueGenerator((_, _) =>
                     new TemporaryUIntIdGenerator<ArtistId>(
                         value => new ArtistId(value)));
+
             entity.Property(a => a.Notes)
-            .HasMaxLength(2000);
+                .HasMaxLength(2000);
 
             entity.Property(a => a.Name)
                 .IsRequired()
@@ -228,7 +229,6 @@ public class SalonKDbContext : DbContext
 
             entity.HasIndex(a => a.Status);
 
-
             entity.HasMany(a => a.Resources)
                 .WithMany()
                 .UsingEntity<Dictionary<string, object>>(
@@ -241,7 +241,6 @@ public class SalonKDbContext : DbContext
                         .WithMany()
                         .HasForeignKey("AppointmentId")
                         .OnDelete(DeleteBehavior.Cascade));
-
 
             entity.ToTable(table =>
             {
@@ -374,6 +373,15 @@ public class SalonKDbContext : DbContext
         {
             entity.HasKey(x => x.Id);
 
+            entity.Property(x => x.Id)
+                .HasConversion(
+                    id => (long)id,
+                    value => checked((uint)value))
+                .ValueGeneratedOnAdd()
+                .HasValueGenerator((_, _) =>
+                    new TemporaryUIntIdGenerator<uint>(
+                        value => value));
+
             entity.HasIndex(x => x.PublicId)
                 .IsUnique();
 
@@ -392,6 +400,5 @@ public class SalonKDbContext : DbContext
                 .IsRequired()
                 .HasMaxLength(255);
         });
-
     }
 }

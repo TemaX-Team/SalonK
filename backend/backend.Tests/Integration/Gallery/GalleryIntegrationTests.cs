@@ -2,6 +2,8 @@ using backend.Data;
 using backend.Models.Gallery;
 using backend.Repositories.Gallery;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace backend.Tests.Integration.Gallery;
 
@@ -48,8 +50,6 @@ public class GalleryIntegrationTests : IAsyncLifetime
     {
         return new GalleryImage
         {
-            Id = Guid.NewGuid(),
-
             PublicId =
                 $"salonk/gallery/{Guid.NewGuid()}",
 
@@ -62,6 +62,48 @@ public class GalleryIntegrationTests : IAsyncLifetime
 
             CreatedAt = DateTime.UtcNow
         };
+    }
+
+    [Fact]
+    public async Task NumericIdMigration_PreservesExistingGalleryMetadata()
+    {
+        var migrator = _context.GetService<IMigrator>();
+
+        await migrator.MigrateAsync(
+            "20261214164603_AddGalleryImages");
+
+        var legacyId = Guid.NewGuid();
+        var publicId = $"salonk/gallery/{Guid.NewGuid()}";
+        var url = "https://example.com/existing.png";
+        var description = "Existing image";
+        var uploader = "auth0|owner";
+        var createdAt = DateTime.UtcNow;
+
+        await _context.Database.ExecuteSqlInterpolatedAsync($"""
+            INSERT INTO "GalleryImages"
+                ("Id", "PublicId", "Url", "Description",
+                 "UploadedBy", "CreatedAt")
+            VALUES
+                ({legacyId}, {publicId}, {url}, {description},
+                 {uploader}, {createdAt})
+            """);
+
+        await migrator.MigrateAsync();
+
+        var existing = Assert.Single(
+            await _repository.GetAllAsync());
+
+        Assert.NotEqual(0u, existing.Id);
+        Assert.Equal(publicId, existing.PublicId);
+        Assert.Equal(url, existing.Url);
+        Assert.Equal(description, existing.Description);
+        Assert.Equal(uploader, existing.UploadedBy);
+
+        var next = await _repository.AddAsync(
+            CreateImage());
+
+        Assert.NotEqual(0u, next.Id);
+        Assert.NotEqual(existing.Id, next.Id);
     }
 
     [Fact]
@@ -79,6 +121,8 @@ public class GalleryIntegrationTests : IAsyncLifetime
         var image = CreateImage();
 
         await _repository.AddAsync(image);
+
+        Assert.NotEqual(0u, image.Id);
 
         _context.ChangeTracker.Clear();
 
@@ -107,6 +151,28 @@ public class GalleryIntegrationTests : IAsyncLifetime
         Assert.Equal(
             image.UploadedBy,
             savedImage.UploadedBy);
+    }
+
+    [Fact]
+    public async Task AddAsync_GeneratesDistinctNumericIds()
+    {
+        var first = CreateImage();
+        var second = CreateImage();
+
+        await _repository.AddAsync(first);
+        await _repository.AddAsync(second);
+
+        Assert.NotEqual(0u, first.Id);
+        Assert.NotEqual(0u, second.Id);
+        Assert.NotEqual(first.Id, second.Id);
+
+        _context.ChangeTracker.Clear();
+
+        Assert.NotNull(
+            await _repository.GetByIdAsync(first.Id));
+
+        Assert.NotNull(
+            await _repository.GetByIdAsync(second.Id));
     }
 
     [Fact]
@@ -144,7 +210,7 @@ public class GalleryIntegrationTests : IAsyncLifetime
     {
         var result =
             await _repository.GetByIdAsync(
-                Guid.NewGuid());
+                uint.MaxValue);
 
         Assert.Null(result);
     }

@@ -85,9 +85,9 @@ public class GalleryController : ControllerBase
             image);
     }
 
-    [HttpDelete("{id:guid}")]
+    [HttpDelete("{id:long}")]
     [Authorize(Roles = "Owner")]
-    public async Task<IActionResult> Delete(Guid id)
+    public async Task<IActionResult> Delete(uint id)
     {
         var authUserId = User.GetAuthUserId();
 

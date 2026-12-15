@@ -1,5 +1,5 @@
 export interface GalleryImage {
-    id: string;
+    id: number;
     url: string;
     description: string | null;
     createdAt: string;
