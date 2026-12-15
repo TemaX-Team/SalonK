@@ -66,7 +66,22 @@ setup('Approve test artist', async ({ page }) => {
   await signIn(page, ownerLogin);
   await openInApp(page, '/owner/artists');
 
-  await page.getByLabel('Rechercher des artistes').fill(artistLogin.email ?? '');
+  const email = artistLogin.email ?? '';
+  const searched = page.waitForResponse(
+    response =>
+      response.url().includes('/api/v2/artists?') &&
+      response.url().includes(encodeURIComponent(email)),
+    { timeout: 15_000 }
+  );
+  await page.getByLabel('Rechercher des artistes').fill(email);
+  const matches = (await (await searched).json()) as { isAuthorized?: boolean }[];
+
+  // In CI the dev seeder links the test artist to the seeded (already approved)
+  // artist, which has a different email, so there is nothing to approve here.
+  if (matches.length === 0 || matches.every(match => match.isAuthorized)) {
+    return;
+  }
+
   const artist = page.locator('.owner-clients-list').getByRole('button').first();
   await expect(artist).toBeVisible({ timeout: 15_000 });
   await artist.click();
