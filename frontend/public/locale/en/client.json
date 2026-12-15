@@ -151,6 +151,33 @@
     "saveSuccess": "Client profile updated successfully.",
     "saveError": "Unable to save changes. Please check the information and try again.",
     "discardChanges": "Discard your unsaved changes?",
-    "backToClients": "Back to clients"
+    "backToClients": "Back to clients",
+    "reports": {
+      "title": "Client reports",
+      "reportClient": "Report client",
+      "totalReports": "Total reports",
+      "noReports": "No reports have been submitted for this client.",
+      "privateNotice": "Reports are only visible to the owner.",
+      "modalTitle": "Report client",
+      "modalDescription": "Select a reason for reporting {{name}}.",
+      "reason": "Report reason",
+      "selectReason": "Select a reason",
+      "notes": "Additional notes (optional)",
+      "notesPlaceholder": "Provide additional details...",
+      "cancel": "Cancel",
+      "submit": "Submit report",
+      "submitting": "Submitting...",
+      "success": "Client report successfully submitted.",
+      "loadError": "Unable to load client reports.",
+      "submitError": "Unable to submit the report.",
+      "loading": "Loading reports...",
+      "retry": "Try again",
+      "close": "Close",
+      "reasons": {
+        "NoShow": "No-show",
+        "RequestedModification": "Requested modification",
+        "DifficultClient": "Difficult client"
+      }
+    }
   }
 }

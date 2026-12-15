@@ -1,0 +1,22 @@
+{
+  "eyebrow": "Beauté · Créativité · Expression",
+  "title": "Notre galerie",
+  "subtitle": "Découvrez le talent artistique de SalonK.",
+  "upload": "Ajouter une image",
+  "uploading": "Téléversement…",
+  "selectImage": "Sélectionner une image",
+  "description": "Description (facultative)",
+  "cancel": "Annuler",
+  "delete": "Supprimer l’image",
+  "close": "Fermer",
+  "loading": "Chargement de la galerie…",
+  "empty": "Notre galerie prend vie. Revenez bientôt!",
+  "imageAlt": "Image de la galerie SalonK",
+  "viewImage": "Voir l’image",
+  "confirmDelete": "Voulez-vous vraiment supprimer cette image?",
+  "loadError": "Impossible de charger la galerie.",
+  "uploadError": "Impossible de téléverser l’image.",
+  "deleteError": "Impossible de supprimer l’image.",
+  "invalidFile": "Veuillez sélectionner une image JPEG, PNG ou WebP.",
+  "fileTooLarge": "L’image ne doit pas dépasser 5 Mo."
+}

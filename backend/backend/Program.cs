@@ -18,6 +18,10 @@ using backend.Repositories.ArtistResourceRental.Artist;
 using backend.Repositories.ArtistResourceRental.Reservation;
 using backend.Repositories.ArtistResourceRental.Resource;
 using backend.Services.ArtistResourceRental.Reservation;
+using CloudinaryDotNet;
+using backend.Services.FileStorage;
+using backend.Repositories.Gallery;
+using backend.Services.Gallery;
 using backend.Services.ArtistResourceRental.Resource;
 using backend.Repositories.AppointmentBooking.Scheduling;
 
@@ -97,10 +101,21 @@ builder.Services.AddScoped<
     IClientRepository,
     ClientRepository
  >();
+ builder.Services.AddScoped<
+     IClientReportRepository,
+     ClientReportRepository>();
+
+     builder.Services.AddScoped<
+         IClientReportService,
+         ClientReportService>();
+
 builder.Services.AddScoped<
     IClientService,
     ClientService
 >();
+builder.Services.AddScoped<
+    IFileStorageService,
+    FileStorageService>();
 
 
 // Artist dependency injection
@@ -135,6 +150,15 @@ builder.Services.AddScoped<
     IClientScheduleService,
     ClientScheduleService>();
 
+
+builder.Services.AddScoped<
+    IGalleryRepository,
+    GalleryRepository>();
+
+builder.Services.AddScoped<
+    IGalleryService,
+    GalleryService>();
+
 // Book appointment (SLK-27)
 builder.Services.AddScoped<
     IAppointmentBookingService,
@@ -168,6 +192,25 @@ builder.Services.AddSingleton<
     JsonAuthorizationResultHandler>();
 
 builder.Services.AddHttpContextAccessor();
+
+builder.Services.AddSingleton<Cloudinary>(_ =>
+{
+    var cloudName = Environment.GetEnvironmentVariable("CLOUDINARY_CLOUD_NAME");
+    var apiKey = Environment.GetEnvironmentVariable("CLOUDINARY_API_KEY");
+    var apiSecret = Environment.GetEnvironmentVariable("CLOUDINARY_API_SECRET");
+
+    if (string.IsNullOrWhiteSpace(cloudName) ||
+        string.IsNullOrWhiteSpace(apiKey) ||
+        string.IsNullOrWhiteSpace(apiSecret))
+    {
+        throw new InvalidOperationException(
+            "Cloudinary credentials are missing.");
+    }
+
+    var account = new Account(cloudName, apiKey, apiSecret);
+
+    return new Cloudinary(account);
+});
 
 var app = builder.Build();
 
