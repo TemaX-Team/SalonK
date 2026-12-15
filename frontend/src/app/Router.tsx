@@ -21,6 +21,7 @@ import OwnerLayout from '@/pages/owner/OwnerLayout';
 import OwnerServices from '@/pages/appointment-booking/service/owner/OwnerServices';
 import Gallery from '@/pages/gallery/Gallery';
 import OwnerArtists from '@/pages/artist-resource-rental/artist/owner/OwnerArtists';
+import OwnerWaivers from '@/pages/client-management/waiver/owner/OwnerWaivers';
 import OwnerAvailability from '@/pages/appointment-booking/appointment/owner/availability/OwnerAvailability';
 
 export const routes: RouteObject[] = [
@@ -87,29 +88,33 @@ export const routes: RouteObject[] = [
         ),
       },
       {
-          path: 'owner',
-          element: (
-            <RequireRole roles={[ROLES.Owner]}>
-              <OwnerLayout />
-            </RequireRole>
-          ),
-          children: [
-            { index: true, element: <Navigate to="dashboard" replace /> },
-            { path: 'dashboard', element: <OwnerDashboard /> },
-            // Add Service: the Owner manages the salon's services.
-            { path: 'services', element: <OwnerServices /> },
-            { path: 'clients', element: <OwnerClients /> },
-            { path: 'artists', element: <OwnerArtists /> },
-            // SLK-34 Manage appointment availability: the Owner blocks dates.
-            { path: 'availability', element: <OwnerAvailability /> },
-          ],
-        },
+        path: 'owner',
+        element: (
+          <RequireRole roles={[ROLES.Owner]}>
+            <OwnerLayout />
+          </RequireRole>
+        ),
+        children: [
+          { index: true, element: <Navigate to="dashboard" replace /> },
+          { path: 'dashboard', element: <OwnerDashboard /> },
 
-        {
-            path: 'gallery',
-            element: <Gallery />,
-        },
- 
+          // Add Service: the Owner manages the salon's services.
+          { path: 'services', element: <OwnerServices /> },
+
+          // Waivers: the Owner writes the waivers services can require.
+          { path: 'waivers', element: <OwnerWaivers /> },
+
+          { path: 'clients', element: <OwnerClients /> },
+          { path: 'artists', element: <OwnerArtists /> },
+
+          // SLK-34 Manage appointment availability: the Owner blocks dates.
+          { path: 'availability', element: <OwnerAvailability /> },
+        ],
+      },
+      {
+        path: 'gallery',
+        element: <Gallery />,
+      },
     ],
   },
 ];

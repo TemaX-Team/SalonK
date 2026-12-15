@@ -5,6 +5,7 @@ using backend.Models.AppointmentBooking.Services;
 using backend.Models.ArtistResourceRental.Resource;
 using backend.Repositories.AppointmentBooking.Services;
 using backend.Services.AppointmentBooking.Services;
+using backend.Tests.TestDoubles;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -19,7 +20,7 @@ public class ServiceControllerTests
     [Fact]
     public async Task CreateService_Returns201PointingAtTheNewService()
     {
-        var sut = new ServiceController(new ServiceService(new RecordingServiceRepository()));
+        var sut = new ServiceController(new ServiceService(new RecordingServiceRepository(), new InMemoryWaiverRepository()));
 
         var result = await sut.CreateService(new CreateServiceDTO
         {
@@ -38,6 +39,48 @@ public class ServiceControllerTests
         Assert.Equal("Lash extensions", body.NameEn);
         Assert.Equal(90, body.Duration);
         Assert.Equal(120.50m, body.Price);
+    }
+
+    [Fact]
+    public async Task CreateService_ReturnsTheWaiversTheServiceRequires()
+    {
+        var sut = new ServiceController(new ServiceService(
+            new RecordingServiceRepository(),
+            new InMemoryWaiverRepository(InMemoryWaiverRepository.Waiver(3, "Cils", versions: 2))));
+
+        var result = await sut.CreateService(new CreateServiceDTO
+        {
+            NameFr = "Pose de cils",
+            NameEn = "Lash extensions",
+            Duration = 90,
+            Price = 120m,
+            WaiverIds = [3],
+        }, CancellationToken.None);
+
+        var body = Assert.IsType<ServiceResponseDTO>(Assert.IsType<CreatedAtActionResult>(result.Result).Value);
+        var waiver = Assert.Single(body.Waivers);
+        Assert.Equal(3u, waiver.WaiverId);
+        Assert.Equal("Cils", waiver.TitleFr);
+        Assert.Equal("Cils (EN)", waiver.TitleEn);
+    }
+
+    [Fact]
+    public async Task CreateService_WithUnknownWaiver_Returns400ForWaiverIds()
+    {
+        var sut = new ServiceController(new ServiceService(new RecordingServiceRepository(), new InMemoryWaiverRepository()));
+
+        var result = await sut.CreateService(new CreateServiceDTO
+        {
+            NameFr = "Pose de cils",
+            NameEn = "Lash extensions",
+            Duration = 90,
+            Price = 120m,
+            WaiverIds = [42],
+        }, CancellationToken.None);
+
+        var badRequest = Assert.IsType<BadRequestObjectResult>(result.Result);
+        var problem = Assert.IsType<ValidationProblemDetails>(badRequest.Value);
+        Assert.Contains(nameof(CreateServiceDTO.WaiverIds), problem.Errors.Keys);
     }
 
     [Fact]

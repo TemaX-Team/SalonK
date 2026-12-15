@@ -114,6 +114,54 @@ public class CreateServiceApiTests(ScheduleIntegrationFixture fixture)
         Assert.False(await ServiceExistsAsync("Invalide"));
     }
 
+    // Assign waiver to service: the new service requires the chosen waivers, and the
+    // public catalogue says which ones (titles of their current version).
+    [Fact]
+    public async Task Owner_CreatesServiceWithWaivers_TheyAreSavedAndShownInTheCatalogue()
+    {
+        using var http = fixture.Factory.CreateRoleClient(Roles.Owner);
+        var waiverId = await AddWaiverAsync(http, "Colle à cils");
+
+        var response = await http.PostAsJsonAsync(ServicesPath, new
+        {
+            nameFr = "Volume russe",
+            nameEn = "Russian volume",
+            duration = 120,
+            price = 150m,
+            resourcesNeeded = Array.Empty<int>(),
+            waiverIds = new[] { waiverId, waiverId },
+        });
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var id = (await ReadObjectAsync(response)).GetProperty("serviceId").GetUInt32();
+
+        using var anonymous = fixture.Factory.CreateRoleClient();
+        var details = await ReadObjectAsync(await anonymous.GetAsync($"{ServicesPath}/{id}"));
+        var waiver = Assert.Single(details.GetProperty("waivers").EnumerateArray());
+        Assert.Equal(waiverId, waiver.GetProperty("waiverId").GetUInt32());
+        Assert.Equal("Colle à cils", waiver.GetProperty("titleFr").GetString());
+        Assert.Equal("Colle à cils (EN)", waiver.GetProperty("titleEn").GetString());
+    }
+
+    [Fact]
+    public async Task Owner_CreatesServiceWithUnknownWaiver_Returns400AndStoresNothing()
+    {
+        using var http = fixture.Factory.CreateRoleClient(Roles.Owner);
+
+        var response = await http.PostAsJsonAsync(ServicesPath, new
+        {
+            nameFr = "Décharge inconnue",
+            nameEn = "Unknown waiver",
+            duration = 60,
+            price = 40m,
+            waiverIds = new[] { 999999 },
+        });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.True((await ReadObjectAsync(response)).GetProperty("errors").TryGetProperty("WaiverIds", out _));
+        Assert.False(await ServiceExistsAsync("Décharge inconnue"));
+    }
+
     [Fact]
     public async Task Browsing_StillDoesNotRequireAuthentication()
     {
@@ -124,6 +172,19 @@ public class CreateServiceApiTests(ScheduleIntegrationFixture fixture)
 
         Assert.Equal(HttpStatusCode.OK, list.StatusCode);
         Assert.Equal(HttpStatusCode.OK, details.StatusCode);
+    }
+
+    private static async Task<uint> AddWaiverAsync(HttpClient http, string titleFr)
+    {
+        var response = await http.PostAsJsonAsync("/api/v1/waivers", new
+        {
+            titleFr,
+            titleEn = titleFr + " (EN)",
+            bodyFr = "Je comprends les risques.",
+            bodyEn = "I understand the risks.",
+        });
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        return (await ReadObjectAsync(response)).GetProperty("waiverId").GetUInt32();
     }
 
     private async Task<bool> ServiceExistsAsync(string nameFr)

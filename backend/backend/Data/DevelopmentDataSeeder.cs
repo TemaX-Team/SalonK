@@ -4,6 +4,7 @@ using backend.Models.ArtistResourceRental.Artist;
 using backend.Models.ArtistResourceRental.Reservation;
 using backend.Models.ArtistResourceRental.Resource;
 using backend.Models.AppointmentBooking.Services;
+using backend.Models.ClientManagement.Waivers;
 using Microsoft.EntityFrameworkCore;
 
 namespace backend.Data;
@@ -12,6 +13,9 @@ public static class DevelopmentDataSeeder
 {
     public const string MariaEmail = "maria@example.com";
     private const string SeedArtistEmail = "cam@email.com";
+    public const string LashWaiverTitleFr = "Extensions de cils";
+    public const string AllergyWaiverTitleFr = "Allergies et consentement";
+    private const string SeedArtistEmail = "seed.artist@salonk.test";
     private static readonly TimeZoneInfo SalonTimeZone =
         TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
 
@@ -26,7 +30,69 @@ public static class DevelopmentDataSeeder
     {
         await SeedScheduleDataAsync(context, artistAuthUserId);
         await SeedMariaAsync(context, mariaAuthUserId);
+        await SeedWaiversAsync(context);
     }
+
+    /// <summary>
+    /// Sample waivers (version 1), so services can require one before the owner
+    /// writes their own. Seeded on their own, only when there are none, so existing
+    /// development databases get them too. Written as informed consent: in Quebec,
+    /// a business cannot exclude its liability for bodily injury (C.c.Q. art. 1474).
+    /// </summary>
+    private static async Task SeedWaiversAsync(SalonKDbContext context)
+    {
+        if (await context.Waivers.AnyAsync())
+            return;
+
+        var now = DateTimeOffset.UtcNow;
+
+        context.Waivers.AddRange(
+            SampleWaiver(
+                now,
+                LashWaiverTitleFr,
+                "Eyelash extensions",
+                "Je comprends que la pose d'extensions de cils peut causer une irritation des yeux ou une réaction allergique à la colle. " +
+                "J'ai informé l'artiste de toute allergie, infection ou chirurgie récente aux yeux. " +
+                "Je suivrai les consignes d'entretien qui m'ont été expliquées. (exemple)",
+                "I understand that eyelash extensions can cause eye irritation or an allergic reaction to the glue. " +
+                "I have told the artist about any allergy, infection or recent eye surgery. " +
+                "I will follow the aftercare instructions explained to me. (example)"),
+            SampleWaiver(
+                now,
+                AllergyWaiverTitleFr,
+                "Allergies and consent",
+                "J'ai informé le salon de mes allergies et problèmes de peau connus. " +
+                "Je comprends que certains produits peuvent causer une réaction, et je consens au service choisi. " +
+                "Les renseignements que j'ai donnés sont exacts. (exemple)",
+                "I have told the salon about my known allergies and skin conditions. " +
+                "I understand that some products can cause a reaction, and I consent to the chosen service. " +
+                "The information I gave is accurate. (example)"));
+
+        await context.SaveChangesAsync();
+    }
+
+    private static Waiver SampleWaiver(
+        DateTimeOffset now,
+        string titleFr,
+        string titleEn,
+        string bodyFr,
+        string bodyEn) => new()
+    {
+        CreatedAt = now,
+        Active = true,
+        Versions =
+        [
+            new WaiverVersion
+            {
+                VersionNumber = 1,
+                TitleFr = titleFr,
+                TitleEn = titleEn,
+                BodyFr = bodyFr,
+                BodyEn = bodyEn,
+                CreatedAt = now,
+            },
+        ],
+    };
 
     /// <summary>
     /// Maria is the test Client used for the client login (SLK-65).

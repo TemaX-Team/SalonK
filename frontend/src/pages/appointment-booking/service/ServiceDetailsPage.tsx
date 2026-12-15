@@ -53,6 +53,12 @@ export default function ServiceDetailsPage() {
       ? serviceDescription(state.service, i18n.language)
       : null;
 
+  // Assign waiver to service: the client learns before booking which waivers to sign.
+  const waivers = state.status === 'loaded' ? state.service.waivers ?? [] : [];
+  const waiverTitles = waivers
+    .map(waiver => (i18n.language.toLowerCase().startsWith('fr') ? waiver.titleFr : waiver.titleEn))
+    .join(', ');
+
   // No Figma screen exists for service details; it reuses the Figma Page Hero
   // and the Service Card styling so it matches the services page. Layout per the
   // PR #10 review: the way back first, then a picture placeholder beside the details.
@@ -123,6 +129,20 @@ export default function ServiceDetailsPage() {
                 </dd>
               </div>
             </dl>
+            {waivers.length > 0 && (
+              <div
+                role="note"
+                className="service-details__waiver"
+                aria-labelledby="service-waiver-title"
+              >
+                <p id="service-waiver-title" className="service-details__waiver-title">
+                  {t('waiverTitle', { count: waivers.length })}
+                </p>
+                <p className="service-details__waiver-text">
+                  {t('waiverNotice', { count: waivers.length, titles: waiverTitles })}
+                </p>
+              </div>
+            )}
             {/* Only an available service can be booked (D5); booking is US-1.3. */}
             <Link
               to={`/book?serviceId=${state.service.serviceId}`}

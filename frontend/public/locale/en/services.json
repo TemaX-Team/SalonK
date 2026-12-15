@@ -13,5 +13,9 @@
   "notFound": "This service is not available. Please choose another service.",
   "overline": "Maquillage Kelly-Sue",
   "subtitle": "Browse every makeup, lash and brow service with prices.",
-  "bookAppointment": "Book appointment"
+  "bookAppointment": "Book appointment",
+  "waiverTitle_one": "Waiver required",
+  "waiverTitle_other": "Waivers required",
+  "waiverNotice_one": "You will need to sign the “{{titles}}” waiver before this service.",
+  "waiverNotice_other": "You will need to sign these waivers before this service: {{titles}}."
 }

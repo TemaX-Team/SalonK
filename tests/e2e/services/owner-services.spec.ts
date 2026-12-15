@@ -73,6 +73,7 @@ test.describe('signed in as the owner', () => {
         duration: 45,
         price: 35.5,
         resourcesNeeded: [0],
+        waiverIds: [],
       },
     ]);
   });
@@ -99,7 +100,7 @@ test.describe('signed in as the owner', () => {
     expect(sent).toHaveLength(0);
   });
 
-  test('photos and waivers are shown as coming soon', async ({ ownerDashboard, page }) => {
+  test('the photo button is shown as coming soon', async ({ ownerDashboard, page }) => {
     const services = new OwnerServicesPage(page);
     await services.openFromSidebar(ownerDashboard);
     await services.openForm();
@@ -107,13 +108,36 @@ test.describe('signed in as the owner', () => {
     await expect(
       services.form.getByRole('button', { name: 'Ajouter une photo' })
     ).toHaveAttribute('aria-disabled', 'true');
-    await expect(services.form.getByRole('button', { name: 'Assigner une décharge' })).toHaveCount(0);
+  });
+
+  // Assign waiver to service: the seeded waivers (DevelopmentDataSeeder) can be required.
+  test('the owner chooses the waivers a new service requires', async ({ ownerDashboard, page }) => {
+    const sent = await mockCreateService(page);
+    const services = new OwnerServicesPage(page);
+    await services.openFromSidebar(ownerDashboard);
+    await services.openForm();
+    await services.field(/^Nom \(français\)/).fill('Rehaussement de cils');
+    await services.field(/^Nom \(anglais\)/).fill('Lash lift');
+    await services.field(/^Durée \(minutes\)/).fill('60');
+    await services.field(/^Prix \(\$\)/).fill('75');
 
     await services.form.getByRole('checkbox', { name: 'Ce service nécessite une décharge' }).check();
+    const choices = services.form.getByRole('group', { name: 'Décharges à faire signer' });
+    await expect(choices.getByRole('checkbox', { name: 'Extensions de cils' })).toBeVisible();
+    await expect(choices.getByRole('checkbox', { name: 'Allergies et consentement' })).toBeVisible();
 
-    await expect(
-      services.form.getByRole('button', { name: 'Assigner une décharge' })
-    ).toHaveAttribute('aria-disabled', 'true');
+    await services.save();
+    await expect(services.form.getByText('Choisissez au moins une décharge.')).toBeVisible();
+    expect(sent).toHaveLength(0);
+
+    await choices.getByRole('checkbox', { name: 'Extensions de cils' }).check();
+    await services.save();
+
+    await expect(page.locator('.owner-services').getByRole('status')).toHaveText(
+      'Le service « Rehaussement de cils » a été ajouté.'
+    );
+    expect(sent).toHaveLength(1);
+    expect(sent[0].waiverIds).toEqual([expect.any(Number)]);
   });
 
   test('the Services page switches to English', async ({ ownerDashboard, page }) => {
