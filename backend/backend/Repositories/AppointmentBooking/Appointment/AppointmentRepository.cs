@@ -15,9 +15,10 @@ public class AppointmentRepository : IAppointmentRepository
         TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
 
     /// <summary>
-    /// Key of the lock that saves bookings one at a time.
+    /// Key of the lock that saves bookings and blocked dates one at a time
+    /// (also taken by BlockedPeriodRepository, SLK-34).
     /// </summary>
-    private const long BookingLockKey = 270_027;
+    public const long ScheduleLockKey = 270_027;
 
     public AppointmentRepository(SalonKDbContext context)
     {
@@ -231,7 +232,7 @@ public class AppointmentRepository : IAppointmentRepository
         // sees the first one in the overlap check below.
         await _context.Database.ExecuteSqlRawAsync(
             "SELECT pg_advisory_xact_lock({0})",
-            new object[] { BookingLockKey },
+            new object[] { ScheduleLockKey },
             cancellationToken);
 
         var start = appointment.AppointmentStartTime;
@@ -246,6 +247,17 @@ public class AppointmentRepository : IAppointmentRepository
             cancellationToken);
 
         if (overlaps)
+        {
+            return false;
+        }
+
+        // SLK-34: the owner may have blocked the day since the checks before the lock.
+        var firstDay = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(start, SalonTimeZone).DateTime);
+        var lastDay = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(end.AddTicks(-1), SalonTimeZone).DateTime);
+
+        if (await _context.BlockedPeriods.AnyAsync(
+                b => b.StartDate <= lastDay && b.EndDate >= firstDay,
+                cancellationToken))
         {
             return false;
         }

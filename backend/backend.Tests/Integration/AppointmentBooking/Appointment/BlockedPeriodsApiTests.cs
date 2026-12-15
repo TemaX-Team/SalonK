@@ -206,6 +206,53 @@ public class BlockedPeriodsApiTests(ScheduleIntegrationFixture fixture)
         Assert.Equal(HttpStatusCode.Created, booked.StatusCode);
     }
 
+    // Race (review): a client books a day at the same moment the owner blocks it.
+    // Both saves take the same database lock, so one waits for the other: exactly one
+    // succeeds, whichever goes first. Repeated over several days to hit both orders.
+    [Fact]
+    public async Task BlockingAndBookingTheSameDayAtOnce_ExactlyOneSucceeds()
+    {
+        await SignInFixtureClientAsTestClientAsync();
+        using var owner = fixture.Factory.CreateRoleClient(Roles.Owner);
+        using var client = fixture.Factory.CreateRoleClient(Roles.Client);
+        var bookUrl = $"/api/v1/clients/{fixture.ClientId.Value}/appointments";
+        var zone = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
+
+        for (var week = 0; week < 8; week++)
+        {
+            var day = new DateOnly(2032, 3, 2).AddDays(7 * week); // Tuesdays
+            var local = day.ToDateTime(new TimeOnly(10, 0), DateTimeKind.Unspecified);
+            var start = new DateTimeOffset(local, zone.GetUtcOffset(local));
+
+            var blockTask = owner.PostAsJsonAsync(BlockedPeriodsPath, new { startDate = day.ToString("yyyy-MM-dd") });
+            var bookTask = client.PostAsJsonAsync(bookUrl, new
+            {
+                serviceIds = new[] { fixture.ServiceId.Value.ToString() },
+                startTime = start,
+            });
+            await Task.WhenAll(blockTask, bookTask);
+            var blockResponse = await blockTask;
+            var bookResponse = await bookTask;
+
+            var blocked = blockResponse.StatusCode == HttpStatusCode.Created;
+            var booked = bookResponse.StatusCode == HttpStatusCode.Created;
+            Assert.True(blocked ^ booked, $"{day}: blocked={blocked}, booked={booked}");
+
+            if (blocked)
+            {
+                Assert.Equal(HttpStatusCode.Conflict, bookResponse.StatusCode);
+                Assert.Equal("TIME_UNAVAILABLE", (await ReadAsync(bookResponse)).GetProperty("code").GetString());
+            }
+            else
+            {
+                Assert.Equal(HttpStatusCode.Conflict, blockResponse.StatusCode);
+                Assert.Equal("APPOINTMENTS_OVERLAP", (await ReadAsync(blockResponse)).GetProperty("code").GetString());
+            }
+
+            Assert.Equal(blocked, await AnyBlockedAsync(day));
+        }
+    }
+
     /// <summary>X-Test-Role: Client signs in as "test-client" (see BookAppointmentApiTests).</summary>
     private async Task SignInFixtureClientAsTestClientAsync()
     {

@@ -32,13 +32,31 @@ public class TestBlockedPeriodRepository(List<BlockedPeriod>? store = null) : IB
         CancellationToken cancellationToken = default) =>
         Task.FromResult(BlockedPeriods.Any(b => b.StartDate <= endDate && b.EndDate >= startDate));
 
-    public Task<BlockedPeriod> AddBlockedPeriodAsync(
+    /// <summary>
+    /// The ids of the active appointments in the period at the moment it is saved.
+    /// Set it to simulate a client booking one of the days in the meantime.
+    /// </summary>
+    public Func<IReadOnlyCollection<string>>? ActiveAppointmentIdsWhenSaving { get; set; }
+
+    public Task<BlockedPeriodSaveOutcome> TryAddBlockedPeriodAsync(
         BlockedPeriod period,
+        IReadOnlyCollection<string> shownAppointmentIds,
         CancellationToken cancellationToken = default)
     {
+        if (BlockedPeriods.Exists(b => b.StartDate <= period.EndDate && b.EndDate >= period.StartDate))
+        {
+            return Task.FromResult(BlockedPeriodSaveOutcome.AlreadyBlocked);
+        }
+
+        var active = ActiveAppointmentIdsWhenSaving?.Invoke() ?? shownAppointmentIds;
+        if (active.Any(id => !shownAppointmentIds.Contains(id)))
+        {
+            return Task.FromResult(BlockedPeriodSaveOutcome.AppointmentsChanged);
+        }
+
         period.BlockedPeriodId = new BlockedPeriodId(_nextId++);
         BlockedPeriods.Add(period);
-        return Task.FromResult(period);
+        return Task.FromResult(BlockedPeriodSaveOutcome.Added);
     }
 
     public Task<bool> DeleteBlockedPeriodAsync(

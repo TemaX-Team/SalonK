@@ -130,6 +130,44 @@ public class BlockedPeriodServiceTests
         Assert.Single(_appointments.Appointments);
     }
 
+    // Race (review): a client books one of the days while the period is being saved.
+    // The save sees the new appointment, stores nothing, and the owner gets the fresh list.
+    [Fact]
+    public async Task Create_AppointmentBookedMeanwhile_WarnsInsteadOfSaving()
+    {
+        _blocked.ActiveAppointmentIdsWhenSaving = () =>
+        {
+            AddAppointment("51", Day(21), 14);
+            return ["51"];
+        };
+
+        var result = await _sut.CreateBlockedPeriodAsync(Request(Day(20), Day(22)));
+
+        Assert.Equal(BlockedPeriodErrorCodes.AppointmentsOverlap, result.ErrorCode);
+        Assert.Equal("51", Assert.Single(result.OverlappingAppointments).AppointmentId);
+        Assert.Empty(_blocked.BlockedPeriods);
+    }
+
+    // Same race after the owner confirmed the warning: she only confirmed the appointments
+    // she was shown, so a new one means a new warning, not a silent save.
+    [Fact]
+    public async Task Create_Confirmed_ButAnotherAppointmentBookedMeanwhile_WarnsAgain()
+    {
+        var shown = AddAppointment("50", Day(20), 10);
+        _blocked.ActiveAppointmentIdsWhenSaving = () =>
+        {
+            AddAppointment("51", Day(21), 14);
+            return ["50", "51"];
+        };
+
+        var result = await _sut.CreateBlockedPeriodAsync(Request(Day(20), Day(22), confirmOverlap: true));
+
+        Assert.Equal(BlockedPeriodErrorCodes.AppointmentsOverlap, result.ErrorCode);
+        Assert.Equal(new[] { "50", "51" }, result.OverlappingAppointments.Select(a => a.AppointmentId));
+        Assert.Empty(_blocked.BlockedPeriods);
+        Assert.Equal("Booked", shown.Status);
+    }
+
     [Theory]
     [InlineData("Cancelled")]
     [InlineData("NoShow")]

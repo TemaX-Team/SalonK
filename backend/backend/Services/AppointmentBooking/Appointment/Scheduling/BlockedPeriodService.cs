@@ -74,7 +74,28 @@ public sealed class BlockedPeriodService : IBlockedPeriodService
             Reason = string.IsNullOrWhiteSpace(request.Reason) ? null : request.Reason.Trim(),
         };
 
-        await _repository.AddBlockedPeriodAsync(period, cancellationToken);
+        // Checked again while holding the booking lock: a client may have booked one
+        // of these days since the check above (or since the owner saw the warning).
+        var outcome = await _repository.TryAddBlockedPeriodAsync(
+            period,
+            overlapping.Select(appointment => appointment.AppointmentId).ToList(),
+            cancellationToken);
+
+        if (outcome == BlockedPeriodSaveOutcome.AlreadyBlocked)
+        {
+            return BlockedPeriodResult.Failed(BlockedPeriodErrorCodes.AlreadyBlocked);
+        }
+
+        if (outcome == BlockedPeriodSaveOutcome.AppointmentsChanged)
+        {
+            // Show the owner the up-to-date list; nothing was saved.
+            var current = await _appointmentService.GetActiveAppointmentsAsync(
+                startDate,
+                endDate,
+                cancellationToken);
+
+            return BlockedPeriodResult.Failed(BlockedPeriodErrorCodes.AppointmentsOverlap, current);
+        }
 
         return BlockedPeriodResult.Created(period, overlapping);
     }

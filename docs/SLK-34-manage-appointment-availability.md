@@ -42,6 +42,14 @@ the service takes an optional `TimeProvider` for tests.
 
 No migration: the table already existed.
 
+**Booking and blocking at the same moment.** Saving a blocked period takes the same
+Postgres advisory lock as saving a booking (`AppointmentRepository.ScheduleLockKey`), and
+each re-checks the other while holding it: a booking checks for blocked days, and a block
+checks that the active appointments in the period are exactly the ones the owner was shown.
+So whichever goes first wins and the other is refused (booking: `TIME_UNAVAILABLE`; block:
+`APPOINTMENTS_OVERLAP` with the up-to-date list). Tested by
+`BlockingAndBookingTheSameDayAtOnce_ExactlyOneSucceeds`.
+
 ## Frontend
 
 `/owner/availability` (owner sidebar: **Disponibilités / Availability**):
