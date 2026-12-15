@@ -35,4 +35,26 @@ public class ResourceRepository : IResourceRepository
                 r => r.resourceId == resourceId,
                 cancellationToken);
     }
+
+    public async Task<bool> UpdateAvailabilityAsync(
+    ResourceId resourceId,
+    ResourceAvailabilityStatus availabilityStatus,
+    CancellationToken cancellationToken = default)
+    {
+        var resource = await _context.Resources
+            .FirstOrDefaultAsync(
+                r => r.resourceId == resourceId,
+                cancellationToken);
+
+        if (resource is null)
+        {
+            return false;
+        }
+
+        resource.availabilityStatus = availabilityStatus;
+
+        await _context.SaveChangesAsync(cancellationToken);
+
+        return true;
+    }
 }

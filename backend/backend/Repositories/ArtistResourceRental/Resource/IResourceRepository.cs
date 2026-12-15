@@ -13,4 +13,9 @@ public interface IResourceRepository
         GetByIdAsync(
             ResourceId resourceId,
             CancellationToken cancellationToken = default);
+
+    Task<bool> UpdateAvailabilityAsync(
+    ResourceId resourceId,
+    ResourceAvailabilityStatus availabilityStatus,
+    CancellationToken cancellationToken = default);
 }
