@@ -2,7 +2,6 @@ import {
     test,
     expect,
     hasOwnerLogin,
-    ownerDashboardUrl,
 } from './ownerDashboardFixtures';
 
 import {
@@ -13,39 +12,52 @@ import {
 
 import type { Page } from '@playwright/test';
 
-const manageButtonName =
+const resourcePageUrl = '/owner/resources';
+
+const resourcePageName =
     /^(Manage resources|Gérer les ressources)$/;
 
-const modalName =
-    /^(Manage resource availability|Gérer la disponibilité des ressources)$/;
+const overviewName =
+    /^(Owner Overview|Aperçu du propriétaire)$/;
 
-async function openResourceModal(page: Page) {
+async function openResourcePage(page: Page) {
     const sidebar = page.locator('.owner-sidebar');
 
-    await sidebar.getByRole('button', {
-        name: manageButtonName,
+    await sidebar.getByRole('link', {
+        name: resourcePageName,
     }).click();
 
-    const dialog = page.getByRole('dialog', {
-        name: modalName,
-    });
+    await expect(page)
+        .toHaveURL(/\/owner\/resources$/);
 
-    await expect(dialog).toBeVisible();
+    await expect(
+        page.getByRole('heading', {
+            level: 1,
+            name: resourcePageName,
+        }),
+    ).toBeVisible();
 
-    return dialog;
+    const resourcePage = page.locator(
+        '.owner-resources',
+    );
+
+    await expect(resourcePage).toBeVisible();
+
+    await expect(
+        resourcePage.getByRole('switch').first(),
+    ).toBeVisible();
+
+    return resourcePage;
 }
 
-async function closeResourceModal(page: Page) {
-    const dialog = page.getByRole('dialog', {
-        name: modalName,
-    });
+async function returnToOverview(page: Page) {
+    await page.locator('.owner-sidebar')
+        .getByRole('link', {
+            name: overviewName,
+        }).click();
 
-    await dialog.getByRole('button', {
-        name: /^(Close|Fermer)$/,
-        exact: true,
-    }).last().click();
-
-    await expect(dialog).toHaveCount(0);
+    await expect(page)
+        .toHaveURL(/\/owner\/dashboard$/);
 }
 
 test.describe('Owner resource availability', () => {
@@ -63,29 +75,40 @@ test.describe('Owner resource availability', () => {
         ownerDashboard,
         page,
     }) => {
-        await expect(
-            ownerDashboard.sidebar.getByRole('button', {
-                name: manageButtonName,
-            }),
-        ).toBeVisible();
+        const resourceLink =
+            ownerDashboard.sidebar.getByRole('link', {
+                name: resourcePageName,
+            });
+
+        await expect(resourceLink).toBeVisible();
+
+        await expect(resourceLink).toHaveAttribute(
+            'href',
+            resourcePageUrl,
+        );
 
         await expect(
             page.locator('.owner-content')
                 .getByRole('button', {
-                    name: manageButtonName,
+                    name: resourcePageName,
                 }),
         ).toHaveCount(0);
 
-        const dialog = await openResourceModal(page);
+        const resourcePage =
+            await openResourcePage(page);
 
         await expect(
-            dialog.getByRole('switch').first(),
+            resourcePage.getByRole('switch').first(),
         ).toBeVisible();
 
-        await expect(page)
-            .toHaveURL(/\/owner\/dashboard$/);
+        await expect(resourceLink).toHaveAttribute(
+            'aria-current',
+            'page',
+        );
 
-        await closeResourceModal(page);
+        await expect(
+            page.getByRole('dialog'),
+        ).toHaveCount(0);
     });
 
     test('owner changes availability independently and the change persists', async ({
@@ -93,11 +116,11 @@ test.describe('Owner resource availability', () => {
     }) => {
         const page = ownerDashboard.page;
 
-        let dialog = await openResourceModal(page);
+        let resourcePage =
+            await openResourcePage(page);
 
-        const switches = dialog.getByRole('switch');
-
-        await expect(switches.first()).toBeVisible();
+        const switches =
+            resourcePage.getByRole('switch');
 
         const count = await switches.count();
 
@@ -117,6 +140,15 @@ test.describe('Owner resource availability', () => {
         const originalStatus =
             await first.getAttribute('aria-checked');
 
+        if (
+            originalStatus !== 'true' &&
+            originalStatus !== 'false'
+        ) {
+            throw new Error(
+                'Resource switch has an invalid availability status.',
+            );
+        }
+
         const newStatus =
             originalStatus === 'true'
                 ? 'false'
@@ -124,7 +156,7 @@ test.describe('Owner resource availability', () => {
 
         const otherResources: {
             name: string;
-            status: string | null;
+            status: string;
         }[] = [];
 
         for (let index = 1; index < count; index++) {
@@ -133,17 +165,21 @@ test.describe('Owner resource availability', () => {
             const name =
                 await resource.getAttribute('aria-label');
 
-            if (!name) {
+            const status =
+                await resource.getAttribute('aria-checked');
+
+            if (
+                !name ||
+                (status !== 'true' && status !== 'false')
+            ) {
                 throw new Error(
-                    'Resource switch has no accessible name.',
+                    'Resource switch has invalid accessibility attributes.',
                 );
             }
 
             otherResources.push({
                 name,
-                status: await resource.getAttribute(
-                    'aria-checked',
-                ),
+                status,
             });
         }
 
@@ -168,22 +204,22 @@ test.describe('Owner resource availability', () => {
 
             for (const other of otherResources) {
                 await expect(
-                    dialog.getByRole('switch', {
+                    resourcePage.getByRole('switch', {
                         name: other.name,
                         exact: true,
                     }),
                 ).toHaveAttribute(
                     'aria-checked',
-                    other.status!,
+                    other.status,
                 );
             }
 
-            await closeResourceModal(page);
+            await returnToOverview(page);
 
-            dialog = await openResourceModal(page);
+            resourcePage = await openResourcePage(page);
 
             await expect(
-                dialog.getByRole('switch', {
+                resourcePage.getByRole('switch', {
                     name: resourceName,
                     exact: true,
                 }),
@@ -192,11 +228,35 @@ test.describe('Owner resource availability', () => {
                 newStatus,
             );
         } finally {
-            if (!(await dialog.isVisible())) {
-                dialog = await openResourceModal(page);
+            if (
+                !new URL(page.url()).pathname
+                    .endsWith(resourcePageUrl)
+            ) {
+                resourcePage = await openResourcePage(page);
             }
 
-            const resource = dialog.getByRole(
+            const refreshButton =
+                resourcePage.getByRole('button', {
+                    name: /^(Refresh|Actualiser)$/,
+                });
+
+            await expect(refreshButton).toBeEnabled();
+
+            const refreshResponse =
+                page.waitForResponse(response =>
+                    response.url().includes(
+                        '/api/v1/reservations/schedule?',
+                    ) &&
+                    response.request().method() === 'GET',
+                );
+
+            await refreshButton.click();
+
+            expect(
+                (await refreshResponse).status(),
+            ).toBe(200);
+
+            const resource = resourcePage.getByRole(
                 'switch',
                 {
                     name: resourceName,
@@ -204,14 +264,12 @@ test.describe('Owner resource availability', () => {
                 },
             );
 
+            await expect(resource).toBeEnabled();
+
             const currentStatus =
-                await resource.getAttribute(
-                    'aria-checked',
-                );
+                await resource.getAttribute('aria-checked');
 
             if (currentStatus !== originalStatus) {
-                await expect(resource).toBeEnabled();
-
                 const restoreResponse =
                     page.waitForResponse(response =>
                         /\/api\/v1\/resource\/\d+\/availability$/
@@ -227,7 +285,7 @@ test.describe('Owner resource availability', () => {
 
                 await expect(resource).toHaveAttribute(
                     'aria-checked',
-                    originalStatus!,
+                    originalStatus,
                 );
             }
         }
@@ -243,20 +301,26 @@ test.describe('Owner resource availability', () => {
         }).click();
 
         await expect(
-            ownerDashboard.sidebar.getByRole('button', {
+            ownerDashboard.sidebar.getByRole('link', {
                 name: 'Gérer les ressources',
             }),
         ).toBeVisible();
 
-        await openResourceModal(page);
+        await openResourcePage(page);
 
         await expect(
             page.getByRole('heading', {
-                name: 'Gérer la disponibilité des ressources',
+                level: 1,
+                name: 'Gérer les ressources',
             }),
         ).toBeVisible();
 
-        await closeResourceModal(page);
+        await expect(
+            page.getByRole('switch').first(),
+        ).toHaveAttribute(
+            'aria-label',
+            /^Disponibilité de /,
+        );
 
         await page.getByRole('button', {
             name: 'EN',
@@ -264,20 +328,27 @@ test.describe('Owner resource availability', () => {
         }).click();
 
         await expect(
-            ownerDashboard.sidebar.getByRole('button', {
+            ownerDashboard.sidebar.getByRole('link', {
                 name: 'Manage resources',
             }),
         ).toBeVisible();
 
-        await openResourceModal(page);
-
         await expect(
             page.getByRole('heading', {
-                name: 'Manage resource availability',
+                level: 1,
+                name: 'Manage resources',
             }),
         ).toBeVisible();
 
-        await closeResourceModal(page);
+        await expect(
+            page.getByRole('switch').first(),
+        ).toHaveAttribute(
+            'aria-label',
+            /^Availability of /,
+        );
+
+        await expect(page)
+            .toHaveURL(/\/owner\/resources$/);
     });
 });
 
@@ -291,12 +362,12 @@ test.describe('Artist resource availability permissions', () => {
         timeout: 90_000,
     });
 
-    test('artist cannot access owner resource management', async ({
+    test('artist cannot directly access the resource management page', async ({
         page,
     }) => {
         await signIn(page, artistLogin);
 
-        await openInApp(page, ownerDashboardUrl);
+        await openInApp(page, resourcePageUrl);
 
         await expect(
             page.getByRole('heading', {
@@ -309,9 +380,13 @@ test.describe('Artist resource availability permissions', () => {
         ).toHaveCount(0);
 
         await expect(
-            page.getByRole('button', {
-                name: manageButtonName,
+            page.getByRole('link', {
+                name: resourcePageName,
             }),
+        ).toHaveCount(0);
+
+        await expect(
+            page.getByRole('switch'),
         ).toHaveCount(0);
     });
 });

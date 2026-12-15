@@ -29,7 +29,7 @@ test.describe('Resource availability on mobile', () => {
         timeout: 90_000,
     });
 
-    test('owner can access resource management from the mobile sidebar', async ({
+    test('owner can access the resource management page from the mobile sidebar', async ({
         page,
     }) => {
         await signInOnMobile(page, ownerLogin);
@@ -52,32 +52,52 @@ test.describe('Resource availability on mobile', () => {
             dashboard.sidebar,
         ).toBeVisible();
 
-        await dashboard.sidebar.getByRole('button', {
+        await dashboard.sidebar.getByRole('link', {
             name: /^(Manage resources|Gérer les ressources)$/,
         }).click();
 
-        const dialog = page.getByRole('dialog', {
-            name: /^(Manage resource availability|Gérer la disponibilité des ressources)$/,
-        });
+        await expect(page)
+            .toHaveURL(/\/owner\/resources$/);
 
-        await expect(dialog).toBeVisible();
+        await expect(
+            dashboard.sidebarToggle,
+        ).toHaveAttribute('aria-expanded', 'false');
+
+        await expect(
+            dashboard.sidebar,
+        ).toBeHidden();
+
+        await expect(
+            page.getByRole('heading', {
+                level: 1,
+                name: /^(Manage resources|Gérer les ressources)$/,
+            }),
+        ).toBeVisible();
+
+        const resourcePage =
+            page.locator('.owner-resources');
+
+        await expect(resourcePage).toBeVisible();
 
         const resourceSwitch =
-            dialog.getByRole('switch').first();
+            resourcePage.getByRole('switch').first();
 
         await expect(resourceSwitch).toBeVisible();
         await expect(resourceSwitch).toBeEnabled();
 
-        const bounds = await dialog.boundingBox();
         const viewport = page.viewportSize();
 
-        expect(bounds).not.toBeNull();
         expect(viewport).not.toBeNull();
 
-        expect(bounds!.x)
+        const pageBounds =
+            await resourcePage.boundingBox();
+
+        expect(pageBounds).not.toBeNull();
+
+        expect(pageBounds!.x)
             .toBeGreaterThanOrEqual(0);
 
-        expect(bounds!.x + bounds!.width)
+        expect(pageBounds!.x + pageBounds!.width)
             .toBeLessThanOrEqual(viewport!.width + 1);
 
         const buttonBounds =
@@ -91,11 +111,35 @@ test.describe('Resource availability on mobile', () => {
         expect(buttonBounds!.height)
             .toBeGreaterThanOrEqual(44);
 
-        await dialog.getByRole('button', {
-            name: /^(Close|Fermer)$/,
-            exact: true,
-        }).last().click();
+        const hasHorizontalOverflow =
+            await page.evaluate(() =>
+                document.documentElement.scrollWidth >
+                window.innerWidth + 1,
+            );
 
-        await expect(dialog).toHaveCount(0);
+        expect(hasHorizontalOverflow).toBe(false);
+
+        await expect(
+            page.getByRole('dialog'),
+        ).toHaveCount(0);
+
+        await dashboard.sidebarToggle.click();
+
+        await expect(
+            dashboard.sidebar.getByRole('link', {
+                name: /^(Manage resources|Gérer les ressources)$/,
+            }),
+        ).toHaveAttribute('aria-current', 'page');
+
+        await dashboard.sidebar.getByRole('link', {
+            name: /^(Owner Overview|Aperçu du propriétaire)$/,
+        }).click();
+
+        await expect(page)
+            .toHaveURL(/\/owner\/dashboard$/);
+
+        await expect(
+            dashboard.sidebar,
+        ).toBeHidden();
     });
 });
