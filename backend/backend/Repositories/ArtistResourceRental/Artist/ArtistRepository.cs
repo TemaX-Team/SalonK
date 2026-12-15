@@ -44,6 +44,16 @@ public class ArtistRepository : IArtistRepository
                 cancellationToken);
     }
 
+    public async Task<IReadOnlyList<ArtistModel>>
+    GetAuthorizedArtistsAsync(
+        CancellationToken cancellationToken = default)
+    {
+        return await _context.Artists
+            .AsNoTracking()
+            .Where(artist => artist.IsAuthorized)
+            .OrderBy(artist => artist.Name)
+            .ToListAsync(cancellationToken);
+    }
     public async Task<List<ArtistModel>> SearchArtistsAsync(
         string? searchTerm,
         CancellationToken cancellationToken = default)

@@ -6,6 +6,7 @@
   "Title": "Owner dashboard",
   "Intro": "Everything you manage, in one place.",
   "Services": "Services",
+  "Availability": "Availability",
   "serviceManagement": {
     "workspace": "Owner workspace",
     "title": "Services",

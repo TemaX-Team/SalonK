@@ -9,7 +9,7 @@ public class ReservationAuthorizationTests
     private readonly ReservationIntegrationFixture _fixture;
 
     private const string ValidUrl =
-        "/api/v1/reservation/schedule" +
+        "/api/v1/reservations/schedule" +
         "?start=2026-12-15T14:00:00Z" +
         "&end=2026-12-15T20:00:00Z";
 
@@ -73,7 +73,7 @@ public class ReservationAuthorizationTests
             _fixture.Factory.CreateRoleClient("Owner");
 
         var response = await client.GetAsync(
-            "/api/v1/reservation/schedule" +
+            "/api/v1/reservations/schedule" +
             $"?start={start}&end={end}");
 
         Assert.Equal(

@@ -11,7 +11,7 @@ public class ReservationDetailsIntegrationTests
     private readonly ReservationIntegrationFixture _fixture;
 
     private const string BaseUrl =
-        "/api/v1/reservation";
+        "/api/v1/reservations";
 
     public ReservationDetailsIntegrationTests(
         ReservationIntegrationFixture fixture)

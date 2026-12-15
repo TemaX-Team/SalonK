@@ -14,12 +14,13 @@ import { RequireRole } from '@/auth/RequireRole';
 import { ROLES } from '@/auth/roles';
 import OwnerSchedule from '@/pages/appointment-booking/appointment/owner/OwnerSchedule';
 import AppointmentDetails from '@/pages/appointment-booking/appointment/owner/AppointmentDetails';
-import ResourceSchedule from '@/pages/artist-resource-rental/reservation/ResourceSchedule';
+import ResourceSchedule from '@/pages/artist-resource-rental/reservation/pages/ResourceSchedule';
 import OwnerClients from '@/pages/client-management/owner/OwnerClients';
 import OwnerDashboard from '@/pages/owner/dashboard/OwnerDashboard';
 import OwnerLayout from '@/pages/owner/OwnerLayout';
 import OwnerServices from '@/pages/appointment-booking/service/owner/OwnerServices';
 import OwnerArtists from '@/pages/artist-resource-rental/artist/owner/OwnerArtists';
+import OwnerAvailability from '@/pages/appointment-booking/appointment/owner/availability/OwnerAvailability';
 
 export const routes: RouteObject[] = [
   {
@@ -97,6 +98,8 @@ export const routes: RouteObject[] = [
           { path: 'services', element: <OwnerServices /> },
           { path: 'clients', element: <OwnerClients /> },
           { path: 'artists', element: <OwnerArtists /> },
+          // SLK-34 Manage appointment availability: the Owner blocks dates.
+          { path: 'availability', element: <OwnerAvailability /> },
         ],
       },
     ],
