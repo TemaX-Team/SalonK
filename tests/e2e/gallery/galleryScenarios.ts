@@ -618,4 +618,4 @@ export function registerGalleryScenarios(
             });
         }
     );
-}
+}   
