@@ -96,6 +96,7 @@ describe('servicesApi', () => {
       duration: 60,
       price: 45,
       resourcesNeeded: [RESOURCE_TYPES.Chair],
+      waiverIds: [4, 7],
     };
     const fetchMock = mockFetch(201, makeup);
 
@@ -119,6 +120,7 @@ describe('servicesApi', () => {
         duration: 60,
         price: 45,
         resourcesNeeded: [],
+        waiverIds: [],
       })
     ).rejects.toThrow('Failed to create service (HTTP 400).');
   });
@@ -136,6 +138,7 @@ describe('servicesApi', () => {
         duration: 60,
         price: 45,
         resourcesNeeded: [],
+        waiverIds: [],
       })
     ).rejects.toBe(offline);
   });

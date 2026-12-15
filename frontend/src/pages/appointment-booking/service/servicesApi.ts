@@ -9,6 +9,14 @@ export interface SalonService {
   descriptionEn: string | null;
   duration: number;
   price: number;
+  /** The waivers a client must sign for this service, named by their current version. */
+  waivers?: ServiceWaiver[];
+}
+
+export interface ServiceWaiver {
+  waiverId: number;
+  titleFr: string;
+  titleEn: string;
 }
 
 /** Resource types a service can need, as the API numbers them (ResourceType). */
@@ -28,6 +36,8 @@ export interface NewService {
   duration: number;
   price: number;
   resourcesNeeded: ResourceType[];
+  /** Assign waiver to service: the waivers a client must sign. */
+  waiverIds: number[];
 }
 
 export class ServiceNotFoundError extends Error {

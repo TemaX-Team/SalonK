@@ -92,7 +92,7 @@ export default function ClientReportModal({
           disabled={submitting}
           onClick={onClose}
         >
-          Ã—
+          x
         </button>
       </header>
 

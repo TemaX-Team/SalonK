@@ -13,5 +13,9 @@
   "notFound": "Ce service n'est pas disponible. Veuillez choisir un autre service.",
   "overline": "Maquillage Kelly-Sue",
   "subtitle": "Découvrez tous nos services de maquillage, de cils et de sourcils, avec leurs prix.",
-  "bookAppointment": "Prendre rendez-vous"
+  "bookAppointment": "Prendre rendez-vous",
+  "waiverTitle_one": "Décharge requise",
+  "waiverTitle_other": "Décharges requises",
+  "waiverNotice_one": "Vous devrez signer la décharge « {{titles}} » avant ce service.",
+  "waiverNotice_other": "Vous devrez signer ces décharges avant ce service : {{titles}}."
 }
