@@ -1,12 +1,13 @@
 using backend.Models.AppointmentBooking.Appointments;
-using backend.Models.ClientManagement;
-using backend.Models.AppointmentBooking.Services;
 using backend.Models.AppointmentBooking.Scheduling;
-using Microsoft.EntityFrameworkCore;
+using backend.Models.AppointmentBooking.Services;
 using backend.Models.ArtistResourceRental.Artist;
 using backend.Models.ArtistResourceRental.Reservation;
 using backend.Models.ArtistResourceRental.Resource;
+using backend.Models.ClientManagement;
 using backend.Models.ClientManagement.Waivers;
+using backend.Models.Gallery;
+using Microsoft.EntityFrameworkCore;
 
 namespace backend.Data;
 
@@ -29,6 +30,8 @@ public class SalonKDbContext : DbContext
 
     public DbSet<Reservation> Reservations => Set<Reservation>();
     public DbSet<Resource> Resources => Set<Resource>();
+
+    public DbSet<GalleryImage> GalleryImages { get; set; }
 
     public DbSet<Waiver> Waivers => Set<Waiver>();
     public DbSet<WaiverVersion> WaiverVersions => Set<WaiverVersion>();
@@ -61,8 +64,8 @@ public class SalonKDbContext : DbContext
             entity.Property(c => c.PhoneNumber)
                 .HasMaxLength(16);
 
-                entity.Property(c => c.Notes)
-                    .HasMaxLength(2000);
+            entity.Property(c => c.Notes)
+                .HasMaxLength(2000);
 
             entity.Property(c => c.Status)
                 .HasConversion<string>()
@@ -75,7 +78,7 @@ public class SalonKDbContext : DbContext
                 .IsRequired();
 
             entity.Property(c => c.AuthUserId)
-            .HasMaxLength(128);
+                .HasMaxLength(128);
 
             entity.HasIndex(c => c.AuthUserId)
                 .IsUnique();
@@ -94,8 +97,9 @@ public class SalonKDbContext : DbContext
                 .HasValueGenerator((_, _) =>
                     new TemporaryUIntIdGenerator<ArtistId>(
                         value => new ArtistId(value)));
+
             entity.Property(a => a.Notes)
-            .HasMaxLength(2000);
+                .HasMaxLength(2000);
 
             entity.Property(a => a.Name)
                 .IsRequired()
@@ -318,7 +322,6 @@ public class SalonKDbContext : DbContext
 
             entity.HasIndex(a => a.Status);
 
-
             entity.HasMany(a => a.Resources)
                 .WithMany()
                 .UsingEntity<Dictionary<string, object>>(
@@ -331,7 +334,6 @@ public class SalonKDbContext : DbContext
                         .WithMany()
                         .HasForeignKey("AppointmentId")
                         .OnDelete(DeleteBehavior.Cascade));
-
 
             entity.ToTable(table =>
             {
@@ -460,6 +462,36 @@ public class SalonKDbContext : DbContext
             entity.HasIndex(r => r.availabilityStatus);
         });
 
+        modelBuilder.Entity<GalleryImage>(entity =>
+        {
+            entity.HasKey(x => x.Id);
 
+            entity.Property(x => x.Id)
+                .HasConversion(
+                    id => (long)id,
+                    value => checked((uint)value))
+                .ValueGeneratedOnAdd()
+                .HasValueGenerator((_, _) =>
+                    new TemporaryUIntIdGenerator<uint>(
+                        value => value));
+
+            entity.HasIndex(x => x.PublicId)
+                .IsUnique();
+
+            entity.Property(x => x.PublicId)
+                .IsRequired()
+                .HasMaxLength(255);
+
+            entity.Property(x => x.Url)
+                .IsRequired()
+                .HasMaxLength(2048);
+
+            entity.Property(x => x.Description)
+                .HasMaxLength(500);
+
+            entity.Property(x => x.UploadedBy)
+                .IsRequired()
+                .HasMaxLength(255);
+        });
     }
 }

@@ -1,0 +1,54 @@
+{
+  "hero": {
+    "overline": "Maquillage Kelly-Sue · Laval",
+    "title": "Beauty, your way.",
+    "subtitle": "Makeup · Brows · Lash extensions",
+    "description": "Discover a world where your beauty meets our creativity. From everyday elegance to bold artistic transformations, find a look that truly feels like you.",
+    "bookAppointment": "Book an appointment",
+    "viewServices": "Explore our services",
+    "brandCaption": "Beauty, creativity and self-expression.",
+    "experience": "Years of passion and experience"
+  },
+  "services": {
+    "overline": "Our specialties",
+    "title": "Reveal your beauty",
+    "subtitle": "Personalized beauty services designed to enhance your features and express your individuality.",
+    "makeup": {
+      "title": "Makeup",
+      "description": "From a soft, natural look to creative makeup and special occasions, discover a style that reflects your personality."
+    },
+    "brows": {
+      "title": "Brows",
+      "description": "Enhance your natural features with brow services designed to complement your face."
+    },
+    "lashes": {
+      "title": "Lash extensions",
+      "description": "Bring definition and character to your eyes with a lash look tailored to your style."
+    },
+    "viewAll": "Discover all our services"
+  },
+  "about": {
+    "overline": "Behind the beauty",
+    "title": "Who is Kelly-Sue?",
+    "quote": "I live, eat, breathe and dream of makeup.",
+    "paragraphOne": "With more than 25 years of experience as a makeup artist, Kelly-Sue has explored countless trends, techniques and styles, from timeless classics to bold artistic creations.",
+    "paragraphTwo": "Her greatest passion is creative and fantasy makeup, exploring new possibilities and celebrating the freedom of artistic expression.",
+    "paragraphThree": "Whether you prefer a natural look or want to try something completely different, Kelly-Sue is here to help you discover a style that feels authentically yours."
+  },
+  "portfolio": {
+    "overline": "Our portfolio",
+    "title": "The artistry behind every look",
+    "subtitle": "Discover the creativity and passion behind our work.",
+    "discoverTitle": "Find your next inspiration",
+    "description": "Explore our gallery to discover a selection of our creations and find inspiration for your next appointment.",
+    "viewGallery": "Explore the gallery",
+    "privacy": "Our clients' privacy matters to us. Contact us if you would like to discover a more personalized portfolio."
+  },
+  "booking": {
+    "overline": "Your next transformation",
+    "title": "Ready to find your new look?",
+    "subtitle": "Discover our services and let us help you bring your beauty vision to life.",
+    "button": "Book an appointment",
+    "callUs": "Call us: 450-688-4008"
+  }
+}
