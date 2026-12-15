@@ -1,0 +1,508 @@
+@startuml
+' SalonK DDD - full domain model with connected aggregate references
+' Based on the supplied DDD layout template.
+hide circle
+left to right direction
+!pragma useVerticalIf on
+skinparam dpi 220
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam classAttributeIconSize 0
+skinparam classFontSize 12
+skinparam packageFontSize 16
+skinparam rectangleFontSize 13
+skinparam noteFontSize 11
+skinparam ArrowColor #555555
+skinparam defaultTextAlignment left
+skinparam class {
+  BackgroundColor White
+  BorderColor #303030
+}
+skinparam rectangle {
+  BackgroundColor White
+  BorderColor #333333
+}
+skinparam note {
+  BackgroundColor #FFF9DF
+  BorderColor #B5A66E
+}
+
+!define ENTITY(name) class name <<Entity>>
+!define ENUM(name) class name <<Enum>>
+!define ROOT(name) class name <<Aggregate Root>> <<Entity>>
+!define VO(name) class name <<Value Object>>
+
+rectangle "SalonK - DDD Domain Model" as SalonK #line.dashed {
+
+  package "Client Management & Consent" as SDClient #B7E9B3 {
+    rectangle "Client Aggregate" as C_A #White {
+      ROOT(Client) {
+        clientId: ClientId
+        fullName: String
+        email: String
+        phoneNumber: String
+        status: ClientStatus
+        canBookRecurring: Boolean
+        notificationPreference: NotificationPreference
+        +addReport()
+        +recordSignedWaiver()
+        +updateStatus()
+      }
+      VO(ClientId) {
+        value: uint
+      }
+      ENUM(ClientStatus) {
+        Active
+        Inactive
+        Flagged
+        Banned
+      }
+      VO(NotificationPreference) {
+        email: Boolean
+        phone: Boolean
+      }
+      ENTITY(ClientReport) {
+        reportId: ClientReportId
+        reason: String
+        reportDate: Date
+        notes: String
+      }
+      VO(ClientReportId) {
+        value: uint
+      }
+      ENTITY(SignedWaiver) {
+        signedWaiverId: SignedWaiverId
+        waiverId: WaiverId
+        signedDate: Date
+        expiryDate: Date
+        allergies: String?
+        templateVersion: Integer
+        status: WaiverStatus
+      }
+      VO(SignedWaiverId) {
+        value: uint
+      }
+      VO(Signature) {
+        signatureData: String
+      }
+      ENUM(WaiverStatus) {
+        Signed
+        Expired
+      }
+      Client *-- ClientId
+      Client *-- ClientStatus
+      Client *-- NotificationPreference
+      Client *-- "0..*" ClientReport
+      ClientReport *-- ClientReportId
+      Client *-- "0..*" SignedWaiver
+      SignedWaiver *-- SignedWaiverId
+      SignedWaiver *-- Signature
+      SignedWaiver *-- WaiverStatus
+      note bottom of Client
+        Invariants:
+        - Reports and signed waivers belong to this client.
+        - Existing reports and signatures are preserved.
+        - Signed waivers must retain their original signature and template version.
+        - A signed waiver's expiry date must be later than its signing date.
+      end note
+    }
+    
+      ENTITY(WaiverTemplate) {
+        waiverId: WaiverId
+        description: String
+        lastUpdate: Date
+        version: Integer
+        +replaceTemplate()
+      }
+      VO(WaiverId) {
+        value: uint
+      }
+      WaiverTemplate *-- WaiverId
+    
+    SignedWaiver ..> WaiverTemplate : template reference
+  }
+
+  package "Appointment Booking & Scheduling" as SDBooking #F6A5A5 {
+    
+      ENTITY(Appointment) {
+          appointmentId: AppointmentId
+          clientId: ClientId
+          services: List<Service>
+          resources: List<Resource>
+          appointmentStartTime: DateTimeOffset
+          appointmentEndTime: DateTimeOffset {derived}
+          duration: Decimal
+          bookedAt: DateTimeOffset
+          totalPrice: Decimal
+          notes: String?
+          status: AppointmentStatus
+          +book()
+          +reschedule()
+          +cancel()
+      }
+      VO(AppointmentId) {
+        value: uint
+      }
+      ENUM(AppointmentStatus) {
+        Booked
+        Paid
+        Cancelled
+        NoShow
+      }
+      VO(AvailableTimeSlot) {
+        startTime: DateTime
+        endTime: DateTime
+      }
+      VO(Discount) {
+        amount: Decimal
+        type: String
+      }
+      Appointment *-- AppointmentId
+      Appointment *-- AppointmentStatus
+      Appointment *-- "0..1" Discount
+      Appointment ..> AvailableTimeSlot : calculated availability
+      
+    
+     
+      ENTITY(WaitingListEntry) {
+        waitingListEntryId: WaitingListEntryId
+        clientId: ClientId 
+        serviceId: ServiceId 
+        requestedDate: Date
+        requestedTime: Time
+        status: WaitingListStatus
+        +accept()
+        +refuse()
+      }
+      VO(WaitingListEntryId) {
+        value: uint
+      }
+      ENUM(WaitingListStatus) {
+        Pending
+        Accepted
+        Refused
+      }
+      WaitingListEntry *-- WaitingListEntryId
+      WaitingListEntry *-- WaitingListStatus
+      
+    
+      ENTITY(Service) {
+          serviceId: ServiceId
+          nameFr: String
+          nameEn: String
+          descriptionFr: String
+          descriptionEn: String
+          duration: ServiceDuration
+          price: ServicePrice
+          resourceNeeded: List<ResourceType>
+          active: Boolean
+          +updateService()
+          +deactivate()
+      }
+      VO(ServiceId) {
+        value: uint
+      }
+      VO(ServiceDuration) {
+        duration: Integer
+      }
+      VO(ServicePrice) {
+        amount: Decimal
+      }
+      Service *-- ServiceId
+      Service *-- ServiceDuration
+      Service *-- ServicePrice
+      
+    
+    Appointment ..> Service : serviceId
+    WaitingListEntry ..> Appointment : creates if accepted
+    WaitingListEntry ..> Service : serviceId
+  }
+
+  
+  package "Artist & Resource Rental" as SDArtist #DBBAEA {
+
+        ENTITY(Reservation) {
+          reservationId: ReservationId
+          artistId: ArtistId
+          resourceId: ResourceId
+          reservationDateTime: DateTimeOffset
+          endDateTime: DateTimeOffset
+          note: String?
+          status: ReservationStatus
+          +Reservation(artistId, resourceId, start, end)
+          +IsActive(): Boolean
+          +Overlaps(start, end): Boolean
+          +AddNote(note: String): void
+          +modify() {future}
+          +cancel() {future}
+        }
+
+        VO(ReservationId) {
+          value: uint
+        }
+
+        ENUM(ReservationStatus) {
+          Active
+          CheckedOut
+          Cancelled
+        }
+
+        Reservation *-- ReservationId
+        Reservation *-- ReservationStatus
+
+        note bottom of Reservation
+          Invariants:
+          - Every reservation references one artist
+            and one resource.
+          - End time must be after start time.
+          - New reservations have Active status.
+          - Start time must be in the future.
+          - Reservation times must be expressed in UTC.
+          - Start time must follow 15-minute increments.
+          - Duration must be positive and divisible by 15.
+          - The artist must be authorized.
+          - The selected resource must be available.
+          - A resource cannot have overlapping active
+            reservations or occupying appointments.
+          - An optional note cannot exceed 300 characters.
+          - Only the reservation's artist or an authorized
+            owner may manage its note.
+        end note
+
+        ENTITY(Artist) {
+          artistId: ArtistId
+          name: String
+          email: String?
+          phoneNumber: String
+          isAuthorized: Boolean
+          authUserId: String?
+          +updateAuthorization() {future}
+        }
+
+        VO(ArtistId) {
+          value: uint
+        }
+
+        Artist *-- ArtistId
+
+        ENTITY(Resource) {
+          resourceId: ResourceId
+          resourceType: ResourceType
+          availabilityStatus: ResourceAvailabilityStatus
+          +IsAvailable(): Boolean
+          +markUnavailable() {future}
+          +markAvailable() {future}
+        }
+
+        VO(ResourceId) {
+          value: uint
+        }
+
+        ENUM(ResourceType) {
+          Chair
+          Bed
+        }
+
+        ENUM(ResourceAvailabilityStatus) {
+          Available
+          Unavailable
+        }
+
+        Resource *-- ResourceId
+        Resource *-- ResourceType
+        Resource *-- ResourceAvailabilityStatus
+
+        note bottom of Resource
+          Invariants:
+          - Every resource has a valid resource type.
+          - Only available resources may be allocated
+            to new reservations or appointments.
+        end note
+
+    }
+
+
+  package "Event & Contract" as SDEvent #FFD585 {
+    rectangle "Event Aggregate" as E_A #White {
+      ROOT(Event) {
+        eventId: EventId
+        clientId: ClientId 
+        signedContractId: SignedContractId 
+        eventDateTime: DateTime
+        partySize: PartySize
+        eventAddress: EventAddress
+        +updateEvent()
+        +attachSignedContract()
+      }
+      VO(EventId) {
+        value: uint
+      }
+      VO(PartySize) {
+        expectedPartySize: Integer
+      }
+      VO(EventAddress) {
+        address: String
+      }
+      ENTITY(SignedContract) {
+        signedContractId: SignedContractId
+        signedDate: Date
+        terms: PaymentTerms
+        signature: ContractSignature
+        +sign()
+      }
+      VO(SignedContractId) {
+        value: uint
+      }
+      VO(PaymentTerms) {
+        terms: String
+      }
+      VO(ContractSignature) {
+        signatureData: String
+        signedAt: DateTime
+      }
+      Event *-- EventId
+      Event *-- PartySize
+      Event *-- EventAddress
+      Event *-- "0..1" SignedContract
+      SignedContract *-- SignedContractId
+      SignedContract *-- PaymentTerms
+      SignedContract *-- ContractSignature
+      note bottom of Event
+        Invariants:
+        - At most one signed contract per event.
+        - Signed terms and signature remain unchanged.
+        - Every signed contract must contain payment terms and a signature.
+      end note
+    }
+    
+      ENTITY(ContractTemplate) {
+        contractTemplateId: ContractTemplateId
+        description: String
+        documentReference: String
+        version: Integer
+        lastUpdate: Date
+        +replaceDocument()
+      }
+      VO(ContractTemplateId) {
+        value: uint
+      }
+      ContractTemplate *-- ContractTemplateId
+      
+    
+    SignedContract ..> ContractTemplate : template version
+  }
+
+  package "Billing & Payments" as SDBilling #F7BDD0 {
+    rectangle "Invoice Aggregate" as P_A #White {
+      ENTITY(Payment) {
+        paymentId: PaymentId
+        amount: Money
+        refundedAmount: Money
+        completedAt: DateTime
+        Pstatus: PaymentStatus
+        Rstatus: RefundStatus
+        externalPaymentReference: String
+        +recordConfirmation()
+        +addRefund()
+      }
+      VO(PaymentId) {
+        value: uint
+      }
+      VO(Money) {
+        amount: Decimal
+        currency: String
+      }
+      ENUM(PaymentStatus) {
+        Pending
+        Completed
+        Failed
+      }
+      ENUM(RefundStatus) {
+        None
+        Partial
+        Full
+      }
+      Payment *-- PaymentId
+      Payment *-- Money
+      Payment *-- PaymentStatus
+      Payment *-- RefundStatus
+      
+    
+    
+      ROOT(Invoice) {
+        invoiceId: InvoiceId
+        paymentId: PaymentId
+        appointmentId : AppointmentId
+        issueDate: Date
+        totalAmount: Money
+        +issue()
+      }
+      VO(InvoiceId) {
+        value: uint
+      }
+      Invoice *-- InvoiceId
+      Invoice *-- Money
+      note bottom of Invoice
+        Invariant: 
+        - An issued invoice retains its payment reference and recorded total.
+        - Every issued invoice must reference one payment and one appointment.
+        - An issued invoice's total, issue date and references cannot be modified.
+        - The total refunded amount cannot exceed the original paid amount.
+        - Only completed payments can be refunded.
+      end note
+    
+    Invoice ..> Payment : paymentId
+    }
+  }
+  ' Layout-only links: keep five subdomains in a consistent left-to-right row
+  SDClient -[hidden]right- SDBooking
+  SDBooking -[hidden]right- SDArtist
+  SDArtist -[hidden]right- SDEvent
+  SDEvent -[hidden]right- SDBilling
+
+
+
+' ================================================================
+' CROSS-AGGREGATE DOMAIN REFERENCES
+' Dotted arrows represent references, not aggregate ownership.
+' ================================================================
+
+' Client references
+
+Appointment -left[dashed]-> Client : clientId
+WaitingListEntry -left[dashed]-> Client : clientId
+Event -left[dashed]-> Client : clientId
+Payment -left[dashed]-> Client : clientId
+
+' Appointment Booking and Scheduling references
+
+Appointment -right[dashed]-> Service : selected services
+WaitingListEntry -right[dashed]-> Service : serviceId
+WaitingListEntry -left[dashed]-> Appointment : creates when accepted
+
+' Artist and Resource Rental references
+
+Reservation -left[dashed]-> Artist : artistId
+Reservation -right[dashed]-> Resource : resourceId
+
+' Cross-context resource allocation
+
+Appointment -right[dashed]-> Resource : allocated resources
+Service -right[dashed]-> ResourceType : required resource types
+
+' Consent and Contract references
+
+SignedWaiver -right[dashed]-> WaiverTemplate : waiverId / templateVersion
+SignedContract -right[dashed]-> ContractTemplate : template version
+
+' Billing references
+
+Payment -left[dashed]-> Appointment : appointmentId
+Invoice -left[dashed]-> Appointment : appointmentId
+Invoice -left[dashed]-> Payment : paymentId
+
+}
+
+@enduml

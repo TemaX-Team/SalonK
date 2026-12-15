@@ -13,4 +13,9 @@ public interface IResourceRepository
         GetByIdAsync(
             ResourceId resourceId,
             CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<global::backend.Models.ArtistResourceRental.Resource.Resource>>
+        GetAvailableResourcesByTypeAsynch(
+            ResourceType resourceType, CancellationToken cancellationToken = default);
+
 }

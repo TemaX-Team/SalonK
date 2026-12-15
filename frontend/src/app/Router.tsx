@@ -14,7 +14,7 @@ import { RequireRole } from '@/auth/RequireRole';
 import { ROLES } from '@/auth/roles';
 import OwnerSchedule from '@/pages/appointment-booking/appointment/owner/OwnerSchedule';
 import AppointmentDetails from '@/pages/appointment-booking/appointment/owner/AppointmentDetails';
-import ResourceSchedule from '@/pages/artist-resource-rental/reservation/ResourceSchedule';
+import ResourceSchedule from '@/pages/artist-resource-rental/reservation/pages/ResourceSchedule';
 import OwnerClients from '@/pages/client-management/owner/OwnerClients';
 import OwnerDashboard from '@/pages/owner/dashboard/OwnerDashboard';
 import OwnerLayout from '@/pages/owner/OwnerLayout';

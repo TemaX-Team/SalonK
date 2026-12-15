@@ -1,0 +1,97 @@
+
+.make-reservation-button-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.make-reservation-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+
+  min-height: 42px;
+  padding: 10px 16px;
+
+  border: 1.5px solid var(--color-primary, #c94677);
+  border-radius: 30px;
+
+  background: var(--color-primary, #c94677);
+  color: #ffffff;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.make-reservation-button > span {
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.make-reservation-button:hover {
+  background: #ffffff;
+  color: var(--color-primary, #c94677);
+}
+
+.make-reservation-button:focus-visible {
+  outline: 2px solid var(--color-primary, #c94677);
+  outline-offset: 3px;
+}
+
+.make-reservation-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.make-reservation-button-error {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 200;
+
+  width: 250px;
+  margin: 0;
+  padding: 12px;
+
+  border: 1px solid #efd0cb;
+  border-radius: 8px;
+
+  background: #fff2f0;
+  color: #9b342b;
+
+  font-size: 13px;
+  white-space: normal;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+@media (max-width: 850px) {
+  .make-reservation-button-container {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    padding: 12px 0;
+  }
+
+  .make-reservation-button {
+    width: 100%;
+    min-height: 44px;
+    font-size: 15px;
+  }
+
+  .make-reservation-button-error {
+    position: static;
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: 8px;
+    box-shadow: none;
+  }
+}

@@ -1,0 +1,185 @@
+{
+  "create": {
+    "eyebrow": "SalonK · Espace artiste",
+    "title": "Faire une réservation",
+    "description": "Réservez un espace pour votre prochain client.",
+    "resourceType": "Type de ressource",
+    "date": "Date de réservation",
+    "startTime": "Heure de début",
+    "duration": "Durée (minutes)",
+    "summary": "Votre réservation",
+    "ends": "Fin : {{date}}",
+    "cancel": "Annuler",
+    "confirm": "Confirmer la réservation",
+    "loading": "Réservation en cours..."
+  },
+  "resources": {
+    "Chair": "Chaise",
+    "Bed": "Lit"
+  },
+  "confirmation": {
+    "title": "Réservation confirmée!",
+    "description": "Votre espace est réservé.",
+    "optionalNote": "Note facultative",
+    "notePlaceholder": "Ajouter des informations supplémentaires...",
+    "noteSaved": "Note enregistrée avec succès!",
+    "saveNote": "Enregistrer la note",
+    "savingNote": "Enregistrement...",
+    "done": "Terminer"
+  },
+  "actions": {
+    "close": "Fermer",
+    "makeReservation": "Faire une réservation",
+    "loadingArtist": "Chargement..."
+    },
+  "errors": {
+    "ARTIST_NOT_FOUND": "Compte artiste introuvable.",
+    "ARTIST_NOT_AUTHORIZED": "Votre compte artiste n'a pas encore été autorisé.",
+    "ARTIST_ACCESS_DENIED": "Vous n'êtes pas autorisé à effectuer cette action.",
+    "RESOURCE_NOT_FOUND": "Ressource introuvable.",
+    "UNAUTHORIZED": "Vous n'êtes pas autorisé à effectuer cette action.",
+    "UNKNOWN": "Une erreur est survenue. Veuillez réessayer.",
+    "INVALID_START_TIME": "Choisissez une heure de début valide.",
+    "INVALID_START_TIME_INCREMENT": "L'heure de début doit respecter des intervalles de 15 minutes.",
+    "RESERVATION_IN_PAST": "Choisissez une date et une heure de début futures.",
+    "INVALID_DURATION": "Choisissez une durée par intervalles de 15 minutes.",
+    "INVALID_RESOURCE_TYPE": "Choisissez une chaise ou un lit.",
+    "SELECTION_UNAVAILABLE": "Cette ressource n'est pas disponible pour toute la durée choisie. Sélectionnez une autre heure.",
+    "NO_AVAILABLE_RESOURCES": "Aucune ressource disponible pour cette plage horaire.",
+    "RESERVATION_CONFLICT": "Les disponibilités ont changé. Choisissez une autre heure.",
+    "INVALID_NOTE": "Saisissez une note avant de l'enregistrer.",
+    "NOTE_TOO_LONG": "Votre note dépasse la limite de 300 caractères.",
+    "RESERVATION_NOT_FOUND": "La réservation est introuvable.",
+    "RESERVATION_ACCESS_DENIED": "Vous ne pouvez pas modifier cette réservation."
+
+  },
+
+    "schedule": {
+        "title": "Horaire des ressources",
+        "header": {
+            "eyebrow": "SalonK · Espace artiste",
+            "title": "Votre espace pour créer.",
+            "description": "Consultez les disponibilités des chaises et des lits."
+        },
+        "navigation": {
+            "today": "Aujourd’hui",
+            "previous": "Période précédente",
+            "next": "Période suivante",
+            "date": "Date",
+            "refresh": "Actualiser",
+            "dateRange": "{{start}} – {{end}}"
+        },
+        "view": {
+            "label": "Vue",
+            "day": "Jour",
+            "week": "Semaine"
+        },
+        "filter": {
+            "label": "Ressources",
+            "all": "Toutes les ressources",
+            "chairs": "Chaises",
+            "beds": "Lits"
+        },
+        "liveData": "Données de la base de données",
+        "loading": "Chargement...",
+        "legend": {
+            "label": "Légende",
+            "title": "Légende :",
+            "chair": "Chaise réservée",
+            "bed": "Lit réservé",
+            "available": "Disponible",
+            "privacy": "Les détails des autres artistes restent privés."
+        },
+        "footer": {
+            "title": "Prêt pour votre prochain rendez-vous?",
+            "description": "Consultez les plages disponibles avant de réserver."
+        },
+        "errors": {
+            "unauthenticated": "Connectez-vous pour voir l’horaire.",
+            "forbidden": "Accès refusé à cet horaire.",
+            "unavailable": "L’horaire des ressources est temporairement indisponible. Veuillez réessayer plus tard.",
+            "loadFailed": "Impossible de charger l’horaire."
+        }
+    },
+
+    "booking": {
+    "reservationDetails": "Détails de la réservation",
+    "title": "Faire une réservation",
+    "description": "Un espace pour votre prochain rendez-vous.",
+    "salon": "Atelier Salon",
+    "openingHours": "09 h 00–17 h 00 · Heure locale du salon",
+    "resource": "Ressource",
+    "resources": {
+        "Chair": "Chaise",
+        "Bed": "Lit"
+    },
+    "date": "Date",
+    "startTime": "Heure de début",
+    "duration": "Durée",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "hours_one": "{{count}} heure",
+    "hours_other": "{{count}} heures",
+    "hoursAndMinutes": "{{hours}} h {{minutes}} min",
+    "previousMonth": "Mois précédent",
+    "nextMonth": "Mois suivant",
+    "available": "Disponible",
+    "unavailable": "Indisponible",
+    "loadingAvailability": "Vérification des disponibilités...",
+    "availabilityError": "Impossible de charger les disponibilités.",
+    "retry": "Réessayer",
+    "selectDateFirst": "Choisissez une date disponible pour afficher les heures de début.",
+    "noTimes": "Aucune plage horaire disponible pour cette ressource et cette durée. Choisissez une autre date ou une durée plus courte.",
+    "selectionAvailable": "Disponible pour toute la durée de votre réservation",
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "confirm": "Confirmer la réservation",
+    "confirming": "Confirmation...",
+    "pleaseWait": "Veuillez patienter",
+    "confirmingTitle": "Confirmation de votre réservation...",
+    "confirmingDescription": "Nous vérifions les disponibilités et réservons votre espace.",
+    "sending": "Envoi de votre réservation",
+    "keepOpen": "Gardez cette fenêtre ouverte. Votre réservation n'est pas encore confirmée. Ne soumettez pas votre demande une deuxième fois.",
+    "detailsNeedAttention": "Détails à vérifier",
+    "invalidTitle": "Vérifiez les détails de votre réservation",
+    "resourceUnavailable": "Ressource indisponible",
+    "conflictTitle": "Cet espace n'est plus disponible.",
+    "conflictDescription": "Aucune réservation n'a été effectuée. Choisissez une autre heure ou une autre ressource.",
+    "availabilityChanged": "Les disponibilités ont changé avant la confirmation de votre réservation.",
+    "originalSelection": "Votre sélection initiale",
+    "chooseAlternative": "Choisissez une autre option disponible",
+    "noAlternatives": "Aucune autre option immédiate. Veuillez choisir une autre heure ou une autre date.",
+    "nextAvailableTime": "Même ressource, prochaine heure disponible",
+    "differentResource": "Même heure, autre ressource",
+    "chooseAnotherTime": "Choisir une autre heure",
+    "confirmAlternative": "Confirmer cette option",
+    "reservationConfirmed": "Réservation confirmée",
+    "confirmedTitle": "Votre espace est réservé.",
+    "confirmedDescription": "Votre réservation est confirmée. Ajoutez une note à la propriétaire du salon ou passez cette étape.",
+    "confirmed": "Confirmée",
+    "reference": "Réservation no {{id}}",
+    "noteLabel": "Note à la propriétaire du salon",
+    "optionalNotSaved": "Facultatif · Non enregistrée",
+    "notePlaceholder": "Y a-t-il quelque chose que la propriétaire devrait savoir avant votre rendez-vous?",
+    "notePrivacy": "Seules la propriétaire du salon et vous pouvez consulter votre note.",
+    "noteLimit": "Maximum de 300 caractères.",
+    "removeCharacters_one": "Retirez {{count}} caractère. Votre réservation est toujours confirmée.",
+    "removeCharacters_other": "Retirez {{count}} caractères. Votre réservation est toujours confirmée.",
+    "skipNote": "Passer cette étape",
+    "saveNote": "Enregistrer la note",
+    "savingNote": "Enregistrement...",
+    "noteNotSaved": "Note non enregistrée",
+    "reservationStillConfirmed": "Votre réservation est toujours confirmée. Seule la note doit être corrigée.",
+    "noteSaved": "Votre note est enregistrée",
+    "noteSavedTitle": "Tout est prêt pour votre rendez-vous.",
+    "noteSavedDescription": "Votre réservation est confirmée et votre note a été transmise à la propriétaire du salon.",
+    "noteShared": "La propriétaire du salon peut maintenant consulter votre note avec votre réservation.",
+    "backToSchedule": "Retour à l'horaire",
+    "genericError": "Une erreur est survenue. Veuillez réessayer.",
+    "artist": "Artiste",
+    "selectArtist": "Sélectionner un artiste",
+    "noArtists": "Aucun artiste autorisé n'est disponible."
+    }
+
+
+}

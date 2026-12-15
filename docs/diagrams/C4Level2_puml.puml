@@ -1,0 +1,68 @@
+@startuml SalonK_C4_Level2
+skinparam backgroundColor #FFFFFF
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+skinparam rectangle<<boundary>>StereotypeFontSize 0
+skinparam rectangle<<system_boundary>>StereotypeFontSize 0
+skinparam ranksep 90
+skinparam nodesep 70
+title Container diagram for SalonK
+
+' ================= People =================
+Person(visitor, "Anonymous Visitor", "Browses public salon information and services")
+Person(client, "Client", "Books appointments, signs waivers and requests events")
+Person(artist, "Artist", "Rents salon chairs and beds and assists at events")
+Person(owner, "Owner", "Manages appointments, services, artists, clients and the business")
+
+' ================= SalonK =================
+System_Boundary(salonk, "SalonK") {
+    Container(static, "Static Content", "Cloudflare Pages", "HTML, CSS and JavaScript files of the React app")
+    Container(spa, "Single-Page Application", "React, TypeScript", "Runs in the user's browser. User interface for visitors, clients, artists and the owner, in English and French")
+    Container(api, "API Application", "ASP.NET Core Web API, C#, EF Core", "Modular monolith. Enforces authorization and business rules for booking, rentals, events, consent and billing. Runs scheduled reminders")
+    ContainerDb(db, "Database", "PostgreSQL", "Clients and account status, services, appointments, reservations, events, signed waivers and contracts, and payment records (Stripe IDs and statuses, no card data)")
+}
+
+' ================= External systems =================
+System_Ext(sms, "Twilio", "SMS service. Delivers text notifications and reminders")
+System_Ext(email, "Resend", "Email service. Delivers confirmations, notifications and reminders")
+System_Ext(files, "Cloudinary", "File storage service. Stores gallery images and serves resized, optimized versions for the website")
+System_Ext(pay, "Stripe", "Payment provider. Processes card payments, partial refunds and promo codes")
+System_Ext(auth, "Auth0", "Identity platform. Hosts the sign-in page, links Google and Facebook accounts and issues the access tokens the API checks")
+System_Ext(social, "Google / Facebook", "Identity providers. Let users sign in with their existing Google or Facebook account")
+
+' ================= People -> SalonK =================
+Rel(visitor, spa, "Browses services using", "HTTPS")
+Rel(client, spa, "Books appointments using", "HTTPS")
+Rel(artist, spa, "Reserves chairs and beds using", "HTTPS")
+Rel(owner, spa, "Manages the salon using", "HTTPS")
+
+' ================= Inside SalonK =================
+Rel_R(static, spa, "Delivers the SPA to", "HTTPS")
+Rel_D(spa, api, "Makes API requests to", "JSON/HTTPS")
+Rel_D(api, db, "Reads from and writes to", "PostgreSQL protocol/TLS")
+
+' ================= Browser -> external systems =================
+Rel_R(spa, auth, "Redirects users to sign in with", "Auth0 Universal Login, OpenID Connect, HTTPS")
+Rel(spa, pay, "Redirects clients to pay with", "Stripe Checkout, HTTPS")
+Rel(spa, files, "Loads optimized gallery images from", "Cloudinary CDN, HTTPS")
+
+' ================= API -> external systems =================
+Rel(api, auth, "Validates access tokens issued by", "JWT, Auth0 signing keys (JWKS), HTTPS")
+
+' ================= Auth0 -> identity providers =================
+Rel_R(auth, social, "Lets users sign in with", "OAuth 2.0 / OpenID Connect, HTTPS")
+Rel_R(api, pay, "Creates payments and refunds using", "Stripe API, REST/HTTPS")
+Rel_Back(api, pay, "Sends payment and refund events to", "Stripe webhook, HTTPS")
+Rel(api, email, "Sends emails using", "Resend API, REST/HTTPS")
+Rel(api, sms, "Sends texts using", "Twilio Programmable SMS, REST/HTTPS")
+Rel(api, files, "Uploads and deletes images using", "Cloudinary API, REST/HTTPS")
+
+' ================= External systems -> People =================
+Rel_Back(client, email, "Sends emails to")
+Rel_Back(client, sms, "Sends texts to")
+
+' ================= Layout hints (no arrows drawn) =================
+Lay_R(db, files)
+
+SHOW_LEGEND(false)
+@enduml
