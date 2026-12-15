@@ -7,7 +7,7 @@ import {
     afterEach,
 } from 'vitest';
 
-import { ownerClientApi } from '@/pages/client-management/owner/ownerClientApi';
+import { ownerClientApi } from '@/pages/client-management/owner/helpers/ownerClientApi';
 
 const fetchMock = vi.fn();
 

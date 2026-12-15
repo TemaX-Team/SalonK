@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import Modal from 'react-bootstrap/Modal';
-import '@/pages/client-management/owner/OwnerClients.css';
+import '@/pages/client-management/owner/pages/OwnerClients.css';
 
 interface ProfileSummary {
   id: string;
