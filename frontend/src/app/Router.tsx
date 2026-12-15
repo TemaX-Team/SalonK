@@ -15,6 +15,7 @@ import OwnerClients from '@/pages/client-management/owner/OwnerClients';
 import OwnerDashboard from '@/pages/owner/dashboard/OwnerDashboard';
 import OwnerLayout from '@/pages/owner/OwnerLayout';
 import OwnerServices from '@/pages/appointment-booking/service/owner/OwnerServices';
+import Gallery from '@/pages/gallery/Gallery';
 
 
 export const routes: RouteObject[] = [
@@ -101,6 +102,11 @@ export const routes: RouteObject[] = [
             // Add Service: the Owner manages the salon's services.
             { path: 'services', element: <OwnerServices /> },
           ],
+        },
+
+        {
+            path: 'gallery',
+            element: <Gallery />,
         },
       
     ],

@@ -11,7 +11,7 @@ namespace backend.Data;
 public static class DevelopmentDataSeeder
 {
     public const string MariaEmail = "maria@example.com";
-    private const string SeedArtistEmail = "seed.artist@salonk.test";
+    private const string SeedArtistEmail = "cam@email.com";
     private static readonly TimeZoneInfo SalonTimeZone =
         TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
 
@@ -438,9 +438,18 @@ public static class DevelopmentDataSeeder
         Artist artist,
         DateOnly tuesday)
     {
-        if (await context.Reservations.AnyAsync())
-            return;
+        var dayStart = AtUtc(tuesday, 0);
+        var dayEnd = AtUtc(tuesday.AddDays(1), 0);
 
+        var hasArtistReservations =
+            await context.Reservations.AnyAsync(r =>
+                r.artistId == artist.ArtistId &&
+                r.reservationDateTime >= dayStart &&
+                r.reservationDateTime < dayEnd &&
+                r.status == ReservationStatus.Active);
+
+        if (hasArtistReservations)
+            return;
         var chairs = await context.Resources
             .AsNoTracking()
             .Where(r => r.resourceType == ResourceType.Chair)

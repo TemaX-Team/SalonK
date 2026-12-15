@@ -17,6 +17,8 @@ using backend.Repositories.ArtistResourceRental.Resource;
 using backend.Services.ArtistResourceRental.Reservation;
 using CloudinaryDotNet;
 using backend.Services.FileStorage;
+using backend.Repositories.Gallery;
+using backend.Services.Gallery;
 
 
 // Automatically load .env during local development.
@@ -116,6 +118,13 @@ builder.Services.AddScoped<
     IClientScheduleService,
     ClientScheduleService>();
 
+builder.Services.AddScoped<
+    IGalleryRepository,
+    GalleryRepository>();
+
+builder.Services.AddScoped<
+    IGalleryService,
+    GalleryService>();
 
 // Authentication and authorization
 // Auth0 authentication
