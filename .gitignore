@@ -469,3 +469,10 @@ Thumbs.db
 
 # IntelliJ local configuration
 .idea/
+
+
+# Backend generated coverage reports
+/backend/CoverageReport/
+/backend/CoverageReportNew/
+/backend/ReservationCoverage/
+**/TestResults/

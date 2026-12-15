@@ -1,0 +1,102 @@
+
+workspace "SalonK" "C4 Level 3 - Presentation Tier" {
+
+    model {
+        visitor = person "Anonymous Visitor" "Browses public services"
+        client = person "Client" "Books appointments"
+        artist = person "Artist" "Manages resource rentals"
+        owner = person "Owner" "Manages the salon"
+
+        auth0 = softwareSystem "Auth0" "Authentication provider" {
+            tags "External"
+        }
+
+        salonk = softwareSystem "SalonK" {
+
+            webapp = container "SalonK Web Application" "Frontend" "React / TypeScript" {
+
+                public = component "Public Website" "Home and service catalogue" "React"
+                booking = component "Appointment Booking" "Book appointments" "React"
+                clientArea = component "Client Profile & Scheduling" "Profiles, consent and schedules" "React"
+                artistArea = component "Artist Resource Rental" "Resource schedules and reservations" "React"
+                ownerArea = component "Owner Management" "Schedules and salon administration" "React"
+                events = component "Events & Contracts" "Manage events and contracts" "React"
+                billing = component "Billing" "Payments, invoices and refunds" "React"
+
+                auth = component "Authentication" "Login, registration and role-based access" "Auth0 / React"
+
+                apiClient = component "Shared API Client" "Centralized HTTP requests and tokens" "TypeScript" {
+                    tags "Shared"
+                }
+            }
+
+            api = container "SalonK API" "Backend REST API" "ASP.NET Core"
+        }
+
+        // Users interact with frontend features
+        visitor -> public "Browses"
+        client -> booking "Books"
+        client -> clientArea "Manages profile"
+        client -> events "Books events"
+        artist -> artistArea "Manages rentals"
+        owner -> ownerArea "Manages salon"
+        owner -> billing "Have record of payments"
+
+        // Main application dependencies
+        public -> apiClient "Uses"
+        booking -> apiClient "Uses"
+        clientArea -> apiClient "Uses"
+        artistArea -> apiClient "Uses"
+        ownerArea -> apiClient "Uses"
+        events -> apiClient "Uses"
+        billing -> apiClient "Uses"
+        auth -> apiClient "Registers users"
+
+        // External communication
+        auth -> auth0 "Authenticates"
+        apiClient -> api "HTTPS / JSON"
+    }
+
+    views {
+        component webapp "PresentationTier" {
+            include *
+
+            autoLayout tb
+        }
+
+        styles {
+            element "Person" {
+                shape Person
+                background "#084B83"
+                color "#FFFFFF"
+            }
+
+            element "Component" {
+                shape Box
+                background "#91BFEA"
+                color "#15283B"
+                stroke "#4776A8"
+            }
+
+            element "Shared" {
+                background "#559BD2"
+                color "#FFFFFF"
+            }
+
+            element "Container" {
+                background "#2779BD"
+                color "#FFFFFF"
+            }
+
+            element "External" {
+                background "#999999"
+                color "#FFFFFF"
+            }
+
+            relationship "Relationship" {
+                color "#666666"
+                thickness 2
+            }
+        }
+    }
+}

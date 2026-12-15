@@ -13,6 +13,7 @@ void i18n
         lng: 'fr',
 
         ns: [
+            'common',
             'auth',
             'client',
             'footer',
@@ -22,9 +23,12 @@ void i18n
             'owner',
             'schedule',
             'services',
+            'users',
+            'reservation',
+            'availability',
         ],
 
-        defaultNS: 'services',
+        defaultNS: 'common',
 
         backend: {
             loadPath: '/locale/{{lng}}/{{ns}}.json',

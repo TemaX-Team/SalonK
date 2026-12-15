@@ -34,3 +34,28 @@ export interface ReservationDetails {
   note: string | null;
 }
 export type ScheduleView = 'day' | 'week';
+
+export type ReservationStatus =
+  | 'Active'
+  | 'CheckedOut'
+  | 'Cancelled';
+
+export interface CreateReservationRequest {
+  startTime: string;
+  durationMinutes: number;
+  resourceType: ResourceType;
+}
+
+export interface AddReservationNoteRequest {
+  note: string;
+}
+
+export interface ReservationResponse {
+  reservationId: number;
+  resourceId: number;
+  resourceType: ResourceType;
+  startTime: string;
+  endTime: string;
+  status: ReservationStatus;
+  message: string;
+}

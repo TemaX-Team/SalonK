@@ -5,8 +5,8 @@ import {
   screen,
   fireEvent,
 } from '@testing-library/react';
-import ResourceCalendar from '@/pages/artist-resource-rental/reservation/ResourceCalendar';
-import type { ResourceSchedule } from '@/pages/artist-resource-rental/reservation/resourceScheduleTypes';
+import ResourceCalendar from '@/pages/artist-resource-rental/reservation/components/ResourceCalendar';
+import type { ResourceSchedule } from '@/pages/artist-resource-rental/reservation/helpers/resourceScheduleTypes';
 import { AuthContext, signedOut } from '@/auth/AuthContext';
 import { ROLES } from '@/auth/roles';
 

@@ -1,7 +1,9 @@
 
 using backend.DTOs.AppointmentBooking.Appointment.Owner;
+using backend.Models.ArtistResourceRental.Resource;
 using backend.Models.AppointmentBooking.Appointments;
 using backend.Repositories.AppointmentBooking.Appointment;
+using AppointmentModel = backend.Models.AppointmentBooking.Appointments.Appointment;
 
 namespace backend.Services.AppointmentBooking.Appointment.Scheduling;
 
@@ -141,4 +143,30 @@ public class AppointmentService : IAppointmentService
 
         return new DateTimeOffset(localDateTime, offset);
     }
+
+    public async Task<IReadOnlyList<AppointmentModel>> GetOverlappingResourceAppointmentsAsync(
+        DateTimeOffset start,
+        DateTimeOffset end,
+        CancellationToken cancellationToken = default)
+    {
+        return await _scheduleRepository
+            .GetOverlappingResourceAppointmentsAsync(
+                start,
+                end,
+                cancellationToken);
+    }
+
+    public async Task<List<ResourceId>> FindOverlappingResourceIdsAsync(
+        List<ResourceId> resourceIds,
+        DateTimeOffset start,
+        DateTimeOffset end,
+        CancellationToken cancellationToken = default)
+        {
+            return await _scheduleRepository
+                .FindOverlappingResourceIdsAsync(
+                    resourceIds,
+                    start,
+                    end,
+                    cancellationToken);
+        }
 }

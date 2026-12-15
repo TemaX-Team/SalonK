@@ -1,6 +1,7 @@
 using backend.DTOs.AppointmentBooking.Appointment.Owner;
 using backend.Models.AppointmentBooking.Scheduling;
 using backend.Repositories.AppointmentBooking.Appointment;
+using backend.Models.ArtistResourceRental.Resource;
 
 namespace backend.Tests.TestDoubles;
 
@@ -39,6 +40,15 @@ public class TestAppointmentRepository : IAppointmentRepository
         return Task.FromResult(appointment);
     }
 
+    public Task<List<ResourceId>> FindOverlappingResourceIdsAsync(
+        List<ResourceId> resourceIds,
+        DateTimeOffset start,
+        DateTimeOffset end,
+        CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult(new List<ResourceId>());
+        }
+
     public Task<IReadOnlyList<BlockedPeriod>> GetBlockedPeriodsAsync(
         DateTimeOffset startInclusive,
         DateTimeOffset endExclusive,
@@ -72,15 +82,15 @@ public class TestAppointmentRepository : IAppointmentRepository
 
     public Task<IReadOnlyList<global::backend.Models.AppointmentBooking.Appointments.Appointment>>
         GetOverlappingResourceAppointmentsAsync(
-            DateTime start,
-            DateTime end,
+            DateTimeOffset start,
+            DateTimeOffset end,
             CancellationToken cancellationToken = default)
     {
         IReadOnlyList<global::backend.Models.AppointmentBooking.Appointments.Appointment> result =
             ResourceAppointments
                 .Where(a =>
-                    a.AppointmentStartTime < new DateTimeOffset(end) &&
-                    a.AppointmentEndTime > new DateTimeOffset(start))
+                    a.AppointmentStartTime < end &&
+                    a.AppointmentEndTime > start)
                 .ToList();
 
         return Task.FromResult(result);
@@ -95,7 +105,7 @@ public class TestAppointmentRepository : IAppointmentRepository
     /// <summary>When set, TryAddAsync acts as if another booking took the time first.</summary>
     public bool SimulateTakenMeanwhile { get; set; }
 
-    public Task<bool> TryAddAsync(
+    public Task<bool> TryAddAppointmentAsync(
         global::backend.Models.AppointmentBooking.Appointments.Appointment appointment,
         CancellationToken cancellationToken = default)
     {

@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Modal, Button, Spinner } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
-import { getReservationDetails } from './resourceScheduleApi';
-import type { ReservationDetails } from './resourceScheduleTypes';
+import { getReservationDetails } from '../helpers/resourceScheduleApi';
+import type { ReservationDetails } from '../helpers/resourceScheduleTypes';
 import {
   formatDate,
   formatTime,
   localDate,
-} from './resourceScheduleUtils';
+} from '../helpers/resourceScheduleUtils';
 import './ReservationDetailModal.css';
 
 interface ReservationDetailsModalProps {

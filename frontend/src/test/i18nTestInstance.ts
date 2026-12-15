@@ -7,6 +7,7 @@ import enAvailability from '../../public/locale/en/availability.json';
 import enFooter from '../../public/locale/en/footer.json';
 import enNavbar from '../../public/locale/en/navbar.json';
 import enOwner from '../../public/locale/en/owner.json';
+import enReservation from '../../public/locale/en/reservation.json';
 import enSchedule from '../../public/locale/en/schedule.json';
 import enServices from '../../public/locale/en/services.json';
 import enGallery from '../../public/locale/en/gallery.json';
@@ -18,6 +19,7 @@ import frAvailability from '../../public/locale/fr/availability.json';
 import frFooter from '../../public/locale/fr/footer.json';
 import frNavbar from '../../public/locale/fr/navbar.json';
 import frOwner from '../../public/locale/fr/owner.json';
+import frReservation from '../../public/locale/fr/reservation.json';
 import frSchedule from '../../public/locale/fr/schedule.json';
 import frServices from '../../public/locale/fr/services.json';
 import frGallery from '../../public/locale/fr/gallery.json';
@@ -41,6 +43,7 @@ export async function createTestI18n(language = 'fr'): Promise<I18n> {
             'auth',
             'schedule',
             'owner',
+            'reservation',
             'availability',
             'gallery',
             'home',
@@ -55,6 +58,7 @@ export async function createTestI18n(language = 'fr'): Promise<I18n> {
                 auth: frAuth,
                 schedule: frSchedule,
                 owner: frOwner,
+                reservation: frReservation,
                 availability: frAvailability,
                 gallery: frGallery,
                 home: frHome,
@@ -67,6 +71,7 @@ export async function createTestI18n(language = 'fr'): Promise<I18n> {
                 auth: enAuth,
                 schedule: enSchedule,
                 owner: enOwner,
+                reservation: enReservation,
                 availability: enAvailability,
                 gallery: enGallery,
                 home: enHome,
