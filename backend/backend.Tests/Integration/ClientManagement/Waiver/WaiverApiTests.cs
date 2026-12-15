@@ -111,15 +111,28 @@ public class WaiverApiTests(ScheduleIntegrationFixture fixture)
         Assert.Equal(HttpStatusCode.Unauthorized, (await http.PostAsJsonAsync(WaiversPath, Request("Anonyme"))).StatusCode);
     }
 
+    // PR review: clients and artists can read waivers, but not add or edit them.
     [Theory]
     [InlineData(Roles.Client)]
     [InlineData(Roles.Artist)]
-    public async Task NonOwner_Returns403(string role)
+    public async Task ClientAndArtist_ReadWaivers_ButCannotAddOrEditThem(string role)
     {
+        using var owner = fixture.Factory.CreateRoleClient(Roles.Owner);
+        var id = await AddAsync(owner, $"Lecture {role}", "Texte");
         using var http = fixture.Factory.CreateRoleClient(role);
 
-        Assert.Equal(HttpStatusCode.Forbidden, (await http.GetAsync(WaiversPath)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await http.GetAsync(WaiversPath)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await http.GetAsync($"{WaiversPath}/{id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await http.GetAsync($"{WaiversPath}/{id}/versions")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await http.PostAsJsonAsync(WaiversPath, Request($"Interdit {role}"))).StatusCode);
+        Assert.Equal(
+            HttpStatusCode.Forbidden,
+            (await http.PostAsJsonAsync($"{WaiversPath}/{id}/versions", Request($"Lecture {role}", "Modifié"))).StatusCode);
+
+        var history = await ReadAsync(await owner.GetAsync($"{WaiversPath}/{id}/versions"));
+        Assert.Single(history.EnumerateArray());
+        var all = await ReadAsync(await owner.GetAsync(WaiversPath));
+        Assert.DoesNotContain(all.EnumerateArray(), w => w.GetProperty("titleFr").GetString() == $"Interdit {role}");
     }
 
     private static async Task<uint> AddAsync(HttpClient http, string titleFr, string bodyFr)

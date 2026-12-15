@@ -31,7 +31,7 @@ public sealed class WaiverService(IWaiverRepository repository)
         {
             CreatedAt = now,
             Active = true,
-            Versions = [NewVersion(default, 1, request, now)],
+            Versions = [WaiverVersionHelper.NewVersion(default, 1, request, now)],
         };
 
         return repository.AddAsync(waiver, cancellationToken);
@@ -52,8 +52,8 @@ public sealed class WaiverService(IWaiverRepository repository)
             return new WaiverVersionResult(WaiverVersionOutcome.WaiverNotFound, null);
 
         var current = waiver.CurrentVersion;
-        var next = NewVersion(waiverId, current.VersionNumber + 1, request, DateTimeOffset.UtcNow);
-        if (SameText(current, next))
+        var next = WaiverVersionHelper.NewVersion(waiverId, current.VersionNumber + 1, request, DateTimeOffset.UtcNow);
+        if (WaiverVersionHelper.HasSameText(current, next))
             return new WaiverVersionResult(WaiverVersionOutcome.Unchanged, waiver);
 
         var saved = await repository.AddVersionAsync(next, cancellationToken);
@@ -62,25 +62,4 @@ public sealed class WaiverService(IWaiverRepository repository)
 
         return new WaiverVersionResult(WaiverVersionOutcome.Created, waiver);
     }
-
-    private static WaiverVersion NewVersion(
-        WaiverId waiverId,
-        int versionNumber,
-        CreateWaiverDTO request,
-        DateTimeOffset createdAt) => new()
-    {
-        WaiverId = waiverId,
-        VersionNumber = versionNumber,
-        TitleFr = request.TitleFr.Trim(),
-        TitleEn = request.TitleEn.Trim(),
-        BodyFr = request.BodyFr.Trim(),
-        BodyEn = request.BodyEn.Trim(),
-        CreatedAt = createdAt,
-    };
-
-    private static bool SameText(WaiverVersion current, WaiverVersion next) =>
-        current.TitleFr == next.TitleFr &&
-        current.TitleEn == next.TitleEn &&
-        current.BodyFr == next.BodyFr &&
-        current.BodyEn == next.BodyEn;
 }

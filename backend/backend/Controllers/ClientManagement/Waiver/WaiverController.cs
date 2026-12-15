@@ -8,13 +8,14 @@ using Microsoft.AspNetCore.Mvc;
 namespace backend.Controllers.ClientManagement.Waivers;
 
 /// <summary>
-/// WaiverController: the Owner's waivers, under the team's versioned prefix.
+/// WaiverController: the salon's waivers, under the team's versioned prefix.
 /// Waivers are immutable, so there is no PUT or DELETE: editing a waiver is a
 /// POST that saves its next version, and its history can always be read.
-/// Every action is for the Owner only.
+/// Every signed-in role (Owner, Artist, Client) can read waivers; only the Owner
+/// adds or edits them.
 /// </summary>
 [ApiController]
-[Authorize(Roles = Roles.Owner)]
+[Authorize(Roles = Roles.Owner + "," + Roles.Artist + "," + Roles.Client)]
 [Route(ApiRoutes.V1 + "/waivers")]
 public sealed class WaiverController(WaiverService waiverService) : ControllerBase
 {
@@ -49,6 +50,7 @@ public sealed class WaiverController(WaiverService waiverService) : ControllerBa
 
     /// <summary>Adds a waiver; its text is saved as version 1 (201 with its location).</summary>
     [HttpPost]
+    [Authorize(Roles = Roles.Owner)]
     public async Task<ActionResult<WaiverResponseDTO>> CreateWaiver(
         [FromBody] CreateWaiverDTO request,
         CancellationToken cancellationToken)
@@ -65,6 +67,7 @@ public sealed class WaiverController(WaiverService waiverService) : ControllerBa
     /// unknown; 400 when the text is the same as the current version.
     /// </summary>
     [HttpPost("{waiverId}/versions")]
+    [Authorize(Roles = Roles.Owner)]
     public async Task<ActionResult<WaiverResponseDTO>> CreateWaiverVersion(
         uint waiverId,
         [FromBody] CreateWaiverDTO request,

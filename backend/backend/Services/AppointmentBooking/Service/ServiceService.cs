@@ -38,7 +38,7 @@ public sealed class ServiceService(IServiceRepository repository, IWaiverReposit
         var waiverIds = (request.WaiverIds ?? []).Distinct().Select(id => new WaiverId(id)).ToList();
         var waivers = waiverIds.Count == 0
             ? []
-            : await waiverRepository.FindByIdsAsync(waiverIds, cancellationToken);
+            : await waiverRepository.FindAllByIdAsync(waiverIds, cancellationToken);
         if (waivers.Count != waiverIds.Count || waivers.Any(waiver => !waiver.Active))
             return null;
 

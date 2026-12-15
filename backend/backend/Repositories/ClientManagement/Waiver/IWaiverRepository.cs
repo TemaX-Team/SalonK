@@ -14,7 +14,7 @@ public interface IWaiverRepository
     Task<Waiver?> FindByIdAsync(WaiverId waiverId, CancellationToken cancellationToken = default);
 
     /// <summary>The waivers among these ids that exist; unknown ids are left out.</summary>
-    Task<IReadOnlyList<Waiver>> FindByIdsAsync(
+    Task<IReadOnlyList<Waiver>> FindAllByIdAsync(
         IReadOnlyCollection<WaiverId> waiverIds,
         CancellationToken cancellationToken = default);
 

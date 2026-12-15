@@ -121,16 +121,23 @@ public class WaiverControllerTests
         Assert.Contains(WaiverController.UnchangedErrorKey, problem.Errors.Keys);
     }
 
+    // PR review: clients and artists can read waivers, but only the Owner adds or edits them.
     [Fact]
-    public void EveryAction_IsForTheOwnerOnly()
+    public void EverySignedInRole_ReadsWaivers_OnlyTheOwnerChangesThem()
     {
         var authorize = typeof(WaiverController).GetCustomAttribute<AuthorizeAttribute>();
+        var actions = typeof(WaiverController)
+            .GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+            .Where(action => action.GetCustomAttribute<Microsoft.AspNetCore.Mvc.Routing.HttpMethodAttribute>() is not null)
+            .ToList();
 
         Assert.NotNull(authorize);
-        Assert.Equal(Roles.Owner, authorize.Roles);
-        Assert.DoesNotContain(
-            typeof(WaiverController).GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
-            action => action.GetCustomAttribute<AllowAnonymousAttribute>() is not null);
+        Assert.Equal([Roles.Artist, Roles.Client, Roles.Owner], authorize.Roles!.Split(',').Order());
+        Assert.All(actions.Where(a => a.GetCustomAttribute<HttpPostAttribute>() is not null), post =>
+            Assert.Equal(Roles.Owner, post.GetCustomAttribute<AuthorizeAttribute>()?.Roles));
+        Assert.All(actions.Where(a => a.GetCustomAttribute<HttpGetAttribute>() is not null), get =>
+            Assert.Null(get.GetCustomAttribute<AuthorizeAttribute>()));
+        Assert.DoesNotContain(actions, action => action.GetCustomAttribute<AllowAnonymousAttribute>() is not null);
     }
 
     // Versions can only be added: there is no way to change or remove one.

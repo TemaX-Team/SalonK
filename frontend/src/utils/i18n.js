@@ -13,7 +13,16 @@ void i18n
     fallbackLng: 'fr',
     lng: 'fr',
 
-    ns: ['common', 'home', 'services', 'users', 'schedule', 'auth', 'client'],
+    ns: [
+      'common',
+      'home',
+      'services',
+      'users',
+      'schedule',
+      'auth',
+      'client',
+      'reservation',
+    ],
     defaultNS: 'common',
 
     backend: {

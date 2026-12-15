@@ -254,8 +254,8 @@ namespace backend.Data.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("note")
-                        .HasMaxLength(2000)
-                        .HasColumnType("character varying(2000)");
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
 
                     b.Property<DateTime>("reservationDateTime")
                         .HasColumnType("timestamp with time zone");

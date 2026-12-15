@@ -104,7 +104,7 @@ public class AppointmentBookingService : IAppointmentBookingService
         };
 
         // Someone else may have taken the time since the checks above.
-        if (!await _appointmentRepository.TryAddAsync(appointment, cancellationToken))
+        if (!await _appointmentRepository.TryAddAppointmentAsync(appointment, cancellationToken))
         {
             return BookingResult.Fail(BookingErrorCodes.TimeUnavailable);
         }

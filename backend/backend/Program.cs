@@ -18,6 +18,7 @@ using backend.Repositories.ArtistResourceRental.Artist;
 using backend.Repositories.ArtistResourceRental.Reservation;
 using backend.Repositories.ArtistResourceRental.Resource;
 using backend.Services.ArtistResourceRental.Reservation;
+using backend.Services.ArtistResourceRental.Resource;
 using backend.Repositories.AppointmentBooking.Scheduling;
 
 
@@ -118,6 +119,10 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     IResourceRepository,
     ResourceRepository>();
+
+builder.Services.AddScoped<
+    IResourceService,
+    ResourceService>();
 
 builder.Services.AddScoped<
     IReservationService,

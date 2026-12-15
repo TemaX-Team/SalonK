@@ -34,8 +34,8 @@ public class WaiverRepositoryTests(ScheduleIntegrationFixture fixture)
             Assert.Equal([2, 1], history.Select(v => v.VersionNumber));
             Assert.Equal("Cils v1", history[1].BodyFr);
             Assert.Equal(2, (await repository.FindByIdAsync(waiverId))!.CurrentVersion.VersionNumber);
-            Assert.Contains(await repository.FindByIdsAsync([waiverId, new WaiverId(999999)]), w => w.WaiverId == waiverId);
-            Assert.Single(await repository.FindByIdsAsync([waiverId, new WaiverId(999999)]));
+            Assert.Contains(await repository.FindAllByIdAsync([waiverId, new WaiverId(999999)]), w => w.WaiverId == waiverId);
+            Assert.Single(await repository.FindAllByIdAsync([waiverId, new WaiverId(999999)]));
         }
     }
 
@@ -58,7 +58,7 @@ public class WaiverRepositoryTests(ScheduleIntegrationFixture fixture)
 
             var one = await repository.FindByIdAsync(waiverId);
             var all = await repository.GetAllAsync();
-            var some = await repository.FindByIdsAsync([waiverId]);
+            var some = await repository.FindAllByIdAsync([waiverId]);
 
             Assert.Equal("Lifting v3", Assert.Single(one!.Versions).BodyFr);
             Assert.Equal("Lifting v3", Assert.Single(all.Single(w => w.WaiverId == waiverId).Versions).BodyFr);

@@ -16,7 +16,7 @@ public sealed class WaiverRepository(SalonKDbContext db) : IWaiverRepository
         WaiversWithCurrentVersion()
             .SingleOrDefaultAsync(w => w.WaiverId == waiverId, cancellationToken);
 
-    public async Task<IReadOnlyList<Waiver>> FindByIdsAsync(
+    public async Task<IReadOnlyList<Waiver>> FindAllByIdAsync(
         IReadOnlyCollection<WaiverId> waiverIds,
         CancellationToken cancellationToken = default) =>
         await WaiversWithCurrentVersion()

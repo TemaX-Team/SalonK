@@ -23,7 +23,7 @@ public sealed class InMemoryWaiverRepository(params Waiver[] waivers) : IWaiverR
     public Task<Waiver?> FindByIdAsync(WaiverId waiverId, CancellationToken cancellationToken = default) =>
         Task.FromResult(_waivers.Where(w => w.WaiverId == waiverId).Select(WithNewestVersion).SingleOrDefault());
 
-    public Task<IReadOnlyList<Waiver>> FindByIdsAsync(
+    public Task<IReadOnlyList<Waiver>> FindAllByIdAsync(
         IReadOnlyCollection<WaiverId> waiverIds,
         CancellationToken cancellationToken = default) =>
         Task.FromResult<IReadOnlyList<Waiver>>(
