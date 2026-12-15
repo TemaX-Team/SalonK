@@ -1,0 +1,40 @@
+@startuml SalonK_C4_Level1
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+LAYOUT_TOP_DOWN()
+title System Context Diagram for SalonK
+
+Person(artist, "Artist", "Makeup or lash artist who offers services")
+Person(client, "Client", "Customer who books and manages visits")
+Person(owner, "Owner", "Salon owner running staff, site and clients")
+Person(anonymous, "Anonymous", "Visitor without an account, browsing")
+
+System(salonk, "SalonK", "Web platform for booking, scheduling, waivers and contracts, and day-to-day salon management")
+
+System_Ext(email, "Email service", "Sends booking confirmations and reminders by email")
+System_Ext(sms, "SMS service", "Sends appointment reminders and alerts by text message")
+System_Ext(auth, "Auth service", "Handles sign-in and identity so we never store passwords")
+System_Ext(files, "File service", "Stores and serves gallery photos for the website")
+System_Ext(payment, "Payment Service", "Allows clients to pay for their services online")
+
+Lay_R(artist, client)
+Lay_R(client, owner)
+Lay_R(owner, anonymous)
+
+Lay_R(email, sms)
+Lay_R(sms, auth)
+Lay_R(auth, files)
+
+Rel_D(artist, salonk, "Manages schedule and services")
+Rel_D(client, salonk, "Books and manages appointments")
+Rel_D(owner, salonk, "Manages artists, clients, site")
+Rel_D(anonymous, salonk, "Browses services")
+
+Rel_D(salonk, email, "Sends emails")
+Rel_D(salonk, sms, "Sends texts")
+Rel_D(salonk, auth, "Verifies logins")
+Rel_D(salonk, files, "Stores images")
+Rel_D(salonk, payment, "Handles Payment")
+
+SHOW_LEGEND()
+@enduml

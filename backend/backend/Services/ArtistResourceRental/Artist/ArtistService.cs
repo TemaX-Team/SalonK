@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using ArtistModel = backend.Models.ArtistResourceRental.Artist.Artist;
 using backend.DTOs.ArtistResourceRental.Artist;
 using backend.Mappers.ArtistResourceRental.Artist;
 using backend.Models.ArtistResourceRental.Artist;
@@ -39,7 +40,7 @@ public class ArtistService : IArtistService
             throw new ArgumentException("Email is required.");
         }
 
-        var artist = new Models.ArtistResourceRental.Artist.Artist
+        var artist = new ArtistModel
         {
             AuthUserId = authUserId,
             Name = name.Trim(),
@@ -53,6 +54,36 @@ public class ArtistService : IArtistService
             cancellationToken);
     }
 
+    public async Task<ArtistModel?> GetByAuthUserIdAsync(
+        string authUserId,
+        CancellationToken cancellationToken = default)
+    {
+        return await _artistRepository.GetByAuthUserIdAsync(
+            authUserId,
+            cancellationToken);
+    }
+
+    public async Task<ArtistModel?> GetByIdAsync(
+        ArtistId artistId,
+        CancellationToken cancellationToken = default)
+    {
+        return await _artistRepository.GetByIdAsync(
+            artistId,
+            cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<ArtistSelectionDTO>> GetAuthorizedArtistsAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var artists = await _artistRepository
+            .GetAuthorizedArtistsAsync(cancellationToken);
+
+        return artists.Select(artist => new ArtistSelectionDTO
+        {
+            ArtistId = artist.ArtistId.Value,
+            Name = artist.Name
+        }).ToList();
+       }
     public async Task<IReadOnlyList<OwnerArtistSummaryDTO>>
         SearchArtistsAsync(
             string? searchTerm,

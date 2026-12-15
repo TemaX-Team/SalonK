@@ -35,4 +35,15 @@ public class ResourceRepository : IResourceRepository
                 r => r.resourceId == resourceId,
                 cancellationToken);
     }
+
+    public async Task<IReadOnlyList<global::backend.Models.ArtistResourceRental.Resource.Resource>>
+        GetAvailableResourcesByTypeAsynch(
+            ResourceType resourceType,
+            CancellationToken cancellationToken = default)
+    {
+        return await _context.Resources
+            .AsNoTracking()
+            .Where(r => r.availabilityStatus == ResourceAvailabilityStatus.Available && r.resourceType == resourceType)
+            .ToListAsync(cancellationToken);
+    }
 }

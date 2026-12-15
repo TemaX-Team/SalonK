@@ -11,7 +11,7 @@ import {
 const scheduleUrl = '/artist/schedule';
 
 const detailsApi =
-  /\/api\/v1\/reservation\/\d+$/;
+  /\/api\/v1\/reservations\/\d+$/;
 
 function nextTuesday(): string {
   const today = new Intl.DateTimeFormat('en-CA', {
@@ -79,6 +79,7 @@ test.describe('View reservation details', () => {
       response =>
         detailsApi.test(response.url()) &&
         response.request().method() === 'GET',
+      { timeout: 10_000 }
     );
 
     await reservation.click();

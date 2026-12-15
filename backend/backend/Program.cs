@@ -20,6 +20,7 @@ using CloudinaryDotNet;
 using backend.Services.FileStorage;
 using backend.Repositories.Gallery;
 using backend.Services.Gallery;
+using backend.Services.ArtistResourceRental.Resource;
 using backend.Repositories.AppointmentBooking.Scheduling;
 
 
@@ -119,6 +120,10 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     IResourceRepository,
     ResourceRepository>();
+
+builder.Services.AddScoped<
+    IResourceService,
+    ResourceService>();
 
 builder.Services.AddScoped<
     IReservationService,

@@ -5,7 +5,7 @@ import {
   getResourceSchedule,
   normalizeResourceSchedule,
   getReservationDetails,
-} from '@/pages/artist-resource-rental/reservation/resourceScheduleApi';
+} from '@/pages/artist-resource-rental/reservation/helpers/resourceScheduleApi';
 
 vi.mock('@/shared/api/apiClient', () => ({
   apiClient: {
@@ -103,7 +103,7 @@ describe('resourceScheduleApi', () => {
     );
 
     expect(mockedGet).toHaveBeenCalledWith(
-      '/api/v1/reservation/schedule?' +
+      '/api/v1/reservations/schedule?' +
         'start=2026-12-08T05%3A00%3A00.000Z&' +
         'end=2026-12-09T05%3A00%3A00.000Z',
       { signal: undefined, token: undefined },
@@ -179,7 +179,7 @@ describe('resourceScheduleApi', () => {
     );
 
     expect(mockedGet).toHaveBeenCalledWith(
-      '/api/v1/reservation/10',
+      '/api/v1/reservations/10',
       { signal: controller.signal },
     );
 
