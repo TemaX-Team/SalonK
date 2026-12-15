@@ -1,7 +1,7 @@
-import type { NewService, ResourceType } from '../servicesApi';
+import type { NewService, ResourceType, SalonService } from '../servicesApi';
 
 /**
- * Add Service: the Owner's form, checked with the same rules as the API
+ * Add Service and Edit service (OWN-SLK-75): the Owner's form, checked with the same rules as the API
  * (CreateServiceDTO) so mistakes are explained before anything is sent.
  * Duration and price are kept as typed; a comma is accepted as the decimal
  * separator in the price, as French speakers write it.
@@ -112,5 +112,28 @@ export function toNewService(values: ServiceFormValues): NewService {
     resourcesNeeded: values.resourcesNeeded,
     // Waivers ticked before "requires a waiver" was unticked are not sent.
     waiverIds: values.waiverRequired ? values.waiverIds : [],
+  };
+}
+
+/** The price as the Owner would type it: no decimals when whole, a comma in French. */
+function priceText(price: number, language: string): string {
+  const text = Number.isInteger(price) ? String(price) : price.toFixed(2);
+  return language.toLowerCase().startsWith('fr') ? text.replace('.', ',') : text;
+}
+
+/** OWN-SLK-75 Edit service: the form filled with the service as it is now. */
+export function fromService(service: SalonService, language: string): ServiceFormValues {
+  const waiverIds = (service.waivers ?? []).map(waiver => waiver.waiverId);
+
+  return {
+    nameFr: service.nameFr,
+    nameEn: service.nameEn,
+    descriptionFr: service.descriptionFr ?? '',
+    descriptionEn: service.descriptionEn ?? '',
+    duration: String(service.duration),
+    price: priceText(service.price, language),
+    resourcesNeeded: [...(service.resourcesNeeded ?? [])],
+    waiverRequired: waiverIds.length > 0,
+    waiverIds,
   };
 }

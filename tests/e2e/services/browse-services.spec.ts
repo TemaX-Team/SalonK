@@ -16,7 +16,11 @@ test('a visitor browses the catalogue in French, opens a service and switches to
   ).toBeVisible();
 
   const catalogue = page.getByRole('list', { name: 'Services' });
-  await expect(catalogue.getByRole('listitem')).toHaveCount(4);
+  // The shared Development data may hold services added by hand, so this checks the
+  // seeded ones are listed rather than an exact count.
+  for (const name of ['Maquillage', 'Manucure', 'Extensions de cils', 'Coiffure']) {
+    await expect(catalogue.getByRole('link', { name, exact: true })).toBeVisible();
+  }
   await expect(catalogue).not.toContainText('Service retiré');
 
   await catalogue.getByRole('link', { name: 'Maquillage', exact: true }).click();

@@ -2,6 +2,7 @@ using System.Security.Claims;
 using backend.Authorization;
 using backend.DTOs.AppointmentBooking.Appointment.Client;
 using backend.DTOs.AppointmentBooking.Appointment.Owner;
+using backend.DTOs.AppointmentBooking.Services;
 using backend.Models.AppointmentBooking.Appointments;
 using backend.Models.AppointmentBooking.Scheduling;
 using backend.Models.AppointmentBooking.Services;
@@ -276,6 +277,41 @@ public class AppointmentBookingServiceTests
         });
 
         var result = await Book(At(Tuesday, 10), 4);
+
+        Assert.Equal(BookingErrorCodes.ServiceNotFound, result.ErrorCode);
+    }
+
+    // OWN-SLK-75: the edited service can be chosen when booking, with its new duration and price.
+    [Fact]
+    public async Task Books_an_edited_service_with_its_new_duration_and_price()
+    {
+        _services.Services.Add(MakeService(5, "Cils", "Lashes", 60, 80m, ResourceType.Bed));
+        await new ServiceService(_services, new InMemoryWaiverRepository()).UpdateServiceAsync(
+            new ServiceId(5),
+            new CreateServiceDTO
+            {
+                NameFr = "Cils volume",
+                NameEn = "Volume lashes",
+                Duration = 90,
+                Price = 110m,
+                ResourcesNeeded = [ResourceType.Bed],
+            });
+
+        var result = await Book(At(Tuesday, 10), 5);
+
+        Assert.True(result.Succeeded);
+        Assert.Equal(90, result.Appointment!.DurationMinutes);
+        Assert.Equal(110m, result.Appointment.TotalPrice);
+    }
+
+    // OWN-SLK-75: once the owner deactivates a service, clients cannot book it.
+    [Fact]
+    public async Task Rejects_a_service_the_owner_deactivated()
+    {
+        _services.Services.Add(MakeService(5, "Cils", "Lashes", 60, 80m, ResourceType.Bed));
+        await new ServiceService(_services, new InMemoryWaiverRepository()).DeactivateServiceAsync(new ServiceId(5));
+
+        var result = await Book(At(Tuesday, 10), 5);
 
         Assert.Equal(BookingErrorCodes.ServiceNotFound, result.ErrorCode);
     }

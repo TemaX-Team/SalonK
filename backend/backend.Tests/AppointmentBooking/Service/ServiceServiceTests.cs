@@ -224,5 +224,17 @@ public class ServiceServiceTests
 
         public Task<Service?> FindByIdAsync(ServiceId serviceId, CancellationToken cancellationToken = default) =>
             Task.FromResult(_services.SingleOrDefault(s => s.ServiceId == serviceId));
+
+        public Task<Service?> UpdateAsync(Service service, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+
+        public Task<bool> SetActiveAsync(ServiceId serviceId, bool active, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+
+        public Task<IReadOnlyList<backend.Models.AppointmentBooking.Appointments.Appointment>> GetActiveAppointmentsAsync(
+            ServiceId serviceId,
+            DateTimeOffset now,
+            CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
     }
 }
