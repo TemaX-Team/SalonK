@@ -1,12 +1,13 @@
 using backend.Models.AppointmentBooking.Appointments;
-using backend.Models.ClientManagement;
-using backend.Models.AppointmentBooking.Services;
 using backend.Models.AppointmentBooking.Scheduling;
-using Microsoft.EntityFrameworkCore;
+using backend.Models.AppointmentBooking.Services;
 using backend.Models.ArtistResourceRental.Artist;
 using backend.Models.ArtistResourceRental.Reservation;
 using backend.Models.ArtistResourceRental.Resource;
+using backend.Models.ClientManagement;
 using backend.Models.ClientManagement.Waivers;
+using backend.Models.Gallery;
+using Microsoft.EntityFrameworkCore;
 
 namespace backend.Data;
 
@@ -31,6 +32,8 @@ public class SalonKDbContext : DbContext
 
     public DbSet<Reservation> Reservations => Set<Reservation>();
     public DbSet<Resource> Resources => Set<Resource>();
+
+    public DbSet<GalleryImage> GalleryImages { get; set; }
 
     public DbSet<Waiver> Waivers => Set<Waiver>();
     public DbSet<WaiverVersion> WaiverVersions => Set<WaiverVersion>();
@@ -99,8 +102,8 @@ modelBuilder.Entity<ClientReport>(entity =>
             entity.Property(c => c.PhoneNumber)
                 .HasMaxLength(16);
 
-                entity.Property(c => c.Notes)
-                    .HasMaxLength(2000);
+            entity.Property(c => c.Notes)
+                .HasMaxLength(2000);
 
             entity.Property(c => c.Status)
                 .HasConversion<string>()
@@ -113,7 +116,7 @@ modelBuilder.Entity<ClientReport>(entity =>
                 .IsRequired();
 
             entity.Property(c => c.AuthUserId)
-            .HasMaxLength(128);
+                .HasMaxLength(128);
 
             entity.HasIndex(c => c.AuthUserId)
                 .IsUnique();
@@ -132,8 +135,9 @@ modelBuilder.Entity<ClientReport>(entity =>
                 .HasValueGenerator((_, _) =>
                     new TemporaryUIntIdGenerator<ArtistId>(
                         value => new ArtistId(value)));
+
             entity.Property(a => a.Notes)
-            .HasMaxLength(2000);
+                .HasMaxLength(2000);
 
             entity.Property(a => a.Name)
                 .IsRequired()
@@ -356,7 +360,6 @@ modelBuilder.Entity<ClientReport>(entity =>
 
             entity.HasIndex(a => a.Status);
 
-
             entity.HasMany(a => a.Resources)
                 .WithMany()
                 .UsingEntity<Dictionary<string, object>>(
@@ -369,7 +372,6 @@ modelBuilder.Entity<ClientReport>(entity =>
                         .WithMany()
                         .HasForeignKey("AppointmentId")
                         .OnDelete(DeleteBehavior.Cascade));
-
 
             entity.ToTable(table =>
             {
@@ -498,6 +500,36 @@ modelBuilder.Entity<ClientReport>(entity =>
             entity.HasIndex(r => r.availabilityStatus);
         });
 
+        modelBuilder.Entity<GalleryImage>(entity =>
+        {
+            entity.HasKey(x => x.Id);
 
+            entity.Property(x => x.Id)
+                .HasConversion(
+                    id => (long)id,
+                    value => checked((uint)value))
+                .ValueGeneratedOnAdd()
+                .HasValueGenerator((_, _) =>
+                    new TemporaryUIntIdGenerator<uint>(
+                        value => value));
+
+            entity.HasIndex(x => x.PublicId)
+                .IsUnique();
+
+            entity.Property(x => x.PublicId)
+                .IsRequired()
+                .HasMaxLength(255);
+
+            entity.Property(x => x.Url)
+                .IsRequired()
+                .HasMaxLength(2048);
+
+            entity.Property(x => x.Description)
+                .HasMaxLength(500);
+
+            entity.Property(x => x.UploadedBy)
+                .IsRequired()
+                .HasMaxLength(255);
+        });
     }
 }

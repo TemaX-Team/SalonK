@@ -1,4 +1,3 @@
-
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import HttpApi from 'i18next-http-backend';
@@ -7,36 +6,42 @@ import { bindDocumentLanguage } from './documentLanguage';
 i18n.on('initialized', () => bindDocumentLanguage(i18n));
 
 void i18n
-  .use(HttpApi)
-  .use(initReactI18next)
-  .init({
-    fallbackLng: 'fr',
-    lng: 'fr',
+    .use(HttpApi)
+    .use(initReactI18next)
+    .init({
+        fallbackLng: 'fr',
+        lng: 'fr',
 
-    ns: [
-      'common',
-      'home',
-      'services',
-      'users',
-      'schedule',
-      'auth',
-      'client',
-      'reservation',
-    ],
-    defaultNS: 'common',
+        ns: [
+            'common',
+            'auth',
+            'client',
+            'footer',
+            'gallery',
+            'home',
+            'navbar',
+            'owner',
+            'schedule',
+            'services',
+            'users',
+            'reservation',
+            'availability',
+        ],
 
-    backend: {
-      loadPath: '/locale/{{lng}}/{{ns}}.json',
-    },
+        defaultNS: 'common',
 
-    interpolation: {
-      escapeValue: false,
-    },
+        backend: {
+            loadPath: '/locale/{{lng}}/{{ns}}.json',
+        },
 
-    react: {
-      useSuspense: false,
-    },
-  })
-  .catch(err => console.error('Failed to initialize i18n:', err));
+        interpolation: {
+            escapeValue: false,
+        },
+
+        react: {
+            useSuspense: false,
+        },
+    })
+    .catch(err => console.error('Failed to initialize i18n:', err));
 
 export default i18n;

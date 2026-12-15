@@ -250,14 +250,14 @@ namespace backend.Data.Migrations
                     b.Property<long>("artistId")
                         .HasColumnType("bigint");
 
-                    b.Property<DateTime>("endDateTime")
+                    b.Property<DateTimeOffset>("endDateTime")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("note")
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
 
-                    b.Property<DateTime>("reservationDateTime")
+                    b.Property<DateTimeOffset>("reservationDateTime")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<long>("resourceId")
@@ -388,6 +388,44 @@ namespace backend.Data.Migrations
                     b.HasIndex("ClientId");
 
                     b.ToTable("ClientReports");
+                });
+
+            modelBuilder.Entity("backend.Models.Gallery.GalleryImage", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("PublicId")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("UploadedBy")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PublicId")
+                        .IsUnique();
+
+                    b.ToTable("GalleryImages");
                 });
 
             modelBuilder.Entity("backend.Models.ClientManagement.Waivers.Waiver", b =>
