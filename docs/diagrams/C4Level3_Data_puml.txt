@@ -9,10 +9,16 @@ workspace "SalonK" "C4 Level 3 - Data Access Tier" {
                     clientR = component "ClientRepository" "IClientRepository" "EF Core" {
                         tags "Repository"
                     }
+                    clientReportR = component "ClientReportRepository" "IClientReportRepository - Report history, persistence and individual/grouped counts" "EF Core" {
+                        tags "Repository"
+                    }
+                    blockedPeriodR = component "BlockedPeriodRepository" "IBlockedPeriodRepository - Retrieve, create and remove blocked periods" "EF Core" {
+                        tags "Repository"
+                    }
                     artistR = component "ArtistRepository" "IArtistRepository" "EF Core" {
                         tags "Repository"
                     }
-                    appointmentR = component "AppointmentRepository" "IAppointmentRepository" "EF Core" {
+                    appointmentR = component "AppointmentRepository" "IAppointmentRepository - Schedule appointments, details and blocked periods" "EF Core" {
                         tags "Repository"
                     }
                     serviceR = component "ServiceRepository" "IServiceRepository" "EF Core" {
@@ -52,7 +58,7 @@ workspace "SalonK" "C4 Level 3 - Data Access Tier" {
                     clients = component "clients" "PK client_id" "PostgreSQL table" {
                         tags "Table"
                     }
-                    clientReports = component "client_reports" "PK report_id, FK client_id" "PostgreSQL table" {
+                    clientReports = component "client_reports" "PK report_id, FK client_id; reason, notes and creation date; indexed client FK for counts" "PostgreSQL table" {
                         tags "Table"
                     }
                     waiverTemplates = component "waiver_templates" "PK template_id" "PostgreSQL table" {
@@ -123,6 +129,8 @@ workspace "SalonK" "C4 Level 3 - Data Access Tier" {
         }
 
         clientR -> ef "Reads / writes"
+        clientReportR -> ef "Reads / writes reports and queries counts"
+        blockedPeriodR -> ef "Reads / writes blocked periods"
         artistR -> ef "Reads / writes"
         appointmentR -> ef "Reads / writes"
         serviceR -> ef "Reads / writes"

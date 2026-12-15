@@ -20,6 +20,10 @@ workspace "SalonK" "C4 Level 3 - Presentation Tier" {
                 clientArea = component "Client Profile & Scheduling" "Profiles, consent and schedules" "React"
                 artistArea = component "Artist Resource Rental" "Resource schedules and reservations" "React"
                 ownerArea = component "Owner Management" "Schedules and salon administration" "React"
+                ownerSchedule = component "OwnerSchedule / AppointmentDetails" "Day/week salon schedule, availability and appointment details" "React"
+                ownerAvailability = component "OwnerAvailability" "Block/unblock future dates and confirm overlapping appointments" "React"
+                ownerClientReports = component "ClientReportsSection / ClientReportModal" "Owner-only client reporting, history and report counter within OwnerClients" "React"
+                clientFlagBadge = component "ClientFlagBadge" "Owner-only flagged badge and profile warning after three reports" "React"
                 events = component "Events & Contracts" "Manage events and contracts" "React"
                 billing = component "Billing" "Payments, invoices and refunds" "React"
 
@@ -40,6 +44,9 @@ workspace "SalonK" "C4 Level 3 - Presentation Tier" {
         client -> events "Books events"
         artist -> artistArea "Manages rentals"
         owner -> ownerArea "Manages salon"
+        owner -> ownerSchedule "Views salon schedule and appointment details"
+        owner -> ownerAvailability "Manages appointment availability"
+        owner -> ownerClientReports "Reports clients and views history"
         owner -> billing "Have record of payments"
 
         // Main application dependencies
@@ -48,6 +55,12 @@ workspace "SalonK" "C4 Level 3 - Presentation Tier" {
         clientArea -> apiClient "Uses"
         artistArea -> apiClient "Uses"
         ownerArea -> apiClient "Uses"
+        ownerSchedule -> apiClient "Retrieves schedule and appointment details"
+        ownerAvailability -> apiClient "Lists, creates and removes blocked periods"
+        ownerClientReports -> apiClient "Creates reports and retrieves history"
+        ownerArea -> clientFlagBadge "Displays flagged clients in owner list"
+        ownerClientReports -> clientFlagBadge "Displays profile flag and warning"
+        ownerClientReports -> ownerArea "Refreshes client list after reporting"
         events -> apiClient "Uses"
         billing -> apiClient "Uses"
         auth -> apiClient "Registers users"
