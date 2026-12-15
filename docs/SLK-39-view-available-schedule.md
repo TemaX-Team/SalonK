@@ -24,6 +24,8 @@ Builds on SLK-65 (Client role, `AuthContext`, `RequireRole`).
 - Day/week view, previous/today/next and a date picker.
 - Each day is a table of merged time ranges with their status as text (not only
   colour). The page has no booking buttons or links.
+  (SLK-27 later replaced the tables with a timetable and added a link to `/book`;
+  see `SLK-27-book-appointment.md`.)
 - All text in `locale/{fr,en}/client.json` under `browse`. French is the default.
 
 ## Acceptance criteria

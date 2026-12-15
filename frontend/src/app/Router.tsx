@@ -1,7 +1,11 @@
-import { createBrowserRouter, Navigate, type RouteObject } from 'react-router-dom';
+import {
+  createBrowserRouter,
+  Navigate,
+  type RouteObject,
+} from 'react-router-dom';
 import App from './App';
 import Home from '@/pages/home/Home';
-import BookingComingSoonPage from '@/pages/appointment-booking/appointment/booking/BookingComingSoonPage';
+import BookingRoute from '@/pages/appointment-booking/appointment/booking/BookingRoute';
 import ServiceDetailsPage from '@/pages/appointment-booking/service/ServiceDetailsPage';
 import ServicesPage from '@/pages/appointment-booking/service/ServicesPage';
 import ClientSchedule from '@/pages/appointment-booking/appointment/client/ClientSchedule';
@@ -16,7 +20,8 @@ import OwnerDashboard from '@/pages/owner/dashboard/OwnerDashboard';
 import OwnerLayout from '@/pages/owner/OwnerLayout';
 import OwnerServices from '@/pages/appointment-booking/service/owner/OwnerServices';
 import Gallery from '@/pages/gallery/Gallery';
-
+import OwnerArtists from '@/pages/artist-resource-rental/artist/owner/OwnerArtists';
+import OwnerAvailability from '@/pages/appointment-booking/appointment/owner/availability/OwnerAvailability';
 
 export const routes: RouteObject[] = [
   {
@@ -36,9 +41,10 @@ export const routes: RouteObject[] = [
         element: <ServiceDetailsPage />,
       },
       {
-        // Placeholder until booking (US-1.3) is built.
+        // SLK-27 Book appointment (reads ?serviceId= from a service's page):
+        // clients and the owner; visitors are invited to sign in or sign up.
         path: 'book',
-        element: <BookingComingSoonPage />,
+        element: <BookingRoute />,
       },
       {
         path: 'client/schedule',
@@ -73,15 +79,6 @@ export const routes: RouteObject[] = [
         ),
       },
       {
-        // OWN-SLK-45: Browse and manage client profiles.
-        path: 'owner/clients',
-        element: (
-          <RequireRole roles={[ROLES.Owner]}>
-            <OwnerClients />
-          </RequireRole>
-        ),
-      },
-      {
         path: 'artist/schedule',
         element: (
           <RequireRole roles={[ROLES.Artist, ROLES.Owner]}>
@@ -101,6 +98,10 @@ export const routes: RouteObject[] = [
             { path: 'dashboard', element: <OwnerDashboard /> },
             // Add Service: the Owner manages the salon's services.
             { path: 'services', element: <OwnerServices /> },
+            { path: 'clients', element: <OwnerClients /> },
+            { path: 'artists', element: <OwnerArtists /> },
+            // SLK-34 Manage appointment availability: the Owner blocks dates.
+            { path: 'availability', element: <OwnerAvailability /> },
           ],
         },
 
@@ -108,7 +109,7 @@ export const routes: RouteObject[] = [
             path: 'gallery',
             element: <Gallery />,
         },
-      
+ 
     ],
   },
 ];

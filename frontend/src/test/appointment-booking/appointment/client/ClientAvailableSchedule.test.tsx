@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AuthContext, type AuthState } from '@/auth/AuthContext';
 import ClientAvailableSchedule from '@/pages/appointment-booking/appointment/client/ClientAvailableSchedule';
@@ -19,19 +20,20 @@ const clientAuth: AuthState = {
 
 function slot(time: string, status: string, appointmentId: string | null = null) {
   const [h, m] = time.split(':').map(Number);
-  const end = new Date(Date.UTC(2026, 11, 8, h, m + 15));
+  const end = new Date(Date.UTC(2030, 11, 10, h, m + 15));
   const endTime = `${String(end.getUTCHours()).padStart(2, '0')}:${String(end.getUTCMinutes()).padStart(2, '0')}`;
   return {
-    startTime: `2026-12-08T${time}:00-05:00`,
-    endTime: `2026-12-08T${endTime}:00-05:00`,
+    startTime: `2030-12-10T${time}:00-05:00`,
+    endTime: `2030-12-10T${endTime}:00-05:00`,
     status,
     appointmentId,
   };
 }
 
+// A Tuesday far in the future: times already past are shown as unavailable.
 const schedule: ClientScheduleResponse = {
-  startDate: '2026-12-08',
-  endDate: '2026-12-08',
+  startDate: '2030-12-10',
+  endDate: '2030-12-10',
   timeSlots: [
     slot('08:45', 'CLOSED'),
     slot('09:00', 'AVAILABLE'),
@@ -44,8 +46,8 @@ const schedule: ClientScheduleResponse = {
       appointmentId: '7',
       serviceNamesFr: ['Manucure'],
       serviceNamesEn: ['Manicure'],
-      startTime: '2026-12-08T09:30:00-05:00',
-      endTime: '2026-12-08T09:45:00-05:00',
+      startTime: '2030-12-10T09:30:00-05:00',
+      endTime: '2030-12-10T09:45:00-05:00',
       status: 'Booked',
     },
   ],
@@ -82,9 +84,11 @@ function renderPage(language = 'fr') {
   } as unknown as ReturnType<typeof useTranslation>);
 
   return render(
-    <AuthContext.Provider value={clientAuth}>
-      <ClientAvailableSchedule />
-    </AuthContext.Provider>
+    <MemoryRouter>
+      <AuthContext.Provider value={clientAuth}>
+        <ClientAvailableSchedule />
+      </AuthContext.Provider>
+    </MemoryRouter>
   );
 }
 
@@ -102,7 +106,7 @@ describe('ClientAvailableSchedule', () => {
 
     renderPage();
 
-    await screen.findByRole('table', { name: 'browse.slotsCaption' });
+    await screen.findByRole('region', { name: /10/ });
     const [url, init] = fetchMock.mock.calls.at(-1) as [string, RequestInit];
     expect(url).toMatch(/\/clients\/42\/appointments\?date=\d{4}-\d{2}-\d{2}&view=week$/);
     expect(
@@ -110,41 +114,59 @@ describe('ClientAvailableSchedule', () => {
     ).toBe('Bearer client-token');
   });
 
+  it('shows the schedule as a timetable with one column per day', async () => {
+    mockFetch(200, schedule);
+
+    const { container } = renderPage();
+
+    const day = await screen.findByRole('region', { name: /10/ });
+    expect(container.querySelector('.tt-grid')).toHaveAttribute('data-days', '1');
+    expect(container.querySelectorAll('.tt-hour-label')).toHaveLength(10);
+    expect(within(day).getByRole('list')).toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  });
+
   it('shows merged availability blocks, with unavailable times marked', async () => {
     mockFetch(200, schedule);
 
-    renderPage();
+    const { container } = renderPage();
+    await screen.findByRole('region', { name: /10/ });
 
-    const table = await screen.findByRole('table', { name: 'browse.slotsCaption' });
-    const rows = within(table).getAllByRole('row').slice(1);
-
-    expect(rows).toHaveLength(3);
-    expect(rows[0]).toHaveTextContent('09:00 – 09:30');
-    expect(rows[0]).toHaveTextContent('browse.status.AVAILABLE');
-    expect(rows[2]).toHaveTextContent('09:45 – 10:00');
-    expect(rows[2]).toHaveTextContent('browse.status.UNAVAILABLE');
+    const available = container.querySelector('.tt-available');
+    const unavailable = container.querySelector('.tt-unavailable');
+    expect(available).toHaveTextContent('09:00 – 09:30');
+    expect(available).toHaveTextContent('browse.status.AVAILABLE');
+    expect(unavailable).toHaveTextContent('09:45 – 10:00');
+    expect(unavailable).toHaveTextContent('browse.status.UNAVAILABLE');
   });
 
-  it("shows the client's own appointment instead of unavailable", async () => {
+  it("shows the client's own appointment instead of unavailable, linking to their list", async () => {
     mockFetch(200, schedule);
 
     renderPage('fr');
 
-    const table = await screen.findByRole('table', { name: 'browse.slotsCaption' });
-    const mine = within(table).getAllByRole('row')[2];
-
-    expect(mine).toHaveTextContent('browse.status.MINE');
+    const mine = await screen.findByRole('link', { name: /browse\.status\.MINE/ });
+    expect(mine).toHaveTextContent('09:30 – 09:45');
     expect(mine).toHaveTextContent('Manucure');
+    expect(mine).toHaveAttribute('href', '/client/schedule');
   });
 
-  it('is browse only: the slot table has no way to book', async () => {
+  it('shows English service names in English', async () => {
     mockFetch(200, schedule);
 
-    renderPage();
+    renderPage('en');
 
-    const [table] = await screen.findAllByRole('table');
-    expect(within(table).queryByRole('button')).not.toBeInTheDocument();
-    expect(within(table).queryByRole('link')).not.toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: /browse\.status\.MINE/ })).toHaveTextContent('Manicure');
+  });
+
+  it('cannot book from the timetable itself; booking is a link to /book', async () => {
+    mockFetch(200, schedule);
+
+    const { container } = renderPage();
+    await screen.findByRole('region', { name: /10/ });
+
+    expect(container.querySelectorAll('.tt-start')).toHaveLength(0);
+    expect(screen.getByRole('link', { name: 'browse.bookLink' })).toHaveAttribute('href', '/book');
   });
 
   it('says when the salon is closed all day', async () => {
@@ -152,7 +174,7 @@ describe('ClientAvailableSchedule', () => {
 
     renderPage();
 
-    expect(await screen.findByText('browse.closedAllDay')).toBeInTheDocument();
+    expect(await screen.findByRole('list', { name: 'browse.closedAllDay' })).toBeInTheDocument();
   });
 
   it('switches to the day view and moves between days', async () => {
@@ -160,19 +182,32 @@ describe('ClientAvailableSchedule', () => {
     const fetchMock = mockFetch(200, schedule);
 
     renderPage();
-    await screen.findByRole('table', { name: 'browse.slotsCaption' });
+    await screen.findByRole('region', { name: /10/ });
 
     await user.click(screen.getByRole('button', { name: 'browse.views.day' }));
-    await screen.findByRole('table', { name: 'browse.slotsCaption' });
+    await screen.findByRole('region', { name: /10/ });
     expect(fetchMock.mock.calls.at(-1)?.[0]).toMatch(/view=day$/);
     expect(screen.getByRole('button', { name: 'browse.views.day' })).toHaveAttribute('aria-pressed', 'true');
 
     const before = new URL(fetchMock.mock.calls.at(-1)?.[0] as string, 'http://x').searchParams.get('date')!;
     await user.click(screen.getByRole('button', { name: 'browse.next.day' }));
-    await screen.findByRole('table', { name: 'browse.slotsCaption' });
+    await screen.findByRole('region', { name: /10/ });
     const after = new URL(fetchMock.mock.calls.at(-1)?.[0] as string, 'http://x').searchParams.get('date')!;
 
     expect(new Date(after).getTime() - new Date(before).getTime()).toBe(24 * 60 * 60 * 1000);
+  });
+
+  it('opens a day from its heading', async () => {
+    const user = userEvent.setup();
+    const fetchMock = mockFetch(200, schedule);
+
+    renderPage('en');
+    const heading = await screen.findByRole('heading', { level: 2 });
+
+    await user.click(within(heading).getByRole('button'));
+
+    await screen.findByRole('region', { name: /10/ });
+    expect(fetchMock.mock.calls.at(-1)?.[0]).toMatch(/date=2030-12-10&view=day$/);
   });
 
   it('shows a translated error when access is denied', async () => {
@@ -189,15 +224,5 @@ describe('ClientAvailableSchedule', () => {
     renderPage();
 
     expect(await screen.findByRole('alert')).toHaveTextContent('auth:errors.GENERIC');
-  });
-
-  it('has no booking actions anywhere on the page', async () => {
-    mockFetch(200, schedule);
-
-    renderPage();
-    await screen.findByRole('table', { name: 'browse.slotsCaption' });
-
-    const buttons = screen.getAllByRole('button').map(b => b.textContent);
-    expect(buttons).toEqual(['browse.views.day', 'browse.views.week', '‹', 'browse.today', '›']);
   });
 });

@@ -65,7 +65,7 @@ test('a service that is not available cannot be opened for booking', async ({
   ).toBeVisible();
 });
 
-test('an available service offers booking, which is announced as coming soon', async ({
+test('an available service offers booking, which needs a client account', async ({
   page,
 }) => {
   await page.goto('/services');
@@ -80,12 +80,10 @@ test('an available service offers booking, which is announced as coming soon', a
     .getByRole('link', { name: 'Prendre rendez-vous' })
     .click();
 
+  // SLK-27: /book is the booking page; a visitor is invited to create an account.
   await expect(page).toHaveURL(/\/book\?serviceId=\d+$/);
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Prendre rendez-vous' })
-  ).toBeVisible();
-  await expect(
-    page.getByRole('heading', { level: 2, name: 'Bientôt disponible' })
+    page.getByRole('main').getByRole('button', { name: 'Créer un compte' })
   ).toBeVisible();
 });
 

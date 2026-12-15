@@ -18,6 +18,10 @@
   width: auto;
 }
 
+.client-schedule header .btn {
+  margin-top: 0.25rem;
+}
+
 .client-schedule-legend {
   display: flex;
   flex-wrap: wrap;
@@ -51,32 +55,11 @@
 }
 
 .slot-mine {
-  background-color: #fde7f0;
+  background-color: #f8dfeb;
 }
 
-.slot-closed {
-  background-color: #ffffff;
-}
-
-.client-schedule-table tr.slot-row > td {
-  background-color: inherit;
-}
-
-.client-slot-detail {
-  font-weight: 600;
-}
-
-.client-schedule-day {
-  margin-bottom: 2rem;
-}
-
-.client-schedule-table caption {
-  caption-side: top;
-  color: #333;
-}
-
-.client-schedule-closed {
-  font-style: italic;
+.client-slot-swatch.slot-closed {
+  background: repeating-linear-gradient(-45deg, #efedef, #efedef 3px, #f7f5f7 3px, #f7f5f7 6px);
 }
 
 @media (max-width: 576px) {

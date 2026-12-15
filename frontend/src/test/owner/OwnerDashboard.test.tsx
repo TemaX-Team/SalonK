@@ -103,8 +103,11 @@ describe('Owner dashboard', () => {
   it.each([ROLES.Client, ROLES.Artist])('denies the dashboard to %s', async role => {
     await renderApp('/owner/dashboard', signedInAs(role));
 
-    // The auth namespace is not loaded in tests, so the key is shown.
-    expect(await screen.findByRole('alert')).toHaveTextContent('accessDenied.forbidden');
+    // The test i18n instance now loads the auth namespace (SLK-27), so the
+    // real French message is shown.
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "Vous n'avez pas la permission d'accéder à cette page."
+    );
     expect(
       screen.queryByRole('heading', { name: 'Tableau de bord du propriétaire' })
     ).not.toBeInTheDocument();
@@ -116,7 +119,9 @@ describe('Owner dashboard', () => {
   it('asks a signed-out visitor to sign in', async () => {
     await renderApp('/owner/dashboard', signedOut);
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('accessDenied.notSignedIn');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Veuillez vous connecter pour accéder à cette page.'
+    );
     expect(
       screen.queryByRole('heading', { name: 'Tableau de bord du propriétaire' })
     ).not.toBeInTheDocument();

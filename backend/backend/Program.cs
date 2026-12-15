@@ -1,4 +1,5 @@
 using backend.Authorization;
+using backend.Services.AppointmentBooking.Appointment.Booking;
 using backend.Data;
 using backend.Repositories.AppointmentBooking.Services;
 using backend.Repositories.AppointmentBooking.Appointment;
@@ -19,6 +20,7 @@ using CloudinaryDotNet;
 using backend.Services.FileStorage;
 using backend.Repositories.Gallery;
 using backend.Services.Gallery;
+using backend.Repositories.AppointmentBooking.Scheduling;
 
 
 // Automatically load .env during local development.
@@ -72,6 +74,15 @@ builder.Services.AddScoped<
     IAppointmentService,
     AppointmentService>();
 
+// Blocked dates (SLK-34 Manage appointment availability)
+builder.Services.AddScoped<
+    IBlockedPeriodRepository,
+    BlockedPeriodRepository>();
+
+builder.Services.AddScoped<
+    IBlockedPeriodService,
+    BlockedPeriodService>();
+
 builder.Services.AddScoped<
     IRegistrationService,
     RegistrationService
@@ -118,6 +129,7 @@ builder.Services.AddScoped<
     IClientScheduleService,
     ClientScheduleService>();
 
+
 builder.Services.AddScoped<
     IGalleryRepository,
     GalleryRepository>();
@@ -125,6 +137,16 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     IGalleryService,
     GalleryService>();
+
+// Book appointment (SLK-27)
+builder.Services.AddScoped<
+    IAppointmentBookingService,
+    AppointmentBookingService>();
+
+builder.Services.AddSingleton<
+    IBookingConfirmationSender,
+    LoggingBookingConfirmationSender>();
+
 
 // Authentication and authorization
 // Auth0 authentication
@@ -221,6 +243,6 @@ app.UseAuthorization();
 // Controller routing
 app.MapControllers();
 
-app.Run();
+await app.RunAsync();
 
 public partial class Program { }

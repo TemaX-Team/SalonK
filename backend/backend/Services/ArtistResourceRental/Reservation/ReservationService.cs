@@ -230,4 +230,28 @@ public class ReservationService : IReservationService
         };
     }
 
+
+    public async Task<ResourceOccupancy> GetResourceOccupancyAsync(
+        DateTime start,
+        DateTime end,
+        CancellationToken cancellationToken = default)
+    {
+        var resources = await _resourceRepository.GetAllAsync(cancellationToken);
+
+        var uses = (await _reservationRepository
+                .GetOverlappingReservationsAsync(start, end, cancellationToken))
+            .Where(r => r.status == ReservationStatus.Active)
+            .Select(r => new ResourceUse(
+                r.resourceId,
+                new DateTimeOffset(DateTime.SpecifyKind(r.reservationDateTime, DateTimeKind.Utc)),
+                new DateTimeOffset(DateTime.SpecifyKind(r.endDateTime, DateTimeKind.Utc))))
+            .ToList();
+
+        uses.AddRange((await _appointmentRepository
+                .GetOverlappingResourceAppointmentsAsync(start, end, cancellationToken))
+            .SelectMany(a => a.Resources.Select(r =>
+                new ResourceUse(r.resourceId, a.AppointmentStartTime, a.AppointmentEndTime))));
+
+        return new ResourceOccupancy(resources, uses);
+    }
 }

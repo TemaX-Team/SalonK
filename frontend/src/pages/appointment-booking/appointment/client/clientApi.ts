@@ -130,8 +130,10 @@ export async function getMySchedule(
   view: ScheduleView,
   token: string | null,
   signal?: AbortSignal,
+  /** SLK-27: the owner passes the client they book for. */
+  forClientId?: string,
 ): Promise<ClientScheduleResponse> {
-  const clientId = await getMyClientId(token, signal);
+  const clientId = forClientId ?? (await getMyClientId(token, signal));
 
   const query = new URLSearchParams({
     date,
@@ -143,4 +145,81 @@ export async function getMySchedule(
     token,
     signal,
   );
+}
+
+export interface BookAppointmentRequest {
+  serviceIds: string[];
+  startTime: string;
+  notes?: string;
+}
+
+export interface BookedService {
+  serviceId: string;
+  nameFr: string;
+  nameEn: string;
+  durationMinutes: number;
+  price: number;
+}
+
+export interface BookedAppointment {
+  appointmentId: string;
+  startTime: string;
+  endTime: string;
+  durationMinutes: number;
+  totalPrice: number;
+  status: string;
+  services: BookedService[];
+  notes: string | null;
+  confirmationSent: boolean;
+}
+
+/**
+ * POST /api/v1/clients/{clientId}/appointments (SLK-27 Book appointment).
+ * Errors come back as ApiError with the backend code
+ * (TIME_UNAVAILABLE, NO_RESOURCE_AVAILABLE, ...).
+ */
+export async function bookAppointment(
+  booking: BookAppointmentRequest,
+  token: string | null,
+  /** SLK-27: the owner passes the client they book for. */
+  forClientId?: string,
+): Promise<BookedAppointment> {
+  const clientId = forClientId ?? (await getMyClientId(token));
+
+  try {
+    return await apiClient.post<BookedAppointment>(
+      `/api/v1/clients/${encodeURIComponent(clientId)}/appointments`,
+      booking,
+      { token: token ?? '' },
+    );
+  } catch (error) {
+    return translateApiError(error);
+  }
+}
+
+/**
+ * GET /api/v1/clients/{clientId}/appointments/bookable-starts (SLK-27):
+ * the start times the booking page may offer for these services. The backend
+ * applies every booking rule, including a free chair or bed for each service.
+ */
+export async function getBookableStarts(
+  serviceIds: string[],
+  date: string,
+  view: ScheduleView,
+  token: string | null,
+  signal?: AbortSignal,
+  /** SLK-27: the owner passes the client they book for. */
+  forClientId?: string,
+): Promise<string[]> {
+  const clientId = forClientId ?? (await getMyClientId(token, signal));
+  const query = new URLSearchParams({ date, view });
+  serviceIds.forEach(id => query.append('serviceIds', id));
+
+  const result = await request<{ startTimes?: string[] }>(
+    `/api/v1/clients/${encodeURIComponent(clientId)}/appointments/bookable-starts?${query.toString()}`,
+    token,
+    signal,
+  );
+
+  return result.startTimes ?? [];
 }
