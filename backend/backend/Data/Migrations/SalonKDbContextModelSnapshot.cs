@@ -52,6 +52,21 @@ namespace backend.Data.Migrations
                     b.ToTable("AppointmentServices");
                 });
 
+            modelBuilder.Entity("ServiceWaivers", b =>
+                {
+                    b.Property<long>("ServiceId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("WaiverId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("ServiceId", "WaiverId");
+
+                    b.HasIndex("WaiverId");
+
+                    b.ToTable("ServiceWaivers");
+                });
+
             modelBuilder.Entity("backend.Models.AppointmentBooking.Appointments.Appointment", b =>
                 {
                     b.Property<long>("AppointmentId")
@@ -345,6 +360,73 @@ namespace backend.Data.Migrations
                     b.ToTable("Clients");
                 });
 
+            modelBuilder.Entity("backend.Models.ClientManagement.Waivers.Waiver", b =>
+                {
+                    b.Property<long>("WaiverId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("WaiverId"));
+
+                    b.Property<bool>("Active")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("WaiverId");
+
+                    b.ToTable("Waivers");
+                });
+
+            modelBuilder.Entity("backend.Models.ClientManagement.Waivers.WaiverVersion", b =>
+                {
+                    b.Property<long>("WaiverVersionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("WaiverVersionId"));
+
+                    b.Property<string>("BodyEn")
+                        .IsRequired()
+                        .HasMaxLength(20000)
+                        .HasColumnType("character varying(20000)");
+
+                    b.Property<string>("BodyFr")
+                        .IsRequired()
+                        .HasMaxLength(20000)
+                        .HasColumnType("character varying(20000)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TitleEn")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("TitleFr")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<int>("VersionNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("WaiverId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("WaiverVersionId");
+
+                    b.HasIndex("WaiverId", "VersionNumber")
+                        .IsUnique();
+
+                    b.ToTable("WaiverVersions", t =>
+                        {
+                            t.HasCheckConstraint("CK_WaiverVersion_VersionNumber", "\"VersionNumber\" >= 1");
+                        });
+                });
+
             modelBuilder.Entity("AppointmentResources", b =>
                 {
                     b.HasOne("backend.Models.AppointmentBooking.Appointments.Appointment", null)
@@ -375,6 +457,21 @@ namespace backend.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("ServiceWaivers", b =>
+                {
+                    b.HasOne("backend.Models.AppointmentBooking.Services.Service", null)
+                        .WithMany()
+                        .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("backend.Models.ClientManagement.Waivers.Waiver", null)
+                        .WithMany()
+                        .HasForeignKey("WaiverId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("backend.Models.AppointmentBooking.Appointments.Appointment", b =>
                 {
                     b.HasOne("backend.Models.ClientManagement.Client", "Client")
@@ -399,6 +496,20 @@ namespace backend.Data.Migrations
                         .HasForeignKey("resourceId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("backend.Models.ClientManagement.Waivers.WaiverVersion", b =>
+                {
+                    b.HasOne("backend.Models.ClientManagement.Waivers.Waiver", null)
+                        .WithMany("Versions")
+                        .HasForeignKey("WaiverId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("backend.Models.ClientManagement.Waivers.Waiver", b =>
+                {
+                    b.Navigation("Versions");
                 });
 #pragma warning restore 612, 618
         }

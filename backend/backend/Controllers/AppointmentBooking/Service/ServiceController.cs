@@ -39,7 +39,10 @@ public sealed class ServiceController(ServiceService serviceService) : Controlle
         return service is null ? NotFound() : Ok(ServiceResponseDTO.From(service));
     }
 
-    /// <summary>Add Service: the Owner creates a new, active service (201 with its location).</summary>
+    /// <summary>
+    /// Add Service: the Owner creates a new, active service (201 with its location).
+    /// 400 when a chosen waiver does not exist or was retired.
+    /// </summary>
     [HttpPost]
     [Authorize(Roles = Roles.Owner)]
     public async Task<ActionResult<ServiceResponseDTO>> CreateService(
@@ -47,6 +50,14 @@ public sealed class ServiceController(ServiceService serviceService) : Controlle
         CancellationToken cancellationToken)
     {
         var service = await serviceService.CreateServiceAsync(request, cancellationToken);
+        if (service is null)
+        {
+            return BadRequest(new ValidationProblemDetails(new Dictionary<string, string[]>
+            {
+                [nameof(CreateServiceDTO.WaiverIds)] = ["Unknown or retired waiver."],
+            }));
+        }
+
         return CreatedAtAction(
             nameof(GetServiceDetails),
             new { serviceId = service.ServiceId.Value },

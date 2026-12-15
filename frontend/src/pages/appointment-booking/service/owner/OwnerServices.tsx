@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import clockIcon from '@/assets/icons/clock-muted.svg';
+import { getWaivers, waiverTitle, type Waiver } from '@/pages/client-management/waiver/waiversApi';
 import { formatPrice } from '@/shared/utils/formatPrice';
 import {
   createService,
@@ -26,7 +28,7 @@ import {
 import '../services.css';
 import './OwnerServices.css';
 
-type TextField = Exclude<ServiceFormField, 'resourcesNeeded'>;
+type TextField = Exclude<ServiceFormField, 'resourcesNeeded' | 'waiverRequired' | 'waiverIds'>;
 
 interface TextFieldConfig {
   field: TextField;
@@ -65,9 +67,14 @@ const fieldId = (field: ServiceFormField) => `new-service-${field}`;
 
 type LoadState = 'loading' | 'loaded' | 'error';
 
+const NEEDS_WAIVER_ID = 'new-service-waiver-required';
+const WAIVER_ERROR_ID = 'new-service-waivers-error';
+const waiverOptionId = (waiverId: number) => `new-service-waiver-${waiverId}`;
+
 /**
  * Add Service: the Owner sees the salon's current services and adds new ones.
  * New services are active, so they appear in the public catalogue at once.
+ * Assign waiver to service: a new service can require waivers from the Waivers page.
  */
 export default function OwnerServices() {
   const { t, i18n, ready } = useTranslation('owner');
@@ -79,8 +86,9 @@ export default function OwnerServices() {
   const [saving, setSaving] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
   const [createdName, setCreatedName] = useState<string | null>(null);
-  // Not sent yet: the waiver itself comes with the Assign waiver ticket.
-  const [waiverRequired, setWaiverRequired] = useState(false);
+  // The waivers to choose from load the first time the owner says a waiver is required.
+  const [waiverOptions, setWaiverOptions] = useState<Waiver[]>([]);
+  const [waiverLoadState, setWaiverLoadState] = useState<LoadState | 'idle'>('idle');
 
   useEffect(() => {
     let active = true;
@@ -117,7 +125,6 @@ export default function OwnerServices() {
     setValues(EMPTY_SERVICE_FORM);
     setErrors({});
     setSaveFailed(false);
-    setWaiverRequired(false);
   }
 
   function clearError(field: ServiceFormField) {
@@ -142,6 +149,33 @@ export default function OwnerServices() {
     }));
   }
 
+  function loadWaivers() {
+    setWaiverLoadState('loading');
+    getWaivers()
+      .then(loaded => {
+        setWaiverOptions(loaded.filter(waiver => waiver.active));
+        setWaiverLoadState('loaded');
+      })
+      .catch(() => setWaiverLoadState('error'));
+  }
+
+  function toggleWaiverRequired() {
+    const required = !values.waiverRequired;
+    setValues(previous => ({ ...previous, waiverRequired: required }));
+    clearError('waiverIds');
+    if (required && (waiverLoadState === 'idle' || waiverLoadState === 'error')) loadWaivers();
+  }
+
+  function toggleWaiver(waiverId: number) {
+    setValues(previous => ({
+      ...previous,
+      waiverIds: previous.waiverIds.includes(waiverId)
+        ? previous.waiverIds.filter(id => id !== waiverId)
+        : [...previous.waiverIds, waiverId],
+    }));
+    clearError('waiverIds');
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -152,6 +186,14 @@ export default function OwnerServices() {
     const firstInvalid = TEXT_FIELDS.find(({ field }) => found[field]);
     if (firstInvalid) {
       document.getElementById(fieldId(firstInvalid.field))?.focus();
+      return;
+    }
+
+    if (found.waiverIds) {
+      const firstOption = waiverOptions[0];
+      document
+        .getElementById(firstOption ? waiverOptionId(firstOption.waiverId) : NEEDS_WAIVER_ID)
+        ?.focus();
       return;
     }
 
@@ -253,6 +295,54 @@ export default function OwnerServices() {
     );
   }
 
+  const waiverError = errors.waiverIds ? t(`serviceManagement.errors.${errors.waiverIds}`) : null;
+  const hasWaiverOptions = waiverLoadState === 'loaded' && waiverOptions.length > 0;
+
+  function renderWaiverChoices() {
+    if (waiverLoadState === 'loading') {
+      return <p className="owner-services-field-hint">{t('serviceManagement.waiversLoading')}</p>;
+    }
+
+    if (waiverLoadState === 'error') {
+      return (
+        <p className="owner-services-field-error">{t('serviceManagement.waiversLoadError')}</p>
+      );
+    }
+
+    if (!hasWaiverOptions) {
+      return (
+        <p className="owner-services-field-hint">
+          {t('serviceManagement.noWaivers')}{' '}
+          <Link to="/owner/waivers">{t('serviceManagement.addWaiverLink')}</Link>
+        </p>
+      );
+    }
+
+    return (
+      <fieldset
+        className="owner-services-waivers"
+        aria-describedby={waiverError ? WAIVER_ERROR_ID : undefined}
+      >
+        <legend>{t('serviceManagement.waiversToSign')}</legend>
+        <div className="owner-services-checks">
+          {waiverOptions.map(waiver => (
+            <div className="owner-services-check" key={waiver.waiverId}>
+              <input
+                id={waiverOptionId(waiver.waiverId)}
+                type="checkbox"
+                checked={values.waiverIds.includes(waiver.waiverId)}
+                onChange={() => toggleWaiver(waiver.waiverId)}
+              />
+              <label htmlFor={waiverOptionId(waiver.waiverId)}>
+                {waiverTitle(waiver, language)}
+              </label>
+            </div>
+          ))}
+        </div>
+      </fieldset>
+    );
+  }
+
   // Names side by side, descriptions full width, then duration beside price.
   const [nameFr, nameEn, descriptionFr, descriptionEn, duration, price] = TEXT_FIELDS;
 
@@ -329,17 +419,23 @@ export default function OwnerServices() {
                 <div className="owner-services-checks">
                   <div className="owner-services-check">
                     <input
-                      id="new-service-waiver-required"
+                      id={NEEDS_WAIVER_ID}
                       type="checkbox"
-                      checked={waiverRequired}
-                      onChange={() => setWaiverRequired(previous => !previous)}
+                      checked={values.waiverRequired}
+                      aria-describedby={waiverError && !hasWaiverOptions ? WAIVER_ERROR_ID : undefined}
+                      onChange={toggleWaiverRequired}
                     />
-                    <label htmlFor="new-service-waiver-required">
+                    <label htmlFor={NEEDS_WAIVER_ID}>
                       {t('serviceManagement.needsWaiver')}
                     </label>
                   </div>
                 </div>
-                {waiverRequired && renderComingSoon('new-service-waiver', 'assignWaiver')}
+                {values.waiverRequired && renderWaiverChoices()}
+                {waiverError && (
+                  <p id={WAIVER_ERROR_ID} className="owner-services-field-error">
+                    {waiverError}
+                  </p>
+                )}
               </fieldset>
 
               <div className="owner-services-actions">
@@ -391,6 +487,15 @@ export default function OwnerServices() {
                     <h3 className="service-card__name">{serviceName(service, language)}</h3>
                     {description && (
                       <p className="service-card__description">{description}</p>
+                    )}
+                    {service.waivers && service.waivers.length > 0 && (
+                      <p className="owner-service-card__waivers">
+                        {t('serviceManagement.requiredWaivers', {
+                          titles: service.waivers
+                            .map(waiver => waiverTitle(waiver, language))
+                            .join(', '),
+                        })}
+                      </p>
                     )}
                     <div className="service-card__meta">
                       <span className="service-card__duration">

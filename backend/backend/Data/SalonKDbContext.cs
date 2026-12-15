@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using backend.Models.ArtistResourceRental.Artist;
 using backend.Models.ArtistResourceRental.Reservation;
 using backend.Models.ArtistResourceRental.Resource;
+using backend.Models.ClientManagement.Waivers;
 
 namespace backend.Data;
 
@@ -28,6 +29,9 @@ public class SalonKDbContext : DbContext
 
     public DbSet<Reservation> Reservations => Set<Reservation>();
     public DbSet<Resource> Resources => Set<Resource>();
+
+    public DbSet<Waiver> Waivers => Set<Waiver>();
+    public DbSet<WaiverVersion> WaiverVersions => Set<WaiverVersion>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -157,6 +161,21 @@ public class SalonKDbContext : DbContext
                 .HasColumnType("integer[]")
                 .IsRequired();
 
+            // Assign waiver to service: a service can require several waivers.
+            // A waiver that a service requires cannot be deleted.
+            entity.HasMany(s => s.RequiredWaivers)
+                .WithMany()
+                .UsingEntity<Dictionary<string, object>>(
+                    "ServiceWaivers",
+                    waiver => waiver.HasOne<Waiver>()
+                        .WithMany()
+                        .HasForeignKey("WaiverId")
+                        .OnDelete(DeleteBehavior.Restrict),
+                    service => service.HasOne<Service>()
+                        .WithMany()
+                        .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.Cascade));
+
             entity.ToTable(table =>
             {
                 table.HasCheckConstraint(
@@ -166,6 +185,80 @@ public class SalonKDbContext : DbContext
                 table.HasCheckConstraint(
                     "CK_Service_Price",
                     "\"Price\" >= 0");
+            });
+        });
+
+        modelBuilder.Entity<Waiver>(entity =>
+        {
+            entity.HasKey(w => w.WaiverId);
+
+            entity.Property(w => w.WaiverId)
+                .HasConversion(
+                    id => (long)id.Value,
+                    value => new WaiverId(checked((uint)value)))
+                .ValueGeneratedOnAdd()
+                .HasValueGenerator((_, _) =>
+                    new TemporaryUIntIdGenerator<WaiverId>(
+                        value => new WaiverId(value)));
+
+            entity.Property(w => w.CreatedAt)
+                .IsRequired();
+
+            entity.HasMany(w => w.Versions)
+                .WithOne()
+                .HasForeignKey(v => v.WaiverId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.Ignore(w => w.CurrentVersion);
+        });
+
+        // Waiver versions are immutable: the AddWaivers migration also adds a
+        // trigger (TR_WaiverVersions_Immutable) that refuses UPDATE and DELETE.
+        modelBuilder.Entity<WaiverVersion>(entity =>
+        {
+            entity.HasKey(v => v.WaiverVersionId);
+
+            entity.Property(v => v.WaiverVersionId)
+                .HasConversion(
+                    id => (long)id.Value,
+                    value => new WaiverVersionId(checked((uint)value)))
+                .ValueGeneratedOnAdd()
+                .HasValueGenerator((_, _) =>
+                    new TemporaryUIntIdGenerator<WaiverVersionId>(
+                        value => new WaiverVersionId(value)));
+
+            entity.Property(v => v.WaiverId)
+                .HasConversion(
+                    id => (long)id.Value,
+                    value => new WaiverId(checked((uint)value)));
+
+            entity.Property(v => v.TitleFr)
+                .IsRequired()
+                .HasMaxLength(150);
+
+            entity.Property(v => v.TitleEn)
+                .IsRequired()
+                .HasMaxLength(150);
+
+            entity.Property(v => v.BodyFr)
+                .IsRequired()
+                .HasMaxLength(20000);
+
+            entity.Property(v => v.BodyEn)
+                .IsRequired()
+                .HasMaxLength(20000);
+
+            entity.Property(v => v.CreatedAt)
+                .IsRequired();
+
+            entity.HasIndex(v => new { v.WaiverId, v.VersionNumber })
+                .IsUnique();
+
+            entity.ToTable(table =>
+            {
+                table.HasCheckConstraint(
+                    "CK_WaiverVersion_VersionNumber",
+                    "\"VersionNumber\" >= 1");
             });
         });
 
