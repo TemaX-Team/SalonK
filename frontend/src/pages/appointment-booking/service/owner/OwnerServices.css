@@ -253,6 +253,27 @@ textarea.owner-services-input {
   margin-bottom: 20px;
 }
 
+/* Assign waiver to service: the waivers to choose from, under "requires a waiver". */
+.owner-services .owner-services-waivers {
+  margin: 16px 0 0;
+}
+
+.owner-services .owner-services-waivers legend {
+  font-size: var(--size-body);
+}
+
+.owner-services .owner-services-field-hint a {
+  color: var(--color-text-link);
+  font-weight: 700;
+}
+
+.owner-services .owner-service-card__waivers {
+  margin: 0;
+  font-size: var(--size-body-sm);
+  font-weight: 600;
+  color: var(--color-text-link);
+}
+
 @media (max-width: 768px) {
   .owner-services-pair {
     grid-template-columns: minmax(0, 1fr);

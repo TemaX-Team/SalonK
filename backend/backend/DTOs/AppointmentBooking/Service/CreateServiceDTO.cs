@@ -9,6 +9,7 @@ namespace backend.DTOs.AppointmentBooking.Services;
 /// Duration is in minutes (decision D7), in 15-minute steps, from 15 minutes to one day. Price is in dollars
 /// with at most two decimals, within the column's precision (10, 2).
 /// Resource types are sent as their numbers (Chair = 0, Bed = 1).
+/// WaiverIds are the waivers a client must sign for the service (Assign waiver to service).
 /// </summary>
 public sealed class CreateServiceDTO : IValidatableObject
 {
@@ -39,6 +40,8 @@ public sealed class CreateServiceDTO : IValidatableObject
     public decimal Price { get; set; }
 
     public List<ResourceType> ResourcesNeeded { get; set; } = new();
+
+    public List<uint> WaiverIds { get; set; } = new();
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {

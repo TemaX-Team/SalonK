@@ -14,6 +14,9 @@ export interface ServiceFormValues {
   duration: string;
   price: string;
   resourcesNeeded: ResourceType[];
+  /** Assign waiver to service: whether clients must sign a waiver, and which ones. */
+  waiverRequired: boolean;
+  waiverIds: number[];
 }
 
 export type ServiceFormField = keyof ServiceFormValues;
@@ -22,7 +25,8 @@ export type ServiceFormError =
   | 'required'
   | 'tooLong'
   | 'invalidDuration'
-  | 'invalidPrice';
+  | 'invalidPrice'
+  | 'chooseWaiver';
 
 export type ServiceFormErrors = Partial<Record<ServiceFormField, ServiceFormError>>;
 
@@ -41,6 +45,8 @@ export const EMPTY_SERVICE_FORM: ServiceFormValues = {
   duration: '',
   price: '',
   resourcesNeeded: [],
+  waiverRequired: false,
+  waiverIds: [],
 };
 
 function checkName(value: string): ServiceFormError | undefined {
@@ -83,6 +89,7 @@ export function validateServiceForm(values: ServiceFormValues): ServiceFormError
     ['descriptionEn', checkDescription(values.descriptionEn)],
     ['duration', checkDuration(values.duration)],
     ['price', checkPrice(values.price)],
+    ['waiverIds', values.waiverRequired && values.waiverIds.length === 0 ? 'chooseWaiver' : undefined],
   ];
 
   return Object.fromEntries(checks.filter(([, error]) => error !== undefined));
@@ -103,5 +110,7 @@ export function toNewService(values: ServiceFormValues): NewService {
     duration: Number(values.duration.trim()),
     price: readPrice(values.price),
     resourcesNeeded: values.resourcesNeeded,
+    // Waivers ticked before "requires a waiver" was unticked are not sent.
+    waiverIds: values.waiverRequired ? values.waiverIds : [],
   };
 }

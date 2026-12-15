@@ -2,6 +2,8 @@ using backend.Authorization;
 using backend.Services.AppointmentBooking.Appointment.Booking;
 using backend.Data;
 using backend.Repositories.AppointmentBooking.Services;
+using backend.Repositories.ClientManagement.Waivers;
+using backend.Services.ClientManagement.Waivers;
 using backend.Repositories.AppointmentBooking.Appointment;
 using backend.Services.AppointmentBooking.Services;
 using backend.Services.AppointmentBooking.Appointment.Scheduling;
@@ -61,6 +63,10 @@ builder.Services.AddDbContext<SalonKDbContext>(options =>
 // Service catalogue dependency injection (US-12.1 Browse Services)
 builder.Services.AddScoped<IServiceRepository, ServiceRepository>();
 builder.Services.AddScoped<ServiceService>();
+
+// Waivers (Assign waiver to service)
+builder.Services.AddScoped<IWaiverRepository, WaiverRepository>();
+builder.Services.AddScoped<WaiverService>();
 
 // Schedule dependency injection
 builder.Services.AddScoped<

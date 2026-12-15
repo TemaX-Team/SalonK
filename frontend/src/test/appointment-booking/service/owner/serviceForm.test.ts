@@ -17,6 +17,8 @@ const valid: ServiceFormValues = {
   duration: '60',
   price: '45.50',
   resourcesNeeded: [RESOURCE_TYPES.Chair],
+  waiverRequired: false,
+  waiverIds: [],
 };
 
 describe('validateServiceForm', () => {
@@ -73,6 +75,22 @@ describe('validateServiceForm', () => {
   it.each(['0', '45', '45.5', '45,50', '99999999.99'])('accepts a price of "%s"', price => {
     expect(validateServiceForm({ ...valid, price })).toEqual({});
   });
+
+  // Assign waiver to service: ticking "requires a waiver" means choosing at least one.
+  it('asks for a waiver when the service requires one but none is chosen', () => {
+    expect(validateServiceForm({ ...valid, waiverRequired: true, waiverIds: [] })).toEqual({
+      waiverIds: 'chooseWaiver',
+    });
+  });
+
+  it('accepts a service that requires the waivers chosen', () => {
+    expect(validateServiceForm({ ...valid, waiverRequired: true, waiverIds: [3, 1] })).toEqual({});
+  });
+
+  it('starts with no waiver required', () => {
+    expect(EMPTY_SERVICE_FORM.waiverRequired).toBe(false);
+    expect(EMPTY_SERVICE_FORM.waiverIds).toEqual([]);
+  });
 });
 
 describe('toNewService', () => {
@@ -96,6 +114,16 @@ describe('toNewService', () => {
       duration: 45,
       price: 30.25,
       resourcesNeeded: [RESOURCE_TYPES.Bed, RESOURCE_TYPES.Chair],
+      waiverIds: [],
     });
+  });
+
+  it('sends the chosen waivers when the service requires one', () => {
+    expect(toNewService({ ...valid, waiverRequired: true, waiverIds: [2, 5] }).waiverIds).toEqual([2, 5]);
+  });
+
+  // Waivers ticked and then "requires a waiver" unticked are not sent.
+  it('sends no waivers when the service does not require one', () => {
+    expect(toNewService({ ...valid, waiverRequired: false, waiverIds: [2] }).waiverIds).toEqual([]);
   });
 });

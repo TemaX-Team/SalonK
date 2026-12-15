@@ -31,6 +31,13 @@ const makeup: SalonService = {
   price: 45,
 };
 
+const lashWaiver = { waiverId: 3, titleFr: 'Extensions de cils', titleEn: 'Eyelash extensions' };
+const allergyWaiver = {
+  waiverId: 5,
+  titleFr: 'Allergies et consentement',
+  titleEn: 'Allergies and consent',
+};
+
 async function renderDetailsPage(serviceId = '1', language = 'fr') {
   const i18n = await createTestI18n(language);
   const router = createMemoryRouter(
@@ -207,8 +214,57 @@ describe('ServiceDetailsPage', () => {
     ).toBeTruthy();
   });
 
+  // Assign waiver to service: the client knows before booking that a waiver must be signed.
+  it('F20: tells the client which waiver they will need to sign', async () => {
+    vi.mocked(getServiceDetails).mockResolvedValue({ ...makeup, waivers: [lashWaiver] });
+
+    await renderDetailsPage('1');
+
+    const notice = await screen.findByRole('note', { name: 'Décharge requise' });
+    expect(notice).toHaveTextContent(
+      'Vous devrez signer la décharge « Extensions de cils » avant ce service.'
+    );
+    const book = screen.getByRole('link', { name: 'Prendre rendez-vous' });
+    expect(notice.compareDocumentPosition(book) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('F20b: names every waiver when the service requires several', async () => {
+    vi.mocked(getServiceDetails).mockResolvedValue({
+      ...makeup,
+      waivers: [lashWaiver, allergyWaiver],
+    });
+
+    await renderDetailsPage('1');
+
+    expect(await screen.findByRole('note', { name: 'Décharges requises' })).toHaveTextContent(
+      'Vous devrez signer ces décharges avant ce service : Extensions de cils, Allergies et consentement.'
+    );
+  });
+
+  it('F20c: tells the client about the waiver in English', async () => {
+    vi.mocked(getServiceDetails).mockResolvedValue({ ...makeup, waivers: [lashWaiver] });
+
+    await renderDetailsPage('1', 'en');
+
+    expect(await screen.findByRole('note', { name: 'Waiver required' })).toHaveTextContent(
+      'You will need to sign the “Eyelash extensions” waiver before this service.'
+    );
+  });
+
+  it.each([
+    ['no waivers', []],
+    ['no waiver information', undefined],
+  ])('F20d: shows no waiver notice for a service with %s', async (_, waivers) => {
+    vi.mocked(getServiceDetails).mockResolvedValue({ ...makeup, waivers });
+
+    await renderDetailsPage('1');
+
+    await screen.findByRole('heading', { level: 1, name: 'Maquillage complet' });
+    expect(screen.queryByRole('note')).not.toBeInTheDocument();
+  });
+
   it('F11b: details and unavailable views have no WCAG 2.1 A/AA violations', async () => {
-    vi.mocked(getServiceDetails).mockResolvedValueOnce(makeup);
+    vi.mocked(getServiceDetails).mockResolvedValueOnce({ ...makeup, waivers: [lashWaiver] });
     const details = await renderDetailsPage('1');
     await screen.findByRole('heading', { level: 1, name: 'Maquillage complet' });
     await expectNoAxeViolations(details.container);
