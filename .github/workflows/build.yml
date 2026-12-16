@@ -88,7 +88,7 @@ jobs:
             /d:sonar.scanner.scanAll=true \
             /d:sonar.qualitygate.wait=true \
             /d:sonar.qualitygate.timeout=300 \
-            /d:sonar.exclusions="**/node_modules/**,**/dist/**,**/bin/**,**/obj/**,**/coverage/**,**/playwright-report/**,**/test-results/**" \
+            /d:sonar.exclusions="**/node_modules/**,**/dist/**,**/bin/**,**/obj/**,**/coverage/**,**/playwright-report/**,**/test-results/**,**/.lighthouseci/**,**/lighthouse-reports/**" \
             /d:sonar.javascript.lcov.reportPaths="frontend/coverage/lcov.info" \
             /d:sonar.cs.opencover.reportsPaths="**/coverage.opencover.xml" \
             /d:sonar.coverage.exclusions="tests/**"
@@ -112,20 +112,33 @@ jobs:
             -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
 
       # Verify backend coverage
-      - name: Verify backend coverage reports
+            # Backend minimum coverage
+      - name: Enforce 90% backend coverage
         run: |
-          echo "Searching for OpenCover reports..."
+          python3 - <<'PY'
+          import glob
+          import xml.etree.ElementTree as ET
 
-          find . -name "coverage.opencover.xml" -type f
+          reports = glob.glob(
+              "backend/**/coverage.opencover.xml",
+              recursive=True
+          )
 
-          REPORT_COUNT=$(find . -name "coverage.opencover.xml" -type f | wc -l)
+          if not reports:
+              raise SystemExit("No coverage reports found.")
 
-          if [ "$REPORT_COUNT" -eq 0 ]; then
-            echo "::error::No backend OpenCover coverage reports were generated."
-            exit 1
-          fi
+          for report in reports:
+              root = ET.parse(report).getroot()
+              summary = root.find("Summary")
+              coverage = float(summary.attrib["sequenceCoverage"])
 
-          echo "Found $REPORT_COUNT backend coverage report(s)."
+              print(f"Backend coverage: {coverage}%")
+
+              if coverage < 90:
+                  raise SystemExit(
+                      f"Coverage {coverage}% is below 90%."
+                  )
+          PY
 
       # Build frontend
       - name: Build React frontend
@@ -138,9 +151,10 @@ jobs:
         run: npm run lint
 
       # Frontend tests
+            # Frontend tests
       - name: Run frontend tests with coverage
         working-directory: ./frontend
-        run: ./node_modules/.bin/vitest run --coverage --coverage.reporter=lcov
+        run: ./node_modules/.bin/vitest run --coverage --coverage.reporter=lcov --coverage.thresholds.lines=90
 
       # Verify frontend coverage
       - name: Verify frontend coverage report
