@@ -1,3 +1,4 @@
+
 .owner-resources {
     min-width: 0;
     min-height: 100%;
@@ -67,6 +68,13 @@
         font-size: 1.35rem;
         color: var(--color-text-default);
     }
+
+.owner-resources-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
 
 .owner-resources-list {
     display: grid;
@@ -153,14 +161,15 @@
         background: #f5e2eb;
     }
 
-.owner-resources button:focus-visible {
+.owner-resources button:focus-visible,
+.owner-resources input:focus-visible {
     outline: 3px solid #a52f60;
     outline-offset: 3px;
 }
 
 .owner-resources button:disabled {
     opacity: 0.6;
-    cursor: wait;
+    cursor: not-allowed;
 }
 
 .owner-resources .owner-resources-note {
@@ -188,6 +197,161 @@
     align-items: flex-start;
     gap: 12px;
 }
+
+/* Add resource button */
+
+.owner-resources .add-resource-button {
+    min-height: 44px;
+    padding: 10px 20px;
+    border: 1px solid #ad4475;
+    border-radius: 10px;
+    background: #a52f60;
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: none;
+    transition: background-color 150ms ease;
+}
+
+    .owner-resources .add-resource-button:hover:not(:disabled) {
+        background: #8e2852;
+    }
+
+/* Add resource modal */
+
+.owner-resources .add-resource-modal {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(460px, calc(100% - 32px));
+    max-height: 90vh;
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 28px;
+    border: 1px solid #eadde4;
+    border-radius: 18px;
+    background: var(--color-bg-surface, #fff);
+    color: var(--color-text-default, #30232a);
+    box-shadow: 0 20px 60px rgb(0 0 0 / 18%);
+}
+
+.add-resource-modal::backdrop {
+    background: rgb(35 20 30 / 45%);
+}
+
+.add-resource-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+    .add-resource-header h2 {
+        margin: 0;
+        font-size: 1.4rem;
+        font-weight: 600;
+    }
+
+.owner-resources .add-resource-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font-size: 1.8rem;
+    cursor: pointer;
+    box-shadow: none;
+}
+
+    .owner-resources .add-resource-close:hover:not(:disabled) {
+        background: #f5e2eb;
+    }
+
+.add-resource-description {
+    margin: 16px 0 24px;
+    line-height: 1.5;
+    color: #795e69;
+}
+
+.add-resource-options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+    border: 0;
+}
+
+    .add-resource-options legend {
+        margin-bottom: 12px;
+        font-weight: 600;
+    }
+
+.add-resource-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 16px;
+    border: 1px solid #eadde4;
+    border-radius: 12px;
+    background: #fff;
+    color: #30232a;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+    .add-resource-option:hover {
+        border-color: #c05285;
+    }
+
+    .add-resource-option.is-selected {
+        border-color: #c05285;
+        background: #f5e2eb;
+        color: #795064;
+        font-weight: 600;
+    }
+
+    .add-resource-option input {
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        flex-shrink: 0;
+        accent-color: #a52f60;
+    }
+
+.add-resource-options:disabled .add-resource-option {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.add-resource-note {
+    margin-top: 20px;
+    padding: 12px;
+    border-radius: 8px;
+    background: #e8ede5;
+    color: #526b50;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.add-resource-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+/* Responsive */
 
 @media (max-width: 1100px) {
     .owner-resources-list {
@@ -224,5 +388,28 @@
 
     .owner-resources-panel-header h2 {
         font-size: 1.15rem;
+    }
+
+    .owner-resources-header-actions {
+        width: 100%;
+    }
+
+        .owner-resources-header-actions > button {
+            flex: 1;
+        }
+
+    .owner-resources .add-resource-modal {
+        padding: 20px;
+    }
+
+    .add-resource-actions > button {
+        flex: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .add-resource-button,
+    .add-resource-option {
+        transition: none;
     }
 }

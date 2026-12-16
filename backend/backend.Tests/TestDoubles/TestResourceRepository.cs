@@ -1,3 +1,4 @@
+
 using backend.Models.ArtistResourceRental.Resource;
 using backend.Repositories.ArtistResourceRental.Resource;
 using ResourceModel = backend.Models.ArtistResourceRental.Resource.Resource;
@@ -8,10 +9,29 @@ public class TestResourceRepository : IResourceRepository
 {
     public List<ResourceModel> Resources { get; } = new();
 
+    public Task<ResourceModel> CreateAsync(
+        ResourceModel resource,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var nextId = Resources
+            .Select(r => r.resourceId.Value)
+            .DefaultIfEmpty(0u)
+            .Max() + 1u;
+
+        resource.resourceId = new ResourceId(nextId);
+
+        Resources.Add(resource);
+
+        return Task.FromResult(resource);
+    }
+
     public Task<IReadOnlyList<ResourceModel>> GetAllAsync(
         CancellationToken cancellationToken = default)
     {
-        IReadOnlyList<ResourceModel> result = Resources.ToList();
+        IReadOnlyList<ResourceModel> result =
+            Resources.ToList();
 
         return Task.FromResult(result);
     }
@@ -41,9 +61,9 @@ public class TestResourceRepository : IResourceRepository
     }
 
     public Task<bool> UpdateAvailabilityAsync(
-    ResourceId resourceId,
-    ResourceAvailabilityStatus availabilityStatus,
-    CancellationToken cancellationToken = default)
+        ResourceId resourceId,
+        ResourceAvailabilityStatus availabilityStatus,
+        CancellationToken cancellationToken = default)
     {
         var resource = Resources.FirstOrDefault(
             r => r.resourceId == resourceId);
