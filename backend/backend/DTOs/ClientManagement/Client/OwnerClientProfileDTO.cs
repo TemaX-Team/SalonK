@@ -14,6 +14,8 @@ public class OwnerClientProfileDTO
 
     public string? Notes { get; set; }
 
+    public bool IsFlagged { get; set; }
+
     public IReadOnlyList<ClientAppointmentDTO> AppointmentHistory
         { get; set; } = new List<ClientAppointmentDTO>();
 }

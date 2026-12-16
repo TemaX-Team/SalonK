@@ -1,13 +1,14 @@
 import { useTranslation } from 'react-i18next';
 import OwnerProfileManagement from '@/shared/components/profile-management/OwnerProfileManagement';
 import type { ProfileForm } from '@/shared/components/profile-management/OwnerProfileManagement';
-import { ownerClientApi } from '@/pages/client-management/owner/helpers/ownerClientApi';
+import { ownerClientApi } from '../helpers/ownerClientApi';
 import type {
   OwnerClientSummary,
   OwnerClientProfile,
   UpdateClientProfile,
-} from '@/pages/client-management/owner/helpers/ownerClientTypes';
-import ClientReportsSection from '@/pages/client-management/owner/components/ClientReportsSection';
+} from '../helpers/ownerClientTypes';
+import ClientReportsSection from '../components/ClientReportsSection';
+import ClientFlagBadge from '../components/ClientFlagBadge';
 
 function normalizeProfile<T extends OwnerClientSummary | OwnerClientProfile>(
   profile: T
@@ -76,12 +77,16 @@ export default function OwnerClients() {
       searchProfiles={searchProfiles}
       getProfile={getProfile}
       updateProfile={updateProfile}
-      renderExtra={profile => (
+      renderListBadge={entry => (
+        <ClientFlagBadge isFlagged={entry.isFlagged === true} />
+      )}
+      renderExtra={(profile, { refreshList }) => (
         <>
           <ClientReportsSection
             key={profile.clientId}
             clientId={profile.clientId}
             clientName={profile.fullName}
+            onReportCreated={refreshList}
           />
 
           <section
