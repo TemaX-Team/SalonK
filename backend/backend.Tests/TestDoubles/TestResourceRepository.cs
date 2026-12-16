@@ -39,4 +39,22 @@ public class TestResourceRepository : IResourceRepository
 
         return Task.FromResult(result);
     }
+
+    public Task<bool> UpdateAvailabilityAsync(
+    ResourceId resourceId,
+    ResourceAvailabilityStatus availabilityStatus,
+    CancellationToken cancellationToken = default)
+    {
+        var resource = Resources.FirstOrDefault(
+            r => r.resourceId == resourceId);
+
+        if (resource is null)
+        {
+            return Task.FromResult(false);
+        }
+
+        resource.availabilityStatus = availabilityStatus;
+
+        return Task.FromResult(true);
+    }
 }

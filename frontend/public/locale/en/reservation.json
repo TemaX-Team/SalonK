@@ -1,4 +1,17 @@
 {
+  "availability": {
+    "eyebrow": "SalonK · Owner workspace",
+    "manage": "Manage resources",
+    "title": "Manage resource availability",
+    "description": "Choose which resources artists can reserve. Changes are applied individually.",
+    "available": "Available",
+    "unavailable": "Unavailable",
+    "saving": "Saving...",
+    "empty": "No resources found.",
+    "resourceSwitch": "Availability of {{resource}}",
+    "updateFailed": "Unable to update resource availability. Please try again.",
+    "existingReservations": "Existing reservations are not cancelled when a resource becomes unavailable."
+  },
   "create": {
     "eyebrow": "SalonK · Artist workspace",
     "title": "Make a reservation",
@@ -27,11 +40,11 @@
     "savingNote": "Saving...",
     "done": "Done"
   },
-    "actions": {
+  "actions": {
     "close": "Close",
     "makeReservation": "Make a reservation",
     "loadingArtist": "Loading..."
-    },
+  },
   "errors": {
     "NO_AVAILABLE_RESOURCES": "No resources available for this time period.",
     "RESERVATION_CONFLICT": "A conflicting reservation was made. Please try again.",
@@ -55,55 +68,55 @@
   },
 
 
-    "schedule": {
-        "title": "Resource schedule",
-        "header": {
-            "eyebrow": "SalonK · Artist workspace",
-            "title": "Your space to create.",
-            "description": "Find a time, reserve your resource, and make room for your next client."
-        },
-        "navigation": {
-            "today": "Today",
-            "previous": "Previous period",
-            "next": "Next period",
-            "date": "Date",
-            "refresh": "Refresh",
-            "dateRange": "{{start}} – {{end}}"
-        },
-        "view": {
-            "label": "View",
-            "day": "Day",
-            "week": "Week"
-        },
-        "filter": {
-            "label": "Resources",
-            "all": "All resources",
-            "chairs": "Chairs",
-            "beds": "Beds"
-        },
-        "liveData": "Live database data",
-        "loading": "Loading schedule...",
-        "legend": {
-            "label": "Legend",
-            "title": "Legend:",
-            "chair": "Chair reserved",
-            "bed": "Bed reserved",
-            "available": "Available",
-            "privacy": "Other artists’ details are private."
-        },
-        "footer": {
-            "title": "Ready for your next appointment?",
-            "description": "Check available slots before making a reservation."
-        },
-        "errors": {
-            "unauthenticated": "Sign in to view the schedule.",
-            "forbidden": "You do not have access to this schedule.",
-            "unavailable": "The resource schedule is temporarily unavailable. Please try again later.",
-            "loadFailed": "Could not load the schedule."
-        }
+  "schedule": {
+    "title": "Resource schedule",
+    "header": {
+      "eyebrow": "SalonK · Artist workspace",
+      "title": "Your space to create.",
+      "description": "Find a time, reserve your resource, and make room for your next client."
     },
+    "navigation": {
+      "today": "Today",
+      "previous": "Previous period",
+      "next": "Next period",
+      "date": "Date",
+      "refresh": "Refresh",
+      "dateRange": "{{start}} – {{end}}"
+    },
+    "view": {
+      "label": "View",
+      "day": "Day",
+      "week": "Week"
+    },
+    "filter": {
+      "label": "Resources",
+      "all": "All resources",
+      "chairs": "Chairs",
+      "beds": "Beds"
+    },
+    "liveData": "Live database data",
+    "loading": "Loading schedule...",
+    "legend": {
+      "label": "Legend",
+      "title": "Legend:",
+      "chair": "Chair reserved",
+      "bed": "Bed reserved",
+      "available": "Available",
+      "privacy": "Other artists’ details are private."
+    },
+    "footer": {
+      "title": "Ready for your next appointment?",
+      "description": "Check available slots before making a reservation."
+    },
+    "errors": {
+      "unauthenticated": "Sign in to view the schedule.",
+      "forbidden": "You do not have access to this schedule.",
+      "unavailable": "The resource schedule is temporarily unavailable. Please try again later.",
+      "loadFailed": "Could not load the schedule."
+    }
+  },
 
-    "booking": {
+  "booking": {
     "reservationDetails": "Reservation details",
     "title": "Make a reservation",
     "description": "A little space for your next great appointment.",
@@ -111,8 +124,8 @@
     "openingHours": "09:00–17:00 · Local salon time",
     "resource": "Resource",
     "resources": {
-        "Chair": "Chair",
-        "Bed": "Bed"
+      "Chair": "Chair",
+      "Bed": "Bed"
     },
     "date": "Date",
     "startTime": "Start time",
@@ -180,7 +193,7 @@
     "artist": "Artist",
     "selectArtist": "Select an artist",
     "noArtists": "No authorized artists are available."
-    }
+  }
 
 
 }

@@ -1,406 +1,3 @@
-
-workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
-
-    model {
-
-        web = softwareSystem "SalonK Web Application" "React / TypeScript frontend"
-
-        auth0 = softwareSystem "Auth0" "Authentication and JWT provider"
-
-        database = softwareSystem "SalonK Database" "PostgreSQL database" {
-            tags "Database"
-
-
-        }
-
-        stripe = softwareSystem "Stripe" "Payment processing and refunds"
-        twilio = softwareSystem "Twilio" "SMS notifications"
-        resend = softwareSystem "Resend" "Email notifications"
-        cloudinary = softwareSystem "Cloudinary" "File storage"
-
-        salonk = softwareSystem "SalonK" "Salon management system" {
-
-            api = container "SalonK API" "Business Logic Tier" "ASP.NET Core" {
-
-                group "1 - API Routing and Security" {
-
-                    router = component "Endpoint Routing" "REST API / V1, V2 and registration" "ASP.NET Core"
-
-                    security = component "Security Middleware" "JWT authentication, authorization and role validation" "ASP.NET Core"
-                }
-
-                group "2 - Controllers" {
-
-                    regC = component "RegistrationController" "Account registration" "ASP.NET Core"
-
-                    clientC = component "ClientsController" "Client profiles and schedules" "ASP.NET Core"
-
-                    appC = component "AppointmentController" "Owner appointment schedule (day/week) and appointment details" "ASP.NET Core"
-
-                    blockedC = component "BlockedPeriodController" "Owner-only blocked period listing, creation and removal" "ASP.NET Core"
-
-                    serviceC = component "ServiceController" "Service catalogue" "ASP.NET Core"
-
-                    artistC = component "ArtistController" "Artist management" "ASP.NET Core"
-
-                    resourceC = component "ResourceController" "Salon resource management" "ASP.NET Core"
-
-                    resC = component "ReservationController" "Resource reservations and schedules" "ASP.NET Core"
-
-                    bookingC = component "BookingController" "Appointment booking operations" "ASP.NET Core"
-
-                    waiverC = component "WaiverTemplateController" "Waiver management" "ASP.NET Core"
-
-                    waitC = component "WaitingListEntryController" "Waiting list management" "ASP.NET Core"
-
-                    eventC = component "EventController" "Event management" "ASP.NET Core"
-
-                    contractC = component "ContractTemplateController" "Contract management" "ASP.NET Core"
-
-                    paymentC = component "PaymentController" "Payments and refunds" "ASP.NET Core"
-
-                    invoiceC = component "InvoiceController" "Invoice management" "ASP.NET Core"
-                }
-
-                group "3 - Business Services" {
-
-                    regS = component "RegistrationService" "IRegistrationService" "C#"
-
-                    clientS = component "ClientService" "IClientService - Client information and owner-only report-derived flagging" "C#"
-
-                    reportS = component "ClientReportService" "IClientReportService - Report creation, history, counts and flagging" "C#"
-
-                    flagPolicy = component "ClientFlaggingPolicy" "Automatically flags clients with three or more reports" "C#"
-
-                    clientScheduleS = component "ClientScheduleService" "IClientScheduleService" "C#"
-
-                    appS = component "AppointmentService" "IAppointmentService / Owner scheduling, appointment details and active appointment checks" "C#"
-
-                    blockedS = component "BlockedPeriodService" "IBlockedPeriodService - Future date validation, blocking/unblocking and appointment overlap confirmation" "C#"
-
-                    serviceS = component "ServiceService" "Service catalogue rules" "C#"
-
-                    artistS = component "ArtistService" "IArtistService" "C#"
-
-                    resourceS = component "ResourceService" "IResourceService" "C#"
-
-                    resS = component "ReservationService" "IReservationService" "C#"
-
-                    bookingS = component "BookingService" "Appointment creation, rescheduling and cancellation" "C#"
-
-                    waiverS = component "WaiverTemplateService" "Waiver validation and management" "C#"
-
-                    waitS = component "WaitingListEntryService" "Waiting list business rules" "C#"
-
-                    eventS = component "EventService" "Event business rules" "C#"
-
-                    contractS = component "ContractTemplateService" "Contract management" "C#"
-
-                    paymentS = component "PaymentService" "Payments and refunds" "C#"
-
-                    invoiceS = component "InvoiceService" "Invoice management" "C#"
-
-                    calc = component "ScheduleAvailabilityCalculator" "Opening hours, bookings and blocked periods" "C#"
-
-                    clientReportQueryS = component "ClientReportQueryService" "IClientReportQueryService - Individual and grouped report counts" "C#"
-                }
-
-                group "4 - Repositories" {
-
-                    clientR = component "ClientRepository" "IClientRepository" "EF Core"
-
-                    reportR = component "ClientReportRepository" "IClientReportRepository - Report persistence, history and individual/grouped report counts" "EF Core"
-
-                    blockedR = component "BlockedPeriodRepository" "IBlockedPeriodRepository - Blocked period retrieval, overlap checks, creation and removal" "EF Core"
-
-                    appR = component "AppointmentRepository" "IAppointmentRepository - Schedule appointments, details and blocked periods" "EF Core"
-
-                    serviceR = component "ServiceRepository" "IServiceRepository" "EF Core"
-
-                    artistR = component "ArtistRepository" "IArtistRepository" "EF Core"
-
-                    resourceR = component "ResourceRepository" "IResourceRepository" "EF Core"
-
-                    resR = component "ReservationRepository" "IReservationRepository" "EF Core"
-
-                    waiverR = component "WaiverTemplateRepository" "Waiver persistence" "EF Core"
-
-                    waitR = component "WaitingListEntryRepository" "Waiting list persistence" "EF Core"
-
-                    eventR = component "EventRepository" "Event persistence" "EF Core"
-
-                    contractR = component "ContractTemplateRepository" "Contract persistence" "EF Core"
-
-                    paymentR = component "PaymentRepository" "Payment persistence" "EF Core"
-
-                    invoiceR = component "InvoiceRepository" "Invoice persistence" "EF Core"
-                }
-
-                group "5 - Shared Integration Services" {
-
-                    notification = component "NotificationService" "Email and SMS notifications" "C#"
-
-                    externalPayment = component "ExternalPaymentService" "Payment gateway integration" "C#"
-
-                    externalFile = component "ExternalFileService" "File storage integration" "C#"
-                }
-
-                group "6 - Data Access" {
-
-                    dbContext = component "SalonKDbContext" "Database context and entity mapping" "Entity Framework Core"
-                }
-            }
-        }
-
-        // ==============================================
-        // REQUEST ENTRY AND SECURITY
-        // ==============================================
-
-        web -> router "HTTPS / REST / JSON"
-
-        router -> security "Authentication and authorization"
-
-        security -> auth0 "JWT validation"
-
-        security -> regC "Registration"
-        security -> clientC "Client endpoints"
-        security -> appC "Owner schedule"
-        security -> blockedC "Owner-only availability management"
-        security -> serviceC "Public catalogue"
-        security -> artistC "Artist management"
-        security -> resourceC "Resource management"
-        security -> resC "Resource schedule"
-        security -> bookingC "Appointment booking"
-        security -> waiverC "Waivers"
-        security -> waitC "Waiting lists"
-        security -> eventC "Events"
-        security -> contractC "Contracts"
-        security -> paymentC "Payments"
-        security -> invoiceC "Invoices"
-
-        // ==============================================
-        // CONTROLLERS TO SERVICES
-        // ==============================================
-
-        regC -> regS "Registers accounts"
-
-        clientC -> clientS "Client information"
-        clientC -> reportS "Owner-only report creation and history"
-        clientC -> clientScheduleS "Client availability"
-
-        appC -> appS "Owner schedule and appointment details"
-
-        blockedC -> blockedS "List, block and unblock dates"
-
-        serviceC -> serviceS "Service catalogue"
-
-        artistC -> artistS "Artist management"
-
-        resourceC -> resourceS "Resource management"
-
-        resC -> resS "Resource reservations"
-
-        bookingC -> bookingS "Book / modify / cancel"
-
-        waiverC -> waiverS "Waiver management"
-
-        waitC -> waitS "Waiting lists"
-
-        eventC -> eventS "Events"
-
-        contractC -> contractS "Contracts"
-
-        paymentC -> paymentS "Payments"
-
-        invoiceC -> invoiceS "Invoices"
-
-        // ==============================================
-        // SERVICES TO REPOSITORIES
-        // ==============================================
-
-        clientS -> clientR "Client data"
-        clientS -> clientReportQueryS "Retrieve report counts"
-        clientReportQueryS -> reportR "Query report counts"
-        reportS -> reportR "Create and retrieve client reports"
-        blockedS -> blockedR "Retrieve, create and remove blocked periods"
-
-        clientScheduleS -> clientR "Client appointments"
-        clientScheduleS -> appR "Schedule and blocked periods"
-
-        appS -> appR "Appointments and details"
-
-        serviceS -> serviceR "Services"
-
-        artistS -> artistR "Artist data"
-
-        resourceS -> resourceR "Resource data"
-
-        resS -> resR "Reservations"
-        resS -> resourceR "Resource availability"
-        resS -> artistR "Artist identity"
-        resS -> appR "Appointment occupancy"
-
-        bookingS -> appR "Appointment persistence"
-
-        waiverS -> waiverR "Waiver data"
-
-        waitS -> waitR "Waiting list data"
-
-        eventS -> eventR "Event data"
-
-        contractS -> contractR "Contract data"
-
-        paymentS -> paymentR "Payment data"
-
-        invoiceS -> invoiceR "Invoice data"
-
-        // ==============================================
-        // CROSS-SERVICE DEPENDENCIES
-        // ==============================================
-
-        // Registration
-        regS -> clientS "Create Client"
-        regS -> artistS "Create Artist"
-
-        // Scheduling
-        appS -> calc "Calculate availability"
-        blockedS -> appS "Check overlapping active appointments before blocking"
-        reportS -> clientS "Validate client exists"
-        clientS -> flagPolicy "Derive owner-only flagged status"
-        reportS -> flagPolicy "Derive flagged status from report history"
-        clientScheduleS -> calc "Calculate availability"
-
-        // Appointment booking
-        bookingS -> clientS "Validate Client"
-        bookingS -> serviceS "Retrieve Services"
-        bookingS -> artistS "Check Artist availability"
-        bookingS -> paymentS "Payments / refunds"
-        bookingS -> notification "Confirmations / reminders"
-
-        // Waiting list
-        waitS -> bookingS "Create accepted appointment"
-        waitS -> notification "Waiting list updates"
-
-        // Artist reservations
-        resS -> artistS "Validate Artist"
-        resS -> resourceS "Check resource availability"
-        resS -> notification "Reservation updates"
-
-        // Events and contracts
-        eventS -> clientS "Retrieve event Client"
-        eventS -> contractS "Retrieve contract template"
-        eventS -> notification "Event notifications"
-        eventS -> externalFile "Contract files"
-
-        // Service catalogue and consent
-        serviceS -> waiverS "Required waivers"
-        serviceS -> externalFile "Service images"
-
-        // Payments and invoices
-        paymentS -> invoiceS "Refund invoice"
-        paymentS -> externalPayment "Process payments / refunds"
-        paymentS -> notification "Payment notifications"
-
-        // Contract and waiver files
-        contractS -> externalFile "Contract documents"
-        waiverS -> externalFile "Waiver documents"
-
-        // ==============================================
-        // REPOSITORIES TO DATABASE CONTEXT
-        // ==============================================
-
-        clientR -> dbContext "EF Core"
-        reportR -> dbContext "EF Core"
-        blockedR -> dbContext "EF Core"
-        appR -> dbContext "EF Core"
-        serviceR -> dbContext "EF Core"
-        artistR -> dbContext "EF Core"
-        resourceR -> dbContext "EF Core"
-        resR -> dbContext "EF Core"
-        waiverR -> dbContext "EF Core"
-        waitR -> dbContext "EF Core"
-        eventR -> dbContext "EF Core"
-        contractR -> dbContext "EF Core"
-        paymentR -> dbContext "EF Core"
-        invoiceR -> dbContext "EF Core"
-
-        dbContext -> database "SQL / Npgsql"
-
-        // ==============================================
-        // EXTERNAL PROVIDERS
-        // ==============================================
-
-        notification -> twilio "Send SMS"
-        notification -> resend "Send email"
-
-        externalPayment -> stripe "Payments and refunds"
-
-        externalFile -> cloudinary "Store and retrieve files"
-
-
-        database -> stripe "" {
-            tags "Hidden"
-        }
-        database -> resend "" {
-            tags "Hidden"
-        }
-        database -> twilio "" {
-            tags "Hidden"
-        }
-        database -> cloudinary "" {
-            tags "Hidden"
-        }
-    }
-
-    views {
-
-        component api "BusinessLogicTier" "C4 Level 3 - Business Logic Tier" {
-            include *
-
-            autoLayout tb 140 180
-        }
-
-        styles {
-
-            element "Component" {
-                shape Box
-                background "#91BFEA"
-                color "#15283B"
-                stroke "#4776A8"
-                fontSize 32
-            }
-
-            element "Software System" {
-                background "#084B83"
-                color "#FFFFFF"
-                stroke "#06365D"
-            }
-
-            element "Container" {
-                background "#2779BD"
-                color "#FFFFFF"
-                stroke "#14568A"
-            }
-
-            element "Database" {
-                shape Cylinder
-                background "#2779BD"
-                color "#FFFFFF"
-                stroke "#14568A"
-            }
-
-            relationship "Relationship" {
-                color "#666666"
-                thickness 2
-                fontSize 24
-            }
-            relationship "Hidden" {
-                opacity 0
-            }
-        }
-    }
-}
-a
 workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
     model {
@@ -426,43 +23,55 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
                     router = component "Endpoint Routing" "REST API / V1, V2 and registration" "ASP.NET Core"
 
-                    security = component "Security Middleware" "JWT authentication, authorization and role validation" "ASP.NET Core"
+                    security = component "Security Middleware" "JWT authentication, authorization, account type transformation and role validation" "ASP.NET Core"
                 }
 
                 group "2 - Controllers" {
 
                     regC = component "RegistrationController" "Account registration" "ASP.NET Core"
 
-                    clientC = component "ClientsController" "Client profiles, schedules and appointment booking" "ASP.NET Core"
+                    clientC = component "ClientsController" "Client profiles, reports, schedules and appointment booking" "ASP.NET Core"
 
                     appC = component "AppointmentController" "Owner appointment schedule (day/week) and appointment details" "ASP.NET Core"
 
                     blockedC = component "BlockedPeriodController" "Owner-only blocked period listing, creation and removal" "ASP.NET Core"
 
-                    serviceC = component "ServiceController" "Service catalogue" "ASP.NET Core"
+                    serviceC = component "ServiceController" "Service catalogue and owner service management" "ASP.NET Core"
 
                     artistC = component "ArtistController" "Artist management and authorized artist selection" "ASP.NET Core"
 
-                    resourceC = component "ResourceController" "Salon resource management" "ASP.NET Core"
+                    resourceC = component "ResourceController" "Owner-only resource availability updates" "ASP.NET Core"
 
                     resC = component "ReservationController" "Resource schedules, reservation details, creation and notes" "ASP.NET Core"
 
-                    waiverC = component "WaiverTemplateController" "Waiver management" "ASP.NET Core"
+                    waiverC = component "WaiverController" "Waiver creation, versioning and management" "ASP.NET Core"
 
-                    waitC = component "WaitingListEntryController" "Waiting list management" "ASP.NET Core"
+                    galleryC = component "GalleryController" "Public image retrieval and owner-only upload and deletion" "ASP.NET Core"
 
-                    eventC = component "EventController" "Event management" "ASP.NET Core"
+                    waitC = component "WaitingListEntryController" "Waiting list management" "ASP.NET Core" {
+                        tags "Planned"
+                    }
 
-                    contractC = component "ContractTemplateController" "Contract management" "ASP.NET Core"
+                    eventC = component "EventController" "Event management" "ASP.NET Core" {
+                        tags "Planned"
+                    }
 
-                    paymentC = component "PaymentController" "Payments and refunds" "ASP.NET Core"
+                    contractC = component "ContractTemplateController" "Contract management" "ASP.NET Core" {
+                        tags "Planned"
+                    }
 
-                    invoiceC = component "InvoiceController" "Invoice management" "ASP.NET Core"
+                    paymentC = component "PaymentController" "Payments and refunds" "ASP.NET Core" {
+                        tags "Planned"
+                    }
+
+                    invoiceC = component "InvoiceController" "Invoice management" "ASP.NET Core" {
+                        tags "Planned"
+                    }
                 }
 
                 group "3 - Business Services" {
 
-                    regS = component "RegistrationService" "IRegistrationService" "C#"
+                    regS = component "RegistrationService" "IRegistrationService - Client and artist registration" "C#"
 
                     clientS = component "ClientService" "IClientService - Client information and owner-only report-derived flagging" "C#"
 
@@ -476,29 +85,43 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
                     blockedS = component "BlockedPeriodService" "IBlockedPeriodService - Future date validation, blocking/unblocking and appointment overlap confirmation" "C#"
 
-                    serviceS = component "ServiceService" "IServiceService - Service catalogue rules" "C#"
+                    serviceS = component "ServiceService" "Service catalogue management and required waiver validation" "C#"
 
                     artistS = component "ArtistService" "IArtistService - Artist identity, authorization and selection" "C#"
 
-                    resourceS = component "ResourceService" "IResourceService - Resource retrieval and availability by type" "C#"
+                    resourceS = component "ResourceService" "IResourceService - Resource retrieval, availability by type and availability updates" "C#"
 
                     resS = component "ReservationService" "IReservationService - Reservation creation, ownership validation, notes and resource occupancy" "C#"
 
                     bookingS = component "AppointmentBookingService" "IAppointmentBookingService - Available start times, resource allocation and appointment creation" "C#"
 
-                    waiverS = component "WaiverTemplateService" "Waiver validation and management" "C#"
+                    waiverS = component "WaiverService" "Waiver creation, immutable versions and management" "C#"
 
-                    waitS = component "WaitingListEntryService" "Waiting list business rules" "C#"
+                    galleryS = component "GalleryService" "IGalleryService - Gallery image retrieval, upload, deletion and compensating cleanup" "C#"
 
-                    eventS = component "EventService" "Event business rules" "C#"
-
-                    contractS = component "ContractTemplateService" "Contract management" "C#"
-
-                    paymentS = component "PaymentService" "Payments and refunds" "C#"
-
-                    invoiceS = component "InvoiceService" "Invoice management" "C#"
+                    clientReportQueryS = component "ClientReportQueryService" "IClientReportQueryService - Individual and grouped report counts" "C#"
 
                     calc = component "ScheduleAvailabilityCalculator" "Opening hours, bookings and blocked periods" "C#"
+
+                    waitS = component "WaitingListEntryService" "Waiting list business rules" "C#" {
+                        tags "Planned"
+                    }
+
+                    eventS = component "EventService" "Event business rules" "C#" {
+                        tags "Planned"
+                    }
+
+                    contractS = component "ContractTemplateService" "Contract management" "C#" {
+                        tags "Planned"
+                    }
+
+                    paymentS = component "PaymentService" "Payments and refunds" "C#" {
+                        tags "Planned"
+                    }
+
+                    invoiceS = component "InvoiceService" "Invoice management" "C#" {
+                        tags "Planned"
+                    }
                 }
 
                 group "4 - Repositories" {
@@ -511,41 +134,61 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
                     appR = component "AppointmentRepository" "IAppointmentRepository - Appointment persistence and overlap queries, schedule details and blocked periods" "EF Core"
 
-                    serviceR = component "ServiceRepository" "IServiceRepository" "EF Core"
+                    serviceR = component "ServiceRepository" "IServiceRepository - Service catalogue persistence" "EF Core"
 
                     artistR = component "ArtistRepository" "IArtistRepository" "EF Core"
 
-                    resourceR = component "ResourceRepository" "IResourceRepository - Resource retrieval and availability queries" "EF Core"
+                    resourceR = component "ResourceRepository" "IResourceRepository - Resource retrieval, availability queries and status persistence" "EF Core"
 
                     resR = component "ReservationRepository" "IReservationRepository - Reservation persistence, overlap queries and transactions" "EF Core"
 
-                    waiverR = component "WaiverTemplateRepository" "Waiver persistence" "EF Core"
+                    waiverR = component "WaiverRepository" "IWaiverRepository - Waiver and version persistence" "EF Core"
 
-                    waitR = component "WaitingListEntryRepository" "Waiting list persistence" "EF Core"
+                    galleryR = component "GalleryRepository" "IGalleryRepository - Gallery image metadata persistence" "EF Core"
 
-                    eventR = component "EventRepository" "Event persistence" "EF Core"
+                    waitR = component "WaitingListEntryRepository" "Waiting list persistence" "EF Core" {
+                        tags "Planned"
+                    }
 
-                    contractR = component "ContractTemplateRepository" "Contract persistence" "EF Core"
+                    eventR = component "EventRepository" "Event persistence" "EF Core" {
+                        tags "Planned"
+                    }
 
-                    paymentR = component "PaymentRepository" "Payment persistence" "EF Core"
+                    contractR = component "ContractTemplateRepository" "Contract persistence" "EF Core" {
+                        tags "Planned"
+                    }
 
-                    invoiceR = component "InvoiceRepository" "Invoice persistence" "EF Core"
+                    paymentR = component "PaymentRepository" "Payment persistence" "EF Core" {
+                        tags "Planned"
+                    }
+
+                    invoiceR = component "InvoiceRepository" "Invoice persistence" "EF Core" {
+                        tags "Planned"
+                    }
                 }
 
                 group "5 - Shared Integration Services" {
 
-                    notification = component "NotificationService" "Email and SMS notifications" "C#"
+                    fileStorage = component "FileStorageService" "IFileStorageService - Uploads and deletes gallery images using Cloudinary" "C# / Cloudinary SDK"
 
                     bookingConfirmation = component "LoggingBookingConfirmationSender" "IBookingConfirmationSender - Logs appointment confirmations" "C#"
 
-                    externalPayment = component "ExternalPaymentService" "Payment gateway integration" "C#"
+                    notification = component "NotificationService" "Email and SMS notifications" "C#" {
+                        tags "Planned"
+                    }
 
-                    externalFile = component "ExternalFileService" "File storage integration" "C#"
+                    externalPayment = component "ExternalPaymentService" "Payment gateway integration" "C#" {
+                        tags "Planned"
+                    }
+
+                    externalFile = component "ExternalFileService" "Contract document storage integration" "C#" {
+                        tags "Planned"
+                    }
                 }
 
                 group "6 - Data Access" {
 
-                    dbContext = component "SalonKDbContext" "Database context, entity mapping and transaction management" "Entity Framework Core"
+                    dbContext = component "SalonKDbContext" "Database context, entity mapping, numeric ID conversion and transaction management" "Entity Framework Core"
                 }
             }
         }
@@ -554,26 +197,41 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
         // REQUEST ENTRY AND SECURITY
         // ==============================================
 
-        web -> router "HTTPS / REST / JSON"
+        web -> router "HTTPS / REST / JSON / multipart form data"
 
         router -> security "Authentication and authorization"
 
         security -> auth0 "JWT validation"
 
         security -> regC "Registration"
+
         security -> clientC "Client and appointment booking endpoints"
+
         security -> appC "Owner schedule"
+
         security -> blockedC "Owner-only availability management"
+
         security -> serviceC "Service catalogue"
+
         security -> artistC "Artist management"
-        security -> resourceC "Resource management"
+
+        security -> resourceC "Owner-only resource availability management"
+
         security -> resC "Authorized reservation operations"
-        security -> waiverC "Waivers"
-        security -> waitC "Waiting lists"
-        security -> eventC "Events"
-        security -> contractC "Contracts"
-        security -> paymentC "Payments and refunds"
-        security -> invoiceC "Invoices"
+
+        security -> waiverC "Waiver operations"
+
+        security -> galleryC "Public browsing and owner-only image management"
+
+        security -> waitC "Waiting lists (planned)"
+
+        security -> eventC "Events (planned)"
+
+        security -> contractC "Contracts (planned)"
+
+        security -> paymentC "Payments and refunds (planned)"
+
+        security -> invoiceC "Invoices (planned)"
 
         // ==============================================
         // CONTROLLERS TO SERVICES
@@ -582,70 +240,84 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
         regC -> regS "Registers accounts"
 
         clientC -> clientS "Client information"
+
         clientC -> reportS "Owner-only report creation and history"
+
         clientC -> clientScheduleS "Client schedules and availability"
+
         clientC -> bookingS "Book appointments and retrieve available start times"
 
         appC -> appS "Owner schedule and appointment details"
 
         blockedC -> blockedS "List, block and unblock dates"
 
-        serviceC -> serviceS "Service catalogue"
+        serviceC -> serviceS "Service catalogue and management"
 
         artistC -> artistS "Artist information and authorized artist selection"
 
-        resourceC -> resourceS "Resource management"
+        resourceC -> resourceS "Update resource availability"
 
         resC -> resS "View schedules, create reservations and manage notes"
 
         waiverC -> waiverS "Waiver management"
 
-        waitC -> waitS "Waiting lists"
+        galleryC -> galleryS "Retrieve, upload and delete gallery images"
 
-        eventC -> eventS "Event management"
+        waitC -> waitS "Waiting lists (planned)"
 
-        contractC -> contractS "Contract management"
+        eventC -> eventS "Event management (planned)"
 
-        paymentC -> paymentS "Payments and refunds"
+        contractC -> contractS "Contract management (planned)"
 
-        invoiceC -> invoiceS "Invoice management"
+        paymentC -> paymentS "Payments and refunds (planned)"
+
+        invoiceC -> invoiceS "Invoice management (planned)"
 
         // ==============================================
         // SERVICES TO REPOSITORIES
         // ==============================================
 
         clientS -> clientR "Client data"
+
         clientS -> clientReportQueryS "Retrieve report counts"
+
         clientReportQueryS -> reportR "Query report counts"
+
         reportS -> reportR "Create and retrieve client reports"
+
         blockedS -> blockedR "Retrieve, create and remove blocked periods"
 
         clientScheduleS -> clientR "Client appointments"
+
         clientScheduleS -> appR "Schedule and blocked periods"
 
         appS -> appR "Appointments, details and resource overlap queries"
 
-        serviceS -> serviceR "Services"
+        serviceS -> serviceR "Retrieve and persist services"
+
+        serviceS -> waiverR "Retrieve and validate required waivers"
 
         artistS -> artistR "Artist identity and authorization"
 
-        resourceS -> resourceR "Retrieve resources and availability by type"
+        resourceS -> resourceR "Retrieve resources and persist availability updates"
 
         resS -> resR "Retrieve and persist reservations using transactions"
 
         bookingS -> appR "Persist appointments and recheck overlaps"
 
-        waiverS -> waiverR "Waiver data"
+        waiverS -> waiverR "Waiver data and immutable versions"
 
-        waitS -> waitR "Waiting list data"
+        galleryS -> galleryR "Retrieve and persist gallery metadata"
 
-        eventS -> eventR "Event data"
+        waitS -> waitR "Waiting list data (planned)"
 
-        contractS -> contractR "Contract data"
+        eventS -> eventR "Event data (planned)"
 
-        paymentS -> paymentR "Payment data"
+        contractS -> contractR "Contract data (planned)"
 
-        invoiceS -> invoiceR "Invoice data"
+        paymentS -> paymentR "Payment data (planned)"
+
+        invoiceS -> invoiceR "Invoice data (planned)"
 
         // ==============================================
         // CROSS-SERVICE DEPENDENCIES
@@ -654,64 +326,83 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
         // Registration
 
         regS -> clientS "Create Client"
+
         regS -> artistS "Create Artist"
+
+        // Client reports and flagging
+
+        reportS -> clientS "Validate client exists"
+
+        clientS -> flagPolicy "Derive owner-only flagged status"
+
+        reportS -> flagPolicy "Derive flagged status from report history"
 
         // Scheduling
 
+        clientScheduleS -> clientS "Resolve client identity"
+
         appS -> calc "Calculate availability"
-        blockedS -> appS "Check overlapping active appointments before blocking"
-        reportS -> clientS "Validate client exists"
-        clientS -> flagPolicy "Derive owner-only flagged status"
-        reportS -> flagPolicy "Derive flagged status from report history"
+
         clientScheduleS -> calc "Calculate availability"
 
-        // Appointment booking - SLK-27
+        blockedS -> appS "Check overlapping active appointments before blocking"
+
+        // Appointment booking
 
         bookingS -> clientS "Validate Client"
+
         bookingS -> serviceS "Retrieve selected services"
+
         bookingS -> resS "Retrieve resource occupancy"
+
         bookingS -> bookingConfirmation "Send appointment confirmation"
 
-        // Artist reservations - SLK-29
+        // Artist reservations
 
         resS -> artistS "Validate artist identity and authorization"
+
         resS -> resourceS "Retrieve available resources"
+
         resS -> appS "Check overlapping appointments"
 
-        // Waiting list - Target architecture
+        // Gallery management
+
+        galleryS -> fileStorage "Upload, delete and clean up image files"
+
+        // Waiting list - planned
 
         waitS -> bookingS "Create accepted appointment"
+
         waitS -> notification "Waiting list updates"
 
-        // Events and contracts
+        // Events and contracts - planned
 
         eventS -> clientS "Retrieve event Client"
+
         eventS -> contractS "Retrieve contract template"
+
         eventS -> notification "Event notifications"
+
         eventS -> externalFile "Contract files"
 
-        // Service catalogue and consent
+        contractS -> externalFile "Contract documents"
 
-        serviceS -> waiverS "Required waivers"
-        serviceS -> externalFile "Service images"
-
-        // Payments and invoices
+        // Payments and invoices - planned
 
         paymentS -> invoiceS "Refund invoice"
-        paymentS -> externalPayment "Process payments / refunds"
+
+        paymentS -> externalPayment "Process payments and refunds"
+
         paymentS -> notification "Payment notifications"
-
-        // Contract and waiver files
-
-        contractS -> externalFile "Contract documents"
-        waiverS -> externalFile "Waiver documents"
 
         // ==============================================
         // REPOSITORIES TO DATABASE CONTEXT
         // ==============================================
 
         clientR -> dbContext "EF Core"
+
         reportR -> dbContext "EF Core"
+
         blockedR -> dbContext "EF Core"
 
         appR -> dbContext "EF Core and booking transactions"
@@ -726,15 +417,17 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
         waiverR -> dbContext "EF Core"
 
-        waitR -> dbContext "EF Core"
+        galleryR -> dbContext "EF Core"
 
-        eventR -> dbContext "EF Core"
+        waitR -> dbContext "EF Core (planned)"
 
-        contractR -> dbContext "EF Core"
+        eventR -> dbContext "EF Core (planned)"
 
-        paymentR -> dbContext "EF Core"
+        contractR -> dbContext "EF Core (planned)"
 
-        invoiceR -> dbContext "EF Core"
+        paymentR -> dbContext "EF Core (planned)"
+
+        invoiceR -> dbContext "EF Core (planned)"
 
         dbContext -> database "SQL / Npgsql"
 
@@ -742,15 +435,18 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
         // EXTERNAL PROVIDERS
         // ==============================================
 
-        notification -> twilio "Send SMS"
-        notification -> resend "Send email"
+        fileStorage -> cloudinary "Uploads and deletes gallery assets using Cloudinary SDK"
 
-        externalPayment -> stripe "Payments and refunds"
+        notification -> twilio "Send SMS (planned)"
 
-        externalFile -> cloudinary "Store and retrieve files"
+        notification -> resend "Send email (planned)"
+
+        externalPayment -> stripe "Payments and refunds (planned)"
+
+        externalFile -> cloudinary "Document storage (planned)"
 
         // ==============================================
-        // HIDDEN RELATIONSHIPS FOR DIAGRAM LAYOUT
+        // HIDDEN RELATIONSHIPS FOR LAYOUT
         // ==============================================
 
         database -> stripe "" {
@@ -806,6 +502,12 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
                 background "#2779BD"
                 color "#FFFFFF"
                 stroke "#14568A"
+            }
+
+            element "Planned" {
+                background "#E5E7EB"
+                color "#555555"
+                stroke "#999999"
             }
 
             relationship "Relationship" {
