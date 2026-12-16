@@ -36,7 +36,7 @@ async function openProfile(page: Page) {
     ).toBeVisible();
 
     await expect(
-        page.getByLabel('Full name')
+        page.getByLabel('Full name', { exact: true })
     ).toHaveValue(profile.fullName);
 }
 
@@ -70,7 +70,7 @@ test.describe('Client profile desktop', () => {
         ).toHaveValue(profile.email);
 
         await expect(
-            page.getByLabel('Full name')
+            page.getByLabel('Full name', { exact: true })
         ).not.toBeEditable();
     });
 
@@ -83,7 +83,7 @@ test.describe('Client profile desktop', () => {
             name: 'Edit profile',
         }).click();
 
-        await page.getByLabel('Full name').fill('Maria Updated');
+        await page.getByLabel('Full name', { exact: true }).fill('Maria Updated');
 
         await page.getByLabel('Email address')
             .fill('updated@example.com');
@@ -119,7 +119,7 @@ test.describe('Client profile desktop', () => {
         await openInApp(page, '/client/profile');
 
         await expect(
-            page.getByLabel('Full name')
+            page.getByLabel('Full name', { exact: true })
         ).toHaveValue('Maria Updated');
 
         await expect(
@@ -134,7 +134,7 @@ test.describe('Client profile desktop', () => {
             name: 'Edit profile',
         }).click();
 
-        await page.getByLabel('Full name').fill('123456');
+        await page.getByLabel('Full name', { exact: true }).fill('123456');
 
         await page.getByLabel('Email address').fill('invalid');
 
@@ -145,7 +145,7 @@ test.describe('Client profile desktop', () => {
             name: 'Save changes',
         }).click();
 
-        await expect(page.getByLabel('Full name'))
+        await expect(page.getByLabel('Full name', { exact: true }))
             .toHaveAttribute('aria-invalid', 'true');
 
         await expect(page.getByLabel('Email address'))
@@ -155,7 +155,7 @@ test.describe('Client profile desktop', () => {
             .toHaveAttribute('aria-invalid', 'true');
 
         await expect(
-            page.getByLabel('Full name')
+            page.getByLabel('Full name', { exact: true })
         ).toBeFocused();
     });
 
@@ -166,7 +166,7 @@ test.describe('Client profile desktop', () => {
             name: 'Edit profile',
         }).click();
 
-        await page.getByLabel('Full name').fill('Unsaved Name');
+        await page.getByLabel('Full name', { exact: true }).fill('Unsaved Name');
 
         await page.getByRole('button', {
             name: 'Cancel',
@@ -174,11 +174,11 @@ test.describe('Client profile desktop', () => {
         }).click();
 
         await expect(
-            page.getByLabel('Full name')
+            page.getByLabel('Full name', { exact: true })
         ).toHaveValue(profile.fullName);
 
         await expect(
-            page.getByLabel('Full name')
+            page.getByLabel('Full name', { exact: true })
         ).not.toBeEditable();
     });
 
@@ -197,7 +197,7 @@ test.describe('Client profile desktop', () => {
         ).toBeVisible();
 
         await expect(
-            page.getByLabel('Nom complet')
+            page.getByLabel('Nom complet', { exact: true })
         ).toBeVisible();
 
         await expect(
@@ -208,7 +208,7 @@ test.describe('Client profile desktop', () => {
             name: 'Modifier le profil',
         }).click();
 
-        await page.getByLabel('Nom complet').fill('123');
+        await page.getByLabel('Nom complet', { exact: true }).fill('123');
 
         await page.getByRole('button', {
             name: 'Enregistrer les modifications',

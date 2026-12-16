@@ -91,3 +91,15 @@
 .waiver-signing--profile > h2 {
   margin: 0;
 }
+
+/* The profile's waiver sections ("Waivers to sign", "My waivers"), styled like
+   the profile panel without sharing its class, which belongs to the profile form. */
+.waiver-profile-panel {
+  background: var(--color-bg-surface);
+}
+
+@media (max-width: 768px) {
+  .waiver-profile-panel {
+    padding: 18px;
+  }
+}

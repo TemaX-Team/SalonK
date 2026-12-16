@@ -47,7 +47,7 @@ export default function MyWaivers({ refreshKey = 0 }: MyWaiversProps) {
   }
 
   return (
-    <section className="owner-clients-panel client-profile-panel my-waivers" aria-labelledby="my-waivers-title">
+    <section className="owner-clients-panel waiver-profile-panel my-waivers" aria-labelledby="my-waivers-title">
       <h2 id="my-waivers-title">{t('mine.title')}</h2>
 
       {state.status === 'loading' && <p role="status">{t('loading')}</p>}

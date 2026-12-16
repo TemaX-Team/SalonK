@@ -77,7 +77,7 @@ export default function WaiversToSign({ onSigned }: WaiversToSignProps) {
 
   return (
     <section
-      className="owner-clients-panel client-profile-panel waiver-signing waiver-signing--profile"
+      className="owner-clients-panel waiver-profile-panel waiver-signing waiver-signing--profile"
       aria-labelledby="waivers-to-sign-title"
     >
       <h2 id="waivers-to-sign-title">{t('pending.title')}</h2>

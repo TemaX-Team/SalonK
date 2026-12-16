@@ -1,8 +1,17 @@
 import { expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-export async function checkAccessibility(page: Page) {
-    const results = await new AxeBuilder({ page })
+/**
+ * Fails on any WCAG 2.x A/AA violation. Pass `include` (a CSS selector) to check
+ * only that part of the page.
+ */
+export async function checkAccessibility(page: Page, include?: string) {
+    const builder = new AxeBuilder({ page });
+    if (include) {
+        builder.include(include);
+    }
+
+    const results = await builder
         .withTags([
             'wcag2a',
             'wcag2aa',

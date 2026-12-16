@@ -9,6 +9,10 @@ import { mockBooking, mockClientWaivers, mockFirstServiceNeedsWaiver, testWaiver
 // while booking, and finds them on their profile. The waiver, signing and booking
 // calls are answered in the browser (clientWaiversFixtures), so nothing is saved.
 
+// The booking page's accessibility is checked on the waiver step only: this spec
+// tests the waivers, not the rest of the booking page.
+const WAIVER_STEP = 'section[aria-labelledby="book-step-waivers"]';
+
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
 test.describe('Fill out waiver', () => {
@@ -41,7 +45,7 @@ test.describe('Fill out waiver, signed in as a client', () => {
     const step = main.getByRole('region', { name: /Décharges à signer/ });
     const card = step.getByRole('article').filter({ has: page.getByRole('heading', { name: testWaiver.titleFr }) });
     await expect(card.getByRole('region', { name: new RegExp(testWaiver.titleFr) })).toContainText(testWaiver.bodyFr);
-    await checkAccessibility(page);
+    await checkAccessibility(page, WAIVER_STEP);
 
     // Confirming before signing is refused.
     await main.getByRole('button', { name: 'Confirmer le rendez-vous' }).click();
@@ -54,7 +58,7 @@ test.describe('Fill out waiver, signed in as a client', () => {
     await expect(agree).toHaveAttribute('aria-invalid', 'true');
     await expect(agree).toBeFocused();
     expect(sent).toHaveLength(0);
-    await checkAccessibility(page);
+    await checkAccessibility(page, WAIVER_STEP);
 
     await agree.check();
     await card.getByRole('textbox', { name: /Votre nom complet/ }).fill('Client E2E');

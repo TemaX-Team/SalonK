@@ -39,7 +39,7 @@ async function openProfile(page: Page) {
     ).toBeVisible();
 
     await expect(
-        page.getByLabel('Nom complet')
+        page.getByLabel('Nom complet', { exact: true })
     ).toHaveValue(profile.fullName);
 }
 
@@ -86,7 +86,7 @@ test.describe('Client profile mobile', () => {
             name: 'Modifier le profil',
         }).click();
 
-        await page.getByLabel('Nom complet')
+        await page.getByLabel('Nom complet', { exact: true })
             .fill('Maria Mobile');
 
         await page.getByRole('button', {
@@ -100,7 +100,7 @@ test.describe('Client profile mobile', () => {
         ).toBeVisible();
 
         await expect(
-            page.getByLabel('Nom complet')
+            page.getByLabel('Nom complet', { exact: true })
         ).toHaveValue('Maria Mobile');
     });
 
