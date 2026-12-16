@@ -41,7 +41,12 @@ public class UpdateOwnProfileTests
             _otherClient
         });
 
-        _service = new ClientService(_repository);
+        _service = new ClientService(
+            _repository,
+            new ClientReportQueryService(
+                new TestClientReportRepository()
+            )
+        );
     }
 
     private static ClaimsPrincipal User(
