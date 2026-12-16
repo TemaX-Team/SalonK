@@ -77,7 +77,6 @@ public sealed class ServiceService(
 
         var edited = BuildService(request, waivers);
         edited.ServiceId = serviceId;
-        edited.Active = stored.Active;
 
         var saved = await repository.UpdateAsync(edited, cancellationToken);
         return saved is null ? UpdateServiceResult.NotFound : UpdateServiceResult.Updated(saved);

@@ -55,7 +55,6 @@ public sealed class ServiceRepository(SalonKDbContext db) : IServiceRepository
         stored.DescriptionEn = service.DescriptionEn;
         stored.Duration = service.Duration;
         stored.Price = service.Price;
-        stored.Active = service.Active;
         stored.resourceNeeded = service.resourceNeeded.ToList();
         stored.RequiredWaivers.Clear();
         stored.RequiredWaivers.AddRange(waivers);

@@ -15,7 +15,8 @@ public interface IServiceRepository
 
     /// <summary>
     /// Saves an edited service over the stored one with the same id: every field,
-    /// the resources it needs and the waivers it requires. Null when no such service.
+    /// the resources it needs and the waivers it requires. Never changes Active: only
+    /// SetActiveAsync does. Null when no such service.
     /// </summary>
     Task<Service?> UpdateAsync(Service service, CancellationToken cancellationToken = default);
 

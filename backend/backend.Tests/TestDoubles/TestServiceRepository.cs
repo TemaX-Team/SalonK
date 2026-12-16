@@ -44,6 +44,8 @@ public class TestServiceRepository : IServiceRepository
         if (index < 0)
             return Task.FromResult<Service?>(null);
 
+        // Like the real repository, an edit never changes Active.
+        service.Active = Services[index].Active;
         Services[index] = service;
         Updated.Add(service);
         return Task.FromResult<Service?>(service);

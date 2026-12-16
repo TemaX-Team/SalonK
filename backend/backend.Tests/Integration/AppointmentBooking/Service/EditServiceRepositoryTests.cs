@@ -73,6 +73,30 @@ public class EditServiceRepositoryTests(SalonKApiFactory factory)
         Assert.Empty(await repository.GetAllAsync());
     }
 
+    // Only deactivate and reactivate change Active. An edit made from an older copy of
+    // the service (say the Owner deactivated it in another tab) must not undo that.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Update_NeverChangesWhetherTheServiceIsActive(bool storedActive)
+    {
+        await factory.ReplaceCatalogAsync();
+        var id = await AddServiceAsync(TestServices.Active("Cils"));
+        await SetActiveAsync(id, storedActive);
+
+        using (var scope = factory.Services.CreateScope())
+        {
+            var edit = TestServices.Active("Cils volume", id: id.Value);
+            edit.Active = !storedActive;
+            var updated = await scope.ServiceProvider.GetRequiredService<IServiceRepository>().UpdateAsync(edit);
+            Assert.Equal(storedActive, updated!.Active);
+        }
+
+        var loaded = await FindAsync(id);
+        Assert.Equal("Cils volume", loaded.NameFr);
+        Assert.Equal(storedActive, loaded.Active);
+    }
+
     // Deactivated services are NOT hard deleted: the row stays, only Active changes.
     [Fact]
     public async Task SetActive_SwitchesTheServiceOffAndOnWithoutDeletingIt()
