@@ -1,4 +1,17 @@
 {
+  "availability": {
+    "eyebrow": "SalonK · Espace propriétaire",
+    "manage": "Gérer les ressources",
+    "title": "Gérer la disponibilité des ressources",
+    "description": "Choisissez les ressources que les artistes peuvent réserver. Les modifications sont appliquées individuellement.",
+    "available": "Disponible",
+    "unavailable": "Indisponible",
+    "saving": "Enregistrement...",
+    "empty": "Aucune ressource trouvée.",
+    "resourceSwitch": "Disponibilité de {{resource}}",
+    "updateFailed": "Impossible de modifier la disponibilité de la ressource. Veuillez réessayer.",
+    "existingReservations": "Les réservations existantes ne sont pas annulées lorsqu’une ressource devient indisponible."
+  },
   "create": {
     "eyebrow": "SalonK · Espace artiste",
     "title": "Faire une réservation",
@@ -31,7 +44,7 @@
     "close": "Fermer",
     "makeReservation": "Faire une réservation",
     "loadingArtist": "Chargement..."
-    },
+  },
   "errors": {
     "ARTIST_NOT_FOUND": "Compte artiste introuvable.",
     "ARTIST_NOT_AUTHORIZED": "Votre compte artiste n'a pas encore été autorisé.",
@@ -54,55 +67,55 @@
 
   },
 
-    "schedule": {
-        "title": "Horaire des ressources",
-        "header": {
-            "eyebrow": "SalonK · Espace artiste",
-            "title": "Votre espace pour créer.",
-            "description": "Consultez les disponibilités des chaises et des lits."
-        },
-        "navigation": {
-            "today": "Aujourd’hui",
-            "previous": "Période précédente",
-            "next": "Période suivante",
-            "date": "Date",
-            "refresh": "Actualiser",
-            "dateRange": "{{start}} – {{end}}"
-        },
-        "view": {
-            "label": "Vue",
-            "day": "Jour",
-            "week": "Semaine"
-        },
-        "filter": {
-            "label": "Ressources",
-            "all": "Toutes les ressources",
-            "chairs": "Chaises",
-            "beds": "Lits"
-        },
-        "liveData": "Données de la base de données",
-        "loading": "Chargement...",
-        "legend": {
-            "label": "Légende",
-            "title": "Légende :",
-            "chair": "Chaise réservée",
-            "bed": "Lit réservé",
-            "available": "Disponible",
-            "privacy": "Les détails des autres artistes restent privés."
-        },
-        "footer": {
-            "title": "Prêt pour votre prochain rendez-vous?",
-            "description": "Consultez les plages disponibles avant de réserver."
-        },
-        "errors": {
-            "unauthenticated": "Connectez-vous pour voir l’horaire.",
-            "forbidden": "Accès refusé à cet horaire.",
-            "unavailable": "L’horaire des ressources est temporairement indisponible. Veuillez réessayer plus tard.",
-            "loadFailed": "Impossible de charger l’horaire."
-        }
+  "schedule": {
+    "title": "Horaire des ressources",
+    "header": {
+      "eyebrow": "SalonK · Espace artiste",
+      "title": "Votre espace pour créer.",
+      "description": "Consultez les disponibilités des chaises et des lits."
     },
+    "navigation": {
+      "today": "Aujourd’hui",
+      "previous": "Période précédente",
+      "next": "Période suivante",
+      "date": "Date",
+      "refresh": "Actualiser",
+      "dateRange": "{{start}} – {{end}}"
+    },
+    "view": {
+      "label": "Vue",
+      "day": "Jour",
+      "week": "Semaine"
+    },
+    "filter": {
+      "label": "Ressources",
+      "all": "Toutes les ressources",
+      "chairs": "Chaises",
+      "beds": "Lits"
+    },
+    "liveData": "Données de la base de données",
+    "loading": "Chargement...",
+    "legend": {
+      "label": "Légende",
+      "title": "Légende :",
+      "chair": "Chaise réservée",
+      "bed": "Lit réservé",
+      "available": "Disponible",
+      "privacy": "Les détails des autres artistes restent privés."
+    },
+    "footer": {
+      "title": "Prêt pour votre prochain rendez-vous?",
+      "description": "Consultez les plages disponibles avant de réserver."
+    },
+    "errors": {
+      "unauthenticated": "Connectez-vous pour voir l’horaire.",
+      "forbidden": "Accès refusé à cet horaire.",
+      "unavailable": "L’horaire des ressources est temporairement indisponible. Veuillez réessayer plus tard.",
+      "loadFailed": "Impossible de charger l’horaire."
+    }
+  },
 
-    "booking": {
+  "booking": {
     "reservationDetails": "Détails de la réservation",
     "title": "Faire une réservation",
     "description": "Un espace pour votre prochain rendez-vous.",
@@ -110,8 +123,8 @@
     "openingHours": "09 h 00–17 h 00 · Heure locale du salon",
     "resource": "Ressource",
     "resources": {
-        "Chair": "Chaise",
-        "Bed": "Lit"
+      "Chair": "Chaise",
+      "Bed": "Lit"
     },
     "date": "Date",
     "startTime": "Heure de début",
@@ -179,7 +192,7 @@
     "artist": "Artiste",
     "selectArtist": "Sélectionner un artiste",
     "noArtists": "Aucun artiste autorisé n'est disponible."
-    }
+  }
 
 
 }

@@ -80,20 +80,28 @@ export default function ResourceCalendar({
                     const width = `${100 / count}%`;
                     const label = resource.resourceType === 'Chair' ? chairLabel : bedLabel;
 
-                    if (resource.availabilityStatus === 'Unavailable') {
-                      return (
+                    const unavailableIndicator =
+                        resource.availabilityStatus === 'Unavailable'
+                     ? (
                         <div
-                          key={`unavailable-${resource.resourceId}`}
-                          className="resource-calendar-unavailable"
-                          style={{ left, width }}
-                          title={`${label} #${resource.resourceId}: ${unavailableLabel}`}
-                        >
-                          {label} #{resource.resourceId} · {unavailableLabel}
+                            key={`unavailable-${resource.resourceId}`}
+                            className="resource-calendar-unavailable"
+                            style={{
+                            left,
+                            width,
+                            pointerEvents: 'none',
+                            zIndex: 1,
+                            }}
+                            title={`${label} #${resource.resourceId}: ${unavailableLabel}`}
+                            >
+                            {label} #{resource.resourceId} · {unavailableLabel}
                         </div>
-                      );
-                    }
+                        )
+                     : null;
 
-                    return resource.occupancies.map((event, index) => {
+                      return [
+                          unavailableIndicator,
+                          ...resource.occupancies.map((event, index) => {
                       const position = occupancyPosition(event.startTime, event.endTime, date, START_HOUR, END_HOUR);
                       console.log('Calendar event:', {
                         resourceId: resource.resourceId,
@@ -141,7 +149,8 @@ export default function ResourceCalendar({
                           <small>{source}</small>
                         </EventElement>
                       );
-                    });
+                          }),
+                    ];
                   })}
                 </div>
               </section>

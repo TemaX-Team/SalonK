@@ -378,9 +378,7 @@ public class ReservationConcurrencyTests
             throw new NotSupportedException();
         }
     }
-
-    private sealed class FakeTransaction
-        : IDbContextTransaction
+    private sealed class FakeTransaction   : IDbContextTransaction
     {
         private readonly Action _onCommit;
         private readonly Action _onDispose;
@@ -434,7 +432,7 @@ public class ReservationConcurrencyTests
     }
 
     private sealed class FakeResourceService
-        : IResourceService
+    : IResourceService
     {
         public Task<IReadOnlyList<ResourceModel>>
             GetAvailableResourcesByTypeAsync(
@@ -444,13 +442,13 @@ public class ReservationConcurrencyTests
             IReadOnlyList<ResourceModel> resources =
                 new List<ResourceModel>
                 {
-                    new ResourceModel
-                    {
-                        resourceId = new ResourceId(1),
-                        resourceType = resourceType,
-                        availabilityStatus =
-                            ResourceAvailabilityStatus.Available
-                    }
+                new ResourceModel
+                {
+                    resourceId = new ResourceId(1),
+                    resourceType = resourceType,
+                    availabilityStatus =
+                        ResourceAvailabilityStatus.Available
+                }
                 };
 
             return Task.FromResult(resources);
@@ -464,6 +462,14 @@ public class ReservationConcurrencyTests
 
         public Task<ResourceModel?> GetByIdAsync(
             ResourceId resourceId,
+            CancellationToken cancellationToken = default)
+        {
+            throw new NotSupportedException();
+        }
+
+        public Task<bool> UpdateAvailabilityAsync(
+            ResourceId resourceId,
+            ResourceAvailabilityStatus availabilityStatus,
             CancellationToken cancellationToken = default)
         {
             throw new NotSupportedException();

@@ -15,5 +15,10 @@ namespace backend.Services.ArtistResourceRental.Resource
         Task<ResourceModel?> GetByIdAsync(
             ResourceId resourceId,
             CancellationToken cancellationToken = default);
+
+        Task<bool> UpdateAvailabilityAsync(
+            ResourceId resourceId,
+            ResourceAvailabilityStatus availabilityStatus,
+            CancellationToken cancellationToken = default);
     }
 }

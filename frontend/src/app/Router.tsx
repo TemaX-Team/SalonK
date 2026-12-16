@@ -24,6 +24,7 @@ import OwnerArtists from '@/pages/artist-resource-rental/artist/owner/OwnerArtis
 import ArtistApprovalGate from '@/pages/artist-resource-rental/artist/approval/ArtistApprovalGate';
 import OwnerWaivers from '@/pages/client-management/waiver/owner/OwnerWaivers';
 import OwnerAvailability from '@/pages/appointment-booking/appointment/owner/availability/OwnerAvailability';
+import OwnerResources from '@/pages/artist-resource-rental/resource/owner/OwnerResources';
 
 export const routes: RouteObject[] = [
   {
@@ -113,6 +114,7 @@ export const routes: RouteObject[] = [
 
           // SLK-34 Manage appointment availability: the Owner blocks dates.
           { path: 'availability', element: <OwnerAvailability /> },
+          {path: 'resources',element: <OwnerResources />,},
         ],
       },
       {

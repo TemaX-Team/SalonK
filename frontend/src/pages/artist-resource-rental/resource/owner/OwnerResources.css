@@ -1,0 +1,228 @@
+.owner-resources {
+    min-width: 0;
+    min-height: 100%;
+}
+
+    .owner-resources .owner-resources-content {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        max-width: 1100px;
+        margin: 0 auto;
+        padding-top: 32px;
+    }
+
+.owner-resources-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+    .owner-resources-summary > div {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 24px;
+        border-radius: 16px;
+    }
+
+    .owner-resources-summary span {
+        font-weight: 600;
+    }
+
+    .owner-resources-summary strong {
+        font-size: 2.3rem;
+        line-height: 1.2;
+    }
+
+.owner-resources-summary-available {
+    background: #e8ede5;
+    color: #526b50;
+}
+
+.owner-resources-summary-unavailable {
+    background: #f5e2eb;
+    color: #905e72;
+}
+
+.owner-resources-panel {
+    padding: 24px;
+    border: 1px solid var(--color-border-default);
+    border-radius: 18px;
+    background: var(--color-bg-surface);
+    box-shadow: var(--shadow-small);
+}
+
+.owner-resources-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+    .owner-resources-panel-header h2 {
+        margin: 0;
+        font-size: 1.35rem;
+        color: var(--color-text-default);
+    }
+
+.owner-resources-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.owner-resources-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #eadde4;
+    border-radius: 14px;
+}
+
+.owner-resources-item-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+    .owner-resources-item-info strong {
+        color: var(--color-text-default);
+        font-size: 1.05rem;
+    }
+
+.owner-resource-status-available {
+    color: #526b50;
+    font-size: 0.9rem;
+}
+
+.owner-resource-status-unavailable {
+    color: #905e72;
+    font-size: 0.9rem;
+}
+
+.owner-resources .owner-resource-switch {
+    appearance: none;
+    display: block;
+    flex-shrink: 0;
+    width: 60px;
+    height: 46px;
+    min-width: 60px;
+    min-height: 46px;
+    padding: 0;
+    border: 1px solid #dfc4d2;
+    border-radius: 10px;
+    background: #f5e2eb;
+    cursor: pointer;
+    box-shadow: none;
+}
+
+    .owner-resources .owner-resource-switch.is-available {
+        background: #c05285;
+        border-color: #ad4475;
+    }
+
+    .owner-resources .owner-resource-switch:hover:not(:disabled) {
+        filter: brightness(0.92);
+    }
+
+.owner-resources .owner-resources-refresh {
+    padding: 10px 20px;
+    min-height: 44px;
+    border: 1px solid #c05285;
+    border-radius: 10px;
+    background: transparent;
+    color: #a52f60;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: none;
+}
+
+    .owner-resources .owner-resources-refresh:hover:not(:disabled) {
+        background: #f5e2eb;
+    }
+
+.owner-resources button:focus-visible {
+    outline: 3px solid #a52f60;
+    outline-offset: 3px;
+}
+
+.owner-resources button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.owner-resources .owner-resources-note {
+    margin-top: 24px;
+    padding: 16px;
+    border-left: 4px solid #c05285;
+    border-radius: 8px;
+    background: #faf0f5;
+    color: #795e69;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.owner-resources .owner-resources-error {
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    color: #9b293d;
+    background: #f8e1e5;
+    border-radius: 8px;
+}
+
+.owner-resources-load-error {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+@media (max-width: 1100px) {
+    .owner-resources-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .owner-resources .owner-resources-content {
+        gap: 16px;
+        padding-top: 24px;
+        padding-bottom: 40px;
+    }
+
+    .owner-resources-summary {
+        gap: 12px;
+    }
+
+        .owner-resources-summary > div {
+            padding: 16px;
+        }
+
+        .owner-resources-summary strong {
+            font-size: 1.8rem;
+        }
+
+    .owner-resources-panel {
+        padding: 16px;
+    }
+
+    .owner-resources-item {
+        padding: 14px;
+    }
+
+    .owner-resources-panel-header h2 {
+        font-size: 1.15rem;
+    }
+}
