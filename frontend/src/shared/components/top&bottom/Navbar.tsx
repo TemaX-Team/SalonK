@@ -117,7 +117,15 @@ export function NavBar() {
                     {!isLoading &&
                         isAuthenticated &&
                         menuOpen && (
-                            <div className="mobile-role-links">
+                        <div className="mobile-role-links"> 
+                                <Can permission="editOwnProfile">
+                                    <NavLink
+                                        to="/client/profile"
+                                        onClick={closeMenu}
+                                    >
+                                        {t('MyProfile')}
+                                </NavLink>
+                                </Can>
                                 <Can permission="viewOwnSchedule">
                                     <NavLink
                                         to="/client/schedule"
@@ -250,6 +258,15 @@ export function NavBar() {
                                         id="profile-dropdown"
                                     >
                                         {/* Client-only links (SLK-65) */}
+                                       <Can permission="editOwnProfile">
+                                            <Link
+                                                to="/client/profile"
+                                                className="profile-dropdown-link"
+                                                onClick={closeMenu}
+                                            >
+                                            {t('MyProfile')}
+                                        </Link>
+                                        </Can>
                                         <Can permission="viewOwnSchedule">
                                             <Link
                                                 to="/client/schedule"

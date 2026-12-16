@@ -6,6 +6,7 @@ import { ROLES, type Role } from './roles';
  */
 export const PERMISSIONS = {
   viewOwnSchedule: [ROLES.Client],
+  editOwnProfile: [ROLES.Client],
   viewSalonSchedule: [ROLES.Owner],
   viewResourceSchedule: [ROLES.Artist, ROLES.Owner],
   manageClientProfiles: [ROLES.Owner],

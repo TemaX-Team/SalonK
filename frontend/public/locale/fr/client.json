@@ -10,6 +10,27 @@
       "NoShow": "Absence"
     }
   },
+  "myProfile": {
+    "title": "Mon profil",
+    "subtitle": "Consultez et modifiez vos renseignements personnels.",
+    "contactInformation": "Coordonnées",
+    "fullName": "Nom complet",
+    "email": "Adresse courriel",
+    "phone": "Numéro de téléphone (facultatif)",
+    "phoneHelp": "Entrez exactement 10 chiffres ou laissez ce champ vide.",
+    "edit": "Modifier le profil",
+    "save": "Enregistrer les modifications",
+    "saving": "Enregistrement…",
+    "cancel": "Annuler",
+    "loading": "Chargement de votre profil…",
+    "loadError": "Impossible de charger votre profil.",
+    "retry": "Réessayer",
+    "saveSuccess": "Votre profil a été mis à jour avec succès.",
+    "saveError": "Impossible d'enregistrer vos modifications. Veuillez réessayer.",
+    "invalidName": "Entrez un nom valide, sans chiffres ni symboles non autorisés.",
+    "invalidEmail": "Entrez une adresse courriel valide (ex. : nom@exemple.ca).",
+    "invalidPhone": "Entrez exactement 10 chiffres ou laissez ce champ vide."
+  },
   "browse": {
     "title": "Horaire du salon",
     "intro": "Consultez les disponibilités du salon et retrouvez vos rendez-vous. Cliquez sur un de vos rendez-vous pour voir votre liste.",

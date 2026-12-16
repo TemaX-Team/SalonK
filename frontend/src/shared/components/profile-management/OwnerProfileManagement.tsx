@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import Modal from 'react-bootstrap/Modal';
 import '@/pages/client-management/owner/pages/OwnerClients.css';
+import { isValidField } from './profileValidation';
+import type { ProfileField } from './profileValidation';
 
 interface ProfileSummary {
   id: string;
@@ -65,7 +67,6 @@ function createForm(profile: ManagedProfile): ProfileForm {
   };
 }
 
-type ProfileField = keyof ProfileForm;
 type ValidationErrors = Partial<Record<ProfileField, boolean>>;
 
 const validationFields: ProfileField[] = [
@@ -75,29 +76,6 @@ const validationFields: ProfileField[] = [
   'notes',
 ];
 
-function isValidField(field: ProfileField, value: string): boolean {
-  const trimmed = value.trim();
-
-  switch (field) {
-    case 'name':
-      return (
-        trimmed.length <= 150 &&
-        /\p{L}/u.test(trimmed) &&
-        /^[\p{L}\p{M} .'’·\p{Pd}]+$/u.test(trimmed)
-      );
-    case 'email':
-      return (
-        trimmed.length <= 254 &&
-        /^[a-z0-9!#$%&'*+\/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+\/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(
-          trimmed
-        )
-      );
-    case 'phoneNumber':
-      return trimmed === '' || /^[0-9]{10}$/.test(trimmed);
-    case 'notes':
-      return value.length <= 2000;
-  }
-}
 
 export default function OwnerProfileManagement<Profile extends ManagedProfile>({
   kind,

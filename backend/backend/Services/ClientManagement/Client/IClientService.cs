@@ -25,6 +25,10 @@ public interface IClientService
         ClaimsPrincipal user,
         CancellationToken cancellationToken = default);
 
+    Task<ClientProfileDTO?> UpdateMyProfileAsync(
+    ClaimsPrincipal user,
+    UpdateOwnProfileDTO request,
+    CancellationToken cancellationToken = default);
     Task<IReadOnlyList<ClientAppointmentDTO>?> GetMyAppointmentsAsync(
         ClaimsPrincipal user,
         CancellationToken cancellationToken = default);
