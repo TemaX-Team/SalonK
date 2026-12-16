@@ -1,4 +1,5 @@
 using backend.Models.AppointmentBooking.Services;
+using backend.Models.ArtistResourceRental.Resource;
 using backend.Models.ClientManagement.Waivers;
 
 namespace backend.DTOs.AppointmentBooking.Services;
@@ -9,7 +10,9 @@ namespace backend.DTOs.AppointmentBooking.Services;
 /// change) so the page can follow the FR/EN toggle without a reload (US-12.5).
 /// Descriptions are optional. Duration is in minutes (decision D7); price is
 /// ServicePrice.amount. Waivers are the ones a client must sign for the service,
-/// with the titles of their current version.
+/// with the titles of their current version. ResourcesNeeded (as numbers:
+/// Chair = 0, Bed = 1) and Active let the Owner edit the service and see whether
+/// it is deactivated (OWN-SLK-75); the public catalogue only lists active ones.
 /// </summary>
 public sealed record ServiceResponseDTO(
     uint ServiceId,
@@ -19,7 +22,9 @@ public sealed record ServiceResponseDTO(
     string? DescriptionEn,
     int Duration,
     decimal Price,
-    IReadOnlyList<ServiceWaiverDTO> Waivers)
+    IReadOnlyList<ServiceWaiverDTO> Waivers,
+    IReadOnlyList<ResourceType> ResourcesNeeded,
+    bool Active)
 {
     public static ServiceResponseDTO From(Service service) =>
         new(service.ServiceId.Value,
@@ -32,7 +37,9 @@ public sealed record ServiceResponseDTO(
             service.RequiredWaivers
                 .OrderBy(waiver => waiver.WaiverId.Value)
                 .Select(ServiceWaiverDTO.From)
-                .ToList());
+                .ToList(),
+            service.resourceNeeded.ToList(),
+            service.Active);
 }
 
 /// <summary>A waiver the service requires, named by its current version.</summary>

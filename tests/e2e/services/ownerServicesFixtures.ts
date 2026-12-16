@@ -7,7 +7,7 @@ export const ownerServicesUrl = '/owner/services';
 const listName = /^(Services offerts|Current services)$/;
 const formName = /^(Nouveau service|New service)$/;
 
-/** The owner's Services page (OWN-SLK-73 Add service). */
+/** The owner's Services page (OWN-SLK-73 Add service, OWN-SLK-75 Edit and deactivate). */
 export class OwnerServicesPage {
   readonly page: Page;
   readonly heading: Locator;
@@ -42,6 +42,81 @@ export class OwnerServicesPage {
   async save() {
     await this.form.getByRole('button', { name: /^(Enregistrer le service|Save service)$/ }).click();
   }
+
+  /** The card of one service, found by its name (its heading). */
+  card(name: string): Locator {
+    return this.list.getByRole('listitem').filter({
+      has: this.page.getByRole('heading', { name, exact: true }),
+    });
+  }
+
+  /** The open Edit or Deactivate window. */
+  dialog(): Locator {
+    return this.page.getByRole('dialog');
+  }
+
+  /** The page's own status message (the navbar may have others). */
+  status(): Locator {
+    return this.page.locator('.owner-services').getByRole('status');
+  }
+}
+
+export interface FakeAppointment {
+  appointmentId: number;
+  startTime: string;
+  endTime: string;
+  clientName: string;
+  services: { serviceId: number; nameFr: string; nameEn: string }[];
+}
+
+/**
+ * OWN-SLK-75: fakes the Owner's changes to a service (PUT /services/{id},
+ * POST /services/{id}/deactivate|reactivate) and, when given, the active
+ * appointments that use it. It records what the page sends and saves nothing,
+ * so the shared Development data stays the same for every test. The owner's
+ * list (GET /services/manage) and the catalogue still come from the real API.
+ */
+export async function mockServiceChanges(
+  page: Page,
+  { activeAppointments }: { activeAppointments?: FakeAppointment[] } = {}
+) {
+  const sent: { method: string; url: string; body?: Record<string, unknown> }[] = [];
+
+  await page.route(/\/api\/v1\/services\/\d+(\/(deactivate|reactivate|active-appointments))?$/, async route => {
+    const request = route.request();
+    const url = new URL(request.url()).pathname;
+
+    if (request.method() === 'GET' && url.endsWith('/active-appointments') && activeAppointments) {
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(activeAppointments) });
+      return;
+    }
+
+    if (request.method() === 'POST') {
+      sent.push({ method: 'POST', url });
+      await route.fulfill({ status: 204 });
+      return;
+    }
+
+    if (request.method() === 'PUT') {
+      const body = request.postDataJSON() as Record<string, unknown>;
+      sent.push({ method: 'PUT', url, body });
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          serviceId: Number(url.split('/').pop()),
+          ...body,
+          waivers: [],
+          active: true,
+        }),
+      });
+      return;
+    }
+
+    await route.continue();
+  });
+
+  return sent;
 }
 
 /**

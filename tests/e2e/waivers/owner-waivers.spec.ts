@@ -91,25 +91,27 @@ test.describe('signed in as the owner', () => {
   });
 
   test('editing a waiver saves its next version', async ({ ownerDashboard, page }) => {
-    const sent = await mockSaveWaiver(page);
     const waivers = new OwnerWaiversPage(page);
     await waivers.openFromSidebar(ownerDashboard);
+    const next = (await waivers.currentVersion('Allergies et consentement')) + 1;
+    const sent = await mockSaveWaiver(page, { nextVersion: next });
 
     await waivers.card('Allergies et consentement').getByRole('button', { name: 'Modifier' }).click();
     const form = waivers.form('Modifier « Allergies et consentement »');
-    await expect(form.getByText(/^Enregistrer crée la version 2\./)).toBeVisible();
+    await expect(form.getByText(new RegExp(`^Enregistrer crée la version ${next}\\.`))).toBeVisible();
     await expect(form.getByLabel(/^Titre \(français\)/)).toBeFocused();
 
     // Saving without a change is refused: clients would sign again for nothing.
-    await form.getByRole('button', { name: 'Enregistrer la version 2' }).click();
+    const save = form.getByRole('button', { name: `Enregistrer la version ${next}` });
+    await save.click();
     await expect(page.getByRole('alert')).toContainText('Aucune modification');
     expect(sent).toHaveLength(0);
 
     await form.getByLabel(/^Texte \(français\)/).fill('Texte mis à jour.');
-    await form.getByRole('button', { name: 'Enregistrer la version 2' }).click();
+    await save.click();
 
     await expect(waivers.status()).toHaveText(
-      'La version 2 de « Allergies et consentement » a été enregistrée.'
+      `La version ${next} de « Allergies et consentement » a été enregistrée.`
     );
     expect(sent).toHaveLength(1);
     expect(sent[0].url).toMatch(/^\/api\/v1\/waivers\/\d+\/versions$/);

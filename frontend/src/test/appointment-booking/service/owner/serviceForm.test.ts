@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   EMPTY_SERVICE_FORM,
+  fromService,
   toNewService,
   validateServiceForm,
   type ServiceFormValues,
@@ -125,5 +126,64 @@ describe('toNewService', () => {
   // Waivers ticked and then "requires a waiver" unticked are not sent.
   it('sends no waivers when the service does not require one', () => {
     expect(toNewService({ ...valid, waiverRequired: false, waiverIds: [2] }).waiverIds).toEqual([]);
+  });
+});
+
+// OWN-SLK-75 Edit service: the form opens filled with the service as it is.
+describe('fromService', () => {
+  const lashes = {
+    serviceId: 2,
+    nameFr: 'Pose de cils',
+    nameEn: 'Lash extensions',
+    descriptionFr: null,
+    descriptionEn: 'Classic extensions',
+    duration: 90,
+    price: 120.5,
+    resourcesNeeded: [RESOURCE_TYPES.Bed],
+    waivers: [{ waiverId: 3, titleFr: 'Cils', titleEn: 'Lashes' }],
+    active: true,
+  };
+
+  it('fills every field, with a missing description left empty', () => {
+    expect(fromService(lashes, 'en')).toEqual({
+      nameFr: 'Pose de cils',
+      nameEn: 'Lash extensions',
+      descriptionFr: '',
+      descriptionEn: 'Classic extensions',
+      duration: '90',
+      price: '120.50',
+      resourcesNeeded: [RESOURCE_TYPES.Bed],
+      waiverRequired: true,
+      waiverIds: [3],
+    });
+  });
+
+  it('writes the price with a decimal comma in French, and whole prices without decimals', () => {
+    expect(fromService(lashes, 'fr').price).toBe('120,50');
+    expect(fromService({ ...lashes, price: 45 }, 'fr').price).toBe('45');
+  });
+
+  it('starts with no resources and no waiver when the service has none', () => {
+    const plain = fromService({ ...lashes, resourcesNeeded: undefined, waivers: undefined }, 'fr');
+
+    expect(plain.resourcesNeeded).toEqual([]);
+    expect(plain.waiverRequired).toBe(false);
+    expect(plain.waiverIds).toEqual([]);
+  });
+
+  it('gives a form that passes validation and sends the service back unchanged', () => {
+    const values = fromService(lashes, 'fr');
+
+    expect(validateServiceForm(values)).toEqual({});
+    expect(toNewService(values)).toEqual({
+      nameFr: 'Pose de cils',
+      nameEn: 'Lash extensions',
+      descriptionFr: null,
+      descriptionEn: 'Classic extensions',
+      duration: 90,
+      price: 120.5,
+      resourcesNeeded: [RESOURCE_TYPES.Bed],
+      waiverIds: [3],
+    });
   });
 });
