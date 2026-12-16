@@ -232,4 +232,241 @@ public class ClientsApiTests
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
+    [Fact]
+    public async Task Client_CanUpdateOwnProfile_AndChangesPersist()
+    {
+        using var http = _fixture.Factory.CreateRoleClient("Client");
+
+        const string url = "/api/v1/clients/me";
+
+        var original =
+            await http.GetFromJsonAsync<ClientProfileDTO>(url);
+
+        Assert.NotNull(original);
+
+        var request = new UpdateOwnProfileDTO
+        {
+            FullName = "Updated Client",
+            Email = "updated@example.com",
+            PhoneNumber = "5145559999"
+        };
+
+        try
+        {
+            var response = await http.PutAsJsonAsync(url, request);
+
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+            var updated =
+                await response.Content.ReadFromJsonAsync<ClientProfileDTO>();
+
+            Assert.NotNull(updated);
+            Assert.Equal(original.ClientId, updated.ClientId);
+            Assert.Equal(request.FullName, updated.FullName);
+            Assert.Equal(request.Email, updated.Email);
+            Assert.Equal(request.PhoneNumber, updated.PhoneNumber);
+
+            var persisted =
+                await http.GetFromJsonAsync<ClientProfileDTO>(url);
+
+            Assert.NotNull(persisted);
+            Assert.Equal(request.FullName, persisted.FullName);
+            Assert.Equal(request.Email, persisted.Email);
+            Assert.Equal(request.PhoneNumber, persisted.PhoneNumber);
+
+            // Verify that the owner's view also receives the update.
+            using var owner =
+                _fixture.Factory.CreateRoleClient("Owner");
+
+            var ownerProfile =
+                await owner.GetFromJsonAsync<OwnerClientProfileDTO>(
+                    $"/api/v1/clients/{original.ClientId}/owner-profile");
+
+            Assert.NotNull(ownerProfile);
+            Assert.Equal(request.FullName, ownerProfile.FullName);
+            Assert.Equal(request.Email, ownerProfile.Email);
+            Assert.Equal(request.PhoneNumber, ownerProfile.PhoneNumber);
+        }
+        finally
+        {
+            // Restore the shared integration fixture.
+            using var scope =
+                _fixture.Factory.Services.CreateScope();
+
+            var context =
+                scope.ServiceProvider.GetRequiredService<SalonKDbContext>();
+
+            var client = await context.Clients.FirstAsync(
+                c => c.ClientId == _fixture.ClientId);
+
+            client.FullName = original.FullName;
+            client.Email = original.Email ?? string.Empty;
+            client.PhoneNumber = original.PhoneNumber;
+
+            await context.SaveChangesAsync();
+        }
+    }
+
+    [Theory]
+    [InlineData("", "valid@example.com", "5145551234")]
+    [InlineData("Client123", "valid@example.com", "5145551234")]
+    [InlineData("Valid Client", "invalid-email", "5145551234")]
+    [InlineData("Valid Client", "", "5145551234")]
+    [InlineData("Valid Client", "valid@example.com", "123")]
+    [InlineData("Valid Client", "valid@example.com", "abcdefghij")]
+    public async Task Client_CannotUpdateProfileWithInvalidInformation(
+        string name,
+        string email,
+        string phone)
+    {
+        using var http = _fixture.Factory.CreateRoleClient("Client");
+
+        const string url = "/api/v1/clients/me";
+
+        var original =
+            await http.GetFromJsonAsync<ClientProfileDTO>(url);
+
+        Assert.NotNull(original);
+
+        var response = await http.PutAsJsonAsync(
+            url,
+            new UpdateOwnProfileDTO
+            {
+                FullName = name,
+                Email = email,
+                PhoneNumber = phone
+            });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+
+        var current =
+            await http.GetFromJsonAsync<ClientProfileDTO>(url);
+
+        Assert.NotNull(current);
+        Assert.Equal(original.FullName, current.FullName);
+        Assert.Equal(original.Email, current.Email);
+        Assert.Equal(original.PhoneNumber, current.PhoneNumber);
+    }
+
+    [Theory]
+    [InlineData("Owner")]
+    [InlineData("Artist")]
+    public async Task OtherRoles_CannotUpdateClientOwnProfile(string role)
+    {
+        using var http = _fixture.Factory.CreateRoleClient(role);
+
+        var response = await http.PutAsJsonAsync(
+            "/api/v1/clients/me",
+            new UpdateOwnProfileDTO
+            {
+                FullName = "Updated Client",
+                Email = "updated@example.com",
+                PhoneNumber = "5145559999"
+            });
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Anonymous_CannotUpdateClientProfile()
+    {
+        using var http = _fixture.Factory.CreateRoleClient();
+
+        var response = await http.PutAsJsonAsync(
+            "/api/v1/clients/me",
+            new UpdateOwnProfileDTO
+            {
+                FullName = "Updated Client",
+                Email = "updated@example.com",
+                PhoneNumber = "5145559999"
+            });
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Client_CannotUseOwnerProfileUpdateEndpoint()
+    {
+        using var http = _fixture.Factory.CreateRoleClient("Client");
+
+        var response = await http.PutAsJsonAsync(
+            $"/api/v1/clients/{_otherClientId.Value}/owner-profile",
+            new UpdateClientProfileDTO
+            {
+                FullName = "Unauthorized Update",
+                Email = "unauthorized@example.com",
+                PhoneNumber = "5145559999",
+                Notes = "Unauthorized notes"
+            });
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Client_CannotModifyRestrictedProfileProperties()
+    {
+        using var http = _fixture.Factory.CreateRoleClient("Client");
+
+        using var scope = _fixture.Factory.Services.CreateScope();
+
+        var context =
+            scope.ServiceProvider.GetRequiredService<SalonKDbContext>();
+
+        var original = await context.Clients
+            .AsNoTracking()
+            .FirstAsync(c => c.ClientId == _fixture.ClientId);
+
+        var otherBefore = await context.Clients
+            .AsNoTracking()
+            .FirstAsync(c => c.ClientId == _otherClientId);
+
+        var response = await http.PutAsJsonAsync(
+            "/api/v1/clients/me",
+            new
+            {
+                fullName = original.FullName,
+                email = original.Email,
+                phoneNumber = "5145559999",
+                clientId = _otherClientId.Value.ToString(),
+                notes = "Unauthorized notes",
+                status = "Blocked",
+                canBookRecurring = !original.CanBookRecurring,
+                authUserId = "auth0|unauthorized"
+            });
+
+        try
+        {
+            Assert.True(
+                response.StatusCode == HttpStatusCode.OK ||
+                response.StatusCode == HttpStatusCode.BadRequest);
+
+            var current = await context.Clients
+                .AsNoTracking()
+                .FirstAsync(c => c.ClientId == _fixture.ClientId);
+
+            Assert.Equal(original.Notes, current.Notes);
+            Assert.Equal(original.Status, current.Status);
+            Assert.Equal(
+                original.CanBookRecurring,
+                current.CanBookRecurring);
+            Assert.Equal(original.AuthUserId, current.AuthUserId);
+
+            var otherAfter = await context.Clients
+                .AsNoTracking()
+                .FirstAsync(c => c.ClientId == _otherClientId);
+
+            Assert.Equal(otherBefore.FullName, otherAfter.FullName);
+            Assert.Equal(otherBefore.Email, otherAfter.Email);
+            Assert.Equal(otherBefore.PhoneNumber, otherAfter.PhoneNumber);
+        }
+        finally
+        {
+            var client = await context.Clients.FirstAsync(
+                c => c.ClientId == _fixture.ClientId);
+
+            client.PhoneNumber = original.PhoneNumber;
+
+            await context.SaveChangesAsync();
+        }
+    }
 }

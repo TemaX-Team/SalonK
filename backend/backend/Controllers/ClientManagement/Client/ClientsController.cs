@@ -138,6 +138,24 @@ public class ClientsController : ControllerBase
             : Ok(profile);
     }
 
+    /// PUT clients/me: updates the signed-in client's own profile.
+
+    [HttpPut("me")]
+    [Authorize(Roles = Roles.Client)]
+    public async Task<ActionResult<ClientProfileDTO>> UpdateMyProfile(
+        [FromBody] UpdateOwnProfileDTO request,
+        CancellationToken cancellationToken = default)
+    {
+        var profile = await _clientService.UpdateMyProfileAsync(
+            User,
+            request,
+            cancellationToken);
+
+        return profile is null
+            ? NotFound(new { code = ErrorCodes.ClientProfileNotFound })
+            : Ok(profile);
+    }
+
     /// <summary>GET clients/me/appointments: the signed-in client's own schedule.</summary>
     [HttpGet("me/appointments")]
     [Authorize(Roles = Roles.Client)]

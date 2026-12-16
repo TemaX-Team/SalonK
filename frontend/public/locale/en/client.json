@@ -10,6 +10,27 @@
       "NoShow": "No-show"
     }
   },
+  "myProfile": {
+    "title": "My profile",
+    "subtitle": "View and update your personal information.",
+    "contactInformation": "Contact information",
+    "fullName": "Full name",
+    "email": "Email address",
+    "phone": "Phone number (optional)",
+    "phoneHelp": "Enter exactly 10 digits or leave this field empty.",
+    "edit": "Edit profile",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "loading": "Loading your profile…",
+    "loadError": "Unable to load your profile.",
+    "retry": "Try again",
+    "saveSuccess": "Your profile has been updated successfully.",
+    "saveError": "Unable to save your changes. Please try again.",
+    "invalidName": "Enter a valid name without numbers or unsupported symbols.",
+    "invalidEmail": "Enter a valid email address (e.g. name@example.ca).",
+    "invalidPhone": "Enter exactly 10 digits or leave this field empty."
+  },
   "browse": {
     "title": "Salon schedule",
     "intro": "See when the salon is available and find your appointments. Click one of your appointments to see your list.",

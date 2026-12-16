@@ -76,6 +76,42 @@ public class ClientService : IClientService
             : ClientMapper.ToProfileDTO(client);
     }
 
+    public async Task<ClientProfileDTO?> UpdateMyProfileAsync(
+    ClaimsPrincipal user,
+    UpdateOwnProfileDTO request,
+    CancellationToken cancellationToken = default)
+    {
+        if (!user.IsInRole(Roles.Client))
+        {
+            return null;
+        }
+
+        Validator.ValidateObject(
+            request,
+            new ValidationContext(request),
+            validateAllProperties: true);
+
+        var client = await FindSignedInClientAsync(
+            user,
+            cancellationToken);
+
+        if (client is null)
+        {
+            return null;
+        }
+
+        client.FullName = request.FullName.Trim();
+        client.Email = request.Email.Trim();
+        client.PhoneNumber =
+            request.PhoneNumber?.Trim() ?? string.Empty;
+
+        await _clientRepository.UpdateAsync(
+            client,
+            cancellationToken);
+
+        return ClientMapper.ToProfileDTO(client);
+    }
+
     public async Task<IReadOnlyList<ClientAppointmentDTO>?> GetMyAppointmentsAsync(
         ClaimsPrincipal user,
         CancellationToken cancellationToken = default)

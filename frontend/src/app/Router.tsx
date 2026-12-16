@@ -24,6 +24,7 @@ import OwnerArtists from '@/pages/artist-resource-rental/artist/owner/OwnerArtis
 import ArtistApprovalGate from '@/pages/artist-resource-rental/artist/approval/ArtistApprovalGate';
 import OwnerWaivers from '@/pages/client-management/waiver/owner/OwnerWaivers';
 import OwnerAvailability from '@/pages/appointment-booking/appointment/owner/availability/OwnerAvailability';
+import ClientProfile from '@/pages/client-management/client/ClientProfile';
 import OwnerResources from '@/pages/artist-resource-rental/resource/owner/OwnerResources';
 
 export const routes: RouteObject[] = [
@@ -48,6 +49,14 @@ export const routes: RouteObject[] = [
         // clients and the owner; visitors are invited to sign in or sign up.
         path: 'book',
         element: <BookingRoute />,
+      },
+      {
+        path: 'client/profile',
+        element: (
+          <RequireRole roles={[ROLES.Client]}>
+            <ClientProfile />
+          </RequireRole>
+        ),
       },
       {
         path: 'client/schedule',
