@@ -33,6 +33,33 @@
     "invalidName": "Entrez un nom complet valide.",
     "invalidEmail": "Entrez une adresse courriel valide.",
     "invalidPhone": "Entrez exactement 10 chiffres.",
-    "invalidNotes": "Les notes ne peuvent pas dépasser 2000 caractères."
+    "invalidNotes": "Les notes ne peuvent pas dépasser 2000 caractères.",
+    "pendingBadge": "En attente",
+    "authorization": {
+      "title": "Autorisation",
+      "statusLabel": "Statut :",
+      "approved": "Autorisé",
+      "pending": "En attente d'approbation",
+      "approvedHelp": "Cet artiste peut voir les ressources et faire des réservations.",
+      "pendingHelp": "Cet artiste ne peut rien voir dans l'application tant que vous ne l'avez pas autorisé.",
+      "approve": "Autoriser l'artiste",
+      "remove": "Retirer l'autorisation",
+      "confirmRemove": "Retirer l'autorisation de {{name}} ? Cette personne ne pourra plus rien voir ni réserver. Ses réservations existantes ne sont pas annulées.",
+      "confirm": "Oui, retirer l'autorisation",
+      "cancel": "Annuler",
+      "saving": "Enregistrement…",
+      "approvedMessage": "{{name}} est maintenant autorisé.",
+      "removedMessage": "L'autorisation de {{name}} a été retirée.",
+      "error": "Impossible de modifier l'autorisation. Rien n'a été modifié. Veuillez réessayer."
+    }
+  },
+  "approval": {
+    "checking": "Vérification de votre compte…",
+    "title": "Compte en attente d'approbation",
+    "message": "Votre compte artiste a bien été créé, mais la propriétaire du salon doit l'approuver avant que vous puissiez utiliser l'application.",
+    "next": "Une fois approuvé, vous pourrez voir les ressources et faire des réservations.",
+    "backHome": "Retour à l'accueil",
+    "error": "Impossible de vérifier votre compte. Veuillez réessayer.",
+    "retry": "Réessayer"
   }
 }

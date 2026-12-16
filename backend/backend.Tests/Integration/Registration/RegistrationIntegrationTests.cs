@@ -47,7 +47,7 @@ public class RegistrationIntegrationTests : IAsyncLifetime
             new ArtistRepository(context);
 
         var clientService =
-            new ClientService(clientRepository);
+            new ClientService(clientRepository, new ClientReportQueryService(new ClientReportRepository(context)));
 
         var artistService =
             new ArtistService(artistRepository);

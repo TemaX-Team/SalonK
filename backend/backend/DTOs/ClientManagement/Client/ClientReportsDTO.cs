@@ -7,5 +7,9 @@ public class ClientReportsDTO
     public int TotalReports { get; set; }
 
     public IReadOnlyList<ClientReportDTO> Reports { get; set; }
-        = new List<ClientReportDTO>();
+        = Array.Empty<ClientReportDTO>();
+
+    public bool IsFlagged { get; set; }
+
+    public int FlagThreshold { get; set; }
 }

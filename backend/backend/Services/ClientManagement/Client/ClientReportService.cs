@@ -86,6 +86,8 @@ public class ClientReportService : IClientReportService
         {
             ClientId = id.Value.ToString(),
             TotalReports = reports.Count,
+            IsFlagged = ClientFlaggingPolicy.IsFlagged(reports.Count),
+            FlagThreshold = ClientFlaggingPolicy.ReportThreshold,
             Reports = reports
                 .Select(ClientReportMapper.ToDTO)
                 .ToList()

@@ -41,6 +41,7 @@ const charlotte: OwnerClientSummary = {
   fullName: 'Charlotte Bouchard',
   email: 'charlotte@example.com',
   phoneNumber: '514-555-0104',
+  isFlagged: false,
 };
 
 const emma: OwnerClientSummary = {
@@ -48,6 +49,7 @@ const emma: OwnerClientSummary = {
   fullName: 'Emma Gagnon',
   email: 'emma@example.com',
   phoneNumber: '514-555-0102',
+  isFlagged: false,
 };
 
 const charlotteProfile: OwnerClientProfile = {
@@ -146,6 +148,8 @@ describe('OwnerClients', () => {
         clientId,
         totalReports: 0,
         reports: [],
+        isFlagged: false,
+        flagThreshold: 3,
       })
     );
   });

@@ -2,10 +2,12 @@ import { useTranslation } from 'react-i18next';
 import OwnerProfileManagement from '@/shared/components/profile-management/OwnerProfileManagement';
 import type { ProfileForm } from '@/shared/components/profile-management/OwnerProfileManagement';
 import { ownerArtistApi } from './ownerArtistApi';
+import ArtistAuthorizationPanel from './ArtistAuthorizationPanel';
 import type { OwnerArtistSummary, OwnerArtistProfile, UpdateArtistProfile } from './ownerArtistTypes';
 
 function normalizeProfile<T extends OwnerArtistSummary | OwnerArtistProfile>(profile: T) {
-  return { ...profile, id: profile.artistId, name: profile.name };
+  // SLK-64: artists the owner hasn't approved get a "pending" badge in the list.
+  return { ...profile, id: profile.artistId, name: profile.name, pending: profile.isAuthorized === false };
 }
 
 async function searchProfiles(search: string, signal: AbortSignal) {
@@ -52,6 +54,15 @@ export default function OwnerArtists() {
       searchProfiles={searchProfiles}
       getProfile={getProfile}
       updateProfile={updateProfile}
+      renderExtra={(profile, { refreshList }) => (
+        <ArtistAuthorizationPanel
+          key={profile.id}
+          artistId={profile.id}
+          name={profile.name}
+          isAuthorized={profile.isAuthorized !== false}
+          onChanged={refreshList}
+        />
+      )}
     />
   );
 }

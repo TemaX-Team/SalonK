@@ -49,7 +49,9 @@ while (directory != null)
 var builder = WebApplication.CreateBuilder(args);
 
 // API configuration
-builder.Services.AddControllers();
+// SLK-64: an Artist cannot use the API until the owner approves their account.
+builder.Services.AddControllers(options =>
+    options.Filters.Add<ArtistApprovalFilter>());
 builder.Services.AddOpenApi();
 
 // Database configuration
@@ -94,6 +96,10 @@ builder.Services.AddScoped<
     IRegistrationService,
     RegistrationService
 >();
+
+builder.Services.AddScoped<
+    IClientReportQueryService,
+    ClientReportQueryService>();
 
 builder.Services.AddScoped<
     IClientRepository,

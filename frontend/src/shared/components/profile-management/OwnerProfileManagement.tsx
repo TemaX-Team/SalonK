@@ -10,6 +10,14 @@ interface ProfileSummary {
   name: string;
   email?: string | null;
   phoneNumber?: string | null;
+  isFlagged?: boolean;
+  /** SLK-64: shows a "pending" badge in the list (artists the owner hasn't approved). */
+  pending?: boolean;
+}
+
+/** SLK-64: what renderExtra can do, e.g. refresh the list after changing a status. */
+export interface ProfileExtraActions {
+  refreshList: () => void;
 }
 
 interface ManagedProfile extends ProfileSummary {
@@ -28,10 +36,15 @@ interface OwnerProfileManagementProps<Profile extends ManagedProfile> {
   ready: boolean;
   isFrench: boolean;
   translate: (key: string, options?: { defaultValue: string }) => string;
-  searchProfiles: (search: string, signal: AbortSignal) => Promise<ProfileSummary[]>;
+  searchProfiles: (
+    search: string,
+    signal: AbortSignal
+  ) => Promise<ProfileSummary[]>;
   getProfile: (id: string, signal: AbortSignal) => Promise<Profile>;
   updateProfile: (id: string, form: ProfileForm) => Promise<Profile>;
-  renderExtra?: (profile: Profile) => ReactNode;
+  renderExtra?: (profile: Profile, actions: ProfileExtraActions) => ReactNode;
+
+  renderListBadge?: (profile: ProfileSummary) => ReactNode;
 }
 
 function useIsMobile() {
@@ -86,8 +99,8 @@ export default function OwnerProfileManagement<Profile extends ManagedProfile>({
   getProfile,
   updateProfile,
   renderExtra,
+  renderListBadge,
 }: OwnerProfileManagementProps<Profile>) {
-
   const isMobile = useIsMobile();
 
   const [profiles, setProfiles] = useState<ProfileSummary[]>([]);
@@ -367,9 +380,7 @@ export default function OwnerProfileManagement<Profile extends ManagedProfile>({
         aria-busy={loadingProfile || saving}
       >
         <div className="owner-client-profile-header">
-          <h2 id={`${kind}-profile-title`}>
-            {profile?.name || t('profile')}
-          </h2>
+          <h2 id={`${kind}-profile-title`}>{profile?.name || t('profile')}</h2>
 
           {profile && !editing && (
             <button
@@ -420,9 +431,7 @@ export default function OwnerProfileManagement<Profile extends ManagedProfile>({
               <fieldset disabled={saving}>
                 <legend>{t('contactInformation')}</legend>
 
-                <label htmlFor={`${kind}-full-name`}>
-                  {t('name')}
-                </label>
+                <label htmlFor={`${kind}-full-name`}>{t('name')}</label>
 
                 <input
                   id={`${kind}-full-name`}
@@ -432,9 +441,7 @@ export default function OwnerProfileManagement<Profile extends ManagedProfile>({
                   readOnly={!editing}
                   required
                   maxLength={150}
-                  onChange={event =>
-                    updateField('name', event.target.value)
-                  }
+                  onChange={event => updateField('name', event.target.value)}
                 />
                 {renderFieldError('name')}
 
@@ -504,9 +511,7 @@ export default function OwnerProfileManagement<Profile extends ManagedProfile>({
               <fieldset disabled={saving}>
                 <legend>{t('notes')}</legend>
 
-                <label htmlFor={`${kind}-notes`}>
-                  {t('privateNotes')}
-                </label>
+                <label htmlFor={`${kind}-notes`}>{t('privateNotes')}</label>
 
                 <textarea
                   id={`${kind}-notes`}
@@ -542,7 +547,9 @@ export default function OwnerProfileManagement<Profile extends ManagedProfile>({
                 </div>
               )}
             </form>
-            {renderExtra?.(profile)}
+            {renderExtra?.(profile, {
+              refreshList: () => setRefreshKey(previous => previous + 1),
+            })}
           </>
         ) : null}
       </section>
@@ -612,6 +619,13 @@ export default function OwnerProfileManagement<Profile extends ManagedProfile>({
                     onClick={() => selectProfile(entry.id)}
                   >
                     <strong>{entry.name}</strong>
+                    {renderListBadge?.(entry)}
+
+                    {entry.pending && (
+                      <span className="owner-profile-pending-badge">
+                        {t('pendingBadge')}
+                      </span>
+                    )}
 
                     <span>{entry.email || t('notProvided')}</span>
 

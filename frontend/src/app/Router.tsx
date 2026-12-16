@@ -21,9 +21,11 @@ import OwnerLayout from '@/pages/owner/OwnerLayout';
 import OwnerServices from '@/pages/appointment-booking/service/owner/OwnerServices';
 import Gallery from '@/pages/gallery/Gallery';
 import OwnerArtists from '@/pages/artist-resource-rental/artist/owner/OwnerArtists';
+import ArtistApprovalGate from '@/pages/artist-resource-rental/artist/approval/ArtistApprovalGate';
 import OwnerWaivers from '@/pages/client-management/waiver/owner/OwnerWaivers';
 import OwnerAvailability from '@/pages/appointment-booking/appointment/owner/availability/OwnerAvailability';
 import ClientProfile from '@/pages/client-management/client/ClientProfile';
+import OwnerResources from '@/pages/artist-resource-rental/resource/owner/OwnerResources';
 
 export const routes: RouteObject[] = [
   {
@@ -92,7 +94,10 @@ export const routes: RouteObject[] = [
         path: 'artist/schedule',
         element: (
           <RequireRole roles={[ROLES.Artist, ROLES.Owner]}>
-            <ResourceSchedule />
+            {/* SLK-64: an Artist sees this only once the owner approved them. */}
+            <ArtistApprovalGate>
+              <ResourceSchedule />
+            </ArtistApprovalGate>
           </RequireRole>
         ),
       },
@@ -118,6 +123,7 @@ export const routes: RouteObject[] = [
 
           // SLK-34 Manage appointment availability: the Owner blocks dates.
           { path: 'availability', element: <OwnerAvailability /> },
+          {path: 'resources',element: <OwnerResources />,},
         ],
       },
       {

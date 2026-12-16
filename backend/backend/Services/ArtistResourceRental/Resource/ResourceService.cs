@@ -34,5 +34,22 @@ namespace backend.Services.ArtistResourceRental.Resource
             return await _resourceRepository.GetByIdAsync(
                 resourceId, cancellationToken);
         }
+
+        public async Task<bool> UpdateAvailabilityAsync(
+            ResourceId resourceId,
+            ResourceAvailabilityStatus availabilityStatus,
+            CancellationToken cancellationToken = default)
+        {
+            if (!Enum.IsDefined(availabilityStatus))
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(availabilityStatus));
+            }
+
+            return await _resourceRepository.UpdateAvailabilityAsync(
+                resourceId,
+                availabilityStatus,
+                cancellationToken);
+        }
     }
 }

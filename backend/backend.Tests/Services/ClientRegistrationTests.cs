@@ -14,7 +14,7 @@ public class ClientRegistrationTests
     public ClientRegistrationTests()
     {
         _repository = new TestClientRepository();
-        _service = new ClientService(_repository);
+        _service = new ClientService(_repository, new ClientReportQueryService(new TestClientReportRepository()));
     }
 
     [Fact]
