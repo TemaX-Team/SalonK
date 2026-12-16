@@ -8,7 +8,7 @@ import {
   signWaiver,
   WaiverOutdatedError,
   type PendingWaiver,
-  type WaiverSignature,
+  type SignedWaiver,
 } from '@/pages/client-management/waiver/waiversApi';
 import { expectNoAxeViolations } from '@/test/axe';
 import { createTestI18n } from '@/test/i18nTestInstance';
@@ -28,21 +28,19 @@ vi.mock('@/pages/client-management/waiver/waiversApi', async importOriginal => {
 
 const lashes: PendingWaiver = {
   waiverId: 3,
-  waiverVersionId: 32,
   versionNumber: 2,
   titleFr: 'Extensions de cils',
   titleEn: 'Eyelash extensions',
   bodyFr: 'Je comprends les risques de la colle.',
   bodyEn: 'I understand the risks of the glue.',
   signed: false,
-  signedAt: null,
+  signedDate: null,
   neededBy: '2026-12-22T19:00:00Z',
 };
 
 const allergies: PendingWaiver = {
   ...lashes,
   waiverId: 5,
-  waiverVersionId: 51,
   versionNumber: 1,
   titleFr: 'Allergies et consentement',
   titleEn: 'Allergies and consent',
@@ -51,18 +49,17 @@ const allergies: PendingWaiver = {
   neededBy: '2027-01-05T15:00:00Z',
 };
 
-const signature: WaiverSignature = {
-  waiverSignatureId: 503,
+const signature: SignedWaiver = {
+  signedWaiverId: 503,
   waiverId: 3,
-  waiverVersionId: 32,
-  versionNumber: 2,
+  templateVersion: 2,
   titleFr: lashes.titleFr,
   titleEn: lashes.titleEn,
   bodyFr: lashes.bodyFr,
   bodyEn: lashes.bodyEn,
-  signedName: 'Maria Garcia',
+  signature: 'Maria Garcia',
   language: 'en',
-  signedAt: '2026-12-16T15:00:00Z',
+  signedDate: '2026-12-16T15:00:00Z',
 };
 
 const longDate = (iso: string, locale: string) =>
@@ -157,13 +154,13 @@ describe('WaiversToSign', () => {
 
     expect(signWaiver).toHaveBeenCalledWith({
       waiverId: 3,
-      waiverVersionId: 32,
-      signedName: 'Maria Garcia',
+      templateVersion: 2,
+      signature: 'Maria Garcia',
       agreed: true,
       language: 'en',
     });
     expect(await within(card).findByRole('status')).toHaveTextContent(
-      `Signed on ${longDate(signature.signedAt, 'en-CA')}`,
+      `Signed on ${longDate(signature.signedDate, 'en-CA')}`,
     );
     expect(within(card).queryByRole('button', { name: 'Sign' })).not.toBeInTheDocument();
     expect(onSigned).toHaveBeenCalledTimes(1);
@@ -187,7 +184,7 @@ describe('WaiversToSign', () => {
     const onSigned = vi.fn();
     vi.mocked(getPendingWaivers)
       .mockResolvedValueOnce([lashes])
-      .mockResolvedValueOnce([{ ...lashes, waiverVersionId: 33, versionNumber: 3, bodyEn: 'The new glue text.' }]);
+      .mockResolvedValueOnce([{ ...lashes, versionNumber: 3, bodyEn: 'The new glue text.' }]);
     vi.mocked(signWaiver).mockRejectedValue(new WaiverOutdatedError());
     await renderToSign('en', onSigned);
 

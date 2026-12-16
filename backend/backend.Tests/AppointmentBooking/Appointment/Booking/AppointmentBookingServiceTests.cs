@@ -42,11 +42,11 @@ public class AppointmentBookingServiceTests
     private readonly TestResourceRepository _resources = new();
     private readonly TestReservationRepository _reservations = new();
     private readonly TestBookingConfirmationSender _confirmations = new();
-    private readonly InMemoryWaiverSignatureRepository _signatures = new();
+    private readonly InMemoryWaiverRepository _waivers;
     private readonly AppointmentBookingService _booking;
 
     // Fill out waiver: lash extensions (service 10) require the lash waiver, whose
-    // current version is 2 (version ids 11 and 12).
+    // current version is 2.
     private readonly Waiver _lashWaiver = InMemoryWaiverRepository.Waiver(1, "Cils", versions: 2);
     private readonly Service _lashExtensions =
         MakeService(10, "Extensions de cils", "Eyelash extensions", 60, 120m, ResourceType.Bed);
@@ -74,8 +74,8 @@ public class AppointmentBookingServiceTests
         _services.Services.Add(_lashExtensions);
 
         var clock = new FixedTimeProvider(new DateTimeOffset(2026, 12, 7, 12, 0, 0, Est));
-        var waivers = new InMemoryWaiverRepository(_lashWaiver);
-        var catalog = new ServiceService(_services, waivers);
+        _waivers = new InMemoryWaiverRepository(_lashWaiver);
+        var catalog = new ServiceService(_services, _waivers);
 
         // Other contexts through their real services, over in-memory repositories.
         _booking = new AppointmentBookingService(
@@ -88,7 +88,7 @@ public class AppointmentBookingServiceTests
                 new AppointmentService(_appointments)),
             _appointments,
             _confirmations,
-            new WaiverSignatureService(_signatures, waivers, catalog, _clients, clock),
+            new WaiverService(_waivers, catalog, _clients, clock),
             clock);
     }
 
@@ -470,7 +470,7 @@ public class AppointmentBookingServiceTests
     // ---- Fill out waiver: a client cannot book until the waivers are signed ----
 
     private void MariaSigned(int lashWaiverVersion) =>
-        _signatures.TryAddAsync(InMemoryWaiverSignatureRepository.Signature(
+        _waivers.TryAddSignedWaiverAsync(InMemoryWaiverRepository.SignedWaiver(
             _maria.ClientId,
             _lashWaiver.Versions.Single(v => v.VersionNumber == lashWaiverVersion),
             new DateTimeOffset(2026, 12, 1, 12, 0, 0, Est))).Wait();
@@ -527,7 +527,7 @@ public class AppointmentBookingServiceTests
         Assert.True(result.Succeeded);
         Assert.Single(_appointments.Added);
         // Nothing is signed for the client: only the client can sign.
-        Assert.Empty(_signatures.Added);
+        Assert.Empty(_waivers.AddedSignedWaivers);
     }
 
     [Fact]

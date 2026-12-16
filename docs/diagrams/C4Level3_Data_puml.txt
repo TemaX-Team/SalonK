@@ -39,10 +39,6 @@ workspace "SalonK" "C4 Level 3 - Data Access Tier" {
                         tags "Repository"
                     }
 
-                    waiverSignatureR = component "WaiverSignatureRepository" "IWaiverSignatureRepository - Client signatures with the version signed; one per client and version" "EF Core" {
-                        tags "Repository"
-                    }
-
                     blockedR = component "BlockedPeriodRepository" "IBlockedPeriodRepository - Retrieve, create and remove blocked periods" "EF Core" {
                         tags "Repository"
                     }
@@ -94,7 +90,7 @@ workspace "SalonK" "C4 Level 3 - Data Access Tier" {
                         tags "Table"
                     }
 
-                    signedWaivers = component "WaiverSignatures" "PK WaiverSignatureId, FK ClientId and WaiverVersionId, SignedName, Language, SignedAt; unique per client and version, immutable" "PostgreSQL table" {
+                    signedWaivers = component "SignedWaivers" "PK SignedWaiverId, FK ClientId, FK (WaiverId, TemplateVersion), Signature, Language, SignedDate; unique per client and template version, immutable" "PostgreSQL table" {
                         tags "Table"
                     }
                 }
@@ -204,8 +200,6 @@ workspace "SalonK" "C4 Level 3 - Data Access Tier" {
 
         waiverR -> ef "Reads / writes"
 
-        waiverSignatureR -> ef "Reads / writes"
-
         blockedR -> ef "Reads / writes blocked periods"
 
         galleryR -> ef "Reads / writes"
@@ -312,7 +306,7 @@ workspace "SalonK" "C4 Level 3 - Data Access Tier" {
 
         signedWaivers -> clients "FK ClientId"
 
-        signedWaivers -> waiverVersions "FK WaiverVersionId"
+        signedWaivers -> waiverVersions "FK (WaiverId, TemplateVersion)"
 
         waitingListEntries -> clients "FK client_id (planned)"
 

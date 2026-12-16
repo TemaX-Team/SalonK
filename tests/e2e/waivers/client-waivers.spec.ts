@@ -13,10 +13,10 @@ test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
 test.describe('Fill out waiver', () => {
   test('the API refuses to read or sign a client\'s waivers without signing in', async ({ request }) => {
-    const required = await request.get('/api/v1/clients/me/waivers/required?serviceIds=1');
-    const list = await request.get('/api/v1/clients/me/waivers/signatures');
-    const sign = await request.post('/api/v1/clients/me/waivers/signatures', {
-      data: { waiverId: 1, waiverVersionId: 1, signedName: 'Anonyme', agreed: true, language: 'fr' },
+    const required = await request.get('/api/v1/waivers/required?serviceIds=1');
+    const list = await request.get('/api/v1/waivers/signed');
+    const sign = await request.post('/api/v1/waivers/signed', {
+      data: { waiverId: 1, templateVersion: 1, signature: 'Anonyme', agreed: true, language: 'fr' },
     });
 
     expect(required.status()).toBe(401);
@@ -64,8 +64,8 @@ test.describe('Fill out waiver, signed in as a client', () => {
     expect(sent).toEqual([
       {
         waiverId: testWaiver.waiverId,
-        waiverVersionId: testWaiver.waiverVersionId,
-        signedName: 'Client E2E',
+        templateVersion: testWaiver.versionNumber,
+        signature: 'Client E2E',
         agreed: true,
         language: 'fr',
       },

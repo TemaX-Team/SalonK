@@ -4,23 +4,25 @@ namespace backend.DTOs.ClientManagement.Waivers;
 
 /// <summary>
 /// What a client sends to sign a waiver electronically (Fill out waiver). Every
-/// field is required: the client ticks that they agree and types their full name.
-/// They sign the exact version they read, in the language they read it in.
-/// The name's length matches the WaiverSignatures table.
+/// field is required: the client ticks that they agree and types their full name as
+/// their signature. They sign the exact template version they read, in the language
+/// they read it in. The signature's length matches the SignedWaivers table.
 /// </summary>
 public sealed class SignWaiverDTO
 {
-    public const int MaxSignedNameLength = 150;
+    public const int MaxSignatureLength = backend.Models.ClientManagement.Waivers.Signature.MaxLength;
 
     [Range(1, uint.MaxValue)]
     public uint WaiverId { get; set; }
 
-    [Range(1, uint.MaxValue)]
-    public uint WaiverVersionId { get; set; }
+    /// <summary>The version number of the waiver the client read.</summary>
+    [Range(1, int.MaxValue)]
+    public int TemplateVersion { get; set; }
 
+    /// <summary>The full name the client typed to sign.</summary>
     [Required]
-    [MaxLength(MaxSignedNameLength)]
-    public string SignedName { get; set; } = string.Empty;
+    [MaxLength(MaxSignatureLength)]
+    public string Signature { get; set; } = string.Empty;
 
     /// <summary>The client ticked "I have read and agree to this waiver".</summary>
     [Range(typeof(bool), "true", "true", ErrorMessage = "The waiver must be agreed to.")]

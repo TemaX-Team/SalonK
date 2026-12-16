@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { I18nextProvider } from 'react-i18next';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import MyWaivers from '@/pages/client-management/waiver/client/MyWaivers';
-import { getMyWaiverSignatures, type WaiverSignature } from '@/pages/client-management/waiver/waiversApi';
+import { getMySignedWaivers, type SignedWaiver } from '@/pages/client-management/waiver/waiversApi';
 import { expectNoAxeViolations } from '@/test/axe';
 import { createTestI18n } from '@/test/i18nTestInstance';
 
@@ -12,31 +12,29 @@ import { createTestI18n } from '@/test/i18nTestInstance';
 
 vi.mock('@/pages/client-management/waiver/waiversApi', async importOriginal => {
   const actual = await importOriginal<typeof import('@/pages/client-management/waiver/waiversApi')>();
-  return { ...actual, getMyWaiverSignatures: vi.fn() };
+  return { ...actual, getMySignedWaivers: vi.fn() };
 });
 
-const lashesV2: WaiverSignature = {
-  waiverSignatureId: 502,
+const lashesV2: SignedWaiver = {
+  signedWaiverId: 502,
   waiverId: 3,
-  waiverVersionId: 32,
-  versionNumber: 2,
+  templateVersion: 2,
   titleFr: 'Extensions de cils',
   titleEn: 'Eyelash extensions',
   bodyFr: 'Je comprends les risques de la colle.',
   bodyEn: 'I understand the risks of the glue.',
-  signedName: 'Maria Garcia',
+  signature: 'Maria Garcia',
   language: 'fr',
-  signedAt: '2026-12-16T15:00:00Z',
+  signedDate: '2026-12-16T15:00:00Z',
 };
 
-const lashesV1: WaiverSignature = {
+const lashesV1: SignedWaiver = {
   ...lashesV2,
-  waiverSignatureId: 501,
-  waiverVersionId: 31,
-  versionNumber: 1,
+  signedWaiverId: 501,
+  templateVersion: 1,
   bodyFr: 'Première version du texte.',
   bodyEn: 'First version of the text.',
-  signedAt: '2026-11-02T15:00:00Z',
+  signedDate: '2026-11-02T15:00:00Z',
 };
 
 const longDate = (iso: string, locale: string) =>
@@ -57,11 +55,11 @@ async function renderMyWaivers(language = 'en', refreshKey?: number) {
 
 describe('MyWaivers', () => {
   beforeEach(() => {
-    vi.mocked(getMyWaiverSignatures).mockReset();
+    vi.mocked(getMySignedWaivers).mockReset();
   });
 
   it('lists every waiver the client signed, newest first, with its version, date and name', async () => {
-    vi.mocked(getMyWaiverSignatures).mockResolvedValue([lashesV2, lashesV1]);
+    vi.mocked(getMySignedWaivers).mockResolvedValue([lashesV2, lashesV1]);
 
     await renderMyWaivers('en');
 
@@ -71,14 +69,14 @@ describe('MyWaivers', () => {
     expect(within(items[0]).getByRole('heading', { name: 'Eyelash extensions' })).toBeInTheDocument();
     expect(within(items[0]).getByText('Version 2')).toBeInTheDocument();
     expect(
-      within(items[0]).getByText(`Signed on ${longDate(lashesV2.signedAt, 'en-CA')} by Maria Garcia`),
+      within(items[0]).getByText(`Signed on ${longDate(lashesV2.signedDate, 'en-CA')} by Maria Garcia`),
     ).toBeInTheDocument();
     expect(within(items[1]).getByText('Version 1')).toBeInTheDocument();
   });
 
   it('shows the exact text of the version signed, on request', async () => {
     const user = userEvent.setup();
-    vi.mocked(getMyWaiverSignatures).mockResolvedValue([lashesV1]);
+    vi.mocked(getMySignedWaivers).mockResolvedValue([lashesV1]);
     await renderMyWaivers('en');
 
     const item = (await screen.findAllByRole('listitem'))[0];
@@ -91,19 +89,19 @@ describe('MyWaivers', () => {
   });
 
   it('is shown in French', async () => {
-    vi.mocked(getMyWaiverSignatures).mockResolvedValue([lashesV2]);
+    vi.mocked(getMySignedWaivers).mockResolvedValue([lashesV2]);
 
     await renderMyWaivers('fr');
 
     const section = screen.getByRole('region', { name: 'Mes décharges' });
     expect(await within(section).findByRole('heading', { name: 'Extensions de cils' })).toBeInTheDocument();
     expect(
-      within(section).getByText(`Signée le ${longDate(lashesV2.signedAt, 'fr-CA')} par Maria Garcia`),
+      within(section).getByText(`Signée le ${longDate(lashesV2.signedDate, 'fr-CA')} par Maria Garcia`),
     ).toBeInTheDocument();
   });
 
   it('says so when the client has not signed any waiver', async () => {
-    vi.mocked(getMyWaiverSignatures).mockResolvedValue([]);
+    vi.mocked(getMySignedWaivers).mockResolvedValue([]);
 
     await renderMyWaivers('en');
 
@@ -112,7 +110,7 @@ describe('MyWaivers', () => {
 
   it('announces while loading, and offers to try again when loading fails', async () => {
     const user = userEvent.setup();
-    vi.mocked(getMyWaiverSignatures)
+    vi.mocked(getMySignedWaivers)
       .mockRejectedValueOnce(new Error('Failed to load your waivers (HTTP 500).'))
       .mockResolvedValueOnce([lashesV2]);
 
@@ -127,7 +125,7 @@ describe('MyWaivers', () => {
 
   // A waiver just signed in "Waivers to sign" on the same page joins the list.
   it('loads the list again when the page asks it to', async () => {
-    vi.mocked(getMyWaiverSignatures).mockResolvedValueOnce([lashesV1]).mockResolvedValueOnce([lashesV2, lashesV1]);
+    vi.mocked(getMySignedWaivers).mockResolvedValueOnce([lashesV1]).mockResolvedValueOnce([lashesV2, lashesV1]);
     const { refresh } = await renderMyWaivers('en', 0);
     expect(await screen.findAllByRole('listitem')).toHaveLength(1);
 
@@ -135,11 +133,11 @@ describe('MyWaivers', () => {
 
     expect(await screen.findByText('Version 2')).toBeInTheDocument();
     expect(screen.getAllByRole('listitem')).toHaveLength(2);
-    expect(getMyWaiverSignatures).toHaveBeenCalledTimes(2);
+    expect(getMySignedWaivers).toHaveBeenCalledTimes(2);
   });
 
   it('has no accessibility violations', async () => {
-    vi.mocked(getMyWaiverSignatures).mockResolvedValue([lashesV2, lashesV1]);
+    vi.mocked(getMySignedWaivers).mockResolvedValue([lashesV2, lashesV1]);
     const { container } = await renderMyWaivers('fr');
     await screen.findAllByRole('listitem');
 

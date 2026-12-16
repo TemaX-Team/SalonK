@@ -7,7 +7,6 @@ import type { Page } from '@playwright/test';
 
 export const testWaiver = {
   waiverId: 9001,
-  waiverVersionId: 90011,
   versionNumber: 1,
   titleFr: 'Décharge de test E2E',
   titleEn: 'E2E test waiver',
@@ -17,8 +16,8 @@ export const testWaiver = {
 
 export interface SignedRequest {
   waiverId: number;
-  waiverVersionId: number;
-  signedName: string;
+  templateVersion: number;
+  signature: string;
   agreed: boolean;
   language: string;
 }
@@ -44,37 +43,42 @@ export async function mockFirstServiceNeedsWaiver(page: Page) {
 }
 
 /**
- * Answers /api/v1/clients/me/waivers: the test waiver is required, starts
- * unsigned (unless alreadySigned), and becomes signed once POSTed.
- * Returns the signatures the page sent.
+ * Answers the client's calls to /api/v1/waivers (required, signed): the test
+ * waiver is required, starts unsigned (unless alreadySigned), and becomes signed
+ * once POSTed. Returns the signed waivers the page sent.
  */
 export async function mockClientWaivers(page: Page, alreadySigned = false): Promise<SignedRequest[]> {
   const sent: SignedRequest[] = [];
-  let signedAt: string | null = alreadySigned ? '2026-12-01T15:00:00Z' : null;
+  let signedDate: string | null = alreadySigned ? '2026-12-01T15:00:00Z' : null;
 
-  const signature = (request: { signedName: string; language: string }) => ({
-    waiverSignatureId: 1,
-    ...testWaiver,
-    signedName: request.signedName,
+  const signedWaiver = (request: { signature: string; language: string }) => ({
+    signedWaiverId: 1,
+    waiverId: testWaiver.waiverId,
+    templateVersion: testWaiver.versionNumber,
+    titleFr: testWaiver.titleFr,
+    titleEn: testWaiver.titleEn,
+    bodyFr: testWaiver.bodyFr,
+    bodyEn: testWaiver.bodyEn,
+    signature: request.signature,
     language: request.language,
-    signedAt: signedAt!,
+    signedDate: signedDate!,
   });
 
-  await page.route(/\/api\/v1\/clients\/me\/waivers\/required\?/, route =>
-    route.fulfill({ json: [{ ...testWaiver, signed: signedAt !== null, signedAt }] }),
+  await page.route(/\/api\/v1\/waivers\/required\?/, route =>
+    route.fulfill({ json: [{ ...testWaiver, signed: signedDate !== null, signedDate }] }),
   );
 
-  await page.route(/\/api\/v1\/clients\/me\/waivers\/signatures$/, async route => {
+  await page.route(/\/api\/v1\/waivers\/signed$/, async route => {
     if (route.request().method() === 'POST') {
       const body = route.request().postDataJSON() as SignedRequest;
       sent.push(body);
-      signedAt = new Date().toISOString();
-      await route.fulfill({ status: 201, json: signature(body) });
+      signedDate = new Date().toISOString();
+      await route.fulfill({ status: 201, json: signedWaiver(body) });
       return;
     }
 
     await route.fulfill({
-      json: signedAt ? [signature({ signedName: 'Client E2E', language: 'fr' })] : [],
+      json: signedDate ? [signedWaiver({ signature: 'Client E2E', language: 'fr' })] : [],
     });
   });
 

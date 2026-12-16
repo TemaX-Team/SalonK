@@ -9,10 +9,10 @@ public enum RequiredWaiversOutcome
     ServiceNotFound,
 }
 
-/// <summary>A waiver the services require, with the client's signature of its current version if any.</summary>
-public sealed record RequiredWaiver(Waiver Waiver, WaiverSignature? Signature)
+/// <summary>A waiver the services require, with the client's signed waiver of its current version if any.</summary>
+public sealed record RequiredWaiver(Waiver Waiver, SignedWaiver? SignedWaiver)
 {
-    public bool Signed => Signature is not null;
+    public bool Signed => SignedWaiver is not null;
 }
 
 /// <summary>A waiver the client has not signed yet, needed by an appointment starting at NeededBy.</summary>
@@ -28,4 +28,4 @@ public enum SignWaiverOutcome
     VersionOutdated,
 }
 
-public sealed record SignWaiverResult(SignWaiverOutcome Outcome, WaiverSignature? Signature);
+public sealed record SignWaiverResult(SignWaiverOutcome Outcome, SignedWaiver? SignedWaiver);

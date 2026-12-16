@@ -1,7 +1,7 @@
 namespace backend.Services.ClientManagement.Waivers;
 
-/// <summary>Error codes returned in { code } bodies by the client waiver endpoints (Fill out waiver).</summary>
-public static class WaiverSignatureErrorCodes
+/// <summary>Error codes returned in { code } bodies by the waiver endpoints a client signs with (Fill out waiver).</summary>
+public static class WaiverErrorCodes
 {
     public const string WaiverNotFound = "WAIVER_NOT_FOUND";
 

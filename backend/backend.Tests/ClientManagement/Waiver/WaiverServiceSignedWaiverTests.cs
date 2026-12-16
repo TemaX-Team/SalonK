@@ -11,36 +11,31 @@ using backend.Tests.TestDoubles;
 namespace backend.Tests.Unit;
 
 /// <summary>
-/// Fill out waiver: a client signs the waivers their services require.
-/// A signature belongs to the client and to one exact waiver version, so it is
+/// Fill out waiver (WaiverService): a client signs the waivers their services require.
+/// A signed waiver belongs to the client and to one exact template version, so it is
 /// kept on their profile and reused for every later appointment. The client signs
 /// again only when the owner saves a new version of that waiver.
 /// </summary>
-public class WaiverSignatureServiceTests
+public class WaiverServiceSignedWaiverTests
 {
     private static readonly ClientId Maria = new(1);
     private static readonly ClientId Lea = new(2);
     private static readonly DateTimeOffset Now = new(2026, 12, 16, 15, 0, 0, TimeSpan.Zero);
     private static readonly DateTimeOffset LastWeek = Now.AddDays(-7);
 
-    // Lashes v1 (id 11) and v2 (id 12): v2 is current. Allergies v1 (id 21).
+    // Lashes v1 and v2: v2 is current. Allergies v1.
     private readonly Waiver _lashes = InMemoryWaiverRepository.Waiver(1, "Cils", versions: 2);
     private readonly Waiver _allergies = InMemoryWaiverRepository.Waiver(2, "Allergies");
     private readonly Waiver _retired = InMemoryWaiverRepository.Waiver(3, "Ancienne", active: false);
 
     private readonly TestServiceRepository _services = new();
     private readonly TestClientRepository _clients = new();
-    private readonly InMemoryWaiverSignatureRepository _signatures;
-    private readonly WaiverSignatureService _sut;
+    private readonly InMemoryWaiverRepository _waivers;
+    private readonly WaiverService _sut;
 
-    public WaiverSignatureServiceTests() : this(new InMemoryWaiverSignatureRepository())
+    public WaiverServiceSignedWaiverTests()
     {
-    }
-
-    private WaiverSignatureServiceTests(InMemoryWaiverSignatureRepository signatures)
-    {
-        _signatures = signatures;
-        var waivers = new InMemoryWaiverRepository(_lashes, _allergies, _retired);
+        _waivers = new InMemoryWaiverRepository(_lashes, _allergies, _retired);
 
         _services.Services.AddRange(
         [
@@ -51,12 +46,7 @@ public class WaiverSignatureServiceTests
             MakeService(5, "Inactif", _allergies, active: false),
         ]);
 
-        _sut = new WaiverSignatureService(
-            _signatures,
-            waivers,
-            new ServiceService(_services, waivers),
-            _clients,
-            new FixedTimeProvider(Now));
+        _sut = TestWaiverServices.Create(_waivers, _services, _clients, new FixedTimeProvider(Now));
     }
 
     private static Service MakeService(uint id, string name, params Waiver[] waivers) =>
@@ -81,15 +71,15 @@ public class WaiverSignatureServiceTests
 
     private void Signed(ClientId client, Waiver waiver, int version, DateTimeOffset at)
     {
-        _signatures.TryAddAsync(InMemoryWaiverSignatureRepository.Signature(client, Version(waiver, version), at)).Wait();
-        _signatures.Added.Clear();
+        _waivers.TryAddSignedWaiverAsync(InMemoryWaiverRepository.SignedWaiver(client, Version(waiver, version), at)).Wait();
+        _waivers.AddedSignedWaivers.Clear();
     }
 
     private static SignWaiverDTO Request(Waiver waiver, int version, string name = "  Maria Garcia ", string language = "fr") => new()
     {
         WaiverId = waiver.WaiverId.Value,
-        WaiverVersionId = Version(waiver, version).WaiverVersionId.Value,
-        SignedName = name,
+        TemplateVersion = version,
+        Signature = name,
         Agreed = true,
         Language = language,
     };
@@ -106,7 +96,7 @@ public class WaiverSignatureServiceTests
         Assert.Equal([1u, 2u], result.Waivers.Select(w => w.Waiver.WaiverId.Value));
         Assert.Equal(2, result.Waivers[0].Waiver.CurrentVersion.VersionNumber);
         Assert.All(result.Waivers, w => Assert.False(w.Signed));
-        Assert.All(result.Waivers, w => Assert.Null(w.Signature));
+        Assert.All(result.Waivers, w => Assert.Null(w.SignedWaiver));
     }
 
     [Fact]
@@ -128,7 +118,7 @@ public class WaiverSignatureServiceTests
     }
 
     [Fact]
-    public async Task Required_WhenTheCurrentVersionIsAlreadySigned_IsMarkedSignedWithTheSignature()
+    public async Task Required_WhenTheCurrentVersionIsAlreadySigned_IsMarkedSignedWithTheSignedWaiver()
     {
         Signed(Maria, _lashes, 2, LastWeek);
 
@@ -136,7 +126,7 @@ public class WaiverSignatureServiceTests
 
         var lashes = result.Waivers.Single(w => w.Waiver.WaiverId == _lashes.WaiverId);
         Assert.True(lashes.Signed);
-        Assert.Equal(LastWeek, lashes.Signature!.SignedAt);
+        Assert.Equal(LastWeek, lashes.SignedWaiver!.SignedDate);
         Assert.False(result.Waivers.Single(w => w.Waiver.WaiverId == _allergies.WaiverId).Signed);
     }
 
@@ -150,7 +140,7 @@ public class WaiverSignatureServiceTests
 
         var lashes = Assert.Single(result.Waivers);
         Assert.False(lashes.Signed);
-        Assert.Null(lashes.Signature);
+        Assert.Null(lashes.SignedWaiver);
     }
 
     [Fact]
@@ -218,83 +208,83 @@ public class WaiverSignatureServiceTests
     // ---- Signing ----
 
     [Fact]
-    public async Task Sign_SavesTheSignatureForTheCurrentVersion_WithTrimmedNameLanguageAndTime()
+    public async Task Sign_RecordsTheSignedWaiverForTheCurrentVersion_WithTrimmedSignatureLanguageAndDate()
     {
-        var result = await _sut.SignAsync(Maria, Request(_lashes, 2, language: "en"));
+        var result = await _sut.RecordSignedWaiverAsync(Maria, Request(_lashes, 2, language: "en"));
 
         Assert.Equal(SignWaiverOutcome.Signed, result.Outcome);
-        var saved = Assert.Single(_signatures.Added);
-        Assert.Same(saved, result.Signature);
-        Assert.NotEqual(0u, saved.WaiverSignatureId.Value);
+        var saved = Assert.Single(_waivers.AddedSignedWaivers);
+        Assert.Same(saved, result.SignedWaiver);
+        Assert.NotEqual(0u, saved.SignedWaiverId.Value);
         Assert.Equal(Maria, saved.ClientId);
-        Assert.Equal(Version(_lashes, 2).WaiverVersionId, saved.WaiverVersionId);
+        Assert.Equal(_lashes.WaiverId, saved.WaiverId);
+        Assert.Equal(2, saved.TemplateVersion);
         Assert.Equal(2, saved.WaiverVersion.VersionNumber);
-        Assert.Equal("Maria Garcia", saved.SignedName);
+        Assert.Equal("Maria Garcia", saved.Signature.SignatureData);
         Assert.Equal("en", saved.Language);
-        Assert.Equal(Now, saved.SignedAt);
+        Assert.Equal(Now, saved.SignedDate);
     }
 
     [Fact]
     public async Task Sign_ThenRequired_ShowsTheWaiverAsSigned()
     {
-        await _sut.SignAsync(Maria, Request(_lashes, 2));
+        await _sut.RecordSignedWaiverAsync(Maria, Request(_lashes, 2));
 
         var result = await _sut.GetRequiredWaiversAsync(Maria, [2]);
 
         Assert.True(Assert.Single(result.Waivers).Signed);
     }
 
-    // Signing twice (a double click, two tabs) keeps the first signature.
     // A double-click: a second request finds no signature, then the first one saves
     // just before it. The second keeps the first signature instead of failing.
     [Fact]
-    public async Task Sign_WhenASimultaneousRequestSignsFirst_KeepsThatSignature()
+    public async Task Sign_WhenASimultaneousRequestSignsFirst_KeepsThatSignedWaiver()
     {
         Signed(Maria, _lashes, 2, LastWeek);
-        _signatures.MissesTheNextFind = true;
+        _waivers.MissesTheNextSignedWaiverFind = true;
 
-        var result = await _sut.SignAsync(Maria, Request(_lashes, 2, name: "Autre nom"));
+        var result = await _sut.RecordSignedWaiverAsync(Maria, Request(_lashes, 2, name: "Autre nom"));
 
         Assert.Equal(SignWaiverOutcome.AlreadySigned, result.Outcome);
-        Assert.Equal(LastWeek, result.Signature!.SignedAt);
-        Assert.Equal("Maria Garcia", result.Signature.SignedName);
-        Assert.Empty(_signatures.Added);
+        Assert.Equal(LastWeek, result.SignedWaiver!.SignedDate);
+        Assert.Equal("Maria Garcia", result.SignedWaiver.Signature.SignatureData);
+        Assert.Empty(_waivers.AddedSignedWaivers);
     }
 
     [Fact]
-    public async Task Sign_WhenThisVersionIsAlreadySigned_KeepsTheFirstSignatureAndSavesNothing()
+    public async Task Sign_WhenThisVersionIsAlreadySigned_KeepsTheFirstSignedWaiverAndSavesNothing()
     {
         Signed(Maria, _lashes, 2, LastWeek);
 
-        var result = await _sut.SignAsync(Maria, Request(_lashes, 2, name: "Autre nom"));
+        var result = await _sut.RecordSignedWaiverAsync(Maria, Request(_lashes, 2, name: "Autre nom"));
 
         Assert.Equal(SignWaiverOutcome.AlreadySigned, result.Outcome);
-        Assert.Equal(LastWeek, result.Signature!.SignedAt);
-        Assert.Equal("Maria Garcia", result.Signature.SignedName);
-        Assert.Empty(_signatures.Added);
+        Assert.Equal(LastWeek, result.SignedWaiver!.SignedDate);
+        Assert.Equal("Maria Garcia", result.SignedWaiver.Signature.SignatureData);
+        Assert.Empty(_waivers.AddedSignedWaivers);
     }
 
     // The owner saved a new version while the client was reading: they must read it.
     [Fact]
     public async Task Sign_AnOlderVersion_IsRefusedAsOutdated()
     {
-        var result = await _sut.SignAsync(Maria, Request(_lashes, 1));
+        var result = await _sut.RecordSignedWaiverAsync(Maria, Request(_lashes, 1));
 
         Assert.Equal(SignWaiverOutcome.VersionOutdated, result.Outcome);
-        Assert.Null(result.Signature);
-        Assert.Empty(_signatures.Added);
+        Assert.Null(result.SignedWaiver);
+        Assert.Empty(_waivers.AddedSignedWaivers);
     }
 
     [Fact]
-    public async Task Sign_AVersionOfAnotherWaiver_IsRefusedAsOutdated()
+    public async Task Sign_AVersionThatDoesNotExist_IsRefusedAsOutdated()
     {
         var request = Request(_lashes, 2);
-        request.WaiverVersionId = Version(_allergies, 1).WaiverVersionId.Value;
+        request.TemplateVersion = 3;
 
-        var result = await _sut.SignAsync(Maria, request);
+        var result = await _sut.RecordSignedWaiverAsync(Maria, request);
 
         Assert.Equal(SignWaiverOutcome.VersionOutdated, result.Outcome);
-        Assert.Empty(_signatures.Added);
+        Assert.Empty(_waivers.AddedSignedWaivers);
     }
 
     [Fact]
@@ -303,45 +293,46 @@ public class WaiverSignatureServiceTests
         var request = Request(_lashes, 2);
         request.WaiverId = 99;
 
-        var result = await _sut.SignAsync(Maria, request);
+        var result = await _sut.RecordSignedWaiverAsync(Maria, request);
 
         Assert.Equal(SignWaiverOutcome.WaiverNotFound, result.Outcome);
-        Assert.Empty(_signatures.Added);
+        Assert.Empty(_waivers.AddedSignedWaivers);
     }
 
     [Fact]
     public async Task Sign_ARetiredWaiver_IsRefused()
     {
-        var result = await _sut.SignAsync(Maria, Request(_retired, 1));
+        var result = await _sut.RecordSignedWaiverAsync(Maria, Request(_retired, 1));
 
         Assert.Equal(SignWaiverOutcome.WaiverNotFound, result.Outcome);
-        Assert.Empty(_signatures.Added);
+        Assert.Empty(_waivers.AddedSignedWaivers);
     }
 
     // ---- The client's profile: every waiver they signed ----
 
     [Fact]
-    public async Task Signatures_ListsEverySignatureOfTheClient_NewestFirst_WithTheVersionTheySigned()
+    public async Task SignedWaivers_ListsEveryWaiverTheClientSigned_NewestFirst_WithTheVersionTheySigned()
     {
         Signed(Maria, _lashes, 1, LastWeek.AddDays(-30));
         Signed(Maria, _lashes, 2, LastWeek);
         Signed(Maria, _allergies, 1, LastWeek.AddDays(-10));
         Signed(Lea, _allergies, 1, LastWeek);
 
-        var signatures = await _sut.GetSignaturesAsync(Maria);
+        var signed = await _sut.GetSignedWaiversAsync(Maria);
 
         Assert.Equal(
             [(1u, 2), (2u, 1), (1u, 1)],
-            signatures.Select(s => (s.WaiverVersion.WaiverId.Value, s.WaiverVersion.VersionNumber)));
-        Assert.All(signatures, s => Assert.Equal(Maria, s.ClientId));
-        Assert.Equal("Cils v1", signatures[2].WaiverVersion.BodyFr);
+            signed.Select(s => (s.WaiverId.Value, s.TemplateVersion)));
+        Assert.All(signed, s => Assert.Equal(Maria, s.ClientId));
+        Assert.Equal("Cils v1", signed[2].WaiverVersion.BodyFr);
     }
 
     [Fact]
-    public async Task Signatures_ForAClientWhoSignedNothing_IsEmpty()
+    public async Task SignedWaivers_ForAClientWhoSignedNothing_IsEmpty()
     {
-        Assert.Empty(await _sut.GetSignaturesAsync(Lea));
+        Assert.Empty(await _sut.GetSignedWaiversAsync(Lea));
     }
+
     // ---- The client's profile: waivers still to sign for upcoming appointments ----
     // The owner can book by phone; the client then signs from their profile.
 

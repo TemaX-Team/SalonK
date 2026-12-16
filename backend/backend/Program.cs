@@ -70,11 +70,9 @@ builder.Services.AddDbContext<SalonKDbContext>(options =>
 builder.Services.AddScoped<IServiceRepository, ServiceRepository>();
 builder.Services.AddScoped<ServiceService>();
 
-// Waivers (Assign waiver to service)
+// Waivers (Assign waiver to service, Fill out waiver)
 builder.Services.AddScoped<IWaiverRepository, WaiverRepository>();
 builder.Services.AddScoped<WaiverService>();
-builder.Services.AddScoped<IWaiverSignatureRepository, WaiverSignatureRepository>();
-builder.Services.AddScoped<WaiverSignatureService>();
 
 // Schedule dependency injection
 builder.Services.AddScoped<

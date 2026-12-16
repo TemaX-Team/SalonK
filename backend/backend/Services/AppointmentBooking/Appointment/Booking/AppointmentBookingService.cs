@@ -36,7 +36,7 @@ public class AppointmentBookingService : IAppointmentBookingService
     private readonly IReservationService _reservationService;
     private readonly IAppointmentRepository _appointmentRepository;
     private readonly IBookingConfirmationSender _confirmationSender;
-    private readonly WaiverSignatureService _waiverSignatureService;
+    private readonly WaiverService _waiverService;
     private readonly TimeProvider _timeProvider;
 
     public AppointmentBookingService(
@@ -45,7 +45,7 @@ public class AppointmentBookingService : IAppointmentBookingService
         IReservationService reservationService,
         IAppointmentRepository appointmentRepository,
         IBookingConfirmationSender confirmationSender,
-        WaiverSignatureService waiverSignatureService,
+        WaiverService waiverService,
         TimeProvider? timeProvider = null)
     {
         _clientService = clientService;
@@ -53,7 +53,7 @@ public class AppointmentBookingService : IAppointmentBookingService
         _reservationService = reservationService;
         _appointmentRepository = appointmentRepository;
         _confirmationSender = confirmationSender;
-        _waiverSignatureService = waiverSignatureService;
+        _waiverService = waiverService;
         _timeProvider = timeProvider ?? TimeProvider.System;
     }
 
@@ -162,7 +162,7 @@ public class AppointmentBookingService : IAppointmentBookingService
         // services require before booking. The owner books by phone, so the client
         // signs later from their profile.
         if (!user.IsInRole(Roles.Owner) &&
-            (await _waiverSignatureService.GetUnsignedWaiversAsync(client.ClientId, services, cancellationToken)).Count > 0)
+            (await _waiverService.GetUnsignedWaiversAsync(client.ClientId, services, cancellationToken)).Count > 0)
         {
             return (null, BookingErrorCodes.WaiversNotSigned);
         }

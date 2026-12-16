@@ -1,6 +1,10 @@
+using backend.Authorization;
 using backend.DTOs.ClientManagement.Waivers;
+using backend.Models.ClientManagement;
 using backend.Models.ClientManagement.Waivers;
 using backend.Routing;
+using backend.Services.AppointmentBooking.Appointment.Booking;
+using backend.Services.ClientManagement;
 using backend.Services.ClientManagement.Waivers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -12,12 +16,15 @@ namespace backend.Controllers.ClientManagement.Waivers;
 /// Waivers are immutable, so there is no PUT or DELETE: editing a waiver is a
 /// POST that saves its next version, and its history can always be read.
 /// Every signed-in role (Owner, Artist, Client) can read waivers; only the Owner
-/// adds or edits them.
+/// adds or edits them. Fill out waiver: only the signed-in client sees the waivers
+/// their services require, signs them, and finds their signed waivers on their profile.
 /// </summary>
 [ApiController]
 [Authorize(Roles = Roles.Owner + "," + Roles.Artist + "," + Roles.Client)]
-[Route(ApiRoutes.V1 + "/waivers")]
-public sealed class WaiverController(WaiverService waiverService) : ControllerBase
+[Route(ApiRoutes.V1 + "/[controller]s")]
+public sealed class WaiverController(
+    WaiverService waiverService,
+    IClientService clientService) : ControllerBase
 {
     /// <summary>Error key returned when an edit has the same text as the current version.</summary>
     public const string UnchangedErrorKey = "waiver";
@@ -89,4 +96,95 @@ public sealed class WaiverController(WaiverService waiverService) : ControllerBa
                 WaiverResponseDTO.From(result.Waiver!)),
         };
     }
+
+    // ---- Fill out waiver: the signed-in client's waivers ----
+
+    /// <summary>
+    /// GET waivers/required?serviceIds=1&amp;serviceIds=2: the current version of each
+    /// waiver these services require, and whether the client already signed it.
+    /// 400 SERVICES_REQUIRED or SERVICE_NOT_FOUND.
+    /// </summary>
+    [HttpGet("required")]
+    [Authorize(Roles = Roles.Client)]
+    public async Task<ActionResult<IReadOnlyList<RequiredWaiverDTO>>> GetRequiredWaivers(
+        [FromQuery] List<uint>? serviceIds,
+        CancellationToken cancellationToken)
+    {
+        var clientId = await SignedInClientIdAsync(cancellationToken);
+        if (clientId is null)
+            return ClientProfileNotFound();
+
+        var result = await waiverService.GetRequiredWaiversAsync(
+            clientId.Value, serviceIds ?? [], cancellationToken);
+
+        return result.Outcome switch
+        {
+            RequiredWaiversOutcome.ServicesRequired => BadRequest(new { code = BookingErrorCodes.ServicesRequired }),
+            RequiredWaiversOutcome.ServiceNotFound => BadRequest(new { code = BookingErrorCodes.ServiceNotFound }),
+            _ => Ok(result.Waivers.Select(RequiredWaiverDTO.From).ToList()),
+        };
+    }
+
+    /// <summary>
+    /// GET waivers/pending: the waivers to sign before the client's upcoming
+    /// appointments, soonest first (an appointment the owner booked by phone).
+    /// </summary>
+    [HttpGet("pending")]
+    [Authorize(Roles = Roles.Client)]
+    public async Task<ActionResult<IReadOnlyList<PendingWaiverDTO>>> GetPendingWaivers(
+        CancellationToken cancellationToken)
+    {
+        var clientId = await SignedInClientIdAsync(cancellationToken);
+        if (clientId is null)
+            return ClientProfileNotFound();
+
+        var pending = await waiverService.GetPendingWaiversAsync(clientId.Value, cancellationToken);
+        return Ok(pending.Select(PendingWaiverDTO.From).ToList());
+    }
+
+    /// <summary>GET waivers/signed: every waiver the client signed, newest first.</summary>
+    [HttpGet("signed")]
+    [Authorize(Roles = Roles.Client)]
+    public async Task<ActionResult<IReadOnlyList<SignedWaiverDTO>>> GetSignedWaivers(
+        CancellationToken cancellationToken)
+    {
+        var clientId = await SignedInClientIdAsync(cancellationToken);
+        if (clientId is null)
+            return ClientProfileNotFound();
+
+        var signed = await waiverService.GetSignedWaiversAsync(clientId.Value, cancellationToken);
+        return Ok(signed.Select(SignedWaiverDTO.From).ToList());
+    }
+
+    /// <summary>
+    /// POST waivers/signed: records the client's signed waiver of a waiver's current
+    /// version (201). 200 with the first signed waiver when it was already signed;
+    /// 400 when information is missing; 404 WAIVER_NOT_FOUND; 409 WAIVER_VERSION_OUTDATED.
+    /// </summary>
+    [HttpPost("signed")]
+    [Authorize(Roles = Roles.Client)]
+    public async Task<ActionResult<SignedWaiverDTO>> RecordSignedWaiver(
+        [FromBody] SignWaiverDTO request,
+        CancellationToken cancellationToken)
+    {
+        var clientId = await SignedInClientIdAsync(cancellationToken);
+        if (clientId is null)
+            return ClientProfileNotFound();
+
+        var result = await waiverService.RecordSignedWaiverAsync(clientId.Value, request, cancellationToken);
+
+        return result.Outcome switch
+        {
+            SignWaiverOutcome.WaiverNotFound => NotFound(new { code = WaiverErrorCodes.WaiverNotFound }),
+            SignWaiverOutcome.VersionOutdated => Conflict(new { code = WaiverErrorCodes.VersionOutdated }),
+            SignWaiverOutcome.AlreadySigned => Ok(SignedWaiverDTO.From(result.SignedWaiver!)),
+            _ => StatusCode(StatusCodes.Status201Created, SignedWaiverDTO.From(result.SignedWaiver!)),
+        };
+    }
+
+    private async Task<ClientId?> SignedInClientIdAsync(CancellationToken cancellationToken) =>
+        (await clientService.FindClientToBookForAsync(User, null, cancellationToken))?.ClientId;
+
+    private NotFoundObjectResult ClientProfileNotFound() =>
+        NotFound(new { code = ErrorCodes.ClientProfileNotFound });
 }

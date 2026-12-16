@@ -12,8 +12,8 @@ using backend.Data;
 namespace backend.Data.Migrations
 {
     [DbContext(typeof(SalonKDbContext))]
-    [Migration("20261216162637_AddWaiverSignatures")]
-    partial class AddWaiverSignatures
+    [Migration("20261216212347_AddSignedWaivers")]
+    partial class AddSignedWaivers
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -393,6 +393,49 @@ namespace backend.Data.Migrations
                     b.ToTable("ClientReports");
                 });
 
+            modelBuilder.Entity("backend.Models.ClientManagement.Waivers.SignedWaiver", b =>
+                {
+                    b.Property<long>("SignedWaiverId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("SignedWaiverId"));
+
+                    b.Property<long>("ClientId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)");
+
+                    b.Property<string>("Signature")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<DateTimeOffset>("SignedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("TemplateVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("WaiverId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("SignedWaiverId");
+
+                    b.HasIndex("WaiverId", "TemplateVersion");
+
+                    b.HasIndex("ClientId", "WaiverId", "TemplateVersion")
+                        .IsUnique();
+
+                    b.ToTable("SignedWaivers", t =>
+                        {
+                            t.HasCheckConstraint("CK_SignedWaiver_Language", "\"Language\" IN ('fr', 'en')");
+                        });
+                });
+
             modelBuilder.Entity("backend.Models.ClientManagement.Waivers.Waiver", b =>
                 {
                     b.Property<long>("WaiverId")
@@ -410,46 +453,6 @@ namespace backend.Data.Migrations
                     b.HasKey("WaiverId");
 
                     b.ToTable("Waivers");
-                });
-
-            modelBuilder.Entity("backend.Models.ClientManagement.Waivers.WaiverSignature", b =>
-                {
-                    b.Property<long>("WaiverSignatureId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("WaiverSignatureId"));
-
-                    b.Property<long>("ClientId")
-                        .HasColumnType("bigint");
-
-                    b.Property<string>("Language")
-                        .IsRequired()
-                        .HasMaxLength(2)
-                        .HasColumnType("character varying(2)");
-
-                    b.Property<DateTimeOffset>("SignedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("SignedName")
-                        .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("character varying(150)");
-
-                    b.Property<long>("WaiverVersionId")
-                        .HasColumnType("bigint");
-
-                    b.HasKey("WaiverSignatureId");
-
-                    b.HasIndex("WaiverVersionId");
-
-                    b.HasIndex("ClientId", "WaiverVersionId")
-                        .IsUnique();
-
-                    b.ToTable("WaiverSignatures", t =>
-                        {
-                            t.HasCheckConstraint("CK_WaiverSignature_Language", "\"Language\" IN ('fr', 'en')");
-                        });
                 });
 
             modelBuilder.Entity("backend.Models.ClientManagement.Waivers.WaiverVersion", b =>
@@ -620,7 +623,7 @@ namespace backend.Data.Migrations
                     b.Navigation("Client");
                 });
 
-            modelBuilder.Entity("backend.Models.ClientManagement.Waivers.WaiverSignature", b =>
+            modelBuilder.Entity("backend.Models.ClientManagement.Waivers.SignedWaiver", b =>
                 {
                     b.HasOne("backend.Models.ClientManagement.Client", null)
                         .WithMany()
@@ -630,7 +633,8 @@ namespace backend.Data.Migrations
 
                     b.HasOne("backend.Models.ClientManagement.Waivers.WaiverVersion", "WaiverVersion")
                         .WithMany()
-                        .HasForeignKey("WaiverVersionId")
+                        .HasForeignKey("WaiverId", "TemplateVersion")
+                        .HasPrincipalKey("WaiverId", "VersionNumber")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 

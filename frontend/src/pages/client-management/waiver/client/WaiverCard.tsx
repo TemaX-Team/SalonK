@@ -6,7 +6,7 @@ import {
   waiverTitle,
   WaiverOutdatedError,
   type RequiredWaiver,
-  type WaiverSignature,
+  type SignedWaiver,
 } from '../waiversApi';
 import {
   EMPTY_SIGNATURE_FORM,
@@ -19,7 +19,7 @@ import './WaiverSigning.css';
 
 export interface WaiverCardProps {
   waiver: RequiredWaiver;
-  onSigned: (signature: WaiverSignature) => void;
+  onSigned: (signedWaiver: SignedWaiver) => void;
   onOutdated: () => void;
   /** Shown under the title, such as the appointment that needs the waiver. */
   note?: ReactNode;
@@ -65,9 +65,9 @@ export default function WaiverCard({ waiver, onSigned, onOutdated, note }: Waive
 
     setSaving(true);
     try {
-      const signature = await signWaiver(toSignWaiverRequest(waiver, values, language));
+      const signedWaiver = await signWaiver(toSignWaiverRequest(waiver, values, language));
       setJustSigned(true);
-      onSigned(signature);
+      onSigned(signedWaiver);
     } catch (error) {
       if (error instanceof WaiverOutdatedError) {
         onOutdated();
@@ -79,7 +79,7 @@ export default function WaiverCard({ waiver, onSigned, onOutdated, note }: Waive
     }
   }
 
-  const signedOn = waiver.signedAt ? t('signed', { date: formatSignedDate(waiver.signedAt, language) }) : null;
+  const signedOn = waiver.signedDate ? t('signed', { date: formatSignedDate(waiver.signedDate, language) }) : null;
 
   return (
     <article className="waiver-signing-card" aria-labelledby={`${id}-title`}>

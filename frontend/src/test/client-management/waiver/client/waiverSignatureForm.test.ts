@@ -16,14 +16,13 @@ const valid: WaiverSignatureFormValues = { agreed: true, signedName: 'Maria Garc
 
 const waiver: RequiredWaiver = {
   waiverId: 3,
-  waiverVersionId: 32,
   versionNumber: 2,
   titleFr: 'Extensions de cils',
   titleEn: 'Eyelash extensions',
   bodyFr: 'Je comprends les risques.',
   bodyEn: 'I understand the risks.',
   signed: false,
-  signedAt: null,
+  signedDate: null,
 };
 
 describe('validateWaiverSignature', () => {
@@ -64,8 +63,8 @@ describe('toSignWaiverRequest', () => {
   it('signs the version shown, with the trimmed name', () => {
     expect(toSignWaiverRequest(waiver, { agreed: true, signedName: '  Maria Garcia ' }, 'en')).toEqual({
       waiverId: 3,
-      waiverVersionId: 32,
-      signedName: 'Maria Garcia',
+      templateVersion: 2,
+      signature: 'Maria Garcia',
       agreed: true,
       language: 'en',
     });

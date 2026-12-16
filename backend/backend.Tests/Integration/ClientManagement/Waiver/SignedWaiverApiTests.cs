@@ -8,15 +8,15 @@ using Microsoft.Extensions.DependencyInjection;
 namespace backend.Tests.Integration;
 
 /// <summary>
-/// Fill out waiver over HTTP: /api/v1/clients/me/waivers. The signed-in client sees
-/// the waivers their selected services require, signs them, and finds them on their
-/// profile. A signature is for one waiver version: it is reused for later bookings
-/// until the owner saves a new version. X-Test-Role: Client signs in as "test-client".
+/// Fill out waiver over HTTP: the client's actions of /api/v1/waivers (required,
+/// signed, pending). The signed-in client sees the waivers their selected services
+/// require, signs them, and finds the signed waivers on their profile. A signed waiver
+/// is for one template version: it is reused for later bookings until the owner saves
+/// a new version. X-Test-Role: Client signs in as "test-client".
 /// </summary>
-public class ClientWaiversApiTests(ScheduleIntegrationFixture fixture)
+public class SignedWaiverApiTests(ScheduleIntegrationFixture fixture)
     : IClassFixture<ScheduleIntegrationFixture>, IAsyncLifetime
 {
-    private const string MyWaiversPath = "/api/v1/clients/me/waivers";
     private const string WaiversPath = "/api/v1/waivers";
     private const string ServicesPath = "/api/v1/services";
 
@@ -37,7 +37,7 @@ public class ClientWaiversApiTests(ScheduleIntegrationFixture fixture)
     private string BookUrl => $"/api/v1/clients/{fixture.ClientId.Value}/appointments";
 
     [Fact]
-    public async Task Client_SignsTheRequiredWaiver_ThenBooks_AndTheNextBookingNeedsNoNewSignature()
+    public async Task Client_SignsTheRequiredWaiver_ThenBooks_AndTheNextBookingNeedsNoNewSignedWaiver()
     {
         using var owner = fixture.Factory.CreateRoleClient(Roles.Owner);
         var (waiverId, serviceId) = await AddServiceWithWaiverAsync(owner, "Volume russe");
@@ -51,19 +51,19 @@ public class ClientWaiversApiTests(ScheduleIntegrationFixture fixture)
         Assert.Equal("Volume russe", waiver.GetProperty("titleFr").GetString());
         Assert.Equal("Volume russe (EN)", waiver.GetProperty("titleEn").GetString());
         Assert.False(waiver.GetProperty("signed").GetBoolean());
-        var versionId = waiver.GetProperty("waiverVersionId").GetUInt32();
+        var version = waiver.GetProperty("versionNumber").GetInt32();
 
         // 2. Booking before signing is refused.
         var refused = await http.PostAsJsonAsync(BookUrl, Booking(serviceId, NextTuesdayAt(10, weeksAhead: 1)));
         await AssertCodeAsync(refused, HttpStatusCode.BadRequest, "WAIVERS_NOT_SIGNED");
 
         // 3. Sign it.
-        var signed = await http.PostAsJsonAsync($"{MyWaiversPath}/signatures", Sign(waiverId, versionId));
+        var signed = await http.PostAsJsonAsync($"{WaiversPath}/signed", Sign(waiverId, version));
         Assert.Equal(HttpStatusCode.Created, signed.StatusCode);
-        var signature = await ReadAsync(signed);
-        Assert.Equal(versionId, signature.GetProperty("waiverVersionId").GetUInt32());
-        Assert.Equal("Integration Test Client", signature.GetProperty("signedName").GetString());
-        Assert.Equal("fr", signature.GetProperty("language").GetString());
+        var signedWaiver = await ReadAsync(signed);
+        Assert.Equal(version, signedWaiver.GetProperty("templateVersion").GetInt32());
+        Assert.Equal("Integration Test Client", signedWaiver.GetProperty("signature").GetString());
+        Assert.Equal("fr", signedWaiver.GetProperty("language").GetString());
 
         // 4. Now it shows as signed, and booking works.
         Assert.True(Assert.Single(await RequiredAsync(http, serviceId)).GetProperty("signed").GetBoolean());
@@ -75,20 +75,20 @@ public class ClientWaiversApiTests(ScheduleIntegrationFixture fixture)
         Assert.Equal(HttpStatusCode.Created, again.StatusCode);
 
         // 6. It is saved to the client's profile.
-        var mine = await SignaturesAsync(http);
+        var mine = await SignedWaiversAsync(http);
         var saved = Assert.Single(mine, s => s.GetProperty("waiverId").GetUInt32() == waiverId);
         Assert.Equal("Volume russe v1", saved.GetProperty("bodyFr").GetString());
-        Assert.Equal(1, saved.GetProperty("versionNumber").GetInt32());
+        Assert.Equal(1, saved.GetProperty("templateVersion").GetInt32());
     }
 
     [Fact]
-    public async Task Owner_SavesANewVersion_TheClientMustSignAgain_AndTheOldSignatureStaysOnTheirProfile()
+    public async Task Owner_SavesANewVersion_TheClientMustSignAgain_AndTheOldSignedWaiverStaysOnTheirProfile()
     {
         using var owner = fixture.Factory.CreateRoleClient(Roles.Owner);
         var (waiverId, serviceId) = await AddServiceWithWaiverAsync(owner, "Rehaussement");
         using var http = fixture.Factory.CreateRoleClient(Roles.Client);
-        var v1 = Assert.Single(await RequiredAsync(http, serviceId)).GetProperty("waiverVersionId").GetUInt32();
-        Assert.Equal(HttpStatusCode.Created, (await http.PostAsJsonAsync($"{MyWaiversPath}/signatures", Sign(waiverId, v1))).StatusCode);
+        var v1 = Assert.Single(await RequiredAsync(http, serviceId)).GetProperty("versionNumber").GetInt32();
+        Assert.Equal(HttpStatusCode.Created, (await http.PostAsJsonAsync($"{WaiversPath}/signed", Sign(waiverId, v1))).StatusCode);
 
         var edit = await owner.PostAsJsonAsync($"{WaiversPath}/{waiverId}/versions", WaiverRequest("Rehaussement", "Rehaussement v2"));
         Assert.Equal(HttpStatusCode.Created, edit.StatusCode);
@@ -96,57 +96,57 @@ public class ClientWaiversApiTests(ScheduleIntegrationFixture fixture)
         var required = Assert.Single(await RequiredAsync(http, serviceId));
         Assert.Equal(2, required.GetProperty("versionNumber").GetInt32());
         Assert.False(required.GetProperty("signed").GetBoolean());
-        var v2 = required.GetProperty("waiverVersionId").GetUInt32();
+        var v2 = required.GetProperty("versionNumber").GetInt32();
 
         // Still on the page with version 1: refused, they must read version 2.
-        var outdated = await http.PostAsJsonAsync($"{MyWaiversPath}/signatures", Sign(waiverId, v1));
+        var outdated = await http.PostAsJsonAsync($"{WaiversPath}/signed", Sign(waiverId, v1));
         await AssertCodeAsync(outdated, HttpStatusCode.Conflict, "WAIVER_VERSION_OUTDATED");
 
         var refused = await http.PostAsJsonAsync(BookUrl, Booking(serviceId, NextTuesdayAt(13, weeksAhead: 3)));
         await AssertCodeAsync(refused, HttpStatusCode.BadRequest, "WAIVERS_NOT_SIGNED");
 
-        Assert.Equal(HttpStatusCode.Created, (await http.PostAsJsonAsync($"{MyWaiversPath}/signatures", Sign(waiverId, v2))).StatusCode);
+        Assert.Equal(HttpStatusCode.Created, (await http.PostAsJsonAsync($"{WaiversPath}/signed", Sign(waiverId, v2))).StatusCode);
         Assert.Equal(
             HttpStatusCode.Created,
             (await http.PostAsJsonAsync(BookUrl, Booking(serviceId, NextTuesdayAt(13, weeksAhead: 3)))).StatusCode);
 
-        var versions = (await SignaturesAsync(http))
+        var versions = (await SignedWaiversAsync(http))
             .Where(s => s.GetProperty("waiverId").GetUInt32() == waiverId)
-            .Select(s => s.GetProperty("versionNumber").GetInt32());
+            .Select(s => s.GetProperty("templateVersion").GetInt32());
         Assert.Equal([2, 1], versions);
     }
 
     [Fact]
-    public async Task SigningTwice_Returns200AndKeepsOneSignature()
+    public async Task SigningTwice_Returns200AndKeepsOneSignedWaiver()
     {
         using var owner = fixture.Factory.CreateRoleClient(Roles.Owner);
         var (waiverId, serviceId) = await AddServiceWithWaiverAsync(owner, "Double clic");
         using var http = fixture.Factory.CreateRoleClient(Roles.Client);
-        var versionId = Assert.Single(await RequiredAsync(http, serviceId)).GetProperty("waiverVersionId").GetUInt32();
+        var version = Assert.Single(await RequiredAsync(http, serviceId)).GetProperty("versionNumber").GetInt32();
 
-        var first = await http.PostAsJsonAsync($"{MyWaiversPath}/signatures", Sign(waiverId, versionId));
-        var second = await http.PostAsJsonAsync($"{MyWaiversPath}/signatures", Sign(waiverId, versionId));
+        var first = await http.PostAsJsonAsync($"{WaiversPath}/signed", Sign(waiverId, version));
+        var second = await http.PostAsJsonAsync($"{WaiversPath}/signed", Sign(waiverId, version));
 
         Assert.Equal(HttpStatusCode.Created, first.StatusCode);
         Assert.Equal(HttpStatusCode.OK, second.StatusCode);
-        Assert.Single(await SignaturesAsync(http), s => s.GetProperty("waiverId").GetUInt32() == waiverId);
+        Assert.Single(await SignedWaiversAsync(http), s => s.GetProperty("waiverId").GetUInt32() == waiverId);
     }
 
     // A fast double-click sends both at once: one signs, the others get that signature.
     [Fact]
-    public async Task SigningSeveralTimesAtOnce_Returns201Once_AndKeepsOneSignature()
+    public async Task SigningSeveralTimesAtOnce_Returns201Once_AndKeepsOneSignedWaiver()
     {
         using var owner = fixture.Factory.CreateRoleClient(Roles.Owner);
         var (waiverId, serviceId) = await AddServiceWithWaiverAsync(owner, "Clic simultané");
         using var http = fixture.Factory.CreateRoleClient(Roles.Client);
-        var versionId = Assert.Single(await RequiredAsync(http, serviceId)).GetProperty("waiverVersionId").GetUInt32();
+        var version = Assert.Single(await RequiredAsync(http, serviceId)).GetProperty("versionNumber").GetInt32();
 
         var responses = await Task.WhenAll(
-            Enumerable.Range(0, 4).Select(_ => http.PostAsJsonAsync($"{MyWaiversPath}/signatures", Sign(waiverId, versionId))));
+            Enumerable.Range(0, 4).Select(_ => http.PostAsJsonAsync($"{WaiversPath}/signed", Sign(waiverId, version))));
 
         Assert.Single(responses, r => r.StatusCode == HttpStatusCode.Created);
         Assert.All(responses, r => Assert.Contains(r.StatusCode, new[] { HttpStatusCode.Created, HttpStatusCode.OK }));
-        Assert.Single(await SignaturesAsync(http), s => s.GetProperty("waiverId").GetUInt32() == waiverId);
+        Assert.Single(await SignedWaiversAsync(http), s => s.GetProperty("waiverId").GetUInt32() == waiverId);
     }
 
     [Fact]
@@ -155,20 +155,20 @@ public class ClientWaiversApiTests(ScheduleIntegrationFixture fixture)
         using var owner = fixture.Factory.CreateRoleClient(Roles.Owner);
         var (waiverId, serviceId) = await AddServiceWithWaiverAsync(owner, "Incomplet");
         using var http = fixture.Factory.CreateRoleClient(Roles.Client);
-        var versionId = Assert.Single(await RequiredAsync(http, serviceId)).GetProperty("waiverVersionId").GetUInt32();
+        var version = Assert.Single(await RequiredAsync(http, serviceId)).GetProperty("versionNumber").GetInt32();
 
-        var response = await http.PostAsJsonAsync($"{MyWaiversPath}/signatures", new
+        var response = await http.PostAsJsonAsync($"{WaiversPath}/signed", new
         {
             waiverId,
-            waiverVersionId = versionId,
-            signedName = "  ",
+            templateVersion = version,
+            signature = "  ",
             agreed = false,
             language = "es",
         });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var errors = (await ReadAsync(response)).GetProperty("errors");
-        Assert.True(errors.TryGetProperty("SignedName", out _));
+        Assert.True(errors.TryGetProperty("Signature", out _));
         Assert.True(errors.TryGetProperty("Agreed", out _));
         Assert.True(errors.TryGetProperty("Language", out _));
         Assert.False(Assert.Single(await RequiredAsync(http, serviceId)).GetProperty("signed").GetBoolean());
@@ -179,7 +179,7 @@ public class ClientWaiversApiTests(ScheduleIntegrationFixture fixture)
     {
         using var http = fixture.Factory.CreateRoleClient(Roles.Client);
 
-        var response = await http.PostAsJsonAsync($"{MyWaiversPath}/signatures", Sign(999999, 999999));
+        var response = await http.PostAsJsonAsync($"{WaiversPath}/signed", Sign(999999, 999999));
 
         await AssertCodeAsync(response, HttpStatusCode.NotFound, "WAIVER_NOT_FOUND");
     }
@@ -189,9 +189,9 @@ public class ClientWaiversApiTests(ScheduleIntegrationFixture fixture)
     {
         using var http = fixture.Factory.CreateRoleClient(Roles.Client);
 
-        await AssertCodeAsync(await http.GetAsync($"{MyWaiversPath}/required"), HttpStatusCode.BadRequest, "SERVICES_REQUIRED");
+        await AssertCodeAsync(await http.GetAsync($"{WaiversPath}/required"), HttpStatusCode.BadRequest, "SERVICES_REQUIRED");
         await AssertCodeAsync(
-            await http.GetAsync($"{MyWaiversPath}/required?serviceIds=999999"),
+            await http.GetAsync($"{WaiversPath}/required?serviceIds=999999"),
             HttpStatusCode.BadRequest,
             "SERVICE_NOT_FOUND");
     }
@@ -225,10 +225,10 @@ public class ClientWaiversApiTests(ScheduleIntegrationFixture fixture)
         Assert.Equal("À signer au profil v1", pending.GetProperty("bodyFr").GetString());
         Assert.Equal(start, pending.GetProperty("neededBy").GetDateTimeOffset());
 
-        var versionId = pending.GetProperty("waiverVersionId").GetUInt32();
+        var version = pending.GetProperty("versionNumber").GetInt32();
         Assert.Equal(
             HttpStatusCode.Created,
-            (await http.PostAsJsonAsync($"{MyWaiversPath}/signatures", Sign(waiverId, versionId))).StatusCode);
+            (await http.PostAsJsonAsync($"{WaiversPath}/signed", Sign(waiverId, version))).StatusCode);
 
         Assert.DoesNotContain(await PendingAsync(http), w => w.GetProperty("waiverId").GetUInt32() == waiverId);
     }
@@ -238,10 +238,10 @@ public class ClientWaiversApiTests(ScheduleIntegrationFixture fixture)
     {
         using var http = fixture.Factory.CreateRoleClient();
 
-        Assert.Equal(HttpStatusCode.Unauthorized, (await http.GetAsync($"{MyWaiversPath}/required?serviceIds=1")).StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await http.GetAsync($"{MyWaiversPath}/signatures")).StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await http.GetAsync($"{MyWaiversPath}/pending")).StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await http.PostAsJsonAsync($"{MyWaiversPath}/signatures", Sign(1, 1))).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await http.GetAsync($"{WaiversPath}/required?serviceIds=1")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await http.GetAsync($"{WaiversPath}/signed")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await http.GetAsync($"{WaiversPath}/pending")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await http.PostAsJsonAsync($"{WaiversPath}/signed", Sign(1, 1))).StatusCode);
     }
 
     // Only the client signs their own waivers: not the owner, not an artist.
@@ -252,10 +252,10 @@ public class ClientWaiversApiTests(ScheduleIntegrationFixture fixture)
     {
         using var http = fixture.Factory.CreateRoleClient(role);
 
-        Assert.Equal(HttpStatusCode.Forbidden, (await http.GetAsync($"{MyWaiversPath}/required?serviceIds=1")).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await http.GetAsync($"{MyWaiversPath}/signatures")).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await http.GetAsync($"{MyWaiversPath}/pending")).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await http.PostAsJsonAsync($"{MyWaiversPath}/signatures", Sign(1, 1))).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await http.GetAsync($"{WaiversPath}/required?serviceIds=1")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await http.GetAsync($"{WaiversPath}/signed")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await http.GetAsync($"{WaiversPath}/pending")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await http.PostAsJsonAsync($"{WaiversPath}/signed", Sign(1, 1))).StatusCode);
     }
 
     private static object WaiverRequest(string title, string bodyFr) => new
@@ -266,11 +266,11 @@ public class ClientWaiversApiTests(ScheduleIntegrationFixture fixture)
         bodyEn = bodyFr + " (EN)",
     };
 
-    private static object Sign(uint waiverId, uint waiverVersionId) => new
+    private static object Sign(uint waiverId, int templateVersion) => new
     {
         waiverId,
-        waiverVersionId,
-        signedName = "Integration Test Client",
+        templateVersion,
+        signature = "Integration Test Client",
         agreed = true,
         language = "fr",
     };
@@ -304,21 +304,21 @@ public class ClientWaiversApiTests(ScheduleIntegrationFixture fixture)
 
     private static async Task<List<JsonElement>> RequiredAsync(HttpClient http, uint serviceId)
     {
-        var response = await http.GetAsync($"{MyWaiversPath}/required?serviceIds={serviceId}");
+        var response = await http.GetAsync($"{WaiversPath}/required?serviceIds={serviceId}");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         return (await ReadAsync(response)).EnumerateArray().ToList();
     }
 
-    private static async Task<List<JsonElement>> SignaturesAsync(HttpClient http)
+    private static async Task<List<JsonElement>> SignedWaiversAsync(HttpClient http)
     {
-        var response = await http.GetAsync($"{MyWaiversPath}/signatures");
+        var response = await http.GetAsync($"{WaiversPath}/signed");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         return (await ReadAsync(response)).EnumerateArray().ToList();
     }
 
     private static async Task<List<JsonElement>> PendingAsync(HttpClient http)
     {
-        var response = await http.GetAsync($"{MyWaiversPath}/pending");
+        var response = await http.GetAsync($"{WaiversPath}/pending");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         return (await ReadAsync(response)).EnumerateArray().ToList();
     }

@@ -38,8 +38,8 @@ export function toSignWaiverRequest(
 ): SignWaiverRequest {
   return {
     waiverId: waiver.waiverId,
-    waiverVersionId: waiver.waiverVersionId,
-    signedName: values.signedName.trim(),
+    templateVersion: waiver.versionNumber,
+    signature: values.signedName.trim(),
     agreed: values.agreed,
     language: language.toLowerCase().startsWith('fr') ? 'fr' : 'en',
   };

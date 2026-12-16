@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getPendingWaivers, type PendingWaiver, type WaiverSignature } from '../waiversApi';
+import { getPendingWaivers, type PendingWaiver, type SignedWaiver } from '../waiversApi';
 import WaiverCard from './WaiverCard';
 import { formatSignedDate } from './waiverDates';
 import './WaiverSigning.css';
@@ -49,15 +49,15 @@ export default function WaiversToSign({ onSigned }: WaiversToSignProps) {
     setReload(count => count + 1);
   }
 
-  function signed(signature: WaiverSignature) {
+  function signed(signedWaiver: SignedWaiver) {
     setOutdated(false);
     setState(current =>
       current.status === 'loaded'
         ? {
             status: 'loaded',
             waivers: current.waivers.map(waiver =>
-              waiver.waiverVersionId === signature.waiverVersionId
-                ? { ...waiver, signed: true, signedAt: signature.signedAt }
+              waiver.waiverId === signedWaiver.waiverId && waiver.versionNumber === signedWaiver.templateVersion
+                ? { ...waiver, signed: true, signedDate: signedWaiver.signedDate }
                 : waiver,
             ),
           }
@@ -104,7 +104,7 @@ export default function WaiversToSign({ onSigned }: WaiversToSignProps) {
           <p>{t('pending.intro')}</p>
           {state.waivers.map(waiver => (
             <WaiverCard
-              key={waiver.waiverVersionId}
+              key={`${waiver.waiverId}-${waiver.versionNumber}`}
               waiver={waiver}
               onSigned={signed}
               onOutdated={versionChanged}

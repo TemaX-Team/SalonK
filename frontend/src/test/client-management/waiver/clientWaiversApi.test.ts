@@ -1,48 +1,46 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  getMyWaiverSignatures,
+  getMySignedWaivers,
   getPendingWaivers,
   getRequiredWaivers,
   signWaiver,
   WaiverOutdatedError,
   type RequiredWaiver,
   type SignWaiverRequest,
-  type WaiverSignature,
+  type SignedWaiver,
 } from '@/pages/client-management/waiver/waiversApi';
 
-// Fill out waiver: the API Client calling ClientWaiversController
-// (/api/v1/clients/me/waivers) for the signed-in client.
+// Fill out waiver: the API Client calling WaiverController's client actions
+// (/api/v1/waivers/required, pending, signed) for the signed-in client.
 
 const required: RequiredWaiver = {
   waiverId: 3,
-  waiverVersionId: 32,
   versionNumber: 2,
   titleFr: 'Extensions de cils',
   titleEn: 'Eyelash extensions',
   bodyFr: 'Je comprends les risques de la colle.',
   bodyEn: 'I understand the risks of the glue.',
   signed: false,
-  signedAt: null,
+  signedDate: null,
 };
 
-const signature: WaiverSignature = {
-  waiverSignatureId: 500,
+const signature: SignedWaiver = {
+  signedWaiverId: 500,
   waiverId: 3,
-  waiverVersionId: 32,
-  versionNumber: 2,
+  templateVersion: 2,
   titleFr: 'Extensions de cils',
   titleEn: 'Eyelash extensions',
   bodyFr: 'Je comprends les risques de la colle.',
   bodyEn: 'I understand the risks of the glue.',
-  signedName: 'Maria Garcia',
+  signature: 'Maria Garcia',
   language: 'fr',
-  signedAt: '2026-12-16T15:00:00Z',
+  signedDate: '2026-12-16T15:00:00Z',
 };
 
 const request: SignWaiverRequest = {
   waiverId: 3,
-  waiverVersionId: 32,
-  signedName: 'Maria Garcia',
+  templateVersion: 2,
+  signature: 'Maria Garcia',
   agreed: true,
   language: 'fr',
 };
@@ -69,7 +67,7 @@ describe('client waivers API', () => {
     await expect(getRequiredWaivers([1, 4])).resolves.toEqual([required]);
 
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe('/api/v1/clients/me/waivers/required?serviceIds=1&serviceIds=4');
+    expect(url).toBe('/api/v1/waivers/required?serviceIds=1&serviceIds=4');
     expect(init.method).toBe('GET');
   });
 
@@ -85,7 +83,7 @@ describe('client waivers API', () => {
     await expect(signWaiver(request)).resolves.toEqual(signature);
 
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe('/api/v1/clients/me/waivers/signatures');
+    expect(url).toBe('/api/v1/waivers/signed');
     expect(init.method).toBe('POST');
     expect(JSON.parse(init.body as string)).toEqual(request);
   });
@@ -104,30 +102,30 @@ describe('client waivers API', () => {
   });
 
   it('signWaiver rejects with a readable error for any other failure', async () => {
-    mockFetch(400, { errors: { SignedName: ['Required'] } });
+    mockFetch(400, { errors: { Signature: ['Required'] } });
 
     await expect(signWaiver(request)).rejects.toThrow('Failed to sign the waiver (HTTP 400).');
   });
 
-  it('getMyWaiverSignatures returns every waiver the client signed', async () => {
+  it('getMySignedWaivers returns every waiver the client signed', async () => {
     const fetchMock = mockFetch(200, [signature]);
 
-    await expect(getMyWaiverSignatures()).resolves.toEqual([signature]);
+    await expect(getMySignedWaivers()).resolves.toEqual([signature]);
 
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe('/api/v1/clients/me/waivers/signatures');
+    expect(url).toBe('/api/v1/waivers/signed');
     expect(init.method).toBe('GET');
   });
 
-  it('getMyWaiverSignatures rejects with a readable error when the API fails', async () => {
+  it('getMySignedWaivers rejects with a readable error when the API fails', async () => {
     mockFetch(500, {});
 
-    await expect(getMyWaiverSignatures()).rejects.toThrow('Failed to load your waivers (HTTP 500).');
+    await expect(getMySignedWaivers()).rejects.toThrow('Failed to load your waivers (HTTP 500).');
   });
 
   // An appointment the owner booked by phone: the client signs from their profile.
   it('getPendingWaivers returns the waivers to sign before upcoming appointments, as not signed', async () => {
-    const { signed: _signed, signedAt: _signedAt, ...fields } = required;
+    const { signed: _signed, signedDate: _signedDate, ...fields } = required;
     const fetchMock = mockFetch(200, [{ ...fields, neededBy: '2026-12-22T19:00:00Z' }]);
 
     await expect(getPendingWaivers()).resolves.toEqual([
@@ -135,7 +133,7 @@ describe('client waivers API', () => {
     ]);
 
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe('/api/v1/clients/me/waivers/pending');
+    expect(url).toBe('/api/v1/waivers/pending');
     expect(init.method).toBe('GET');
   });
 

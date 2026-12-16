@@ -8,7 +8,7 @@ import {
   signWaiver,
   WaiverOutdatedError,
   type RequiredWaiver,
-  type WaiverSignature,
+  type SignedWaiver,
 } from '@/pages/client-management/waiver/waiversApi';
 import { expectNoAxeViolations } from '@/test/axe';
 import { createTestI18n } from '@/test/i18nTestInstance';
@@ -28,20 +28,18 @@ vi.mock('@/pages/client-management/waiver/waiversApi', async importOriginal => {
 
 const lashes: RequiredWaiver = {
   waiverId: 3,
-  waiverVersionId: 32,
   versionNumber: 2,
   titleFr: 'Extensions de cils',
   titleEn: 'Eyelash extensions',
   bodyFr: 'Je comprends les risques de la colle.',
   bodyEn: 'I understand the risks of the glue.',
   signed: false,
-  signedAt: null,
+  signedDate: null,
 };
 
 const allergies: RequiredWaiver = {
   ...lashes,
   waiverId: 5,
-  waiverVersionId: 51,
   versionNumber: 1,
   titleFr: 'Allergies et consentement',
   titleEn: 'Allergies and consent',
@@ -49,19 +47,18 @@ const allergies: RequiredWaiver = {
   bodyEn: 'I declared my allergies.',
 };
 
-function signatureOf(waiver: RequiredWaiver, signedAt = '2026-12-16T15:00:00Z'): WaiverSignature {
+function signatureOf(waiver: RequiredWaiver, signedDate = '2026-12-16T15:00:00Z'): SignedWaiver {
   return {
-    waiverSignatureId: 500 + waiver.waiverId,
+    signedWaiverId: 500 + waiver.waiverId,
     waiverId: waiver.waiverId,
-    waiverVersionId: waiver.waiverVersionId,
-    versionNumber: waiver.versionNumber,
+    templateVersion: waiver.versionNumber,
     titleFr: waiver.titleFr,
     titleEn: waiver.titleEn,
     bodyFr: waiver.bodyFr,
     bodyEn: waiver.bodyEn,
-    signedName: 'Maria Garcia',
+    signature: 'Maria Garcia',
     language: 'en',
-    signedAt,
+    signedDate,
   };
 }
 
@@ -140,7 +137,7 @@ describe('WaiverSigningStep', () => {
   it('does not ask again for a waiver whose current version is already signed', async () => {
     const onReadyChange = vi.fn();
     vi.mocked(getRequiredWaivers).mockResolvedValue([
-      { ...lashes, signed: true, signedAt: '2026-12-01T15:00:00Z' },
+      { ...lashes, signed: true, signedDate: '2026-12-01T15:00:00Z' },
     ]);
 
     await renderStep('en', { onReadyChange });
@@ -198,8 +195,8 @@ describe('WaiverSigningStep', () => {
 
     expect(signWaiver).toHaveBeenCalledWith({
       waiverId: 3,
-      waiverVersionId: 32,
-      signedName: 'Maria Garcia',
+      templateVersion: 2,
+      signature: 'Maria Garcia',
       agreed: true,
       language: 'en',
     });
@@ -231,7 +228,6 @@ describe('WaiverSigningStep', () => {
     const user = userEvent.setup();
     const updated: RequiredWaiver = {
       ...lashes,
-      waiverVersionId: 33,
       versionNumber: 3,
       bodyEn: 'New text about the glue.',
     };
@@ -283,7 +279,7 @@ describe('WaiverSigningStep', () => {
 
   it('has no accessibility violations, with or without errors shown', async () => {
     const user = userEvent.setup();
-    vi.mocked(getRequiredWaivers).mockResolvedValue([lashes, { ...allergies, signed: true, signedAt: '2026-12-01T15:00:00Z' }]);
+    vi.mocked(getRequiredWaivers).mockResolvedValue([lashes, { ...allergies, signed: true, signedDate: '2026-12-01T15:00:00Z' }]);
     const { container } = await renderStep('fr');
     const card = await waiverCard('Extensions de cils');
 

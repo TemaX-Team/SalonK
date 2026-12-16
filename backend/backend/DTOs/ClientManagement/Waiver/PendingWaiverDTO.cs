@@ -8,7 +8,6 @@ namespace backend.DTOs.ClientManagement.Waivers;
 /// </summary>
 public sealed record PendingWaiverDTO(
     uint WaiverId,
-    uint WaiverVersionId,
     int VersionNumber,
     string TitleFr,
     string TitleEn,
@@ -21,7 +20,6 @@ public sealed record PendingWaiverDTO(
         var current = pending.Waiver.CurrentVersion;
         return new(
             pending.Waiver.WaiverId.Value,
-            current.WaiverVersionId.Value,
             current.VersionNumber,
             current.TitleFr,
             current.TitleEn,

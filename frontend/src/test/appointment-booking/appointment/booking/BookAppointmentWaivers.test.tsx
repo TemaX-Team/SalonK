@@ -226,8 +226,8 @@ describe('BookAppointmentPage: waivers to sign', () => {
     expect(within(step).getByText('waivers.ownerNotice')).toBeInTheDocument();
     expect(within(step).getByText('Eyelash extensions')).toBeInTheDocument();
     expect(WaiverSigningStep).not.toHaveBeenCalled();
-    // The owner has no "me" waivers to ask for.
-    expect(fetchMock.mock.calls.some(([url]) => (url as string).includes('/clients/me/waivers'))).toBe(false);
+    // The owner has no waivers of their own to sign.
+    expect(fetchMock.mock.calls.some(([url]) => (url as string).includes('/api/v1/waivers/required'))).toBe(false);
 
     await user.click(screen.getByRole('button', { name: 'book.review.confirm' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'book.confirmed.title' })).toBeInTheDocument();

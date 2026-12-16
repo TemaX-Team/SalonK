@@ -47,7 +47,7 @@ rectangle "SalonK - DDD Domain Model" as SalonK #line.dashed {
         canBookRecurring: Boolean
         notificationPreference: NotificationPreference
         +addReport()
-        +signWaiver()
+        +recordSignedWaiver()
         +updateStatus()
       }
       VO(ClientId) {
@@ -72,76 +72,56 @@ rectangle "SalonK - DDD Domain Model" as SalonK #line.dashed {
       VO(ClientReportId) {
         value: uint
       }
-      ENTITY(WaiverSignature) {
-        waiverSignatureId: WaiverSignatureId
-        waiverVersionId: WaiverVersionId
-        signedName: String
-        language: Language
-        signedAt: DateTime
+      ENTITY(SignedWaiver) {
+        signedWaiverId: SignedWaiverId
+        waiverId: WaiverId
+        signedDate: Date
+        expiryDate: Date
+        allergies: String?
+        templateVersion: Integer
+        status: WaiverStatus
       }
-      VO(WaiverSignatureId) {
+      VO(SignedWaiverId) {
         value: uint
       }
-      ENUM(Language) {
-        fr
-        en
+      VO(Signature) {
+        signatureData: String
+      }
+      ENUM(WaiverStatus) {
+        Signed
+        Expired
       }
       Client *-- ClientId
       Client *-- ClientStatus
       Client *-- NotificationPreference
       Client *-- "0..*" ClientReport
       ClientReport *-- ClientReportId
-      Client *-- "0..*" WaiverSignature
-      WaiverSignature *-- WaiverSignatureId
-      WaiverSignature *-- Language
+      Client *-- "0..*" SignedWaiver
+      SignedWaiver *-- SignedWaiverId
+      SignedWaiver *-- Signature
+      SignedWaiver *-- WaiverStatus
       note bottom of Client
         Invariants:
-        - Reports and waiver signatures belong to this client.
+        - Reports and signed waivers belong to this client.
         - Existing reports and signatures are preserved.
-        - A signature is for one exact waiver version and is never changed or deleted.
-        - One signature per waiver version; it never expires. A new version
-          of the waiver must be signed again.
+        - Signed waivers must retain their original signature and template version.
+        - A signed waiver's expiry date must be later than its signing date.
       end note
     }
     
-    rectangle "Waiver Aggregate" as W_A #White {
-      ROOT(Waiver) {
+      ENTITY(WaiverTemplate) {
         waiverId: WaiverId
-        createdAt: DateTimeOffset
-        active: Boolean
-        versions: List<WaiverVersion>
-        currentVersion: WaiverVersion {derived}
-        +addVersion()
+        description: String
+        lastUpdate: Date
+        version: Integer
+        +replaceTemplate()
       }
       VO(WaiverId) {
         value: uint
       }
-      ENTITY(WaiverVersion) {
-        waiverVersionId: WaiverVersionId
-        versionNumber: Integer
-        titleFr: String
-        titleEn: String
-        bodyFr: String
-        bodyEn: String
-        createdAt: DateTimeOffset
-      }
-      VO(WaiverVersionId) {
-        value: uint
-      }
-      Waiver *-- WaiverId
-      Waiver *-- "1..*" WaiverVersion
-      WaiverVersion *-- WaiverVersionId
-      note bottom of Waiver
-        Invariants:
-        - A version is never changed or deleted.
-        - Editing a waiver adds the next version;
-          the same text as the current version adds nothing.
-        - The current version is the highest version number.
-        - A version that was signed cannot be deleted.
-      end note
-    }
-
-    WaiverSignature ..> WaiverVersion : signs one version of
+      WaiverTemplate *-- WaiverId
+    
+    SignedWaiver ..> WaiverTemplate : template reference
   }
 
   package "Appointment Booking & Scheduling" as SDBooking #F6A5A5 {
@@ -516,8 +496,7 @@ Service -right[dashed]-> ResourceType : required resource types
 
 ' Consent and Contract references
 
-WaiverSignature -right[dashed]-> WaiverVersion : waiverVersionId
-Service -left[dashed]-> Waiver : required waivers
+SignedWaiver -right[dashed]-> WaiverTemplate : waiverId / templateVersion
 SignedContract -right[dashed]-> ContractTemplate : template version
 
 ' Billing references

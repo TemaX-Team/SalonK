@@ -37,7 +37,7 @@ public class SalonKDbContext : DbContext
 
     public DbSet<Waiver> Waivers => Set<Waiver>();
     public DbSet<WaiverVersion> WaiverVersions => Set<WaiverVersion>();
-    public DbSet<WaiverSignature> WaiverSignatures => Set<WaiverSignature>();
+    public DbSet<SignedWaiver> SignedWaivers => Set<SignedWaiver>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -305,61 +305,67 @@ modelBuilder.Entity<ClientReport>(entity =>
             });
         });
 
-        // Fill out waiver: a client's signature of one exact waiver version. Signatures
-        // are immutable too: the AddWaiverSignatures migration adds a trigger
-        // (TR_WaiverSignatures_Immutable) that refuses UPDATE and DELETE.
-        modelBuilder.Entity<WaiverSignature>(entity =>
+        // Fill out waiver: a waiver a client signed, for one exact template version
+        // (WaiverId, TemplateVersion). Signed waivers are immutable too: the
+        // AddSignedWaivers migration adds a trigger (TR_SignedWaivers_Immutable) that
+        // refuses UPDATE and DELETE.
+        modelBuilder.Entity<SignedWaiver>(entity =>
         {
-            entity.HasKey(s => s.WaiverSignatureId);
+            entity.HasKey(s => s.SignedWaiverId);
 
-            entity.Property(s => s.WaiverSignatureId)
+            entity.Property(s => s.SignedWaiverId)
                 .HasConversion(
                     id => (long)id.Value,
-                    value => new WaiverSignatureId(checked((uint)value)))
+                    value => new SignedWaiverId(checked((uint)value)))
                 .ValueGeneratedOnAdd()
                 .HasValueGenerator((_, _) =>
-                    new TemporaryUIntIdGenerator<WaiverSignatureId>(
-                        value => new WaiverSignatureId(value)));
+                    new TemporaryUIntIdGenerator<SignedWaiverId>(
+                        value => new SignedWaiverId(value)));
 
             entity.Property(s => s.ClientId)
                 .HasConversion(
                     id => (long)id.Value,
                     value => new ClientId(checked((uint)value)));
 
-            entity.Property(s => s.WaiverVersionId)
+            entity.Property(s => s.WaiverId)
                 .HasConversion(
                     id => (long)id.Value,
-                    value => new WaiverVersionId(checked((uint)value)));
+                    value => new WaiverId(checked((uint)value)));
 
             entity.HasOne<Client>()
                 .WithMany()
                 .HasForeignKey(s => s.ClientId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            // The version signed: waiverId and templateVersion, as in the DDD.
             entity.HasOne(s => s.WaiverVersion)
                 .WithMany()
-                .HasForeignKey(s => s.WaiverVersionId)
+                .HasForeignKey(s => new { s.WaiverId, s.TemplateVersion })
+                .HasPrincipalKey(v => new { v.WaiverId, v.VersionNumber })
                 .OnDelete(DeleteBehavior.Restrict);
 
-            entity.Property(s => s.SignedName)
+            entity.Property(s => s.Signature)
+                .HasConversion(
+                    signature => signature.SignatureData,
+                    value => new Signature(value))
                 .IsRequired()
-                .HasMaxLength(150);
+                .HasMaxLength(Signature.MaxLength);
 
             entity.Property(s => s.Language)
                 .IsRequired()
                 .HasMaxLength(2);
 
-            entity.Property(s => s.SignedAt)
+            entity.Property(s => s.SignedDate)
                 .IsRequired();
 
-            // A client signs a waiver version once; that signature is reused.
-            entity.HasIndex(s => new { s.ClientId, s.WaiverVersionId })
+            // A client signs a template version once; that signed waiver is reused.
+            entity.HasIndex(s => new { s.ClientId, s.WaiverId, s.TemplateVersion })
                 .IsUnique();
 
             entity.ToTable(table =>
             {
                 table.HasCheckConstraint(
-                    "CK_WaiverSignature_Language",
+                    "CK_SignedWaiver_Language",
                     "\"Language\" IN ('fr', 'en')");
             });
         });

@@ -5,7 +5,7 @@ namespace backend.Tests.Unit;
 
 /// <summary>
 /// Fill out waiver: what a client must give to sign a waiver electronically.
-/// The API rejects a request missing any of it with 400 before WaiverSignatureService runs,
+/// The API rejects a request missing any of it with 400 before WaiverService runs,
 /// so a waiver can never be signed with information missing.
 /// </summary>
 public class SignWaiverDTOTests
@@ -19,24 +19,24 @@ public class SignWaiverDTOTests
     [Theory]
     [InlineData("")]
     [InlineData("   ")]
-    public void BlankSignedName_FailsValidation(string name)
+    public void BlankSignature_FailsValidation(string name)
     {
         var request = Valid();
-        request.SignedName = name;
+        request.Signature = name;
 
-        AssertInvalid(request, nameof(SignWaiverDTO.SignedName));
+        AssertInvalid(request, nameof(SignWaiverDTO.Signature));
     }
 
     [Fact]
-    public void SignedNameAtItsLimit_PassesButOneMoreCharacterFails()
+    public void SignatureAtItsLimit_PassesButOneMoreCharacterFails()
     {
         var atLimit = Valid();
-        atLimit.SignedName = new string('a', SignWaiverDTO.MaxSignedNameLength);
+        atLimit.Signature = new string('a', SignWaiverDTO.MaxSignatureLength);
         var tooLong = Valid();
-        tooLong.SignedName = new string('a', SignWaiverDTO.MaxSignedNameLength + 1);
+        tooLong.Signature = new string('a', SignWaiverDTO.MaxSignatureLength + 1);
 
         Assert.Empty(Validate(atLimit));
-        AssertInvalid(tooLong, nameof(SignWaiverDTO.SignedName));
+        AssertInvalid(tooLong, nameof(SignWaiverDTO.Signature));
     }
 
     [Fact]
@@ -53,10 +53,10 @@ public class SignWaiverDTOTests
     {
         var request = Valid();
         request.WaiverId = 0;
-        request.WaiverVersionId = 0;
+        request.TemplateVersion = 0;
 
         AssertInvalid(request, nameof(SignWaiverDTO.WaiverId));
-        AssertInvalid(request, nameof(SignWaiverDTO.WaiverVersionId));
+        AssertInvalid(request, nameof(SignWaiverDTO.TemplateVersion));
     }
 
     [Theory]
@@ -70,7 +70,7 @@ public class SignWaiverDTOTests
         Assert.Empty(Validate(request));
     }
 
-    // The language the client read the waiver in is kept with the signature.
+    // The language the client read the waiver in is kept with the signed waiver.
     [Theory]
     [InlineData("")]
     [InlineData("es")]
@@ -85,16 +85,16 @@ public class SignWaiverDTOTests
     }
 
     [Fact]
-    public void SignedNameLimit_MatchesTheWaiverSignaturesTable()
+    public void SignatureLimit_MatchesTheSignedWaiversTable()
     {
-        Assert.Equal(150, SignWaiverDTO.MaxSignedNameLength);
+        Assert.Equal(150, SignWaiverDTO.MaxSignatureLength);
     }
 
     private static SignWaiverDTO Valid() => new()
     {
         WaiverId = 1,
-        WaiverVersionId = 11,
-        SignedName = "Maria Garcia",
+        TemplateVersion = 1,
+        Signature = "Maria Garcia",
         Agreed = true,
         Language = "fr",
     };
