@@ -9,6 +9,13 @@ interface ProfileSummary {
   email?: string | null;
   phoneNumber?: string | null;
   isFlagged?: boolean;
+  /** SLK-64: shows a "pending" badge in the list (artists the owner hasn't approved). */
+  pending?: boolean;
+}
+
+/** SLK-64: what renderExtra can do, e.g. refresh the list after changing a status. */
+export interface ProfileExtraActions {
+  refreshList: () => void;
 }
 
 interface ManagedProfile extends ProfileSummary {
@@ -33,7 +40,7 @@ interface OwnerProfileManagementProps<Profile extends ManagedProfile> {
   ) => Promise<ProfileSummary[]>;
   getProfile: (id: string, signal: AbortSignal) => Promise<Profile>;
   updateProfile: (id: string, form: ProfileForm) => Promise<Profile>;
-  renderExtra?: (profile: Profile, refreshList: () => void) => ReactNode;
+  renderExtra?: (profile: Profile, actions: ProfileExtraActions) => ReactNode;
 
   renderListBadge?: (profile: ProfileSummary) => ReactNode;
 }
@@ -562,9 +569,9 @@ export default function OwnerProfileManagement<Profile extends ManagedProfile>({
                 </div>
               )}
             </form>
-            {renderExtra?.(profile, () =>
-              setRefreshKey(previous => previous + 1)
-            )}
+            {renderExtra?.(profile, {
+              refreshList: () => setRefreshKey(previous => previous + 1),
+            })}
           </>
         ) : null}
       </section>
@@ -635,6 +642,12 @@ export default function OwnerProfileManagement<Profile extends ManagedProfile>({
                   >
                     <strong>{entry.name}</strong>
                     {renderListBadge?.(entry)}
+
+                    {entry.pending && (
+                      <span className="owner-profile-pending-badge">
+                        {t('pendingBadge')}
+                      </span>
+                    )}
 
                     <span>{entry.email || t('notProvided')}</span>
 

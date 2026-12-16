@@ -80,7 +80,7 @@ export default function OwnerClients() {
       renderListBadge={entry => (
         <ClientFlagBadge isFlagged={entry.isFlagged === true} />
       )}
-      renderExtra={(profile, refreshList) => (
+      renderExtra={(profile, { refreshList }) => (
         <>
           <ClientReportsSection
             key={profile.clientId}

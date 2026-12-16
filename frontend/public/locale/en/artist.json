@@ -33,6 +33,33 @@
     "invalidName": "Enter a valid full name.",
     "invalidEmail": "Enter a valid email address.",
     "invalidPhone": "Enter exactly 10 digits.",
-    "invalidNotes": "Notes cannot exceed 2000 characters."
+    "invalidNotes": "Notes cannot exceed 2000 characters.",
+    "pendingBadge": "Pending",
+    "authorization": {
+      "title": "Authorization",
+      "statusLabel": "Status:",
+      "approved": "Authorized",
+      "pending": "Awaiting approval",
+      "approvedHelp": "This artist can see the resources and make reservations.",
+      "pendingHelp": "This artist can't see anything in the app until you authorize them.",
+      "approve": "Authorize artist",
+      "remove": "Remove authorization",
+      "confirmRemove": "Remove {{name}}'s authorization? They won't be able to see or reserve anything. Their existing reservations are not cancelled.",
+      "confirm": "Yes, remove authorization",
+      "cancel": "Cancel",
+      "saving": "Saving…",
+      "approvedMessage": "{{name}} is now authorized.",
+      "removedMessage": "{{name}}'s authorization was removed.",
+      "error": "We couldn't change the authorization. Nothing was changed. Please try again."
+    }
+  },
+  "approval": {
+    "checking": "Checking your account…",
+    "title": "Account awaiting approval",
+    "message": "Your artist account was created, but the salon owner needs to approve it before you can use the app.",
+    "next": "Once you're approved, you'll be able to see the resources and make reservations.",
+    "backHome": "Back to home",
+    "error": "We couldn't check your account. Please try again.",
+    "retry": "Try again"
   }
 }
