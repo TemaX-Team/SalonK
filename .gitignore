@@ -476,3 +476,6 @@ Thumbs.db
 /backend/CoverageReportNew/
 /backend/ReservationCoverage/
 **/TestResults/
+# Lighthouse generated reports
+frontend/.lighthouseci/
+frontend/lighthouse-reports/
