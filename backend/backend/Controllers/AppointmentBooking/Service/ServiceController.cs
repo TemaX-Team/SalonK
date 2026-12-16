@@ -93,7 +93,7 @@ public sealed class ServiceController(ServiceService serviceService) : Controlle
     }
 
     /// <summary>
-    /// OWN-SLK-75: the active appointments (booked, not over yet) that use the
+    /// OWN-SLK-75: the active appointments (not cancelled or no-show, not over yet) that use the
     /// service, shown before deactivating it. 404 when the service is unknown.
     /// </summary>
     [HttpGet("{serviceId}/active-appointments")]

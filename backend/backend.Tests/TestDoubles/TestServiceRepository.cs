@@ -67,7 +67,8 @@ public class TestServiceRepository : IServiceRepository
     {
         ActiveAppointmentsAskedAt = now;
         IReadOnlyList<Appointment> result = Appointments
-            .Where(a => a.Status == AppointmentStatus.Booked
+            .Where(a => a.Status != AppointmentStatus.Cancelled
+                        && a.Status != AppointmentStatus.NoShow
                         && a.AppointmentEndTime > now
                         && a.Services.Any(s => s.ServiceId == serviceId))
             .OrderBy(a => a.AppointmentStartTime)

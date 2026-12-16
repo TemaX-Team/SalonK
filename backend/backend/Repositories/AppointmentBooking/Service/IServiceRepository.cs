@@ -25,7 +25,7 @@ public interface IServiceRepository
     Task<bool> SetActiveAsync(ServiceId serviceId, bool active, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// The active appointments that use the service: booked and not over at <paramref name="now"/>
+    /// The active appointments that use the service: not cancelled or no-show, and not over at <paramref name="now"/>
     /// (one in progress counts), earliest first, with their client and every service.
     /// </summary>
     Task<IReadOnlyList<AppointmentModel>> GetActiveAppointmentsAsync(

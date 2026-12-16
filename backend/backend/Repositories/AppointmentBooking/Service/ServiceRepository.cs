@@ -84,7 +84,9 @@ public sealed class ServiceRepository(SalonKDbContext db) : IServiceRepository
             .AsNoTracking()
             .Include(a => a.Client)
             .Include(a => a.Services.OrderBy(s => s.ServiceId))
-            .Where(a => a.Status == AppointmentStatus.Booked
+            // Booked and Paid both mean the client is still coming; same rule as AppointmentRepository.
+            .Where(a => a.Status != AppointmentStatus.Cancelled
+                        && a.Status != AppointmentStatus.NoShow
                         && a.AppointmentStartTime >= earliestStart
                         && a.Services.Any(s => s.ServiceId == serviceId))
             .OrderBy(a => a.AppointmentStartTime)

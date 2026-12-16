@@ -97,13 +97,13 @@ public class EditServiceRepositoryTests(SalonKApiFactory factory)
 
     // Active = booked and not yet over (in progress counts), sorted by start time.
     [Fact]
-    public async Task GetActiveAppointments_ReturnsBookedOnesNotYetOverThatUseTheService()
+    public async Task GetActiveAppointments_ReturnsBookedAndPaidOnesNotYetOverThatUseTheService()
     {
         var services = await factory.ReplaceCatalogAsync(
             TestServices.Active("Cils", "Lashes", durationMinutes: 60),
             TestServices.Active("Sourcils", "Brows", durationMinutes: 30));
         var (lashes, brows) = (services[0], services[1]);
-        uint later, inProgress;
+        uint later, inProgress, paid;
         using (var scope = factory.Services.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<SalonKDbContext>();
@@ -111,24 +111,29 @@ public class EditServiceRepositoryTests(SalonKApiFactory factory)
             var client = new Client { FullName = "Maria Garcia", Email = "maria@example.com", PhoneNumber = "514-555-0105" };
             var laterAppointment = Appointment(client, Now.AddDays(3), AppointmentStatus.Booked, lashes, brows);
             var inProgressAppointment = Appointment(client, Now.AddMinutes(-30), AppointmentStatus.Booked, lashes);
+            // Paid still means the client is coming: only Cancelled and NoShow are left out.
+            var paidAppointment = Appointment(client, Now.AddDays(1), AppointmentStatus.Paid, lashes);
             db.Appointments.AddRange(
                 laterAppointment,
                 inProgressAppointment,
+                paidAppointment,
                 Appointment(client, Now.AddHours(-2), AppointmentStatus.Booked, lashes),
                 Appointment(client, Now.AddDays(1), AppointmentStatus.Cancelled, lashes),
-                Appointment(client, Now.AddDays(1), AppointmentStatus.Paid, lashes),
                 Appointment(client, Now.AddDays(1), AppointmentStatus.NoShow, lashes),
                 Appointment(client, Now.AddDays(1), AppointmentStatus.Booked, brows));
             await db.SaveChangesAsync();
-            (later, inProgress) = (laterAppointment.AppointmentId.Value, inProgressAppointment.AppointmentId.Value);
+            (later, inProgress, paid) = (
+                laterAppointment.AppointmentId.Value,
+                inProgressAppointment.AppointmentId.Value,
+                paidAppointment.AppointmentId.Value);
         }
 
         using var readScope = factory.Services.CreateScope();
         var result = await readScope.ServiceProvider.GetRequiredService<IServiceRepository>()
             .GetActiveAppointmentsAsync(lashes.ServiceId, Now);
 
-        Assert.Equal([inProgress, later], result.Select(a => a.AppointmentId.Value));
-        var withBoth = result[1];
+        Assert.Equal([inProgress, paid, later], result.Select(a => a.AppointmentId.Value));
+        var withBoth = result[2];
         Assert.Equal("Maria Garcia", withBoth.Client.FullName);
         Assert.Equal(["Brows", "Lashes"], withBoth.Services.Select(s => s.NameEn).Order());
     }

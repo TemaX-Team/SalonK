@@ -95,7 +95,7 @@ public sealed class ServiceService(
         repository.SetActiveAsync(serviceId, true, cancellationToken);
 
     /// <summary>
-    /// The active appointments (booked, not over yet) that use the service, shown to
+    /// The active appointments (not cancelled or no-show, not over yet) that use the service, shown to
     /// the Owner before deactivating it. Null when the service is unknown.
     /// </summary>
     public async Task<IReadOnlyList<AppointmentModel>?> GetActiveAppointmentsAsync(
