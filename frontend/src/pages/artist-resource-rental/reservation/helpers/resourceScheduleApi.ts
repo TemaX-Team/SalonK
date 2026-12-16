@@ -212,3 +212,14 @@ export async function updateResourceAvailability(
         },
     );
 }
+export async function createResource(
+    resourceType: ResourceType,
+): Promise<void> {
+    await apiClient.post<void>(
+        '/api/v1/resource',
+        {
+            resourceType:
+                resourceType === 'Chair' ? 0 : 1,
+        },
+    );
+}

@@ -69,4 +69,15 @@ public class ResourceRepository : IResourceRepository
 
         return true;
     }
+    public async Task<global::backend.Models.ArtistResourceRental.Resource.Resource>
+    CreateAsync(
+        global::backend.Models.ArtistResourceRental.Resource.Resource resource,
+        CancellationToken cancellationToken = default)
+    {
+        _context.Resources.Add(resource);
+
+        await _context.SaveChangesAsync(cancellationToken);
+
+        return resource;
+    }
 }

@@ -193,6 +193,15 @@
     "artist": "Artist",
     "selectArtist": "Select an artist",
     "noArtists": "No authorized artists are available."
+  },
+  "addResource": {
+    "title": "Add resource",
+    "description": "Add a new resource that artists can reserve.",
+    "type": "Resource type",
+    "defaultAvailability": "The new resource will be available by default.",
+    "submit": "Add resource",
+    "saving": "Adding resource...",
+    "error": "Unable to add the resource. Please try again."
   }
 
 
