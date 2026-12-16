@@ -1,11 +1,4 @@
-import {
-  describe,
-  it,
-  expect,
-  vi,
-  beforeEach,
-  afterEach,
-} from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 import {
   render,
@@ -18,14 +11,14 @@ import {
 import userEvent from '@testing-library/user-event';
 import { useTranslation } from 'react-i18next';
 
-import OwnerClients from '@/pages/client-management/owner/OwnerClients';
+import OwnerClients from '@/pages/client-management/owner/pages/OwnerClients';
 
-import { ownerClientApi } from '@/pages/client-management/owner/ownerClientApi';
+import { ownerClientApi } from '@/pages/client-management/owner/helpers/ownerClientApi';
 
 import type {
   OwnerClientSummary,
   OwnerClientProfile,
-} from '@/pages/client-management/owner/ownerClientTypes';
+} from '@/pages/client-management/owner/helpers/ownerClientTypes';
 
 import { expectNoAxeViolations } from '@/test/axe';
 
@@ -33,16 +26,15 @@ vi.mock('react-i18next', () => ({
   useTranslation: vi.fn(),
 }));
 
-vi.mock(
-  '@/pages/client-management/owner/ownerClientApi',
-  () => ({
-    ownerClientApi: {
-      searchClients: vi.fn(),
-      getClientProfile: vi.fn(),
-      updateClientProfile: vi.fn(),
-    },
-  }),
-);
+vi.mock('@/pages/client-management/owner/helpers/ownerClientApi', () => ({
+  ownerClientApi: {
+    searchClients: vi.fn(),
+    getClientProfile: vi.fn(),
+    updateClientProfile: vi.fn(),
+    getClientReports: vi.fn(),
+    createClientReport: vi.fn(),
+  },
+}));
 
 const charlotte: OwnerClientSummary = {
   clientId: '1',
@@ -99,7 +91,7 @@ function mockMobile(mobile = false) {
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
       dispatchEvent: vi.fn(),
-    })),
+    }))
   );
 }
 
@@ -109,7 +101,7 @@ async function selectCharlotte() {
   await user.click(
     await screen.findByRole('button', {
       name: /Charlotte Bouchard/,
-    }),
+    })
   );
 
   await screen.findByLabelText('ownerClients.fullName');
@@ -123,7 +115,7 @@ async function editCharlotte() {
   await user.click(
     screen.getByRole('button', {
       name: 'ownerClients.edit',
-    }),
+    })
   );
 
   return user;
@@ -136,14 +128,26 @@ describe('OwnerClients', () => {
     mockLanguage();
     mockMobile();
 
-    vi.mocked(ownerClientApi.searchClients)
-      .mockResolvedValue([charlotte, emma]);
+    vi.mocked(ownerClientApi.searchClients).mockResolvedValue([
+      charlotte,
+      emma,
+    ]);
 
-    vi.mocked(ownerClientApi.getClientProfile)
-      .mockResolvedValue(charlotteProfile);
+    vi.mocked(ownerClientApi.getClientProfile).mockResolvedValue(
+      charlotteProfile
+    );
 
-    vi.mocked(ownerClientApi.updateClientProfile)
-      .mockResolvedValue(charlotteProfile);
+    vi.mocked(ownerClientApi.updateClientProfile).mockResolvedValue(
+      charlotteProfile
+    );
+
+    vi.mocked(ownerClientApi.getClientReports).mockImplementation(
+      async clientId => ({
+        clientId,
+        totalReports: 0,
+        reports: [],
+      })
+    );
   });
 
   afterEach(() => {
@@ -158,107 +162,89 @@ describe('OwnerClients', () => {
     expect(
       screen.getByRole('heading', {
         name: 'ownerClients.title',
-      }),
+      })
     ).toBeInTheDocument();
   });
 
   it('loads the client list', async () => {
     render(<OwnerClients />);
 
-    expect(
-      await screen.findByText('Charlotte Bouchard'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('Charlotte Bouchard')).toBeInTheDocument();
 
-    expect(
-      screen.getByText('Emma Gagnon'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Emma Gagnon')).toBeInTheDocument();
 
-    expect(
-      ownerClientApi.searchClients,
-    ).toHaveBeenCalledWith(
+    expect(ownerClientApi.searchClients).toHaveBeenCalledWith(
       '',
-      expect.any(AbortSignal),
+      expect.any(AbortSignal)
     );
   });
 
   it('asks the owner to select a client', () => {
     render(<OwnerClients />);
 
-    expect(
-      screen.getByText('ownerClients.selectClient'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('ownerClients.selectClient')).toBeInTheDocument();
   });
 
   it('displays the loading state', () => {
     render(<OwnerClients />);
 
-    expect(
-      screen.getByText('ownerClients.loadingClients'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('ownerClients.loadingClients')).toBeInTheDocument();
   });
 
-  it.each([
-    'Charlotte',
-    'charlotte@example.com',
-    '514-555-0104',
-  ])('searches using %s', async searchTerm => {
-    const user = userEvent.setup();
+  it.each(['Charlotte', 'charlotte@example.com', '514-555-0104'])(
+    'searches using %s',
+    async searchTerm => {
+      const user = userEvent.setup();
 
-    render(<OwnerClients />);
+      render(<OwnerClients />);
 
-    await screen.findByText('Charlotte Bouchard');
+      await screen.findByText('Charlotte Bouchard');
 
-    vi.mocked(ownerClientApi.searchClients)
-      .mockResolvedValue([charlotte]);
+      vi.mocked(ownerClientApi.searchClients).mockResolvedValue([charlotte]);
 
-    await user.type(
-      screen.getByRole('searchbox'),
-      searchTerm,
-    );
+      await user.type(screen.getByRole('searchbox'), searchTerm);
 
-    await waitFor(() => {
-      expect(
-        ownerClientApi.searchClients,
-      ).toHaveBeenLastCalledWith(
-        searchTerm,
-        expect.any(AbortSignal),
-      );
-    });
+      await waitFor(() => {
+        expect(ownerClientApi.searchClients).toHaveBeenLastCalledWith(
+          searchTerm,
+          expect.any(AbortSignal)
+        );
+      });
 
-    await screen.findByText('Charlotte Bouchard');
+      await screen.findByText('Charlotte Bouchard');
 
-    expect(
-      screen.queryByText('Emma Gagnon'),
-    ).not.toBeInTheDocument();
-  });
+      expect(screen.queryByText('Emma Gagnon')).not.toBeInTheDocument();
+    }
+  );
 
   it('displays an empty client list', async () => {
-    vi.mocked(ownerClientApi.searchClients)
-      .mockResolvedValue([]);
+    vi.mocked(ownerClientApi.searchClients).mockResolvedValue([]);
 
     render(<OwnerClients />);
 
     expect(
-      await screen.findByText('ownerClients.noClients'),
+      await screen.findByText('ownerClients.noClients')
     ).toBeInTheDocument();
   });
 
   it('displays a client list error', async () => {
-    vi.mocked(ownerClientApi.searchClients)
-      .mockRejectedValue(new Error('HTTP_500'));
+    vi.mocked(ownerClientApi.searchClients).mockRejectedValue(
+      new Error('HTTP_500')
+    );
 
     render(<OwnerClients />);
 
-    expect(
-      await screen.findByRole('alert'),
-    ).toHaveTextContent('ownerClients.listError');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'ownerClients.listError'
+    );
   });
 
   it('retries a failed client list request', async () => {
     const user = userEvent.setup();
 
-    vi.mocked(ownerClientApi.searchClients)
-      .mockRejectedValueOnce(new Error('HTTP_500'));
+    vi.mocked(ownerClientApi.searchClients).mockRejectedValueOnce(
+      new Error('HTTP_500')
+    );
 
     render(<OwnerClients />);
 
@@ -267,12 +253,10 @@ describe('OwnerClients', () => {
     await user.click(
       screen.getByRole('button', {
         name: 'ownerClients.retry',
-      }),
+      })
     );
 
-    expect(
-      await screen.findByText('Charlotte Bouchard'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('Charlotte Bouchard')).toBeInTheDocument();
   });
 
   it('loads the selected client profile', async () => {
@@ -280,20 +264,18 @@ describe('OwnerClients', () => {
 
     await selectCharlotte();
 
-    expect(
-      ownerClientApi.getClientProfile,
-    ).toHaveBeenCalledWith(
+    expect(ownerClientApi.getClientProfile).toHaveBeenCalledWith(
       '1',
-      expect.any(AbortSignal),
+      expect.any(AbortSignal)
     );
 
-    expect(
-      screen.getByLabelText('ownerClients.fullName'),
-    ).toHaveValue('Charlotte Bouchard');
+    expect(screen.getByLabelText('ownerClients.fullName')).toHaveValue(
+      'Charlotte Bouchard'
+    );
 
-    expect(
-      screen.getByLabelText('ownerClients.email'),
-    ).toHaveValue('charlotte@example.com');
+    expect(screen.getByLabelText('ownerClients.email')).toHaveValue(
+      'charlotte@example.com'
+    );
   });
 
   it('normalizes existing phone numbers', async () => {
@@ -301,9 +283,9 @@ describe('OwnerClients', () => {
 
     await selectCharlotte();
 
-    expect(
-      screen.getByLabelText('ownerClients.phone'),
-    ).toHaveValue('5145550104');
+    expect(screen.getByLabelText('ownerClients.phone')).toHaveValue(
+      '5145550104'
+    );
   });
 
   it('displays private owner notes', async () => {
@@ -311,9 +293,9 @@ describe('OwnerClients', () => {
 
     await selectCharlotte();
 
-    expect(
-      screen.getByLabelText('ownerClients.privateNotes'),
-    ).toHaveValue('Prefers morning appointments.');
+    expect(screen.getByLabelText('ownerClients.privateNotes')).toHaveValue(
+      'Prefers morning appointments.'
+    );
   });
 
   it('displays appointment history in English', async () => {
@@ -321,13 +303,9 @@ describe('OwnerClients', () => {
 
     await selectCharlotte();
 
-    expect(
-      screen.getByText('Manicure'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Manicure')).toBeInTheDocument();
 
-    expect(
-      screen.getByText('schedule:statuses.Paid'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('schedule:statuses.Paid')).toBeInTheDocument();
   });
 
   it('displays appointment history in French', async () => {
@@ -337,14 +315,11 @@ describe('OwnerClients', () => {
 
     await selectCharlotte();
 
-    expect(
-      screen.getByText('Manucure'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Manucure')).toBeInTheDocument();
   });
 
   it('displays an empty appointment history', async () => {
-    vi.mocked(ownerClientApi.getClientProfile)
-      .mockResolvedValue(emmaProfile);
+    vi.mocked(ownerClientApi.getClientProfile).mockResolvedValue(emmaProfile);
 
     const user = userEvent.setup();
 
@@ -353,13 +328,11 @@ describe('OwnerClients', () => {
     await user.click(
       await screen.findByRole('button', {
         name: /Emma Gagnon/,
-      }),
+      })
     );
 
     expect(
-      await screen.findByText(
-        'ownerClients.noAppointments',
-      ),
+      await screen.findByText('ownerClients.noAppointments')
     ).toBeInTheDocument();
   });
 
@@ -368,13 +341,13 @@ describe('OwnerClients', () => {
 
     await selectCharlotte();
 
-    expect(
-      screen.getByLabelText('ownerClients.fullName'),
-    ).toHaveAttribute('readonly');
+    expect(screen.getByLabelText('ownerClients.fullName')).toHaveAttribute(
+      'readonly'
+    );
 
-    expect(
-      screen.getByLabelText('ownerClients.privateNotes'),
-    ).toHaveAttribute('readonly');
+    expect(screen.getByLabelText('ownerClients.privateNotes')).toHaveAttribute(
+      'readonly'
+    );
   });
 
   it('enables editing when requested', async () => {
@@ -382,14 +355,14 @@ describe('OwnerClients', () => {
 
     await editCharlotte();
 
-    expect(
-      screen.getByLabelText('ownerClients.fullName'),
-    ).not.toHaveAttribute('readonly');
+    expect(screen.getByLabelText('ownerClients.fullName')).not.toHaveAttribute(
+      'readonly'
+    );
 
     expect(
       screen.getByRole('button', {
         name: 'ownerClients.save',
-      }),
+      })
     ).toBeInTheDocument();
   });
 
@@ -398,13 +371,9 @@ describe('OwnerClients', () => {
 
     const user = await editCharlotte();
 
-    const name = screen.getByLabelText(
-      'ownerClients.fullName',
-    );
+    const name = screen.getByLabelText('ownerClients.fullName');
 
-    const notes = screen.getByLabelText(
-      'ownerClients.privateNotes',
-    );
+    const notes = screen.getByLabelText('ownerClients.privateNotes');
 
     await user.clear(name);
     await user.type(name, 'Charlotte Updated');
@@ -412,23 +381,20 @@ describe('OwnerClients', () => {
     await user.clear(notes);
     await user.type(notes, 'New private notes');
 
-    vi.mocked(ownerClientApi.updateClientProfile)
-      .mockResolvedValue({
-        ...charlotteProfile,
-        fullName: 'Charlotte Updated',
-        notes: 'New private notes',
-      });
+    vi.mocked(ownerClientApi.updateClientProfile).mockResolvedValue({
+      ...charlotteProfile,
+      fullName: 'Charlotte Updated',
+      notes: 'New private notes',
+    });
 
     await user.click(
       screen.getByRole('button', {
         name: 'ownerClients.save',
-      }),
+      })
     );
 
     await waitFor(() => {
-      expect(
-        ownerClientApi.updateClientProfile,
-      ).toHaveBeenCalledWith('1', {
+      expect(ownerClientApi.updateClientProfile).toHaveBeenCalledWith('1', {
         fullName: 'Charlotte Updated',
         email: 'charlotte@example.com',
         phoneNumber: '5145550104',
@@ -437,9 +403,7 @@ describe('OwnerClients', () => {
     });
 
     expect(
-      await screen.findByText(
-        'ownerClients.saveSuccess',
-      ),
+      await screen.findByText('ownerClients.saveSuccess')
     ).toBeInTheDocument();
   });
 
@@ -448,13 +412,9 @@ describe('OwnerClients', () => {
 
     const user = await editCharlotte();
 
-    const email = screen.getByLabelText(
-      'ownerClients.email',
-    );
+    const email = screen.getByLabelText('ownerClients.email');
 
-    const phone = screen.getByLabelText(
-      'ownerClients.phone',
-    );
+    const phone = screen.getByLabelText('ownerClients.phone');
 
     await user.clear(email);
     await user.type(email, 'updated@example.com');
@@ -465,18 +425,16 @@ describe('OwnerClients', () => {
     await user.click(
       screen.getByRole('button', {
         name: 'ownerClients.save',
-      }),
+      })
     );
 
     await waitFor(() => {
-      expect(
-        ownerClientApi.updateClientProfile,
-      ).toHaveBeenCalledWith(
+      expect(ownerClientApi.updateClientProfile).toHaveBeenCalledWith(
         '1',
         expect.objectContaining({
           email: 'updated@example.com',
           phoneNumber: '5145559999',
-        }),
+        })
       );
     });
   });
@@ -486,29 +444,23 @@ describe('OwnerClients', () => {
 
     const user = await editCharlotte();
 
-    await user.clear(
-      screen.getByLabelText('ownerClients.phone'),
-    );
+    await user.clear(screen.getByLabelText('ownerClients.phone'));
 
-    await user.clear(
-      screen.getByLabelText('ownerClients.privateNotes'),
-    );
+    await user.clear(screen.getByLabelText('ownerClients.privateNotes'));
 
     await user.click(
       screen.getByRole('button', {
         name: 'ownerClients.save',
-      }),
+      })
     );
 
     await waitFor(() => {
-      expect(
-        ownerClientApi.updateClientProfile,
-      ).toHaveBeenCalledWith(
+      expect(ownerClientApi.updateClientProfile).toHaveBeenCalledWith(
         '1',
         expect.objectContaining({
           phoneNumber: null,
           notes: null,
-        }),
+        })
       );
     });
   });
@@ -518,9 +470,7 @@ describe('OwnerClients', () => {
 
     const user = await editCharlotte();
 
-    const name = screen.getByLabelText(
-      'ownerClients.fullName',
-    );
+    const name = screen.getByLabelText('ownerClients.fullName');
 
     await user.clear(name);
     await user.type(name, 'Unsaved name');
@@ -528,20 +478,19 @@ describe('OwnerClients', () => {
     await user.click(
       screen.getByRole('button', {
         name: 'ownerClients.cancel',
-      }),
+      })
     );
 
     expect(name).toHaveValue('Charlotte Bouchard');
     expect(name).toHaveAttribute('readonly');
 
-    expect(
-      ownerClientApi.updateClientProfile,
-    ).not.toHaveBeenCalled();
+    expect(ownerClientApi.updateClientProfile).not.toHaveBeenCalled();
   });
 
   it('displays an error when saving fails', async () => {
-    vi.mocked(ownerClientApi.updateClientProfile)
-      .mockRejectedValue(new Error('HTTP_500'));
+    vi.mocked(ownerClientApi.updateClientProfile).mockRejectedValue(
+      new Error('HTTP_500')
+    );
 
     render(<OwnerClients />);
 
@@ -550,21 +499,22 @@ describe('OwnerClients', () => {
     await user.click(
       screen.getByRole('button', {
         name: 'ownerClients.save',
-      }),
+      })
     );
 
-    expect(
-      await screen.findByRole('alert'),
-    ).toHaveTextContent('ownerClients.saveError');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'ownerClients.saveError'
+    );
 
-    expect(
-      screen.getByLabelText('ownerClients.fullName'),
-    ).not.toHaveAttribute('readonly');
+    expect(screen.getByLabelText('ownerClients.fullName')).not.toHaveAttribute(
+      'readonly'
+    );
   });
 
   it('displays a profile loading error', async () => {
-    vi.mocked(ownerClientApi.getClientProfile)
-      .mockRejectedValue(new Error('HTTP_404'));
+    vi.mocked(ownerClientApi.getClientProfile).mockRejectedValue(
+      new Error('HTTP_404')
+    );
 
     const user = userEvent.setup();
 
@@ -573,17 +523,18 @@ describe('OwnerClients', () => {
     await user.click(
       await screen.findByRole('button', {
         name: /Charlotte Bouchard/,
-      }),
+      })
     );
 
-    expect(
-      await screen.findByRole('alert'),
-    ).toHaveTextContent('ownerClients.profileError');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'ownerClients.profileError'
+    );
   });
 
   it('retries a failed profile request', async () => {
-    vi.mocked(ownerClientApi.getClientProfile)
-      .mockRejectedValueOnce(new Error('HTTP_500'));
+    vi.mocked(ownerClientApi.getClientProfile).mockRejectedValueOnce(
+      new Error('HTTP_500')
+    );
 
     const user = userEvent.setup();
 
@@ -592,7 +543,7 @@ describe('OwnerClients', () => {
     await user.click(
       await screen.findByRole('button', {
         name: /Charlotte Bouchard/,
-      }),
+      })
     );
 
     await screen.findByRole('alert');
@@ -600,14 +551,12 @@ describe('OwnerClients', () => {
     await user.click(
       screen.getByRole('button', {
         name: 'ownerClients.retry',
-      }),
+      })
     );
 
-    expect(
-      await screen.findByLabelText(
-        'ownerClients.fullName',
-      ),
-    ).toHaveValue('Charlotte Bouchard');
+    expect(await screen.findByLabelText('ownerClients.fullName')).toHaveValue(
+      'Charlotte Bouchard'
+    );
   });
 
   it('preserves edits when switching clients is declined', async () => {
@@ -620,19 +569,19 @@ describe('OwnerClients', () => {
     await user.click(
       screen.getByRole('button', {
         name: /Emma Gagnon/,
-      }),
+      })
     );
 
     expect(window.confirm).toHaveBeenCalled();
 
-    expect(
-      screen.getByLabelText('ownerClients.fullName'),
-    ).toHaveValue('Charlotte Bouchard');
+    expect(screen.getByLabelText('ownerClients.fullName')).toHaveValue(
+      'Charlotte Bouchard'
+    );
 
     expect(
       screen.getByRole('button', {
         name: 'ownerClients.save',
-      }),
+      })
     ).toBeInTheDocument();
   });
 
@@ -643,19 +592,18 @@ describe('OwnerClients', () => {
 
     const user = await editCharlotte();
 
-    vi.mocked(ownerClientApi.getClientProfile)
-      .mockResolvedValue(emmaProfile);
+    vi.mocked(ownerClientApi.getClientProfile).mockResolvedValue(emmaProfile);
 
     await user.click(
       screen.getByRole('button', {
         name: /Emma Gagnon/,
-      }),
+      })
     );
 
     await waitFor(() => {
-      expect(
-        screen.getByLabelText('ownerClients.fullName'),
-      ).toHaveValue('Emma Gagnon');
+      expect(screen.getByLabelText('ownerClients.fullName')).toHaveValue(
+        'Emma Gagnon'
+      );
     });
   });
 
@@ -664,9 +612,10 @@ describe('OwnerClients', () => {
 
     const { container } = render(<OwnerClients />);
 
-    expect(
-      container.querySelector('main'),
-    ).toHaveAttribute('aria-busy', 'true');
+    expect(container.querySelector('main')).toHaveAttribute(
+      'aria-busy',
+      'true'
+    );
   });
 
   it('passes accessibility checks on desktop', async () => {
@@ -688,11 +637,9 @@ describe('OwnerClients', () => {
 
     expect(dialog).toBeInTheDocument();
 
-    expect(
-      within(dialog).getByLabelText(
-        'ownerClients.fullName',
-      ),
-    ).toHaveValue('Charlotte Bouchard');
+    expect(within(dialog).getByLabelText('ownerClients.fullName')).toHaveValue(
+      'Charlotte Bouchard'
+    );
   });
 
   it('closes the mobile profile and returns to clients', async () => {
@@ -705,18 +652,14 @@ describe('OwnerClients', () => {
     await user.click(
       screen.getByRole('button', {
         name: 'ownerClients.backToClients',
-      }),
+      })
     );
 
     await waitFor(() => {
-      expect(
-        screen.queryByRole('dialog'),
-      ).not.toBeInTheDocument();
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
 
-    expect(
-      screen.getByRole('searchbox'),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('searchbox')).toBeInTheDocument();
   });
 
   it('preserves search results after closing the mobile profile', async () => {
@@ -728,20 +671,14 @@ describe('OwnerClients', () => {
 
     await screen.findByText('Charlotte Bouchard');
 
-    vi.mocked(ownerClientApi.searchClients)
-      .mockResolvedValue([charlotte]);
+    vi.mocked(ownerClientApi.searchClients).mockResolvedValue([charlotte]);
 
-    await user.type(
-      screen.getByRole('searchbox'),
-      'Charlotte',
-    );
+    await user.type(screen.getByRole('searchbox'), 'Charlotte');
 
     await waitFor(() => {
-      expect(
-        ownerClientApi.searchClients,
-      ).toHaveBeenLastCalledWith(
+      expect(ownerClientApi.searchClients).toHaveBeenLastCalledWith(
         'Charlotte',
-        expect.any(AbortSignal),
+        expect.any(AbortSignal)
       );
     });
 
@@ -750,18 +687,14 @@ describe('OwnerClients', () => {
     await user.click(
       screen.getByRole('button', {
         name: 'ownerClients.backToClients',
-      }),
+      })
     );
 
     await waitFor(() => {
-      expect(
-        screen.queryByRole('dialog'),
-      ).not.toBeInTheDocument();
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
 
-    expect(
-      screen.getByRole('searchbox'),
-    ).toHaveValue('Charlotte');
+    expect(screen.getByRole('searchbox')).toHaveValue('Charlotte');
   });
 
   it('protects unsaved changes when closing the mobile dialog', async () => {
@@ -776,14 +709,12 @@ describe('OwnerClients', () => {
     await user.click(
       screen.getByRole('button', {
         name: 'ownerClients.backToClients',
-      }),
+      })
     );
 
     expect(window.confirm).toHaveBeenCalled();
 
-    expect(
-      screen.getByRole('dialog'),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
   it('closes the mobile dialog after discarding edits', async () => {
@@ -798,18 +729,14 @@ describe('OwnerClients', () => {
     await user.click(
       screen.getByRole('button', {
         name: 'ownerClients.backToClients',
-      }),
+      })
     );
 
     await waitFor(() => {
-      expect(
-        screen.queryByRole('dialog'),
-      ).not.toBeInTheDocument();
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
 
-    expect(
-      ownerClientApi.updateClientProfile,
-    ).not.toHaveBeenCalled();
+    expect(ownerClientApi.updateClientProfile).not.toHaveBeenCalled();
   });
 
   it('passes accessibility checks in the mobile dialog', async () => {

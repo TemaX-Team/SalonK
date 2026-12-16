@@ -1,13 +1,20 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import Modal from 'react-bootstrap/Modal';
-import '@/pages/client-management/owner/OwnerClients.css';
+import '@/pages/client-management/owner/pages/OwnerClients.css';
 
 interface ProfileSummary {
   id: string;
   name: string;
   email?: string | null;
   phoneNumber?: string | null;
+  /** SLK-64: shows a "pending" badge in the list (artists the owner hasn't approved). */
+  pending?: boolean;
+}
+
+/** SLK-64: what renderExtra can do, e.g. refresh the list after changing a status. */
+export interface ProfileExtraActions {
+  refreshList: () => void;
 }
 
 interface ManagedProfile extends ProfileSummary {
@@ -29,7 +36,7 @@ interface OwnerProfileManagementProps<Profile extends ManagedProfile> {
   searchProfiles: (search: string, signal: AbortSignal) => Promise<ProfileSummary[]>;
   getProfile: (id: string, signal: AbortSignal) => Promise<Profile>;
   updateProfile: (id: string, form: ProfileForm) => Promise<Profile>;
-  renderExtra?: (profile: Profile) => ReactNode;
+  renderExtra?: (profile: Profile, actions: ProfileExtraActions) => ReactNode;
 }
 
 function useIsMobile() {
@@ -564,7 +571,9 @@ export default function OwnerProfileManagement<Profile extends ManagedProfile>({
                 </div>
               )}
             </form>
-            {renderExtra?.(profile)}
+            {renderExtra?.(profile, {
+              refreshList: () => setRefreshKey(previous => previous + 1),
+            })}
           </>
         ) : null}
       </section>
@@ -634,6 +643,12 @@ export default function OwnerProfileManagement<Profile extends ManagedProfile>({
                     onClick={() => selectProfile(entry.id)}
                   >
                     <strong>{entry.name}</strong>
+
+                    {entry.pending && (
+                      <span className="owner-profile-pending-badge">
+                        {t('pendingBadge')}
+                      </span>
+                    )}
 
                     <span>{entry.email || t('notProvided')}</span>
 

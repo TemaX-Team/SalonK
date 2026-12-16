@@ -151,6 +151,33 @@
     "saveSuccess": "Le profil du client a été mis à jour.",
     "saveError": "Impossible d'enregistrer les modifications. Vérifiez les renseignements et réessayez.",
     "discardChanges": "Voulez-vous abandonner les modifications non enregistrées?",
-    "backToClients": "Retour aux clients"
+    "backToClients": "Retour aux clients",
+    "reports": {
+      "title": "Signalements du client",
+      "reportClient": "Signaler le client",
+      "totalReports": "Total des signalements",
+      "noReports": "Aucun signalement n'a été soumis pour ce client.",
+      "privateNotice": "Les signalements sont uniquement visibles par le propriétaire.",
+      "modalTitle": "Signaler le client",
+      "modalDescription": "Sélectionnez une raison pour signaler {{name}}.",
+      "reason": "Raison du signalement",
+      "selectReason": "Sélectionner une raison",
+      "notes": "Notes supplémentaires (facultatif)",
+      "notesPlaceholder": "Ajoutez des détails supplémentaires...",
+      "cancel": "Annuler",
+      "submit": "Soumettre le signalement",
+      "submitting": "Envoi en cours...",
+      "success": "Signalement du client soumis avec succès.",
+      "loadError": "Impossible de charger les signalements.",
+      "submitError": "Impossible de soumettre le signalement.",
+      "loading": "Chargement des signalements...",
+      "retry": "Réessayer",
+      "close": "Fermer",
+      "reasons": {
+        "NoShow": "Absence au rendez-vous",
+        "RequestedModification": "Demande de modification",
+        "DifficultClient": "Client difficile"
+      }
+    }
   }
 }

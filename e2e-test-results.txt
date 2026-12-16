@@ -1,0 +1,4 @@
+Need to install the following packages:
+playwright@1.66.0
+Ok to proceed? (y) npm error canceled
+npm error A complete log of this run can be found in: C:\Users\xavbr\AppData\Local\npm-cache\_logs\2026-12-15T00_39_24_988Z-debug-0.log

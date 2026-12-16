@@ -1,0 +1,213 @@
+◇ injected env (22) from ..\.env
+
+Running 107 tests using 1 worker
+
+◇ injected env (0) from ..\.env
+
+[1/107] [chromium] › e2e\auth\client-privileges.mobile.spec.ts:13:3 › SLK-65 client privileges on mobile › a signed-out visitor sees the access-denied page
+[2/107] [chromium] › e2e\auth\client-privileges.mobile.spec.ts:24:3 › SLK-65 client privileges on mobile › a signed-out visitor cannot open the owner schedule
+[3/107] [chromium] › e2e\auth\client-privileges.mobile.spec.ts:43:3 › SLK-65 signed in as a client on mobile › the profile menu opens "Mes rendez-vous"
+[4/107] [chromium] › e2e\auth\client-privileges.mobile.spec.ts:61:3 › SLK-65 signed in as a client on mobile › a client cannot open the owner schedule
+[5/107] [chromium] › e2e\auth\salon-schedule.mobile.spec.ts:13:3 › SLK-39 view available schedule on mobile › the salon schedule is only for signed-in clients
+[6/107] [chromium] › e2e\auth\salon-schedule.mobile.spec.ts:29:3 › SLK-39 signed in as a client on mobile › the salon schedule shows real slots on a phone
+[7/107] [chromium] › e2e\client-management\owner-clients.mobile.spec.ts:44:5 › SLK-45 Client management on mobile › opens, edits and saves a client profile on mobile
+[8/107] [chromium] › e2e\client-management\owner-clients.mobile.spec.ts:99:5 › SLK-45 Client management on mobile › preserves search results when returning from a profile
+[9/107] [chromium] › e2e\gallery\galleryScenarios.ts:140:13 › SLK-87 Mobile public homepage and gallery › homepage opens and links to the gallery
+[10/107] [chromium] › e2e\gallery\galleryScenarios.ts:167:13 › SLK-87 Mobile public homepage and gallery › English remains selected when returning home
+[11/107] [chromium] › e2e\gallery\galleryScenarios.ts:225:13 › SLK-87 Mobile public homepage and gallery › visitors can browse but cannot manage images
+[12/107] [chromium] › e2e\gallery\galleryScenarios.ts:255:13 › SLK-87 Mobile public homepage and gallery › homepage and gallery fit the viewport
+[13/107] [chromium] › e2e\gallery\galleryScenarios.ts:310:13 › SLK-87 Mobile image management › owner uploads, previews, retrieves and deletes a real image
+[14/107] [chromium] › e2e\gallery\galleryScenarios.ts:524:13 › SLK-87 Mobile image management › owner cannot upload an unsupported file
+[15/107] [chromium] › e2e\gallery\galleryScenarios.ts:565:13 › SLK-87 Mobile image management › owner cannot upload an image exceeding 5 MB
+[16/107] [chromium] › e2e\owner\owner-dashboard.mobile.spec.ts:15:3 › Owner dashboard on mobile › the sidebar opens from the "Owner tools" button
+[17/107] [chromium] › e2e\schedule\owner-schedule.mobile.spec.ts:34:5 › Owner schedule on mobile › displays the daily schedule on mobile
+[18/107] [chromium] › e2e\schedule\owner-schedule.mobile.spec.ts:50:5 › Owner schedule on mobile › switches to the weekly calendar on mobile
+[19/107] [chromium] › e2e\schedule\owner-schedule.mobile.spec.ts:78:5 › Owner schedule on mobile › opens appointment details on mobile
+[20/107] [chromium] › e2e\schedule\reservation-details.mobile.spec.ts:38:3 › View reservation details on mobile › Artist can access and view reservation details on mobile
+  1) [chromium] › e2e\schedule\reservation-details.mobile.spec.ts:38:3 › View reservation details on mobile › Artist can access and view reservation details on mobile 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('button.resource-calendar-event--mine').first()
+    Expected: visible
+    Timeout: 30000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('button.resource-calendar-event--mine').first() with timeout 30000ms
+      - waiting for locator('button.resource-calendar-event--mine').first()
+
+
+      72 |       .first();
+      73 |
+    > 74 |     await expect(reservation).toBeVisible({
+         |                               ^
+      75 |       timeout: 30_000,
+      76 |     });
+      77 |
+        at C:\Users\xavbr\Documents\FinalProject\SalonK\tests\e2e\schedule\reservation-details.mobile.spec.ts:74:31
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\schedule-reservation-detai-257d9-servation-details-on-mobile-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\schedule-reservation-detai-257d9-servation-details-on-mobile-chromium\error-context.md
+
+
+◇ injected env (0) from ..\.env
+
+[21/107] [chromium] › e2e\schedule\resource-shedule.mobile.spec.ts:14:3 › SLK-35 resource schedule mobile › signed-out users cannot access the schedule
+[22/107] [chromium] › e2e\schedule\resource-shedule.mobile.spec.ts:26:3 › SLK-35 resource schedule mobile › Artist can view the calendar on mobile
+[23/107] [chromium] › e2e\services\owner-services.mobile.spec.ts:16:3 › Owner Services on mobile › the owner opens Services from the sidebar menu and the form fits the phone
+◇ injected env (0) from ..\.env
+
+[24/107] [chromium] › e2e\auth\client-privileges.spec.ts:14:3 › SLK-65 client privileges › a signed-out visitor sees a localized access-denied page
+[25/107] [chromium] › e2e\auth\client-privileges.spec.ts:38:3 › owner pages › a signed-out visitor cannot open the owner schedule
+[26/107] [chromium] › e2e\auth\client-privileges.spec.ts:54:3 › signed in as a client › the mobile menu opens "Mes rendez-vous"
+[27/107] [chromium] › e2e\auth\client-privileges.spec.ts:81:3 › SLK-39 view available schedule › the salon schedule is only for signed-in clients
+[28/107] [chromium] › e2e\auth\client-privileges.spec.ts:94:3 › SLK-39 signed in as a client › the profile menu links to the salon schedule
+[29/107] [chromium] › e2e\auth\client-privileges.spec.ts:119:3 › SLK-39 signed in as a client › a client cannot open the owner schedule
+[30/107] [chromium] › e2e\authentication\authentication.spec.ts:38:3 › Unauthenticated access › displays the sign-in button
+[31/107] [chromium] › e2e\authentication\authentication.spec.ts:46:3 › Unauthenticated access › prevents signed-out users from accessing protected routes
+[32/107] [chromium] › e2e\authentication\authentication.spec.ts:59:3 › Unauthenticated access › does not display profile controls when signed out
+[33/107] [chromium] › e2e\authentication\authentication.spec.ts:84:3 › Authenticated client › existing user can sign in
+[34/107] [chromium] › e2e\authentication\authentication.spec.ts:94:3 › Authenticated client › can access the Client schedule
+[35/107] [chromium] › e2e\authentication\authentication.spec.ts:110:3 › Authenticated client › cannot access Artist or Owner schedules
+[36/107] [chromium] › e2e\authentication\authentication.spec.ts:120:3 › Authenticated client › remains authenticated after refreshing
+[37/107] [chromium] › e2e\authentication\authentication.spec.ts:128:3 › Authenticated client › retains protected-route access after refreshing
+[38/107] [chromium] › e2e\authentication\authentication.spec.ts:150:3 › Authenticated client › profile dropdown is closed by default
+[39/107] [chromium] › e2e\authentication\authentication.spec.ts:160:3 › Authenticated client › profile dropdown opens and closes
+[40/107] [chromium] › e2e\authentication\authentication.spec.ts:180:3 › Authenticated client › user can sign out
+[41/107] [chromium] › e2e\authentication\authentication.spec.ts:188:3 › Authenticated client › signed-out user loses protected-route access
+[42/107] [chromium] › e2e\authentication\registration.spec.ts:78:5 › Client - Maria role access › can access the correct schedule
+[43/107] [chromium] › e2e\authentication\registration.spec.ts:86:5 › Client - Maria role access › retains access after refresh
+[44/107] [chromium] › e2e\authentication\registration.spec.ts:100:5 › Client - Maria role access › cannot access unauthorized schedules
+[45/107] [chromium] › e2e\authentication\registration.spec.ts:78:5 › Artist - Cam role access › can access the correct schedule
+[46/107] [chromium] › e2e\authentication\registration.spec.ts:86:5 › Artist - Cam role access › retains access after refresh
+[47/107] [chromium] › e2e\authentication\registration.spec.ts:100:5 › Artist - Cam role access › cannot access unauthorized schedules
+[48/107] [chromium] › e2e\authentication\registration.spec.ts:78:5 › Owner - Glitter role access › can access the correct schedule
+[49/107] [chromium] › e2e\authentication\registration.spec.ts:86:5 › Owner - Glitter role access › retains access after refresh
+[50/107] [chromium] › e2e\authentication\registration.spec.ts:100:5 › Owner - Glitter role access › cannot access unauthorized schedules
+[51/107] [chromium] › e2e\client-management\owner-clients.spec.ts:41:5 › SLK-45 Owner client management › browses, searches and opens a client profile
+[52/107] [chromium] › e2e\client-management\owner-clients.spec.ts:91:5 › SLK-45 Owner client management › edits and saves client information and notes
+[53/107] [chromium] › e2e\client-management\owner-clients.spec.ts:168:5 › SLK-45 Owner client management › supports French and English translations
+[54/107] [chromium] › e2e\client-management\owner-clients.spec.ts:224:5 › SLK-45 Unauthorized access › signed-out visitors cannot access client management
+[55/107] [chromium] › e2e\client-management\owner-clients.spec.ts:240:5 › SLK-45 Unauthorized access › clients cannot access client management
+[56/107] [chromium] › e2e\client-management\owner-clients.spec.ts:264:5 › SLK-45 Unauthorized access › artists cannot access client management
+[57/107] [chromium] › e2e\example.spec.ts:3:1 › has title
+[58/107] [chromium] › e2e\example.spec.ts:10:1 › get started link
+[59/107] [chromium] › e2e\gallery\galleryScenarios.ts:140:13 › SLK-87 Desktop public homepage and gallery › homepage opens and links to the gallery
+[60/107] [chromium] › e2e\gallery\galleryScenarios.ts:167:13 › SLK-87 Desktop public homepage and gallery › English remains selected when returning home
+[61/107] [chromium] › e2e\gallery\galleryScenarios.ts:225:13 › SLK-87 Desktop public homepage and gallery › visitors can browse but cannot manage images
+[62/107] [chromium] › e2e\gallery\galleryScenarios.ts:255:13 › SLK-87 Desktop public homepage and gallery › homepage and gallery fit the viewport
+[63/107] [chromium] › e2e\gallery\galleryScenarios.ts:310:13 › SLK-87 Desktop image management › owner uploads, previews, retrieves and deletes a real image
+[64/107] [chromium] › e2e\gallery\galleryScenarios.ts:524:13 › SLK-87 Desktop image management › owner cannot upload an unsupported file
+[65/107] [chromium] › e2e\gallery\galleryScenarios.ts:565:13 › SLK-87 Desktop image management › owner cannot upload an image exceeding 5 MB
+[66/107] [chromium] › e2e\navigation\language-switcher.spec.ts:4:1 › should switch between English and French
+[67/107] [chromium] › e2e\owner\owner-dashboard.spec.ts:5:3 › SLK-90 owner dashboard › a signed-out visitor cannot open the owner dashboard
+[68/107] [chromium] › e2e\owner\owner-dashboard.spec.ts:18:3 › signed in as the owner › the owner sees the dashboard and its sidebar
+[69/107] [chromium] › e2e\owner\owner-dashboard.spec.ts:25:3 › signed in as the owner › the dashboard switches to English
+[70/107] [chromium] › e2e\owner\owner-dashboard.spec.ts:32:3 › signed in as the owner › the profile menu link opens the dashboard
+[71/107] [chromium] › e2e\owner\owner-dashboard.spec.ts:52:3 › signed in as a client › a client cannot open the owner dashboard
+[72/107] [chromium] › e2e\schedule\appointment-details.spec.ts:24:5 › Owner appointment details › opens saved appointment details from the schedule
+[73/107] [chromium] › e2e\schedule\appointment-details.spec.ts:65:5 › Owner appointment details › opens appointment details from the weekly calendar
+[74/107] [chromium] › e2e\schedule\appointment-details.spec.ts:86:5 › Owner appointment details › returns to the original date and weekly view
+[75/107] [chromium] › e2e\schedule\appointment-details.spec.ts:113:5 › Owner appointment details › handles a missing appointment
+[76/107] [chromium] › e2e\schedule\owner-schedule.spec.ts:27:5 › Owner salon schedule › displays the daily schedule
+[77/107] [chromium] › e2e\schedule\owner-schedule.spec.ts:51:5 › Owner salon schedule › switches between daily and weekly views
+[78/107] [chromium] › e2e\schedule\owner-schedule.spec.ts:83:5 › Owner salon schedule › searches by client name
+[79/107] [chromium] › e2e\schedule\owner-schedule.spec.ts:105:5 › Owner salon schedule › searches by client email
+[80/107] [chromium] › e2e\schedule\owner-schedule.spec.ts:129:5 › Owner salon schedule › filters cancelled appointments
+[81/107] [chromium] › e2e\schedule\owner-schedule.spec.ts:157:5 › Owner salon schedule › displays an empty schedule on another date
+[82/107] [chromium] › e2e\schedule\owner-schedule.spec.ts:181:5 › Owner salon schedule › displays updated appointments after refresh
+[83/107] [chromium] › e2e\schedule\owner-schedule.spec.ts:242:5 › Owner salon schedule › switches schedule language between French and English
+[84/107] [chromium] › e2e\schedule\owner-schedule.spec.ts:276:5 › Owner salon schedule › handles forbidden schedule access
+[85/107] [chromium] › e2e\schedule\reservation-details.spec.ts:50:3 › View reservation details › Artist can open and close their reservation details
+  2) [chromium] › e2e\schedule\reservation-details.spec.ts:50:3 › View reservation details › Artist can open and close their reservation details 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('button.resource-calendar-event--mine').first()
+    Expected: visible
+    Timeout: 30000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('button.resource-calendar-event--mine').first() with timeout 30000ms
+      - waiting for locator('button.resource-calendar-event--mine').first()
+
+
+      38 |   await expect(
+      39 |     page.locator('button.resource-calendar-event--mine').first(),
+    > 40 |   ).toBeVisible({
+         |     ^
+      41 |     timeout: 30_000,
+      42 |   });
+      43 | }
+        at selectReservationDate (C:\Users\xavbr\Documents\FinalProject\SalonK\tests\e2e\schedule\reservation-details.spec.ts:40:5)
+        at C:\Users\xavbr\Documents\FinalProject\SalonK\tests\e2e\schedule\reservation-details.spec.ts:72:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\schedule-reservation-detai-13cd7-e-their-reservation-details-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\schedule-reservation-detai-13cd7-e-their-reservation-details-chromium\error-context.md
+
+
+◇ injected env (0) from ..\.env
+
+[86/107] [chromium] › e2e\schedule\reservation-details.spec.ts:121:3 › View reservation details › Client cannot access the resource schedule
+[87/107] [chromium] › e2e\schedule\reservation-details.spec.ts:150:3 › View reservation details › Anonymous visitor cannot access reservations
+[88/107] [chromium] › e2e\schedule\resource-schedule.spec.ts:96:3 › SLK-35 Artist resource schedule › Artist retrieves real Chair and Bed reservations
+[89/107] [chromium] › e2e\schedule\resource-schedule.spec.ts:145:3 › SLK-35 Artist resource schedule › Artist can switch between English and French
+[90/107] [chromium] › e2e\schedule\resource-schedule.spec.ts:179:3 › SLK-35 Artist resource schedule › Owner can view the resource schedule
+[91/107] [chromium] › e2e\schedule\resource-schedule.spec.ts:195:3 › SLK-35 Artist resource schedule › Client cannot access the resource schedule
+[92/107] [chromium] › e2e\schedule\resource-schedule.spec.ts:217:3 › SLK-35 Artist resource schedule › Signed-out visitors cannot view resources
+[93/107] [chromium] › e2e\schedule\resource-schedule.spec.ts:234:5 › SLK-35 Artist resource schedule › Artist can identify their own reservations
+  3) [chromium] › e2e\schedule\resource-schedule.spec.ts:234:5 › SLK-35 Artist resource schedule › Artist can identify their own reservations 
+
+    Error: response.json: Protocol error (Network.getResponseBody): No data found for resource with given identifier
+    Response body is not available for a response that was navigated away from. Read response.body() before triggering any navigation.
+
+      87 |   expect(response.status()).toBe(200);
+      88 |
+    > 89 |   return response.json() as Promise<Resource[]>;
+         |                   ^
+      90 | }
+      91 |
+      92 |
+        at loadRealSchedule (C:\Users\xavbr\Documents\FinalProject\SalonK\tests\e2e\schedule\resource-schedule.spec.ts:89:19)
+        at C:\Users\xavbr\Documents\FinalProject\SalonK\tests\e2e\schedule\resource-schedule.spec.ts:242:23
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\schedule-resource-schedule-0bdc5-tify-their-own-reservations-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\schedule-resource-schedule-0bdc5-tify-their-own-reservations-chromium\error-context.md
+
+
+◇ injected env (0) from ..\.env
+
+[94/107] [chromium] › e2e\services\browse-services.spec.ts:8:1 › a visitor browses the catalogue in French, opens a service and switches to English
+[95/107] [chromium] › e2e\services\browse-services.spec.ts:55:1 › a service that is not available cannot be opened for booking
+[96/107] [chromium] › e2e\services\browse-services.spec.ts:68:1 › an available service offers booking, which is announced as coming soon
+[97/107] [chromium] › e2e\services\browse-services.spec.ts:108:1 › on a wide screen the service details sit beside its picture placeholder
+[98/107] [chromium] › e2e\services\browse-services.spec.ts:121:1 › on a phone the picture placeholder sits above the details and nothing scrolls sideways
+[99/107] [chromium] › e2e\services\owner-services.spec.ts:10:3 › OWN-SLK-73 Add service › a signed-out visitor cannot open the owner Services page
+[100/107] [chromium] › e2e\services\owner-services.spec.ts:17:3 › OWN-SLK-73 Add service › the API refuses to create a service without signing in
+[101/107] [chromium] › e2e\services\owner-services.spec.ts:31:3 › signed in as the owner › the owner opens Services from the sidebar and sees the catalogue
+[102/107] [chromium] › e2e\services\owner-services.spec.ts:45:3 › signed in as the owner › the owner adds a service and it appears in the list
+[103/107] [chromium] › e2e\services\owner-services.spec.ts:80:3 › signed in as the owner › a duration that is not in 15-minute steps is explained and nothing is sent
+[104/107] [chromium] › e2e\services\owner-services.spec.ts:102:3 › signed in as the owner › photos and waivers are shown as coming soon
+[105/107] [chromium] › e2e\services\owner-services.spec.ts:119:3 › signed in as the owner › the Services page switches to English
+[106/107] [chromium] › e2e\services\owner-services.spec.ts:137:3 › signed in as a client › a client cannot open the owner Services page
+◇ injected env (0) from ..\.env
+
+[107/107] [chromium] › e2e\navigation\language-switcher.mobile.spec.ts:8:1 › should switch between English and French on mobile
+  3 failed
+    [chromium] › e2e\schedule\reservation-details.mobile.spec.ts:38:3 › View reservation details on mobile › Artist can access and view reservation details on mobile 
+    [chromium] › e2e\schedule\reservation-details.spec.ts:50:3 › View reservation details › Artist can open and close their reservation details 
+    [chromium] › e2e\schedule\resource-schedule.spec.ts:234:5 › SLK-35 Artist resource schedule › Artist can identify their own reservations 
+  104 passed (4.1m)
+
+[36m  Serving HTML report at http://localhost:9323. Press Ctrl+C to quit.[39m

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ownerClientApi } from '@/pages/client-management/owner/ownerClientApi';
-import type { OwnerClientSummary } from '@/pages/client-management/owner/ownerClientTypes';
+import { ownerClientApi } from '@/pages/client-management/owner/helpers/ownerClientApi';
+import type { OwnerClientSummary } from '@/pages/client-management/owner/helpers/ownerClientTypes';
 
 type SearchState =
   | { status: 'loading' }

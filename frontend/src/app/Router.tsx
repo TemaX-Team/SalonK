@@ -15,11 +15,13 @@ import { ROLES } from '@/auth/roles';
 import OwnerSchedule from '@/pages/appointment-booking/appointment/owner/OwnerSchedule';
 import AppointmentDetails from '@/pages/appointment-booking/appointment/owner/AppointmentDetails';
 import ResourceSchedule from '@/pages/artist-resource-rental/reservation/pages/ResourceSchedule';
-import OwnerClients from '@/pages/client-management/owner/OwnerClients';
+import OwnerClients from '@/pages/client-management/owner/pages/OwnerClients';
 import OwnerDashboard from '@/pages/owner/dashboard/OwnerDashboard';
 import OwnerLayout from '@/pages/owner/OwnerLayout';
 import OwnerServices from '@/pages/appointment-booking/service/owner/OwnerServices';
+import Gallery from '@/pages/gallery/Gallery';
 import OwnerArtists from '@/pages/artist-resource-rental/artist/owner/OwnerArtists';
+import ArtistApprovalGate from '@/pages/artist-resource-rental/artist/approval/ArtistApprovalGate';
 import OwnerWaivers from '@/pages/client-management/waiver/owner/OwnerWaivers';
 import OwnerAvailability from '@/pages/appointment-booking/appointment/owner/availability/OwnerAvailability';
 
@@ -82,7 +84,10 @@ export const routes: RouteObject[] = [
         path: 'artist/schedule',
         element: (
           <RequireRole roles={[ROLES.Artist, ROLES.Owner]}>
-            <ResourceSchedule />
+            {/* SLK-64: an Artist sees this only once the owner approved them. */}
+            <ArtistApprovalGate>
+              <ResourceSchedule />
+            </ArtistApprovalGate>
           </RequireRole>
         ),
       },
@@ -96,14 +101,23 @@ export const routes: RouteObject[] = [
         children: [
           { index: true, element: <Navigate to="dashboard" replace /> },
           { path: 'dashboard', element: <OwnerDashboard /> },
+
+          // Add Service: the Owner manages the salon's services.
           { path: 'services', element: <OwnerServices /> },
+
           // Waivers: the Owner writes the waivers services can require.
           { path: 'waivers', element: <OwnerWaivers /> },
+
           { path: 'clients', element: <OwnerClients /> },
           { path: 'artists', element: <OwnerArtists /> },
+
           // SLK-34 Manage appointment availability: the Owner blocks dates.
           { path: 'availability', element: <OwnerAvailability /> },
         ],
+      },
+      {
+        path: 'gallery',
+        element: <Gallery />,
       },
     ],
   },
