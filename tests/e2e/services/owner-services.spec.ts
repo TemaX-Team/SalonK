@@ -37,9 +37,13 @@ test.describe('signed in as the owner', () => {
     await services.openFromSidebar(ownerDashboard);
 
     await expect(ownerDashboard.sidebarLink('Services')).toHaveAttribute('aria-current', 'page');
-    await expect(services.list.getByRole('listitem')).toHaveCount(4);
-    await expect(services.list).toContainText('Maquillage');
-    await expect(services.list).not.toContainText('Service retiré');
+    // The shared Development data may hold services added by hand, so this checks the
+    // seeded ones are listed rather than an exact count.
+    for (const name of ['Maquillage', 'Manucure', 'Extensions de cils', 'Coiffure']) {
+      await expect(services.card(name)).toBeVisible();
+    }
+    // OWN-SLK-75: the owner also sees the deactivated service, marked as such.
+    await expect(services.card('Service retiré')).toContainText('Désactivé');
   });
 
   test('the owner adds a service and it appears in the list', async ({ ownerDashboard, page }) => {

@@ -8,7 +8,7 @@ import { AuthContext, type AuthState } from '@/auth/AuthContext';
 import { ROLES, type Role } from '@/auth/roles';
 import {
   createService,
-  getServices,
+  getOwnerServices,
   RESOURCE_TYPES,
   type SalonService,
 } from '@/pages/appointment-booking/service/servicesApi';
@@ -21,7 +21,7 @@ import { createTestI18n } from '@/test/i18nTestInstance';
 vi.mock('@/pages/appointment-booking/service/servicesApi', async importOriginal => {
   const actual =
     await importOriginal<typeof import('@/pages/appointment-booking/service/servicesApi')>();
-  return { ...actual, getServices: vi.fn(), createService: vi.fn() };
+  return { ...actual, getOwnerServices: vi.fn(), createService: vi.fn() };
 });
 
 vi.mock('@/pages/client-management/waiver/waiversApi', async importOriginal => {
@@ -110,13 +110,13 @@ async function fillValidForm(user: ReturnType<typeof userEvent.setup>) {
 
 describe('OwnerServices', () => {
   beforeEach(() => {
-    vi.mocked(getServices).mockReset();
+    vi.mocked(getOwnerServices).mockReset();
     vi.mocked(createService).mockReset();
     vi.mocked(getWaivers).mockReset();
   });
 
   it('lists the current services in French and marks Services in the sidebar', async () => {
-    vi.mocked(getServices).mockResolvedValue([makeup]);
+    vi.mocked(getOwnerServices).mockResolvedValue([makeup]);
 
     await renderPage();
 
@@ -135,7 +135,7 @@ describe('OwnerServices', () => {
   });
 
   it('lists the services in English', async () => {
-    vi.mocked(getServices).mockResolvedValue([makeup]);
+    vi.mocked(getOwnerServices).mockResolvedValue([makeup]);
 
     await renderPage('en');
 
@@ -149,7 +149,7 @@ describe('OwnerServices', () => {
   });
 
   it('shows every service in one list, with Add at the top', async () => {
-    vi.mocked(getServices).mockResolvedValue([makeup, lashes]);
+    vi.mocked(getOwnerServices).mockResolvedValue([makeup, lashes]);
 
     await renderPage();
 
@@ -164,7 +164,7 @@ describe('OwnerServices', () => {
 
   it('opens the form above the list', async () => {
     const user = userEvent.setup();
-    vi.mocked(getServices).mockResolvedValue([makeup]);
+    vi.mocked(getOwnerServices).mockResolvedValue([makeup]);
     await renderPage();
 
     const form = await openForm(user);
@@ -174,7 +174,7 @@ describe('OwnerServices', () => {
   });
 
   it('says so when there are no services yet', async () => {
-    vi.mocked(getServices).mockResolvedValue([]);
+    vi.mocked(getOwnerServices).mockResolvedValue([]);
 
     await renderPage();
 
@@ -182,7 +182,7 @@ describe('OwnerServices', () => {
   });
 
   it('shows an error when the services cannot be loaded', async () => {
-    vi.mocked(getServices).mockRejectedValue(new Error('HTTP 500'));
+    vi.mocked(getOwnerServices).mockRejectedValue(new Error('HTTP 500'));
 
     await renderPage();
 
@@ -193,7 +193,7 @@ describe('OwnerServices', () => {
 
   it('adds a service and shows it in the list', async () => {
     const user = userEvent.setup();
-    vi.mocked(getServices).mockResolvedValue([makeup]);
+    vi.mocked(getOwnerServices).mockResolvedValue([makeup]);
     vi.mocked(createService).mockResolvedValue(lashes);
     await renderPage();
 
@@ -221,7 +221,7 @@ describe('OwnerServices', () => {
 
   it('adds the first service when the list was empty', async () => {
     const user = userEvent.setup();
-    vi.mocked(getServices).mockResolvedValue([]);
+    vi.mocked(getOwnerServices).mockResolvedValue([]);
     vi.mocked(createService).mockResolvedValue(lashes);
     await renderPage();
 
@@ -236,7 +236,7 @@ describe('OwnerServices', () => {
 
   it('can untick a resource before saving', async () => {
     const user = userEvent.setup();
-    vi.mocked(getServices).mockResolvedValue([]);
+    vi.mocked(getOwnerServices).mockResolvedValue([]);
     vi.mocked(createService).mockResolvedValue(lashes);
     await renderPage();
 
@@ -253,7 +253,7 @@ describe('OwnerServices', () => {
 
   it('tells the owner, before they type, that durations go in 15-minute steps', async () => {
     const user = userEvent.setup();
-    vi.mocked(getServices).mockResolvedValue([]);
+    vi.mocked(getOwnerServices).mockResolvedValue([]);
     await renderPage();
 
     await openForm(user);
@@ -271,7 +271,7 @@ describe('OwnerServices', () => {
 
   it('shows the 15-minute hint in English', async () => {
     const user = userEvent.setup();
-    vi.mocked(getServices).mockResolvedValue([]);
+    vi.mocked(getOwnerServices).mockResolvedValue([]);
     await renderPage('en');
 
     await user.click(await screen.findByRole('button', { name: 'Add a service' }));
@@ -283,7 +283,7 @@ describe('OwnerServices', () => {
 
   it('explains what is missing and does not save an incomplete service', async () => {
     const user = userEvent.setup();
-    vi.mocked(getServices).mockResolvedValue([makeup]);
+    vi.mocked(getOwnerServices).mockResolvedValue([makeup]);
     await renderPage();
 
     await openForm(user);
@@ -307,7 +307,7 @@ describe('OwnerServices', () => {
 
   it('shows the length limit when a name is too long', async () => {
     const user = userEvent.setup();
-    vi.mocked(getServices).mockResolvedValue([]);
+    vi.mocked(getOwnerServices).mockResolvedValue([]);
     await renderPage('en');
 
     await user.click(await screen.findByRole('button', { name: 'Add a service' }));
@@ -321,7 +321,7 @@ describe('OwnerServices', () => {
 
   it('clears a field error once that field is changed', async () => {
     const user = userEvent.setup();
-    vi.mocked(getServices).mockResolvedValue([]);
+    vi.mocked(getOwnerServices).mockResolvedValue([]);
     await renderPage();
 
     await openForm(user);
@@ -336,7 +336,7 @@ describe('OwnerServices', () => {
 
   it('keeps the form filled in and shows an error when saving fails', async () => {
     const user = userEvent.setup();
-    vi.mocked(getServices).mockResolvedValue([makeup]);
+    vi.mocked(getOwnerServices).mockResolvedValue([makeup]);
     vi.mocked(createService).mockRejectedValue(new Error('Failed to create service (HTTP 500).'));
     await renderPage();
 
@@ -353,7 +353,7 @@ describe('OwnerServices', () => {
 
   it('disables saving while the service is being saved', async () => {
     const user = userEvent.setup();
-    vi.mocked(getServices).mockResolvedValue([]);
+    vi.mocked(getOwnerServices).mockResolvedValue([]);
     let finish: (service: SalonService) => void = () => {};
     vi.mocked(createService).mockReturnValue(
       new Promise<SalonService>(resolve => {
@@ -373,7 +373,7 @@ describe('OwnerServices', () => {
 
   it('has an Add photo button that is not available yet', async () => {
     const user = userEvent.setup();
-    vi.mocked(getServices).mockResolvedValue([]);
+    vi.mocked(getOwnerServices).mockResolvedValue([]);
     await renderPage();
 
     await openForm(user);
@@ -389,7 +389,7 @@ describe('OwnerServices', () => {
 
   it('shows the photo placeholder in English', async () => {
     const user = userEvent.setup();
-    vi.mocked(getServices).mockResolvedValue([]);
+    vi.mocked(getOwnerServices).mockResolvedValue([]);
     await renderPage('en');
 
     await user.click(await screen.findByRole('button', { name: 'Add a service' }));
@@ -402,7 +402,7 @@ describe('OwnerServices', () => {
   // Assign waiver to service: the owner chooses which waivers a client must sign.
   it('lists the waivers to choose from only when the service requires one', async () => {
     const user = userEvent.setup();
-    vi.mocked(getServices).mockResolvedValue([]);
+    vi.mocked(getOwnerServices).mockResolvedValue([]);
     vi.mocked(getWaivers).mockResolvedValue([lashWaiver, allergyWaiver]);
     await renderPage();
 
@@ -426,7 +426,7 @@ describe('OwnerServices', () => {
 
   it('sends the waivers the owner chose', async () => {
     const user = userEvent.setup();
-    vi.mocked(getServices).mockResolvedValue([]);
+    vi.mocked(getOwnerServices).mockResolvedValue([]);
     vi.mocked(getWaivers).mockResolvedValue([lashWaiver, allergyWaiver]);
     vi.mocked(createService).mockResolvedValue({ ...lashes, waivers: [serviceWaiver] });
     await renderPage();
@@ -446,7 +446,7 @@ describe('OwnerServices', () => {
 
   it('asks the owner to choose a waiver and saves nothing until they do', async () => {
     const user = userEvent.setup();
-    vi.mocked(getServices).mockResolvedValue([]);
+    vi.mocked(getOwnerServices).mockResolvedValue([]);
     vi.mocked(getWaivers).mockResolvedValue([lashWaiver]);
     await renderPage();
 
@@ -468,7 +468,7 @@ describe('OwnerServices', () => {
 
   it('focuses the "requires a waiver" box when no waiver can be chosen', async () => {
     const user = userEvent.setup();
-    vi.mocked(getServices).mockResolvedValue([]);
+    vi.mocked(getOwnerServices).mockResolvedValue([]);
     vi.mocked(getWaivers).mockResolvedValue([]);
     await renderPage();
 
@@ -485,7 +485,7 @@ describe('OwnerServices', () => {
 
   it('points to the Waivers page when there are no waivers yet', async () => {
     const user = userEvent.setup();
-    vi.mocked(getServices).mockResolvedValue([]);
+    vi.mocked(getOwnerServices).mockResolvedValue([]);
     vi.mocked(getWaivers).mockResolvedValue([]);
     await renderPage();
 
@@ -501,7 +501,7 @@ describe('OwnerServices', () => {
 
   it('shows a loading message, then an error when the waivers cannot be loaded', async () => {
     const user = userEvent.setup();
-    vi.mocked(getServices).mockResolvedValue([]);
+    vi.mocked(getOwnerServices).mockResolvedValue([]);
     let fail: (reason: Error) => void = () => {};
     vi.mocked(getWaivers).mockReturnValue(new Promise((_, reject) => { fail = reject; }));
     await renderPage();
@@ -519,7 +519,7 @@ describe('OwnerServices', () => {
 
   it('lists the waivers in English', async () => {
     const user = userEvent.setup();
-    vi.mocked(getServices).mockResolvedValue([{ ...makeup, waivers: [serviceWaiver] }]);
+    vi.mocked(getOwnerServices).mockResolvedValue([{ ...makeup, waivers: [serviceWaiver] }]);
     vi.mocked(getWaivers).mockResolvedValue([lashWaiver]);
     await renderPage('en');
 
@@ -534,7 +534,7 @@ describe('OwnerServices', () => {
 
   it('cancelling also clears the waiver choice, and the waivers load only once', async () => {
     const user = userEvent.setup();
-    vi.mocked(getServices).mockResolvedValue([]);
+    vi.mocked(getOwnerServices).mockResolvedValue([]);
     vi.mocked(getWaivers).mockResolvedValue([lashWaiver]);
     await renderPage();
 
@@ -552,7 +552,7 @@ describe('OwnerServices', () => {
   });
 
   it('shows no waiver line on a service that requires none', async () => {
-    vi.mocked(getServices).mockResolvedValue([{ ...makeup, waivers: [] }]);
+    vi.mocked(getOwnerServices).mockResolvedValue([{ ...makeup, waivers: [] }]);
 
     await renderPage();
 
@@ -562,7 +562,7 @@ describe('OwnerServices', () => {
 
   it('cancelling closes the form and forgets what was typed', async () => {
     const user = userEvent.setup();
-    vi.mocked(getServices).mockResolvedValue([makeup]);
+    vi.mocked(getOwnerServices).mockResolvedValue([makeup]);
     await renderPage();
 
     await openForm(user);
@@ -576,7 +576,7 @@ describe('OwnerServices', () => {
   });
 
   it.each([ROLES.Client, ROLES.Artist])('denies the page to %s', async role => {
-    vi.mocked(getServices).mockResolvedValue([makeup]);
+    vi.mocked(getOwnerServices).mockResolvedValue([makeup]);
 
     await renderPage('fr', role);
 
@@ -590,7 +590,7 @@ describe('OwnerServices', () => {
 
   it('has no WCAG 2.1 A/AA violations with the form open and showing errors', async () => {
     const user = userEvent.setup();
-    vi.mocked(getServices).mockResolvedValue([{ ...makeup, waivers: [serviceWaiver] }]);
+    vi.mocked(getOwnerServices).mockResolvedValue([{ ...makeup, waivers: [serviceWaiver] }]);
     vi.mocked(getWaivers).mockResolvedValue([lashWaiver, allergyWaiver]);
     const { container } = await renderPage();
 

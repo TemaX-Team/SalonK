@@ -10,7 +10,7 @@ vi.mock('react-i18next', () => ({
 vi.mock('@/pages/appointment-booking/service/servicesApi', async importOriginal => {
   const actual =
     await importOriginal<typeof import('@/pages/appointment-booking/service/servicesApi')>();
-  return { ...actual, getServices: vi.fn().mockResolvedValue([]) };
+  return { ...actual, getOwnerServices: vi.fn().mockResolvedValue([]) };
 });
 
 describe('Owner services while translations load', () => {

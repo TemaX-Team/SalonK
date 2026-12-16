@@ -26,6 +26,15 @@ export class OwnerWaiversPage {
     await expect(this.heading).toBeVisible();
   }
 
+  /**
+   * The waiver's current version number, read from its card ("Version 3 · …").
+   * The shared Development data may have been edited, so tests never assume it.
+   */
+  async currentVersion(title: string): Promise<number> {
+    const line = await this.card(title).getByText(/^Version \d+ ·/).textContent();
+    return Number(line?.match(/^Version (\d+)/)?.[1]);
+  }
+
   /** The card of one waiver, found by its title. */
   card(title: string): Locator {
     return this.list.getByRole('listitem').filter({
@@ -44,10 +53,11 @@ export class OwnerWaiversPage {
 
 /**
  * Fakes only the POSTs (add a waiver, save a new version): it records what the
- * page sends and answers 201. Nothing is saved, so the shared seeded waivers stay
- * the same for every test. GET requests still reach the real API.
+ * page sends and answers 201 with `nextVersion` as the saved version's number.
+ * Nothing is saved, so the shared waivers stay the same for every test. GET
+ * requests still reach the real API.
  */
-export async function mockSaveWaiver(page: Page) {
+export async function mockSaveWaiver(page: Page, { nextVersion = 2 } = {}) {
   const sent: { url: string; body: Record<string, unknown> }[] = [];
 
   await page.route(/\/api\/v1\/waivers(\/\d+\/versions)?$/, async route => {
@@ -67,7 +77,7 @@ export async function mockSaveWaiver(page: Page) {
       body: JSON.stringify({
         waiverId: version ? Number(version[1]) : 9001,
         active: true,
-        versionNumber: version ? 2 : 1,
+        versionNumber: version ? nextVersion : 1,
         ...body,
         createdAt: '2026-12-01T12:00:00Z',
         updatedAt: new Date().toISOString(),
