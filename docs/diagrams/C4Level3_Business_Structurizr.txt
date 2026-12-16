@@ -8,13 +8,13 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
         database = softwareSystem "SalonK Database" "PostgreSQL database" {
             tags "Database"
-
         }
 
         stripe = softwareSystem "Stripe" "Payment processing and refunds"
         twilio = softwareSystem "Twilio" "SMS notifications"
         resend = softwareSystem "Resend" "Email notifications"
         cloudinary = softwareSystem "Cloudinary" "File storage"
+
         salonk = softwareSystem "SalonK" "Salon management system" {
 
             api = container "SalonK API" "Business Logic Tier" "ASP.NET Core" {
@@ -32,19 +32,19 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
                     clientC = component "ClientsController" "Client profiles, reports, schedules and appointment booking" "ASP.NET Core"
 
-                    appC = component "AppointmentController" "Owner appointment schedule and details" "ASP.NET Core"
+                    appC = component "AppointmentController" "Owner appointment schedule (day/week) and appointment details" "ASP.NET Core"
+
+                    blockedC = component "BlockedPeriodController" "Owner-only blocked period listing, creation and removal" "ASP.NET Core"
 
                     serviceC = component "ServiceController" "Service catalogue and owner service management" "ASP.NET Core"
 
                     artistC = component "ArtistController" "Artist management and authorized artist selection" "ASP.NET Core"
 
-                    resourceC = component "ResourceController" "Salon resource retrieval and management" "ASP.NET Core"
+                    resourceC = component "ResourceController" "Owner-only resource availability updates" "ASP.NET Core"
 
                     resC = component "ReservationController" "Resource schedules, reservation details, creation and notes" "ASP.NET Core"
 
                     waiverC = component "WaiverController" "Waiver creation, versioning and management" "ASP.NET Core"
-
-                    blockedC = component "BlockedPeriodController" "Owner management of blocked appointment dates" "ASP.NET Core"
 
                     galleryC = component "GalleryController" "Public image retrieval and owner-only upload and deletion" "ASP.NET Core"
 
@@ -73,19 +73,23 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
                     regS = component "RegistrationService" "IRegistrationService - Client and artist registration" "C#"
 
-                    clientS = component "ClientService" "IClientService - Client identity, profiles and management" "C#"
+                    clientS = component "ClientService" "IClientService - Client information and owner-only report-derived flagging" "C#"
 
-                    clientReportS = component "ClientReportService" "IClientReportService - Client report retrieval and creation" "C#"
+                    reportS = component "ClientReportService" "IClientReportService - Report creation, history, counts and flagging" "C#"
+
+                    flagPolicy = component "ClientFlaggingPolicy" "Automatically flags clients with three or more reports" "C#"
 
                     clientScheduleS = component "ClientScheduleService" "IClientScheduleService - Client schedules and salon availability" "C#"
 
-                    appS = component "AppointmentService" "IAppointmentService - Owner scheduling and appointment resource occupancy" "C#"
+                    appS = component "AppointmentService" "IAppointmentService - Owner scheduling and appointment resource occupancy, appointment details and active appointment checks" "C#"
+
+                    blockedS = component "BlockedPeriodService" "IBlockedPeriodService - Future date validation, blocking/unblocking and appointment overlap confirmation" "C#"
 
                     serviceS = component "ServiceService" "Service catalogue management and required waiver validation" "C#"
 
                     artistS = component "ArtistService" "IArtistService - Artist identity, authorization and selection" "C#"
 
-                    resourceS = component "ResourceService" "IResourceService - Resource retrieval and availability by type" "C#"
+                    resourceS = component "ResourceService" "IResourceService - Resource retrieval, availability by type and availability updates" "C#"
 
                     resS = component "ReservationService" "IReservationService - Reservation creation, ownership validation, notes and resource occupancy" "C#"
 
@@ -93,9 +97,9 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
                     waiverS = component "WaiverService" "Waiver creation, immutable versions and management" "C#"
 
-                    blockedS = component "BlockedPeriodService" "IBlockedPeriodService - Blocked date validation, affected appointment warnings and persistence" "C#"
-
                     galleryS = component "GalleryService" "IGalleryService - Gallery image retrieval, upload, deletion and compensating cleanup" "C#"
+
+                    clientReportQueryS = component "ClientReportQueryService" "IClientReportQueryService - Individual and grouped report counts" "C#"
 
                     calc = component "ScheduleAvailabilityCalculator" "Opening hours, bookings and blocked periods" "C#"
 
@@ -124,21 +128,21 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
                     clientR = component "ClientRepository" "IClientRepository" "EF Core"
 
-                    clientReportR = component "ClientReportRepository" "IClientReportRepository - Client report persistence" "EF Core"
+                    reportR = component "ClientReportRepository" "IClientReportRepository - Report persistence, history and individual/grouped report counts" "EF Core"
 
-                    appR = component "AppointmentRepository" "IAppointmentRepository - Appointment persistence and overlap queries" "EF Core"
+                    blockedR = component "BlockedPeriodRepository" "IBlockedPeriodRepository - Blocked period retrieval, overlap checks, creation and removal" "EF Core"
+
+                    appR = component "AppointmentRepository" "IAppointmentRepository - Appointment persistence and overlap queries, schedule details and blocked periods" "EF Core"
 
                     serviceR = component "ServiceRepository" "IServiceRepository - Service catalogue persistence" "EF Core"
 
                     artistR = component "ArtistRepository" "IArtistRepository" "EF Core"
 
-                    resourceR = component "ResourceRepository" "IResourceRepository - Resource retrieval and availability queries" "EF Core"
+                    resourceR = component "ResourceRepository" "IResourceRepository - Resource retrieval, availability queries and status persistence" "EF Core"
 
                     resR = component "ReservationRepository" "IReservationRepository - Reservation persistence, overlap queries and transactions" "EF Core"
 
                     waiverR = component "WaiverRepository" "IWaiverRepository - Waiver and version persistence" "EF Core"
-
-                    blockedR = component "BlockedPeriodRepository" "IBlockedPeriodRepository - Blocked period queries and persistence" "EF Core"
 
                     galleryR = component "GalleryRepository" "IGalleryRepository - Gallery image metadata persistence" "EF Core"
 
@@ -205,17 +209,17 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
         security -> appC "Owner schedule"
 
+        security -> blockedC "Owner-only availability management"
+
         security -> serviceC "Service catalogue"
 
         security -> artistC "Artist management"
 
-        security -> resourceC "Resource management"
+        security -> resourceC "Owner-only resource availability management"
 
         security -> resC "Authorized reservation operations"
 
         security -> waiverC "Waiver operations"
-
-        security -> blockedC "Owner-only blocked period management"
 
         security -> galleryC "Public browsing and owner-only image management"
 
@@ -235,9 +239,9 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
         regC -> regS "Registers accounts"
 
-        clientC -> clientS "Client information and management"
+        clientC -> clientS "Client information"
 
-        clientC -> clientReportS "Retrieve and create client reports"
+        clientC -> reportS "Owner-only report creation and history"
 
         clientC -> clientScheduleS "Client schedules and availability"
 
@@ -245,17 +249,17 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
         appC -> appS "Owner schedule and appointment details"
 
+        blockedC -> blockedS "List, block and unblock dates"
+
         serviceC -> serviceS "Service catalogue and management"
 
         artistC -> artistS "Artist information and authorized artist selection"
 
-        resourceC -> resourceS "Resource management"
+        resourceC -> resourceS "Update resource availability"
 
         resC -> resS "View schedules, create reservations and manage notes"
 
         waiverC -> waiverS "Waiver management"
-
-        blockedC -> blockedS "Retrieve, create and delete blocked periods"
 
         galleryC -> galleryS "Retrieve, upload and delete gallery images"
 
@@ -275,7 +279,13 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
         clientS -> clientR "Client data"
 
-        clientReportS -> clientReportR "Retrieve and persist reports"
+        clientS -> clientReportQueryS "Retrieve report counts"
+
+        clientReportQueryS -> reportR "Query report counts"
+
+        reportS -> reportR "Create and retrieve client reports"
+
+        blockedS -> blockedR "Retrieve, create and remove blocked periods"
 
         clientScheduleS -> clientR "Client appointments"
 
@@ -289,15 +299,13 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
         artistS -> artistR "Artist identity and authorization"
 
-        resourceS -> resourceR "Retrieve resources and availability by type"
+        resourceS -> resourceR "Retrieve resources and persist availability updates"
 
         resS -> resR "Retrieve and persist reservations using transactions"
 
         bookingS -> appR "Persist appointments and recheck overlaps"
 
         waiverS -> waiverR "Waiver data and immutable versions"
-
-        blockedS -> blockedR "Retrieve and persist blocked periods"
 
         galleryS -> galleryR "Retrieve and persist gallery metadata"
 
@@ -321,17 +329,23 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
         regS -> artistS "Create Artist"
 
-        // Client reports
+        // Client reports and flagging
 
-        clientReportS -> clientS "Validate Client"
+        reportS -> clientS "Validate client exists"
 
-        clientScheduleS -> clientS "Resolve client identity"
+        clientS -> flagPolicy "Derive owner-only flagged status"
+
+        reportS -> flagPolicy "Derive flagged status from report history"
 
         // Scheduling
+
+        clientScheduleS -> clientS "Resolve client identity"
 
         appS -> calc "Calculate availability"
 
         clientScheduleS -> calc "Calculate availability"
+
+        blockedS -> appS "Check overlapping active appointments before blocking"
 
         // Appointment booking
 
@@ -342,10 +356,6 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
         bookingS -> resS "Retrieve resource occupancy"
 
         bookingS -> bookingConfirmation "Send appointment confirmation"
-
-        // Blocked appointment periods
-
-        blockedS -> appS "Find appointments affected by blocked dates"
 
         // Artist reservations
 
@@ -359,11 +369,13 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
         galleryS -> fileStorage "Upload, delete and clean up image files"
 
+        // Waiting list - planned
 
         waitS -> bookingS "Create accepted appointment"
 
         waitS -> notification "Waiting list updates"
 
+        // Events and contracts - planned
 
         eventS -> clientS "Retrieve event Client"
 
@@ -389,7 +401,9 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
         clientR -> dbContext "EF Core"
 
-        clientReportR -> dbContext "EF Core"
+        reportR -> dbContext "EF Core"
+
+        blockedR -> dbContext "EF Core"
 
         appR -> dbContext "EF Core and booking transactions"
 
@@ -402,8 +416,6 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
         resR -> dbContext "EF Core and serializable transactions"
 
         waiverR -> dbContext "EF Core"
-
-        blockedR -> dbContext "EF Core"
 
         galleryR -> dbContext "EF Core"
 
@@ -427,7 +439,7 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
         notification -> twilio "Send SMS (planned)"
 
-        notification -> emailProvider "Send email (planned)"
+        notification -> resend "Send email (planned)"
 
         externalPayment -> stripe "Payments and refunds (planned)"
 
@@ -441,7 +453,7 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
             tags "Hidden"
         }
 
-        database -> emailProvider "" {
+        database -> resend "" {
             tags "Hidden"
         }
 

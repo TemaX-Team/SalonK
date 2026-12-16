@@ -40,6 +40,8 @@ const charlotte: OwnerArtistSummary = {
   name: 'Charlotte Bouchard',
   email: 'charlotte@example.com',
   phoneNumber: '514-555-0104',
+
+  isAuthorized: true,
 };
 
 const emma: OwnerArtistSummary = {
@@ -47,6 +49,8 @@ const emma: OwnerArtistSummary = {
   name: 'Emma Gagnon',
   email: 'emma@example.com',
   phoneNumber: '514-555-0102',
+
+  isAuthorized: true,
 };
 
 const charlotteProfile: OwnerArtistProfile = {

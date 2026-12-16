@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/auth/AuthContext';
 import { ROLES } from '@/auth/roles';
-import type { OwnerClientSummary } from '@/pages/client-management/owner/ownerClientTypes';
+import type { OwnerClientSummary } from '@/pages/client-management/owner/helpers/ownerClientTypes';
 import ClientPicker from './ClientPicker';
 import {
   getServices,

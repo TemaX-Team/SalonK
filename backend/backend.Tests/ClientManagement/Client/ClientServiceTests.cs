@@ -51,7 +51,7 @@ public class ClientServiceTests
             Appointment(_otherClient, new DateTimeOffset(2026, 12, 6, 18, 0, 0, TimeSpan.Zero), manicure)
         });
 
-        _service = new ClientService(_repository);
+        _service = new ClientService(_repository, new ClientReportQueryService(new TestClientReportRepository()));
     }
 
     private static uint _nextAppointmentId = 1;

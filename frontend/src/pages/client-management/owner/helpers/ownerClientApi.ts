@@ -4,7 +4,10 @@ import type {
   OwnerClientSummary,
   OwnerClientProfile,
   UpdateClientProfile,
-} from './ownerClientTypes';
+  CreateClientReport,
+  ClientReport,
+  ClientReports,
+} from '@/pages/client-management/owner/helpers/ownerClientTypes';
 
 const BASE_URL = '/api/v2/clients';
 
@@ -42,6 +45,26 @@ export const ownerClientApi = {
   ): Promise<OwnerClientProfile> {
     return apiClient.put<OwnerClientProfile>(
       `${BASE_URL}/${encodeURIComponent(clientId)}/owner-profile`,
+      request
+    );
+  },
+
+  getClientReports(
+    clientId: string,
+    signal?: AbortSignal
+  ): Promise<ClientReports> {
+    return apiClient.get<ClientReports>(
+      `${BASE_URL}/${encodeURIComponent(clientId)}/reports`,
+      { signal }
+    );
+  },
+
+  createClientReport(
+    clientId: string,
+    request: CreateClientReport
+  ): Promise<ClientReport> {
+    return apiClient.post<ClientReport>(
+      `${BASE_URL}/${encodeURIComponent(clientId)}/reports`,
       request
     );
   },

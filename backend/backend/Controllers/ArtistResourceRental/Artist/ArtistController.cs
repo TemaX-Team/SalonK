@@ -22,6 +22,7 @@ public class ArtistController : ControllerBase
 
     [HttpGet("me")]
     [Authorize(Roles = "Artist")]
+    [AllowUnapprovedArtist] // SLK-64: tells a pending artist that they are not approved yet.
     public async Task<IActionResult> GetCurrentArtist(
         CancellationToken cancellationToken = default)
     {
@@ -50,7 +51,7 @@ public class ArtistController : ControllerBase
         if (!artist.IsAuthorized)
         {
             return StatusCode(StatusCodes.Status403Forbidden,
-                new { code = "ARTIST_NOT_AUTHORIZED" });
+                new { code = ErrorCodes.ArtistNotAuthorized });
         }
 
         return Ok(new
@@ -95,6 +96,36 @@ public class ArtistController : ControllerBase
         var profile =
             await _artistService.GetOwnerArtistProfileAsync(
                 artistId,
+                cancellationToken);
+
+        if (profile is null)
+        {
+            return NotFound(new
+            {
+                code = ErrorCodes.ArtistProfileNotFound
+            });
+        }
+
+        return Ok(profile);
+    }
+
+    /// <summary>
+    /// SLK-64 Authorize artist: the owner approves (isAuthorized: true) or removes the
+    /// approval of (false) an artist. Returns the updated profile, or 404.
+    /// Existing reservations are kept either way.
+    /// </summary>
+    [HttpPut("{artistId}/authorization")]
+    [Authorize(Roles = Roles.Owner)]
+    public async Task<ActionResult<OwnerArtistProfileDTO>>
+        SetArtistAuthorization(
+            string artistId,
+            [FromBody] SetArtistAuthorizationDTO request,
+            CancellationToken cancellationToken)
+    {
+        var profile =
+            await _artistService.SetArtistAuthorizationAsync(
+                artistId,
+                request.IsAuthorized!.Value,
                 cancellationToken);
 
         if (profile is null)

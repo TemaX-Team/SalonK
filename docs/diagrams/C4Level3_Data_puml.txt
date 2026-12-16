@@ -6,42 +6,55 @@ workspace "SalonK" "C4 Level 3 - Data Access Tier" {
             data = container "SalonK Data Access Tier" "Repository, EF Core and PostgreSQL table view" "EF Core / PostgreSQL" {
 
                 group "Repositories" {
+
                     clientR = component "ClientRepository" "IClientRepository" "EF Core" {
                         tags "Repository"
                     }
-                    clientReportR = component "ClientReportRepository" "IClientReportRepository" "EF Core" {
+
+                    clientReportR = component "ClientReportRepository" "IClientReportRepository - Report history, persistence and individual/grouped counts" "EF Core" {
                         tags "Repository"
                     }
+
                     artistR = component "ArtistRepository" "IArtistRepository" "EF Core" {
                         tags "Repository"
                     }
-                    appointmentR = component "AppointmentRepository" "IAppointmentRepository" "EF Core" {
+
+                    appointmentR = component "AppointmentRepository" "IAppointmentRepository - Schedule appointments, details and blocked periods" "EF Core" {
                         tags "Repository"
                     }
+
                     serviceR = component "ServiceRepository" "IServiceRepository" "EF Core" {
                         tags "Repository"
                     }
-                    reservationR = component "ReservationRepository" "IReservationRepository" "EF Core" {
+
+                    reservationR = component "ReservationRepository" "IReservationRepository - Reservation persistence, overlap queries and transactions" "EF Core" {
                         tags "Repository"
                     }
-                    resourceR = component "ResourceRepository" "IResourceRepository" "EF Core" {
+
+                    resourceR = component "ResourceRepository" "IResourceRepository - Resource retrieval, availability queries and availability status updates" "EF Core" {
                         tags "Repository"
                     }
+
                     waiverR = component "WaiverRepository" "IWaiverRepository" "EF Core" {
                         tags "Repository"
                     }
-                    blockedR = component "BlockedPeriodRepository" "IBlockedPeriodRepository" "EF Core" {
+
+                    blockedR = component "BlockedPeriodRepository" "IBlockedPeriodRepository - Retrieve, create and remove blocked periods" "EF Core" {
                         tags "Repository"
                     }
+
                     galleryR = component "GalleryRepository" "IGalleryRepository" "EF Core" {
                         tags "Repository"
                     }
+
                     waitingR = component "WaitingListEntryRepository" "Waiting list persistence" "EF Core" {
                         tags "Repository,Planned"
                     }
+
                     eventR = component "EventRepository" "Event persistence" "EF Core" {
                         tags "Repository,Planned"
                     }
+
                     contractR = component "ContractTemplateRepository" "Contract persistence" "EF Core" {
                         tags "Repository,Planned"
                     }
@@ -65,7 +78,7 @@ workspace "SalonK" "C4 Level 3 - Data Access Tier" {
                         tags "Table"
                     }
 
-                    clientReports = component "ClientReports" "PK ClientReportId, FK ClientId" "PostgreSQL table" {
+                    clientReports = component "client_reports" "PK report_id, FK client_id; reason, notes and creation date; indexed client FK for counts" "PostgreSQL table" {
                         tags "Table"
                     }
 
@@ -119,7 +132,7 @@ workspace "SalonK" "C4 Level 3 - Data Access Tier" {
                         tags "Table"
                     }
 
-                    resources = component "Resources" "PK resourceId, resourceType and availabilityStatus" "PostgreSQL table" {
+                    resources = component "Resources" "PK resourceId, resourceType and availabilityStatus (Available / Unavailable)" "PostgreSQL table" {
                         tags "Table"
                     }
 
@@ -173,7 +186,7 @@ workspace "SalonK" "C4 Level 3 - Data Access Tier" {
 
         clientR -> ef "Reads / writes"
 
-        clientReportR -> ef "Reads / writes"
+        clientReportR -> ef "Reads / writes reports and queries counts"
 
         artistR -> ef "Reads / writes"
 
@@ -183,11 +196,11 @@ workspace "SalonK" "C4 Level 3 - Data Access Tier" {
 
         reservationR -> ef "Reads / writes"
 
-        resourceR -> ef "Reads / writes"
+        resourceR -> ef "Reads resources and persists availability updates"
 
         waiverR -> ef "Reads / writes"
 
-        blockedR -> ef "Reads / writes"
+        blockedR -> ef "Reads / writes blocked periods"
 
         galleryR -> ef "Reads / writes"
 
@@ -227,7 +240,7 @@ workspace "SalonK" "C4 Level 3 - Data Access Tier" {
 
         ef -> artists "Maps"
 
-        ef -> resources "Maps"
+        ef -> resources "Maps resources and persists availability status"
 
         ef -> reservations "Maps"
 
@@ -275,7 +288,7 @@ workspace "SalonK" "C4 Level 3 - Data Access Tier" {
         // CLIENT REPORT RELATIONSHIPS
         // ==============================================
 
-        clientReports -> clients "FK ClientId"
+        clientReports -> clients "FK client_id"
 
         // ==============================================
         // WAIVER RELATIONSHIPS

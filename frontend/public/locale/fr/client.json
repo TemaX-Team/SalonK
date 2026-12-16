@@ -2,7 +2,7 @@
   "schedule": {
     "title": "Mes rendez-vous",
     "loading": "Chargement de vos rendez-vous…",
-    "empty": "Vous n'avez aucun rendez-vous.",
+    "empty": "Vous n\u0027avez aucun rendez-vous.",
     "status": {
       "Booked": "Réservé",
       "Paid": "Payé",
@@ -13,7 +13,7 @@
   "browse": {
     "title": "Horaire du salon",
     "intro": "Consultez les disponibilités du salon et retrouvez vos rendez-vous. Cliquez sur un de vos rendez-vous pour voir votre liste.",
-    "toolbar": "Contrôles de l'horaire",
+    "toolbar": "Contrôles de l\u0027horaire",
     "view": "Affichage",
     "views": {
       "day": "Jour",
@@ -27,10 +27,10 @@
       "day": "Jour suivant",
       "week": "Semaine suivante"
     },
-    "today": "Aujourd'hui",
+    "today": "Aujourd\u0027hui",
     "date": "Date",
     "legend": "Légende",
-    "loading": "Chargement de l'horaire…",
+    "loading": "Chargement de l\u0027horaire…",
     "status": {
       "AVAILABLE": "Disponible",
       "UNAVAILABLE": "Non disponible",
@@ -50,23 +50,23 @@
   },
   "book": {
     "title": "Prendre rendez-vous",
-    "intro": "Choisissez vos services, puis l'heure qui vous convient.",
+    "intro": "Choisissez vos services, puis l\u0027heure qui vous convient.",
     "minutes_one": "{{count}} min",
     "minutes_other": "{{count}} min",
     "services": {
       "title": "1. Choisissez vos services",
       "legend": "Services",
       "loading": "Chargement des services…",
-      "error": "Les services n'ont pas pu être chargés. Veuillez réessayer.",
-      "none": "Aucun service choisi pour l'instant.",
+      "error": "Les services n\u0027ont pas pu être chargés. Veuillez réessayer.",
+      "none": "Aucun service choisi pour l\u0027instant.",
       "total_one": "{{count}} service · {{minutes}} min · {{price}}",
       "total_other": "{{count}} services · {{minutes}} min · {{price}}"
     },
     "time": {
-      "title": "2. Choisissez l'heure",
+      "title": "2. Choisissez l\u0027heure",
       "pickServicesFirst": "Choisissez au moins un service pour voir les heures disponibles.",
       "hint": "Les heures où vos {{minutes}} minutes conviennent sont affichées en boutons.",
-      "pickClientFirst": "Choisissez d'abord le client."
+      "pickClientFirst": "Choisissez d\u0027abord le client."
     },
     "review": {
       "title": "3. Vérifiez et confirmez",
@@ -77,7 +77,7 @@
       "duration": "Durée totale",
       "total": "Prix total",
       "notes": "Notes pour le salon (facultatif)",
-      "noPayment": "Aucun paiement n'est demandé en ligne.",
+      "noPayment": "Aucun paiement n\u0027est demandé en ligne.",
       "confirm": "Confirmer le rendez-vous",
       "confirming": "Réservation…",
       "client": "Client"
@@ -85,31 +85,31 @@
     "confirmed": {
       "title": "Votre rendez-vous est réservé",
       "sent": "Une confirmation vous a été envoyée.",
-      "viewSchedule": "Le voir dans l'horaire du salon",
+      "viewSchedule": "Le voir dans l\u0027horaire du salon",
       "myAppointments": "Mes rendez-vous",
       "another": "Prendre un autre rendez-vous",
       "sentToClient": "Une confirmation a été envoyée à {{name}}.",
-      "ownerSchedule": "Voir l'horaire du salon"
+      "ownerSchedule": "Voir l\u0027horaire du salon"
     },
     "errors": {
-      "TIME_UNAVAILABLE": "Cette heure vient d'être prise. Veuillez choisir une autre heure.",
-      "NO_RESOURCE_AVAILABLE": "Aucune chaise ni aucun lit n'est libre à cette heure. Veuillez choisir une autre heure.",
+      "TIME_UNAVAILABLE": "Cette heure vient d\u0027être prise. Veuillez choisir une autre heure.",
+      "NO_RESOURCE_AVAILABLE": "Aucune chaise ni aucun lit n\u0027est libre à cette heure. Veuillez choisir une autre heure.",
       "INVALID_START_TIME": "Cette heure ne peut plus être réservée. Veuillez choisir une autre heure.",
-      "SERVICE_NOT_FOUND": "Un des services n'est plus offert. Veuillez modifier votre choix.",
+      "SERVICE_NOT_FOUND": "Un des services n\u0027est plus offert. Veuillez modifier votre choix.",
       "SERVICES_REQUIRED": "Choisissez au moins un service.",
       "CLIENT_CANNOT_BOOK": "Votre compte ne peut pas réserver en ligne. Veuillez appeler le salon.",
       "CLIENT_PROFILE_NOT_FOUND": "Votre profil client est introuvable.",
       "NOTES_TOO_LONG": "Vos notes sont trop longues (2000 caractères au maximum).",
-      "GENERIC": "Le rendez-vous n'a pas pu être réservé. Veuillez réessayer."
+      "GENERIC": "Le rendez-vous n\u0027a pas pu être réservé. Veuillez réessayer."
     },
-    "ownerIntro": "Réservez pour un client (par exemple au téléphone) : choisissez le client, ses services, puis l'heure.",
+    "ownerIntro": "Réservez pour un client (par exemple au téléphone) : choisissez le client, ses services, puis l\u0027heure.",
     "client": {
       "title": "Pour quel client ?",
       "search": "Trouver le client",
       "searchPlaceholder": "Nom, courriel ou téléphone",
       "results": "Clients trouvés",
       "loading": "Recherche…",
-      "error": "Les clients n'ont pas pu être chargés. Veuillez réessayer.",
+      "error": "Les clients n\u0027ont pas pu être chargés. Veuillez réessayer.",
       "none": "Aucun client trouvé.",
       "change": "Changer de client"
     },
@@ -144,13 +144,47 @@
     "notes": "Notes",
     "privateNotes": "Notes privées du propriétaire",
     "appointmentHistory": "Historique des rendez-vous",
-    "noAppointments": "Ce client n'a aucun rendez-vous.",
+    "noAppointments": "Ce client n\u0027a aucun rendez-vous.",
     "save": "Enregistrer les modifications",
     "saving": "Enregistrement…",
     "cancel": "Annuler",
     "saveSuccess": "Le profil du client a été mis à jour.",
-    "saveError": "Impossible d'enregistrer les modifications. Vérifiez les renseignements et réessayez.",
+    "saveError": "Impossible d\u0027enregistrer les modifications. Vérifiez les renseignements et réessayez.",
     "discardChanges": "Voulez-vous abandonner les modifications non enregistrées?",
-    "backToClients": "Retour aux clients"
+    "backToClients": "Retour aux clients",
+    "reports": {
+      "title": "Signalements du client",
+      "reportClient": "Signaler le client",
+      "totalReports": "Total des signalements",
+      "noReports": "Aucun signalement n\u0027a été soumis pour ce client.",
+      "privateNotice": "Les signalements sont uniquement visibles par le propriétaire.",
+      "modalTitle": "Signaler le client",
+      "modalDescription": "Sélectionnez une raison pour signaler {{name}}.",
+      "reason": "Raison du signalement",
+      "selectReason": "Sélectionner une raison",
+      "notes": "Notes supplémentaires (facultatif)",
+      "notesPlaceholder": "Ajoutez des détails supplémentaires...",
+      "cancel": "Annuler",
+      "submit": "Soumettre le signalement",
+      "submitting": "Envoi en cours...",
+      "success": "Signalement du client soumis avec succès.",
+      "loadError": "Impossible de charger les signalements.",
+      "submitError": "Impossible de soumettre le signalement.",
+      "loading": "Chargement des signalements...",
+      "retry": "Réessayer",
+      "close": "Fermer",
+      "reasons": {
+        "NoShow": "Absence au rendez-vous",
+        "RequestedModification": "Demande de modification",
+        "DifficultClient": "Client difficile"
+      }
+    },
+    "flagging": {
+      "warningDescription": "Ce client a atteint le seuil de {{threshold}} signalements.",
+      "flagged": "Signalé",
+      "description": "Ce client nécessite une attention particulière.",
+      "warningTitle": "Compte client signalé",
+      "threshold": "Seuil de signalement automatique : {{threshold}} signalements"
+    }
   }
 }
