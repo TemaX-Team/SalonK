@@ -1,202 +1,214 @@
-
 import { apiClient } from '@/shared/api/apiClient';
 
 import type {
-  ResourceSchedule,
-  ResourceType,
-  ResourceAvailabilityStatus,
-  ResourceOccupancy,
-  ReservationDetails,
-  ReservationStatus,
-  CreateReservationRequest,
-  AddReservationNoteRequest,
-  ReservationResponse,
+    ResourceSchedule,
+    ResourceType,
+    ResourceAvailabilityStatus,
+    ResourceOccupancy,
+    ReservationDetails,
+    ReservationStatus,
+    CreateReservationRequest,
+    AddReservationNoteRequest,
+    ReservationResponse,
 } from './resourceScheduleTypes';
 
 interface ResourceScheduleResponse {
-  resourceId: number;
-  resourceType: number | string;
-  availabilityStatus: number | string;
-  occupancies: ResourceOccupancy[];
+    resourceId: number;
+    resourceType: number | string;
+    availabilityStatus: number | string;
+    occupancies: ResourceOccupancy[];
 }
 
 function parseResourceType(
-  value: number | string,
+    value: number | string,
 ): ResourceType {
-  switch (value) {
-    case 0:
-    case 'Chair':
-      return 'Chair';
+    switch (value) {
+        case 0:
+        case 'Chair':
+            return 'Chair';
 
-    case 1:
-    case 'Bed':
-      return 'Bed';
+        case 1:
+        case 'Bed':
+            return 'Bed';
 
-    default:
-      throw new Error(`Unknown resource type: ${value}`);
-  }
+        default:
+            throw new Error(`Unknown resource type: ${value}`);
+    }
 }
 
 function parseAvailabilityStatus(
-  value: number | string,
+    value: number | string,
 ): ResourceAvailabilityStatus {
-  switch (value) {
-    case 0:
-    case 'Available':
-      return 'Available';
+    switch (value) {
+        case 0:
+        case 'Available':
+            return 'Available';
 
-    case 1:
-    case 'Unavailable':
-      return 'Unavailable';
+        case 1:
+        case 'Unavailable':
+            return 'Unavailable';
 
-    default:
-      throw new Error(
-        `Unknown availability status: ${value}`,
-      );
-  }
+        default:
+            throw new Error(
+                `Unknown availability status: ${value}`,
+            );
+    }
 }
 
 export function normalizeResourceSchedule(
-  response: ResourceScheduleResponse[],
+    response: ResourceScheduleResponse[],
 ): ResourceSchedule[] {
-  return response.map((resource) => ({
-    resourceId: resource.resourceId,
-    resourceType: parseResourceType(resource.resourceType),
-    availabilityStatus: parseAvailabilityStatus(
-      resource.availabilityStatus,
-    ),
-    occupancies: resource.occupancies,
-  }));
+    return response.map((resource) => ({
+        resourceId: resource.resourceId,
+        resourceType: parseResourceType(resource.resourceType),
+        availabilityStatus: parseAvailabilityStatus(
+            resource.availabilityStatus,
+        ),
+        occupancies: resource.occupancies,
+    }));
 }
 
 export async function getResourceSchedule(
-  start: string,
-  end: string,
-  signal?: AbortSignal,
-  token?: string,
+    start: string,
+    end: string,
+    signal?: AbortSignal,
+    token?: string,
 ): Promise<ResourceSchedule[]> {
-  const query = new URLSearchParams({
-    start,
-    end,
-  });
+    const query = new URLSearchParams({
+        start,
+        end,
+    });
 
-  const response = await apiClient.get<
-    ResourceScheduleResponse[]
-  >(
-    `/api/v1/reservations/schedule?${query.toString()}`,
-    { signal, token },
-  );
+    const response = await apiClient.get<
+        ResourceScheduleResponse[]
+    >(
+        `/api/v1/reservations/schedule?${query.toString()}`,
+        { signal, token },
+    );
 
-  return normalizeResourceSchedule(response);
+    return normalizeResourceSchedule(response);
 }
 
 export async function getReservationDetails(
-  reservationId: number,
-  signal?: AbortSignal,
+    reservationId: number,
+    signal?: AbortSignal,
 ): Promise<ReservationDetails> {
-  return apiClient.get<ReservationDetails>(
-    `/api/v1/reservations/${reservationId}`,
-    { signal },
-  );
+    return apiClient.get<ReservationDetails>(
+        `/api/v1/reservations/${reservationId}`,
+        { signal },
+    );
 }
 
 interface ReservationApiResponse {
-  reservationId: number;
-  resourceId: number;
-  resourceType: number | string;
-  startTime: string;
-  endTime: string;
-  status: number | string;
-  message: string;
+    reservationId: number;
+    resourceId: number;
+    resourceType: number | string;
+    startTime: string;
+    endTime: string;
+    status: number | string;
+    message: string;
 }
 
 function parseReservationStatus(
-  value: number | string,
+    value: number | string,
 ): ReservationStatus {
-  switch (value) {
-    case 0:
-    case 'Active':
-      return 'Active';
+    switch (value) {
+        case 0:
+        case 'Active':
+            return 'Active';
 
-    case 1:
-    case 'CheckedOut':
-      return 'CheckedOut';
+        case 1:
+        case 'CheckedOut':
+            return 'CheckedOut';
 
-    case 2:
-    case 'Cancelled':
-      return 'Cancelled';
+        case 2:
+        case 'Cancelled':
+            return 'Cancelled';
 
-    default:
-      throw new Error(`Unknown reservation status: ${value}`);
-  }
+        default:
+            throw new Error(`Unknown reservation status: ${value}`);
+    }
 }
 
 function normalizeReservationResponse(
-  response: ReservationApiResponse,
+    response: ReservationApiResponse,
 ): ReservationResponse {
-  return {
-    ...response,
-    resourceType: parseResourceType(response.resourceType),
-    status: parseReservationStatus(response.status),
-  };
+    return {
+        ...response,
+        resourceType: parseResourceType(response.resourceType),
+        status: parseReservationStatus(response.status),
+    };
 }
 
 export async function makeReservation(
-  artistId: number,
-  request: CreateReservationRequest,
-  signal?: AbortSignal,
+    artistId: number,
+    request: CreateReservationRequest,
+    signal?: AbortSignal,
 ): Promise<ReservationResponse> {
-  const response = await apiClient.post<ReservationApiResponse>(
-    `/api/v1/reservations/${artistId}`,
-    {
-      startTime: request.startTime,
-      durationMinutes: request.durationMinutes,
-      resourceType: request.resourceType === 'Chair' ? 0 : 1,
-    },
-    { signal },
-  );
+    const response = await apiClient.post<ReservationApiResponse>(
+        `/api/v1/reservations/${artistId}`,
+        {
+            startTime: request.startTime,
+            durationMinutes: request.durationMinutes,
+            resourceType: request.resourceType === 'Chair' ? 0 : 1,
+        },
+        { signal },
+    );
 
-  return normalizeReservationResponse(response);
+    return normalizeReservationResponse(response);
 }
 
 export async function addReservationNote(
-  artistId: number,
-  reservationId: number,
-  request: AddReservationNoteRequest,
-  signal?: AbortSignal,
+    artistId: number,
+    reservationId: number,
+    request: AddReservationNoteRequest,
+    signal?: AbortSignal,
 ): Promise<ReservationResponse> {
-  const response = await apiClient.put<ReservationApiResponse>(
-    `/api/v1/reservations/${artistId}/${reservationId}/note`,
-    request,
-    { signal },
-  );
+    const response = await apiClient.put<ReservationApiResponse>(
+        `/api/v1/reservations/${artistId}/${reservationId}/note`,
+        request,
+        { signal },
+    );
 
-  return normalizeReservationResponse(response);
+    return normalizeReservationResponse(response);
 }
 
 interface CurrentArtistResponse {
-  artistId: number;
+    artistId: number;
 }
 
 export async function getCurrentArtist(
-  signal?: AbortSignal,
+    signal?: AbortSignal,
 ): Promise<CurrentArtistResponse> {
-  return apiClient.get<CurrentArtistResponse>(
-    '/api/v1/artists/me',
-    { signal },
-  );
+    return apiClient.get<CurrentArtistResponse>(
+        '/api/v1/artists/me',
+        { signal },
+    );
 }
 
 export interface ArtistSelection {
-  artistId: number;
-  name: string;
+    artistId: number;
+    name: string;
 }
 
 export async function getArtists(
-  signal?: AbortSignal,
+    signal?: AbortSignal,
 ): Promise<ArtistSelection[]> {
-  return apiClient.get<ArtistSelection[]>(
-    '/api/v1/artists/authorized',
-    { signal },
-  );
+    return apiClient.get<ArtistSelection[]>(
+        '/api/v1/artists/authorized',
+        { signal },
+    );
+}
+
+export async function updateResourceAvailability(
+    resourceId: number,
+    availabilityStatus: ResourceAvailabilityStatus,
+): Promise<void> {
+    await apiClient.patch<void>(
+        `/api/v1/resource/${resourceId}/availability`,
+        {
+            availabilityStatus:
+                availabilityStatus === 'Available' ? 0 : 1,
+        },
+    );
 }

@@ -158,6 +158,103 @@ public class ResourceServiceTests
             _repository.RequestedResourceType);
     }
 
+    [Theory]
+    [InlineData(
+        ResourceAvailabilityStatus.Available,
+        ResourceAvailabilityStatus.Unavailable)]
+    [InlineData(
+        ResourceAvailabilityStatus.Unavailable,
+        ResourceAvailabilityStatus.Available)]
+    public async Task UpdateAvailabilityAsync_ValidStatus_UpdatesResource(
+        ResourceAvailabilityStatus originalStatus,
+        ResourceAvailabilityStatus newStatus)
+    {
+        var resource = CreateResource(
+            1,
+            ResourceType.Chair,
+            originalStatus);
+
+        _repository.Resources.Add(resource);
+
+        var result = await _service.UpdateAvailabilityAsync(
+            resource.resourceId,
+            newStatus);
+
+        Assert.True(result);
+        Assert.Equal(newStatus, resource.availabilityStatus);
+    }
+
+    [Fact]
+    public async Task UpdateAvailabilityAsync_UnknownResource_ReturnsFalse()
+    {
+        var result = await _service.UpdateAvailabilityAsync(
+            new ResourceId(999),
+            ResourceAvailabilityStatus.Unavailable);
+
+        Assert.False(result);
+    }
+
+    [Fact]
+    public async Task UpdateAvailabilityAsync_InvalidStatus_ThrowsException()
+    {
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
+            () => _service.UpdateAvailabilityAsync(
+                new ResourceId(1),
+                (ResourceAvailabilityStatus)99));
+
+        Assert.Equal(0, _repository.UpdateCalls);
+    }
+
+    [Fact]
+    public async Task UpdateAvailabilityAsync_ForwardsArguments()
+    {
+        using var cancellation = new CancellationTokenSource();
+
+        var resourceId = new ResourceId(25);
+        var status = ResourceAvailabilityStatus.Unavailable;
+
+        _repository.Resources.Add(
+            CreateResource(25, ResourceType.Bed));
+
+        await _service.UpdateAvailabilityAsync(
+            resourceId,
+            status,
+            cancellation.Token);
+
+        Assert.Equal(
+            resourceId,
+            _repository.RequestedResourceId);
+
+        Assert.Equal(
+            status,
+            _repository.RequestedAvailabilityStatus);
+
+        Assert.Equal(
+            cancellation.Token,
+            _repository.LastCancellationToken);
+    }
+
+    [Fact]
+    public async Task UpdateAvailabilityAsync_OnlyUpdatesSelectedResource()
+    {
+        var first = CreateResource(1, ResourceType.Chair);
+        var second = CreateResource(2, ResourceType.Chair);
+
+        _repository.Resources.AddRange(new[] { first, second });
+
+        await _service.UpdateAvailabilityAsync(
+            first.resourceId,
+            ResourceAvailabilityStatus.Unavailable);
+
+        Assert.Equal(
+            ResourceAvailabilityStatus.Unavailable,
+            first.availabilityStatus);
+
+        Assert.Equal(
+            ResourceAvailabilityStatus.Available,
+            second.availabilityStatus);
+    }
+
     private sealed class FakeResourceRepository
         : IResourceRepository
     {
@@ -174,6 +271,11 @@ public class ResourceServiceTests
 
         public ResourceType? RequestedResourceType
         { get; private set; }
+
+        public ResourceAvailabilityStatus? RequestedAvailabilityStatus
+        { get; private set; }
+
+        public int UpdateCalls { get; private set; }
 
         public Task<IReadOnlyList<ResourceModel>> GetAllAsync(
             CancellationToken cancellationToken = default)
@@ -205,6 +307,29 @@ public class ResourceServiceTests
             RequestedResourceType = resourceType;
 
             return Task.FromResult(AvailableResourcesResult);
+        }
+
+        public Task<bool> UpdateAvailabilityAsync(
+            ResourceId resourceId,
+            ResourceAvailabilityStatus availabilityStatus,
+            CancellationToken cancellationToken = default)
+        {
+            UpdateCalls++;
+            LastCancellationToken = cancellationToken;
+            RequestedResourceId = resourceId;
+            RequestedAvailabilityStatus = availabilityStatus;
+
+            var resource = Resources.FirstOrDefault(
+                r => r.resourceId == resourceId);
+
+            if (resource is null)
+            {
+                return Task.FromResult(false);
+            }
+
+            resource.availabilityStatus = availabilityStatus;
+
+            return Task.FromResult(true);
         }
     }
 }

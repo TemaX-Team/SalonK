@@ -72,6 +72,8 @@ async function mockReportsApi(page: Page) {
                     clientId,
                     totalReports: history.length,
                     reports: history,
+                    isFlagged: history.length >= 3,
+                    flagThreshold: 3,
                 },
             });
         },
@@ -100,12 +102,40 @@ async function openReportModal(page: Page) {
 
     return modal;
 }
+async function verifyAutomaticFlagging(page: Page) {
+    const warning = page.locator('.client-flag-warning');
+    const counter = page.locator('.client-reports-counter strong');
+
+    for (let i = 1; i <= 3; i++) {
+        const modal = await openReportModal(page);
+
+        await modal.locator('#client-report-reason')
+            .selectOption('1');
+
+        await modal.getByRole('button', {
+            name: /soumettre le signalement|submit report/i,
+        }).click();
+
+        await expect(counter).toHaveText(String(i));
+
+        if (i < 3) {
+            await expect(warning).toHaveCount(0);
+        }
+    }
+
+    await expect(warning).toBeVisible();
+    await expect(warning).toContainText(/flagged|signalé/i);
+}
 
 test.describe('SLK-44 Desktop client reporting', () => {
     test.skip(
         !ownerLogin.email || !ownerLogin.password,
         'Auth0 owner credentials are not set.',
+
     );
+    test('SLK-47 automatically flags the third report', async ({ page }) => {
+        await verifyAutomaticFlagging(page);
+    });
 
     test.describe.configure({
         timeout: 90_000,
@@ -274,6 +304,9 @@ test.describe('SLK-44 Mobile client reporting', () => {
         deviceScaleFactor: 3,
         isMobile: true,
         hasTouch: true,
+    });
+    test('SLK-47 automatically flags the third report', async ({ page }) => {
+        await verifyAutomaticFlagging(page);
     });
 
     test.skip(

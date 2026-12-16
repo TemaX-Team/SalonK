@@ -15,4 +15,7 @@ public interface IClientReportRepository
     Task<int> CountByClientIdAsync(
         ClientId clientId,
         CancellationToken cancellationToken = default);
+
+        Task<IReadOnlyDictionary<ClientId, int>> GetReportCountsAsync(
+            CancellationToken cancellationToken = default);
 }

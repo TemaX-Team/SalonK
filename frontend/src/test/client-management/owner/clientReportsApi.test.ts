@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiClient } from '@/shared/api/apiClient';
 import { ownerClientApi } from '@/pages/client-management/owner/helpers/ownerClientApi';
-import { ClientReportReason } from '@/pages/client-management/owner/helpers/ownerClientTypes';
+import {
+  ClientReportReason,
+  type ClientReports,
+} from '@/pages/client-management/owner/helpers/ownerClientTypes';
 
 vi.mock('@/shared/api/apiClient', () => ({
   apiClient: {
@@ -23,11 +26,21 @@ describe('Client reports API', () => {
     createdAt: '2026-12-14T20:00:00Z',
   };
 
+  const emptyReports: ClientReports = {
+    clientId: '1',
+    totalReports: 0,
+    reports: [],
+    isFlagged: false,
+    flagThreshold: 3,
+  };
+
   it('retrieves the report history', async () => {
-    const response = {
+    const response: ClientReports = {
       clientId: '1',
       totalReports: 1,
       reports: [report],
+      isFlagged: false,
+      flagThreshold: 3,
     };
 
     vi.mocked(apiClient.get).mockResolvedValue(response);
@@ -44,11 +57,7 @@ describe('Client reports API', () => {
   it('passes the abort signal when retrieving reports', async () => {
     const controller = new AbortController();
 
-    vi.mocked(apiClient.get).mockResolvedValue({
-      clientId: '1',
-      totalReports: 0,
-      reports: [],
-    });
+    vi.mocked(apiClient.get).mockResolvedValue(emptyReports);
 
     await ownerClientApi.getClientReports('1', controller.signal);
 
@@ -59,9 +68,8 @@ describe('Client reports API', () => {
 
   it('encodes the client ID when retrieving reports', async () => {
     vi.mocked(apiClient.get).mockResolvedValue({
+      ...emptyReports,
       clientId: 'client/1',
-      totalReports: 0,
-      reports: [],
     });
 
     await ownerClientApi.getClientReports('client/1');
@@ -151,5 +159,49 @@ describe('Client reports API', () => {
         notes: null,
       })
     ).rejects.toThrow('Unable to create report');
+  });
+
+  // OWN-SLK-47 Automatic client flagging
+
+  it('returns the flagging information for an unflagged client', async () => {
+    vi.mocked(apiClient.get).mockResolvedValue(emptyReports);
+
+    const result = await ownerClientApi.getClientReports('1');
+
+    expect(result.isFlagged).toBe(false);
+    expect(result.flagThreshold).toBe(3);
+    expect(result.totalReports).toBe(0);
+  });
+
+  it('returns the flagging information for a flagged client', async () => {
+    const response: ClientReports = {
+      clientId: '1',
+      totalReports: 3,
+      isFlagged: true,
+      flagThreshold: 3,
+      reports: [
+        report,
+        {
+          ...report,
+          clientReportId: '2',
+          reason: 'DifficultClient',
+        },
+        {
+          ...report,
+          clientReportId: '3',
+          reason: 'RequestedModification',
+        },
+      ],
+    };
+
+    vi.mocked(apiClient.get).mockResolvedValue(response);
+
+    const result = await ownerClientApi.getClientReports('1');
+
+    expect(result.isFlagged).toBe(true);
+    expect(result.flagThreshold).toBe(3);
+    expect(result.totalReports).toBe(3);
+    expect(result.reports).toHaveLength(3);
+    expect(result).toEqual(response);
   });
 });
