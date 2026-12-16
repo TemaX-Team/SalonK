@@ -1,0 +1,64 @@
+.owner-clients.client-profile {
+    max-width: 850px;
+    min-height: 65vh;
+    margin: 0 auto;
+}
+
+.client-profile .owner-clients-header h1 {
+    margin-bottom: 10px;
+}
+
+.client-profile .owner-clients-header p {
+    margin-bottom: 0;
+    color: var(--color-text-muted);
+}
+
+.client-profile-panel {
+    background: var(--color-bg-surface);
+}
+
+    .client-profile-panel fieldset {
+        margin-bottom: 24px;
+    }
+
+    .client-profile-panel .owner-clients-input {
+        margin-bottom: 20px;
+    }
+
+    .client-profile-panel input[aria-invalid="true"] {
+        border: 2px solid #992929;
+    }
+
+.client-profile-field-error {
+    color: #992929;
+    margin-top: -12px;
+    margin-bottom: 16px;
+    font-size: 0.9rem;
+}
+
+.client-profile .owner-clients-actions {
+    margin-bottom: 0;
+    justify-content: flex-end;
+}
+
+.client-profile-panel small {
+    display: block;
+}
+
+@media (max-width: 768px) {
+    .owner-clients.client-profile {
+        padding: 20px 16px 32px;
+    }
+
+    .client-profile-panel {
+        padding: 18px;
+    }
+
+    .client-profile .owner-clients-actions {
+        flex-wrap: wrap;
+    }
+
+        .client-profile .owner-clients-actions button {
+            flex: 1;
+        }
+}

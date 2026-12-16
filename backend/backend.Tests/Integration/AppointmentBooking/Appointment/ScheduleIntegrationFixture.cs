@@ -1,6 +1,7 @@
 
 using backend.Data;
 using backend.Models.AppointmentBooking.Appointments;
+using backend.Models.ArtistResourceRental.Artist;
 using backend.Models.ClientManagement;
 using backend.Models.AppointmentBooking.Services;
 using Microsoft.EntityFrameworkCore;
@@ -108,6 +109,17 @@ public class ScheduleIntegrationFixture : IAsyncLifetime
 
         context.Clients.Add(client);
         context.Services.Add(service);
+
+        // SLK-64: the test Artist login ("test-artist") needs an approved account,
+        // otherwise the approval gate answers 403 before the endpoint's own checks run.
+        context.Artists.Add(new Artist
+        {
+            Name = "Test Artist",
+            Email = "schedule-test-artist@salonk.test",
+            PhoneNumber = "5145551234",
+            IsAuthorized = true,
+            AuthUserId = "test-artist"
+        });
 
         context.Appointments.AddRange(
             confirmed,

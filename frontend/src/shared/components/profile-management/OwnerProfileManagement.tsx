@@ -1,13 +1,23 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import Modal from 'react-bootstrap/Modal';
-import '@/pages/client-management/owner/OwnerClients.css';
+import '@/pages/client-management/owner/pages/OwnerClients.css';
+import { isValidField } from './profileValidation';
+import type { ProfileField } from './profileValidation';
 
 interface ProfileSummary {
   id: string;
   name: string;
   email?: string | null;
   phoneNumber?: string | null;
+  isFlagged?: boolean;
+  /** SLK-64: shows a "pending" badge in the list (artists the owner hasn't approved). */
+  pending?: boolean;
+}
+
+/** SLK-64: what renderExtra can do, e.g. refresh the list after changing a status. */
+export interface ProfileExtraActions {
+  refreshList: () => void;
 }
 
 interface ManagedProfile extends ProfileSummary {
@@ -26,10 +36,15 @@ interface OwnerProfileManagementProps<Profile extends ManagedProfile> {
   ready: boolean;
   isFrench: boolean;
   translate: (key: string, options?: { defaultValue: string }) => string;
-  searchProfiles: (search: string, signal: AbortSignal) => Promise<ProfileSummary[]>;
+  searchProfiles: (
+    search: string,
+    signal: AbortSignal
+  ) => Promise<ProfileSummary[]>;
   getProfile: (id: string, signal: AbortSignal) => Promise<Profile>;
   updateProfile: (id: string, form: ProfileForm) => Promise<Profile>;
-  renderExtra?: (profile: Profile) => ReactNode;
+  renderExtra?: (profile: Profile, actions: ProfileExtraActions) => ReactNode;
+
+  renderListBadge?: (profile: ProfileSummary) => ReactNode;
 }
 
 function useIsMobile() {
@@ -65,7 +80,6 @@ function createForm(profile: ManagedProfile): ProfileForm {
   };
 }
 
-type ProfileField = keyof ProfileForm;
 type ValidationErrors = Partial<Record<ProfileField, boolean>>;
 
 const validationFields: ProfileField[] = [
@@ -75,29 +89,6 @@ const validationFields: ProfileField[] = [
   'notes',
 ];
 
-function isValidField(field: ProfileField, value: string): boolean {
-  const trimmed = value.trim();
-
-  switch (field) {
-    case 'name':
-      return (
-        trimmed.length <= 150 &&
-        /\p{L}/u.test(trimmed) &&
-        /^[\p{L}\p{M} .'’·\p{Pd}]+$/u.test(trimmed)
-      );
-    case 'email':
-      return (
-        trimmed.length <= 254 &&
-        /^[a-z0-9!#$%&'*+\/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+\/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(
-          trimmed
-        )
-      );
-    case 'phoneNumber':
-      return trimmed === '' || /^[0-9]{10}$/.test(trimmed);
-    case 'notes':
-      return value.length <= 2000;
-  }
-}
 
 export default function OwnerProfileManagement<Profile extends ManagedProfile>({
   kind,
@@ -108,8 +99,8 @@ export default function OwnerProfileManagement<Profile extends ManagedProfile>({
   getProfile,
   updateProfile,
   renderExtra,
+  renderListBadge,
 }: OwnerProfileManagementProps<Profile>) {
-
   const isMobile = useIsMobile();
 
   const [profiles, setProfiles] = useState<ProfileSummary[]>([]);
@@ -389,9 +380,7 @@ export default function OwnerProfileManagement<Profile extends ManagedProfile>({
         aria-busy={loadingProfile || saving}
       >
         <div className="owner-client-profile-header">
-          <h2 id={`${kind}-profile-title`}>
-            {profile?.name || t('profile')}
-          </h2>
+          <h2 id={`${kind}-profile-title`}>{profile?.name || t('profile')}</h2>
 
           {profile && !editing && (
             <button
@@ -442,9 +431,7 @@ export default function OwnerProfileManagement<Profile extends ManagedProfile>({
               <fieldset disabled={saving}>
                 <legend>{t('contactInformation')}</legend>
 
-                <label htmlFor={`${kind}-full-name`}>
-                  {t('name')}
-                </label>
+                <label htmlFor={`${kind}-full-name`}>{t('name')}</label>
 
                 <input
                   id={`${kind}-full-name`}
@@ -454,9 +441,7 @@ export default function OwnerProfileManagement<Profile extends ManagedProfile>({
                   readOnly={!editing}
                   required
                   maxLength={150}
-                  onChange={event =>
-                    updateField('name', event.target.value)
-                  }
+                  onChange={event => updateField('name', event.target.value)}
                 />
                 {renderFieldError('name')}
 
@@ -526,9 +511,7 @@ export default function OwnerProfileManagement<Profile extends ManagedProfile>({
               <fieldset disabled={saving}>
                 <legend>{t('notes')}</legend>
 
-                <label htmlFor={`${kind}-notes`}>
-                  {t('privateNotes')}
-                </label>
+                <label htmlFor={`${kind}-notes`}>{t('privateNotes')}</label>
 
                 <textarea
                   id={`${kind}-notes`}
@@ -564,7 +547,9 @@ export default function OwnerProfileManagement<Profile extends ManagedProfile>({
                 </div>
               )}
             </form>
-            {renderExtra?.(profile)}
+            {renderExtra?.(profile, {
+              refreshList: () => setRefreshKey(previous => previous + 1),
+            })}
           </>
         ) : null}
       </section>
@@ -634,6 +619,13 @@ export default function OwnerProfileManagement<Profile extends ManagedProfile>({
                     onClick={() => selectProfile(entry.id)}
                   >
                     <strong>{entry.name}</strong>
+                    {renderListBadge?.(entry)}
+
+                    {entry.pending && (
+                      <span className="owner-profile-pending-badge">
+                        {t('pendingBadge')}
+                      </span>
+                    )}
 
                     <span>{entry.email || t('notProvided')}</span>
 

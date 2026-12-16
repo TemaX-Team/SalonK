@@ -115,10 +115,10 @@
         transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-        .language-switcher button.active {
-            background-color: #cc4778;
-            color: #ffffff;
-        }
+.language-switcher button.active {
+    background-color: #c43f70;
+    color: #ffffff;
+}
 
 /* ==============================
    Authentication actions

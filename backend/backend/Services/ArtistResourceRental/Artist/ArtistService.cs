@@ -157,6 +157,36 @@ public class ArtistService : IArtistService
         return ArtistMapper.ToOwnerProfile(artist);
     }
 
+    public async Task<OwnerArtistProfileDTO?>
+        SetArtistAuthorizationAsync(
+            string artistId,
+            bool isAuthorized,
+            CancellationToken cancellationToken = default)
+    {
+        if (!TryParseArtistId(artistId, out var id))
+        {
+            return null;
+        }
+
+        var artist = await _artistRepository.GetTrackedByIdAsync(
+            id,
+            cancellationToken);
+
+        if (artist is null)
+        {
+            return null;
+        }
+
+        // Reservations are not touched: removing the approval only stops the
+        // artist from using the app until they are approved again.
+        artist.IsAuthorized = isAuthorized;
+
+        await _artistRepository.SaveChangesAsync(
+            cancellationToken);
+
+        return ArtistMapper.ToOwnerProfile(artist);
+    }
+
     private static bool TryParseArtistId(
         string artistId,
         out ArtistId id)

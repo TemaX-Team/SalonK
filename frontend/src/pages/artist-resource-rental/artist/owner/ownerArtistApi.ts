@@ -36,6 +36,17 @@ export const ownerArtistApi = {
     );
   },
 
+  /** SLK-64: approves (true) or removes the approval of (false) an artist. */
+  setArtistAuthorization(
+    artistId: string,
+    isAuthorized: boolean
+  ): Promise<OwnerArtistProfile> {
+    return apiClient.put<OwnerArtistProfile>(
+      `${BASE_URL}/${encodeURIComponent(artistId)}/authorization`,
+      { isAuthorized }
+    );
+  },
+
   updateArtistProfile(
     artistId: string,
     request: UpdateArtistProfile

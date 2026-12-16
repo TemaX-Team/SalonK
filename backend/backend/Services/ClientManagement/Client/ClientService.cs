@@ -12,13 +12,17 @@ namespace backend.Services.ClientManagement;
 public class ClientService : IClientService
 {
     private readonly IClientRepository _clientRepository;
+    private readonly IClientReportQueryService _reportQueryService;
 
-    public ClientService(IClientRepository clientRepository)
+    public ClientService(
+        IClientRepository clientRepository,
+        IClientReportQueryService reportQueryService)
     {
         _clientRepository = clientRepository;
+        _reportQueryService = reportQueryService;
     }
 
-    // ---- Registration (STM-SLK-12) ----
+
 
     public async Task<bool> ExistsAsync(
         string authUserId,
@@ -57,7 +61,7 @@ public class ClientService : IClientService
             cancellationToken);
     }
 
-    // ---- Client privileges (STM-SLK-65) ----
+
 
     public async Task<ClientProfileDTO?> GetMyProfileAsync(
         ClaimsPrincipal user,
@@ -70,6 +74,42 @@ public class ClientService : IClientService
         return client is null
             ? null
             : ClientMapper.ToProfileDTO(client);
+    }
+
+    public async Task<ClientProfileDTO?> UpdateMyProfileAsync(
+    ClaimsPrincipal user,
+    UpdateOwnProfileDTO request,
+    CancellationToken cancellationToken = default)
+    {
+        if (!user.IsInRole(Roles.Client))
+        {
+            return null;
+        }
+
+        Validator.ValidateObject(
+            request,
+            new ValidationContext(request),
+            validateAllProperties: true);
+
+        var client = await FindSignedInClientAsync(
+            user,
+            cancellationToken);
+
+        if (client is null)
+        {
+            return null;
+        }
+
+        client.FullName = request.FullName.Trim();
+        client.Email = request.Email.Trim();
+        client.PhoneNumber =
+            request.PhoneNumber?.Trim() ?? string.Empty;
+
+        await _clientRepository.UpdateAsync(
+            client,
+            cancellationToken);
+
+        return ClientMapper.ToProfileDTO(client);
     }
 
     public async Task<IReadOnlyList<ClientAppointmentDTO>?> GetMyAppointmentsAsync(
@@ -102,12 +142,17 @@ public class ClientService : IClientService
     {
         if (user.IsInRole(Roles.Owner))
         {
-            return clientId is not null && ClientMapper.TryParseClientId(clientId, out var id)
-                ? await _clientRepository.GetByIdAsync(id, cancellationToken)
+            return clientId is not null &&
+                   ClientMapper.TryParseClientId(clientId, out var id)
+                ? await _clientRepository.GetByIdAsync(
+                    id,
+                    cancellationToken)
                 : null;
         }
 
-        return await FindSignedInClientAsync(user, cancellationToken);
+        return await FindSignedInClientAsync(
+            user,
+            cancellationToken);
     }
 
     public async Task<bool> CanViewClientAsync(
@@ -165,7 +210,7 @@ public class ClientService : IClientService
                 cancellationToken);
     }
 
-    // ---- Browse client profiles (OWN-SLK-45) ----
+
 
     public async Task<IReadOnlyList<OwnerClientSummaryDTO>> SearchClientsAsync(
         string? searchTerm,
@@ -175,8 +220,20 @@ public class ClientService : IClientService
             searchTerm,
             cancellationToken);
 
+        var reportCounts =
+            await _reportQueryService.GetReportCountsAsync(
+                cancellationToken);
+
         return clients
-            .Select(ClientMapper.ToOwnerSummaryDTO)
+            .Select(client =>
+            {
+                var dto = ClientMapper.ToOwnerSummaryDTO(client);
+
+                dto.IsFlagged = ClientFlaggingPolicy.IsFlagged(
+                    reportCounts.GetValueOrDefault(client.ClientId));
+
+                return dto;
+            })
             .ToList();
     }
 
@@ -203,9 +260,15 @@ public class ClientService : IClientService
                 id,
                 cancellationToken);
 
-        return ClientMapper.ToOwnerProfileDTO(
+        var profile = ClientMapper.ToOwnerProfileDTO(
             client,
             appointments);
+
+        profile.IsFlagged = await IsClientFlaggedAsync(
+            id,
+            cancellationToken);
+
+        return profile;
     }
 
     public async Task<OwnerClientProfileDTO?> UpdateClientProfileAsync(
@@ -250,8 +313,26 @@ public class ClientService : IClientService
                 id,
                 cancellationToken);
 
-        return ClientMapper.ToOwnerProfileDTO(
+        var profile = ClientMapper.ToOwnerProfileDTO(
             client,
             appointments);
+
+        profile.IsFlagged = await IsClientFlaggedAsync(
+            id,
+            cancellationToken);
+
+        return profile;
+    }
+
+    private async Task<bool> IsClientFlaggedAsync(
+        ClientId clientId,
+        CancellationToken cancellationToken)
+    {
+        var reportCount =
+            await _reportQueryService.CountByClientIdAsync(
+                clientId,
+                cancellationToken);
+
+        return ClientFlaggingPolicy.IsFlagged(reportCount);
     }
 }

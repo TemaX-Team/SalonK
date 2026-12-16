@@ -24,7 +24,7 @@ public class RegistrationServiceTests
         _artistRepository = new TestArtistRepository();
 
         var clientService =
-            new ClientService(_clientRepository);
+            new ClientService(_clientRepository, new ClientReportQueryService(new TestClientReportRepository()));
 
         var artistService =
             new ArtistService(_artistRepository);

@@ -6,11 +6,13 @@ import { ROLES, type Role } from './roles';
  */
 export const PERMISSIONS = {
   viewOwnSchedule: [ROLES.Client],
+  editOwnProfile: [ROLES.Client],
   viewSalonSchedule: [ROLES.Owner],
   viewResourceSchedule: [ROLES.Artist, ROLES.Owner],
   manageClientProfiles: [ROLES.Owner],
   manageArtistProfiles: [ROLES.Owner],
   viewOwnerDashboard: [ROLES.Owner],
+  manageResourceAvailability: [ROLES.Owner],
   makeReservation: [ROLES.Artist, ROLES.Owner],
 } as const satisfies Record<string, readonly Role[]>;
 

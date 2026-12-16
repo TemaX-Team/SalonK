@@ -9,4 +9,7 @@ public class OwnerArtistSummaryDTO
     public string? Email { get; set; }
 
     public string PhoneNumber { get; set; } = string.Empty;
+
+    /// <summary>SLK-64: false while the owner has not approved the artist.</summary>
+    public bool IsAuthorized { get; set; }
 }

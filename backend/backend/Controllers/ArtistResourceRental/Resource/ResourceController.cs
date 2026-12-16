@@ -1,12 +1,54 @@
+using backend.DTOs.ArtistResourceRental.Resource;
+using backend.Models.ArtistResourceRental.Resource;
 using backend.Routing;
-using Microsoft.AspNetCore.Http;
+using backend.Services.ArtistResourceRental.Resource;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace backend.Controllers.ArtistResourceRental.Resource
+namespace backend.Controllers.ArtistResourceRental.Resource;
+
+[Route($"{ApiRoutes.V1}/[controller]")]
+[ApiController]
+[Authorize(Roles = Roles.Owner)]
+public class ResourceController : ControllerBase
 {
-    [Route($"api/{ApiRoutes.V1}/[controller]")]
-    [ApiController]
-    public class ResourceController : ControllerBase
+    private readonly IResourceService _resourceService;
+
+    public ResourceController(
+        IResourceService resourceService)
     {
+        _resourceService = resourceService;
+    }
+
+    [HttpPatch("{resourceId}/availability")]
+    public async Task<IActionResult> UpdateAvailability(
+        uint resourceId,
+        [FromBody] UpdateResourceAvailabilityDTO request,
+        CancellationToken cancellationToken)
+    {
+        if (request.AvailabilityStatus is not { } status ||
+            !Enum.IsDefined(status))
+        {
+            return BadRequest(new
+            {
+                code = "INVALID_AVAILABILITY_STATUS"
+            });
+        }
+
+        var updated = await _resourceService
+            .UpdateAvailabilityAsync(
+                new ResourceId(resourceId),
+                status,
+                cancellationToken);
+
+        if (!updated)
+        {
+            return NotFound(new
+            {
+                code = "RESOURCE_NOT_FOUND"
+            });
+        }
+
+        return NoContent();
     }
 }
