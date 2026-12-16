@@ -192,6 +192,15 @@
     "artist": "Artiste",
     "selectArtist": "Sélectionner un artiste",
     "noArtists": "Aucun artiste autorisé n'est disponible."
+  },
+  "addResource": {
+    "title": "Ajouter une ressource",
+    "description": "Ajoutez une nouvelle ressource que les artistes pourront réserver.",
+    "type": "Type de ressource",
+    "defaultAvailability": "La nouvelle ressource sera disponible par défaut.",
+    "submit": "Ajouter la ressource",
+    "saving": "Ajout en cours...",
+    "error": "Impossible d'ajouter la ressource. Veuillez réessayer."
   }
 
 

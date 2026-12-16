@@ -378,7 +378,9 @@ public class ReservationConcurrencyTests
             throw new NotSupportedException();
         }
     }
-    private sealed class FakeTransaction   : IDbContextTransaction
+
+    private sealed class FakeTransaction
+        : IDbContextTransaction
     {
         private readonly Action _onCommit;
         private readonly Action _onDispose;
@@ -431,9 +433,17 @@ public class ReservationConcurrencyTests
         }
     }
 
+
     private sealed class FakeResourceService
-    : IResourceService
+        : IResourceService
     {
+        public Task<ResourceModel> CreateAsync(
+            ResourceType resourceType,
+            CancellationToken cancellationToken = default)
+        {
+            throw new NotSupportedException();
+        }
+
         public Task<IReadOnlyList<ResourceModel>>
             GetAvailableResourcesByTypeAsync(
                 ResourceType resourceType,

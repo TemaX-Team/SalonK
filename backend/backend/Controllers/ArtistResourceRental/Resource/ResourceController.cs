@@ -51,4 +51,32 @@ public class ResourceController : ControllerBase
 
         return NoContent();
     }
+
+    [HttpPost]
+    public async Task<IActionResult> CreateResource(
+    [FromBody] CreateResourceDTO request,
+    CancellationToken cancellationToken)
+    {
+        if (request.ResourceType is not { } resourceType ||
+            !Enum.IsDefined(resourceType))
+        {
+            return BadRequest(new
+            {
+                code = "INVALID_RESOURCE_TYPE"
+            });
+        }
+
+        var resource = await _resourceService.CreateAsync(
+            resourceType,
+            cancellationToken);
+
+        return StatusCode(
+            StatusCodes.Status201Created,
+            new
+            {
+                resourceId = resource.resourceId.Value,
+                resourceType = resource.resourceType,
+                availabilityStatus = resource.availabilityStatus
+            });
+    }
 }

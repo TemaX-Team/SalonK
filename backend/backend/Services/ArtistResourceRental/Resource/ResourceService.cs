@@ -51,5 +51,26 @@ namespace backend.Services.ArtistResourceRental.Resource
                 availabilityStatus,
                 cancellationToken);
         }
+        public async Task<ResourceModel> CreateAsync(
+        ResourceType resourceType,
+        CancellationToken cancellationToken = default)
+        {
+            if (!Enum.IsDefined(resourceType))
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(resourceType));
+            }
+
+            var resource = new ResourceModel
+            {
+                resourceType = resourceType,
+                availabilityStatus =
+                    ResourceAvailabilityStatus.Available
+            };
+
+            return await _resourceRepository.CreateAsync(
+                resource,
+                cancellationToken);
+        }
     }
 }

@@ -20,5 +20,9 @@ namespace backend.Services.ArtistResourceRental.Resource
             ResourceId resourceId,
             ResourceAvailabilityStatus availabilityStatus,
             CancellationToken cancellationToken = default);
+        Task<ResourceModel> CreateAsync(
+            ResourceType resourceType,
+            CancellationToken cancellationToken = default);
     }
+
 }
