@@ -88,7 +88,8 @@ jobs:
             /d:sonar.scanner.scanAll=true \
             /d:sonar.qualitygate.wait=true \
             /d:sonar.qualitygate.timeout=300 \
-            /d:sonar.exclusions="**/node_modules/**,**/dist/**,**/bin/**,**/obj/**,**/coverage/**,**/playwright-report/**,**/test-results/**,**/.lighthouseci/**,**/lighthouse-reports/**" \            /d:sonar.javascript.lcov.reportPaths="frontend/coverage/lcov.info" \
+            /d:sonar.exclusions="**/node_modules/**,**/dist/**,**/bin/**,**/obj/**,**/coverage/**,**/playwright-report/**,**/test-results/**,**/.lighthouseci/**,**/lighthouse-reports/**" \
+            /d:sonar.javascript.lcov.reportPaths="frontend/coverage/lcov.info" \
             /d:sonar.cs.opencover.reportsPaths="**/coverage.opencover.xml" \
             /d:sonar.coverage.exclusions="tests/**"
 
