@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -15,6 +16,8 @@ import type {
     ResourceSchedule,
     ResourceAvailabilityStatus,
 } from '../../reservation/helpers/resourceScheduleTypes';
+
+import AddResourceModal from './AddResourceModal';
 
 import '@/pages/appointment-booking/service/services.css';
 import './OwnerResources.css';
@@ -35,6 +38,9 @@ export default function OwnerResources() {
         useState<number | null>(null);
 
     const [refreshKey, setRefreshKey] = useState(0);
+
+    const [showAddModal, setShowAddModal] =
+        useState(false);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -78,7 +84,7 @@ export default function OwnerResources() {
     async function toggleAvailability(
         resource: ResourceSchedule,
     ) {
-        if (savingId !== null) return;
+        if (savingId !== null || showAddModal) return;
 
         const nextStatus: ResourceAvailabilityStatus =
             resource.availabilityStatus === 'Available'
@@ -109,6 +115,11 @@ export default function OwnerResources() {
         } finally {
             setSavingId(null);
         }
+    }
+
+    function handleResourceCreated() {
+        setShowAddModal(false);
+        setRefreshKey(key => key + 1);
     }
 
     if (!ready) {
@@ -192,16 +203,37 @@ export default function OwnerResources() {
                                     {t('schedule.filter.all')}
                                 </h2>
 
-                                <button
-                                    type="button"
-                                    className="owner-resources-refresh"
-                                    disabled={savingId !== null}
-                                    onClick={() =>
-                                        setRefreshKey(key => key + 1)
-                                    }
-                                >
-                                    {t('schedule.navigation.refresh')}
-                                </button>
+                                <div className="owner-resources-header-actions">
+                                    <button
+                                        type="button"
+                                        className="owner-resources-refresh"
+                                        disabled={
+                                            savingId !== null ||
+                                            showAddModal
+                                        }
+                                        onClick={() =>
+                                            setRefreshKey(key => key + 1)
+                                        }
+                                    >
+                                        {t('schedule.navigation.refresh')}
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        className="add-resource-button"
+                                        disabled={
+                                            savingId !== null ||
+                                            showAddModal
+                                        }
+                                        onClick={() =>
+                                            setShowAddModal(true)
+                                        }
+                                    >
+                                        <span aria-hidden="true">+</span>
+                                        {' '}
+                                        {t('addResource.title')}
+                                    </button>
+                                </div>
                             </header>
 
                             {updateError && (
@@ -268,7 +300,10 @@ export default function OwnerResources() {
                                                             ? 'is-available'
                                                             : '',
                                                     ].filter(Boolean).join(' ')}
-                                                    disabled={savingId !== null}
+                                                    disabled={
+                                                        savingId !== null ||
+                                                        showAddModal
+                                                    }
                                                     onClick={() =>
                                                         void toggleAvailability(resource)
                                                     }
@@ -286,6 +321,13 @@ export default function OwnerResources() {
                     </>
                 )}
             </div>
+
+            {showAddModal && (
+                <AddResourceModal
+                    onClose={() => setShowAddModal(false)}
+                    onCreated={handleResourceCreated}
+                />
+            )}
         </main>
     );
 }

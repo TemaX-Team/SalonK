@@ -1,4 +1,5 @@
-﻿using backend.Models.ArtistResourceRental.Resource;
+﻿
+using backend.Models.ArtistResourceRental.Resource;
 using backend.Repositories.ArtistResourceRental.Resource;
 using backend.Services.ArtistResourceRental.Resource;
 using ResourceModel = backend.Models.ArtistResourceRental.Resource.Resource;
@@ -28,6 +29,111 @@ public class ResourceServiceTests
             resourceType = type,
             availabilityStatus = status
         };
+    }
+
+    [Theory]
+    [InlineData(ResourceType.Chair)]
+    [InlineData(ResourceType.Bed)]
+    public async Task CreateAsync_ValidType_CreatesResource(
+        ResourceType resourceType)
+    {
+        var result = await _service.CreateAsync(resourceType);
+
+        Assert.Equal(resourceType, result.resourceType);
+        Assert.Single(_repository.Resources);
+        Assert.Same(result, _repository.Resources[0]);
+        Assert.Equal(1, _repository.CreateCalls);
+    }
+
+    [Fact]
+    public async Task CreateAsync_IsAvailableByDefault()
+    {
+        var result = await _service.CreateAsync(
+            ResourceType.Chair);
+
+        Assert.Equal(
+            ResourceAvailabilityStatus.Available,
+            result.availabilityStatus);
+
+        Assert.True(result.IsAvailable());
+    }
+
+    [Fact]
+    public async Task CreateAsync_InvalidType_ThrowsException()
+    {
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
+            () => _service.CreateAsync((ResourceType)99));
+
+        Assert.Empty(_repository.Resources);
+        Assert.Equal(0, _repository.CreateCalls);
+    }
+
+    [Fact]
+    public async Task CreateAsync_ForwardsCancellationToken()
+    {
+        using var cancellation =
+            new CancellationTokenSource();
+
+        await _service.CreateAsync(
+            ResourceType.Bed,
+            cancellation.Token);
+
+        Assert.Equal(
+            cancellation.Token,
+            _repository.LastCancellationToken);
+    }
+
+    [Fact]
+    public async Task CreateAsync_DoesNotModifyExistingResources()
+    {
+        var existing = CreateResource(
+            1,
+            ResourceType.Chair,
+            ResourceAvailabilityStatus.Unavailable);
+
+        _repository.Resources.Add(existing);
+
+        var created = await _service.CreateAsync(
+            ResourceType.Chair);
+
+        Assert.Equal(2, _repository.Resources.Count);
+
+        Assert.Equal(
+            ResourceAvailabilityStatus.Unavailable,
+            existing.availabilityStatus);
+
+        Assert.Equal(
+            ResourceAvailabilityStatus.Available,
+            created.availabilityStatus);
+
+        Assert.NotEqual(
+            existing.resourceId,
+            created.resourceId);
+    }
+
+    [Fact]
+    public async Task CreateAsync_AllowsMultipleResourcesOfSameType()
+    {
+        var first = await _service.CreateAsync(
+            ResourceType.Chair);
+
+        var second = await _service.CreateAsync(
+            ResourceType.Chair);
+
+        Assert.Equal(2, _repository.Resources.Count);
+        Assert.NotEqual(first.resourceId, second.resourceId);
+        Assert.Equal(first.resourceType, second.resourceType);
+    }
+
+    [Fact]
+    public async Task CreateAsync_NewResourceAppearsInGetAll()
+    {
+        var created = await _service.CreateAsync(
+            ResourceType.Bed);
+
+        var resources = await _service.GetAllAsync();
+
+        Assert.Contains(created, resources);
     }
 
     [Fact]
@@ -276,6 +382,27 @@ public class ResourceServiceTests
         { get; private set; }
 
         public int UpdateCalls { get; private set; }
+
+        public int CreateCalls { get; private set; }
+
+        public Task<ResourceModel> CreateAsync(
+            ResourceModel resource,
+            CancellationToken cancellationToken = default)
+        {
+            CreateCalls++;
+            LastCancellationToken = cancellationToken;
+
+            var nextId = Resources
+                .Select(r => r.resourceId.Value)
+                .DefaultIfEmpty(0u)
+                .Max() + 1u;
+
+            resource.resourceId = new ResourceId(nextId);
+
+            Resources.Add(resource);
+
+            return Task.FromResult(resource);
+        }
 
         public Task<IReadOnlyList<ResourceModel>> GetAllAsync(
             CancellationToken cancellationToken = default)

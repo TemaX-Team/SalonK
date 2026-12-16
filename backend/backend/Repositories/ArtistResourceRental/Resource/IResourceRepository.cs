@@ -22,4 +22,9 @@ public interface IResourceRepository
         ResourceId resourceId,
         ResourceAvailabilityStatus availabilityStatus,
         CancellationToken cancellationToken = default);
+
+    Task<global::backend.Models.ArtistResourceRental.Resource.Resource>
+    CreateAsync(
+        global::backend.Models.ArtistResourceRental.Resource.Resource resource,
+        CancellationToken cancellationToken = default);
 }
