@@ -13,7 +13,8 @@ public static class ArtistMapper
             ArtistId = artist.ArtistId.Value.ToString(),
             Name = artist.Name,
             Email = artist.Email,
-            PhoneNumber = artist.PhoneNumber
+            PhoneNumber = artist.PhoneNumber,
+            IsAuthorized = artist.IsAuthorized
         };
     }
 
@@ -26,7 +27,8 @@ public static class ArtistMapper
             Name = artist.Name,
             Email = artist.Email,
             PhoneNumber = artist.PhoneNumber,
-            Notes = artist.Notes
+            Notes = artist.Notes,
+            IsAuthorized = artist.IsAuthorized
         };
     }
 }
