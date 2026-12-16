@@ -39,6 +39,10 @@ workspace "SalonK" "C4 Level 3 - Data Access Tier" {
                         tags "Repository"
                     }
 
+                    waiverSignatureR = component "WaiverSignatureRepository" "IWaiverSignatureRepository - Client signatures with the version signed; one per client and version" "EF Core" {
+                        tags "Repository"
+                    }
+
                     blockedR = component "BlockedPeriodRepository" "IBlockedPeriodRepository - Retrieve, create and remove blocked periods" "EF Core" {
                         tags "Repository"
                     }
@@ -90,8 +94,8 @@ workspace "SalonK" "C4 Level 3 - Data Access Tier" {
                         tags "Table"
                     }
 
-                    signedWaivers = component "signed_waivers" "PK signed_waiver_id, client and waiver references (planned)" "PostgreSQL table" {
-                        tags "Table,Planned"
+                    signedWaivers = component "WaiverSignatures" "PK WaiverSignatureId, FK ClientId and WaiverVersionId, SignedName, Language, SignedAt; unique per client and version, immutable" "PostgreSQL table" {
+                        tags "Table"
                     }
                 }
 
@@ -101,7 +105,7 @@ workspace "SalonK" "C4 Level 3 - Data Access Tier" {
                         tags "Table"
                     }
 
-                    services = component "Services" "PK ServiceId, bilingual name and description, price, duration and resource requirements" "PostgreSQL table" {
+                    services = component "Services" "PK ServiceId, bilingual name and description, price, duration, resource requirements and Active flag" "PostgreSQL table" {
                         tags "Table"
                     }
 
@@ -200,6 +204,8 @@ workspace "SalonK" "C4 Level 3 - Data Access Tier" {
 
         waiverR -> ef "Reads / writes"
 
+        waiverSignatureR -> ef "Reads / writes"
+
         blockedR -> ef "Reads / writes blocked periods"
 
         galleryR -> ef "Reads / writes"
@@ -246,7 +252,7 @@ workspace "SalonK" "C4 Level 3 - Data Access Tier" {
 
         ef -> galleryImages "Maps"
 
-        ef -> signedWaivers "Maps (planned)"
+        ef -> signedWaivers "Maps"
 
         ef -> waitingListEntries "Maps (planned)"
 
@@ -304,9 +310,9 @@ workspace "SalonK" "C4 Level 3 - Data Access Tier" {
         // PLANNED RELATIONSHIPS
         // ==============================================
 
-        signedWaivers -> clients "Client reference (planned)"
+        signedWaivers -> clients "FK ClientId"
 
-        signedWaivers -> waivers "Waiver reference (planned)"
+        signedWaivers -> waiverVersions "FK WaiverVersionId"
 
         waitingListEntries -> clients "FK client_id (planned)"
 

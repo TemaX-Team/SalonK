@@ -122,3 +122,104 @@ export function waiverTitle(waiver: Pick<WaiverText, 'titleFr' | 'titleEn'>, lan
 export function waiverBody(waiver: Pick<WaiverText, 'bodyFr' | 'bodyEn'>, language: string): string {
   return isFrench(language) ? waiver.bodyFr : waiver.bodyEn;
 }
+
+// ---- Fill out waiver: the signed-in client's waivers (/api/v1/clients/me/waivers) ----
+
+/** A waiver the selected services require: its current version (RequiredWaiverDTO). */
+export interface RequiredWaiver {
+  waiverId: number;
+  waiverVersionId: number;
+  versionNumber: number;
+  titleFr: string;
+  titleEn: string;
+  bodyFr: string;
+  bodyEn: string;
+  /** Whether the client already signed this version; then signedAt says when. */
+  signed: boolean;
+  signedAt: string | null;
+}
+
+/**
+ * A waiver the client still has to sign for an upcoming appointment (one the owner
+ * booked by phone), with neededBy, the start of the first appointment that needs it.
+ */
+export interface PendingWaiver extends RequiredWaiver {
+  neededBy: string;
+}
+
+/** A waiver the client signed, with the text of the version signed (WaiverSignatureResponseDTO). */
+export interface WaiverSignature {
+  waiverSignatureId: number;
+  waiverId: number;
+  waiverVersionId: number;
+  versionNumber: number;
+  titleFr: string;
+  titleEn: string;
+  bodyFr: string;
+  bodyEn: string;
+  signedName: string;
+  language: 'fr' | 'en';
+  signedAt: string;
+}
+
+/** What the client sends to sign a waiver (SignWaiverDTO). */
+export interface SignWaiverRequest {
+  waiverId: number;
+  waiverVersionId: number;
+  signedName: string;
+  agreed: boolean;
+  language: 'fr' | 'en';
+}
+
+/** The owner saved a new version of the waiver while the client was reading it. */
+export class WaiverOutdatedError extends Error {
+  constructor() {
+    super('The waiver was updated.');
+    this.name = 'WaiverOutdatedError';
+  }
+}
+
+const MY_WAIVERS_PATH = '/api/v1/clients/me/waivers';
+
+/** The current version of each waiver these services require, and whether the client signed it. */
+export function getRequiredWaivers(serviceIds: number[]): Promise<RequiredWaiver[]> {
+  const query = new URLSearchParams(serviceIds.map(id => ['serviceIds', String(id)]));
+  return readableErrors(
+    () => apiClient.get<RequiredWaiver[]>(`${MY_WAIVERS_PATH}/required?${query.toString()}`),
+    'Failed to load the required waivers',
+  );
+}
+
+/**
+ * Signs a waiver's current version. A version already signed returns the first
+ * signature. Rejects with WaiverOutdatedError when the owner saved a new version.
+ */
+export async function signWaiver(request: SignWaiverRequest): Promise<WaiverSignature> {
+  try {
+    return await apiClient.post<WaiverSignature>(`${MY_WAIVERS_PATH}/signatures`, request);
+  } catch (error) {
+    if (error instanceof ApiError) {
+      if (error.status === 409) throw new WaiverOutdatedError();
+      throw new Error(`Failed to sign the waiver (HTTP ${error.status}).`);
+    }
+
+    throw error;
+  }
+}
+
+/** Every waiver the client signed, newest first, with the exact text signed. */
+export function getMyWaiverSignatures(): Promise<WaiverSignature[]> {
+  return readableErrors(
+    () => apiClient.get<WaiverSignature[]>(`${MY_WAIVERS_PATH}/signatures`),
+    'Failed to load your waivers',
+  );
+}
+
+/** The waivers to sign before the client's upcoming appointments, soonest first. */
+export async function getPendingWaivers(): Promise<PendingWaiver[]> {
+  const pending = await readableErrors(
+    () => apiClient.get<Omit<PendingWaiver, 'signed' | 'signedAt'>[]>(`${MY_WAIVERS_PATH}/pending`),
+    'Failed to load your waivers to sign',
+  );
+  return pending.map(waiver => ({ ...waiver, signed: false, signedAt: null }));
+}

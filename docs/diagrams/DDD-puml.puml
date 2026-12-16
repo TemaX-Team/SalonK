@@ -47,7 +47,7 @@ rectangle "SalonK - DDD Domain Model" as SalonK #line.dashed {
         canBookRecurring: Boolean
         notificationPreference: NotificationPreference
         +addReport()
-        +recordSignedWaiver()
+        +signWaiver()
         +updateStatus()
       }
       VO(ClientId) {
@@ -72,56 +72,76 @@ rectangle "SalonK - DDD Domain Model" as SalonK #line.dashed {
       VO(ClientReportId) {
         value: uint
       }
-      ENTITY(SignedWaiver) {
-        signedWaiverId: SignedWaiverId
-        waiverId: WaiverId
-        signedDate: Date
-        expiryDate: Date
-        allergies: String?
-        templateVersion: Integer
-        status: WaiverStatus
+      ENTITY(WaiverSignature) {
+        waiverSignatureId: WaiverSignatureId
+        waiverVersionId: WaiverVersionId
+        signedName: String
+        language: Language
+        signedAt: DateTime
       }
-      VO(SignedWaiverId) {
+      VO(WaiverSignatureId) {
         value: uint
       }
-      VO(Signature) {
-        signatureData: String
-      }
-      ENUM(WaiverStatus) {
-        Signed
-        Expired
+      ENUM(Language) {
+        fr
+        en
       }
       Client *-- ClientId
       Client *-- ClientStatus
       Client *-- NotificationPreference
       Client *-- "0..*" ClientReport
       ClientReport *-- ClientReportId
-      Client *-- "0..*" SignedWaiver
-      SignedWaiver *-- SignedWaiverId
-      SignedWaiver *-- Signature
-      SignedWaiver *-- WaiverStatus
+      Client *-- "0..*" WaiverSignature
+      WaiverSignature *-- WaiverSignatureId
+      WaiverSignature *-- Language
       note bottom of Client
         Invariants:
-        - Reports and signed waivers belong to this client.
+        - Reports and waiver signatures belong to this client.
         - Existing reports and signatures are preserved.
-        - Signed waivers must retain their original signature and template version.
-        - A signed waiver's expiry date must be later than its signing date.
+        - A signature is for one exact waiver version and is never changed or deleted.
+        - One signature per waiver version; it never expires. A new version
+          of the waiver must be signed again.
       end note
     }
     
-      ENTITY(WaiverTemplate) {
+    rectangle "Waiver Aggregate" as W_A #White {
+      ROOT(Waiver) {
         waiverId: WaiverId
-        description: String
-        lastUpdate: Date
-        version: Integer
-        +replaceTemplate()
+        createdAt: DateTimeOffset
+        active: Boolean
+        versions: List<WaiverVersion>
+        currentVersion: WaiverVersion {derived}
+        +addVersion()
       }
       VO(WaiverId) {
         value: uint
       }
-      WaiverTemplate *-- WaiverId
-    
-    SignedWaiver ..> WaiverTemplate : template reference
+      ENTITY(WaiverVersion) {
+        waiverVersionId: WaiverVersionId
+        versionNumber: Integer
+        titleFr: String
+        titleEn: String
+        bodyFr: String
+        bodyEn: String
+        createdAt: DateTimeOffset
+      }
+      VO(WaiverVersionId) {
+        value: uint
+      }
+      Waiver *-- WaiverId
+      Waiver *-- "1..*" WaiverVersion
+      WaiverVersion *-- WaiverVersionId
+      note bottom of Waiver
+        Invariants:
+        - A version is never changed or deleted.
+        - Editing a waiver adds the next version;
+          the same text as the current version adds nothing.
+        - The current version is the highest version number.
+        - A version that was signed cannot be deleted.
+      end note
+    }
+
+    WaiverSignature ..> WaiverVersion : signs one version of
   }
 
   package "Appointment Booking & Scheduling" as SDBooking #F6A5A5 {
@@ -197,9 +217,11 @@ rectangle "SalonK - DDD Domain Model" as SalonK #line.dashed {
           duration: ServiceDuration
           price: ServicePrice
           resourceNeeded: List<ResourceType>
+          requiredWaivers: List<WaiverId>
           active: Boolean
           +updateService()
           +deactivate()
+          +reactivate()
       }
       VO(ServiceId) {
         value: uint
@@ -494,7 +516,8 @@ Service -right[dashed]-> ResourceType : required resource types
 
 ' Consent and Contract references
 
-SignedWaiver -right[dashed]-> WaiverTemplate : waiverId / templateVersion
+WaiverSignature -right[dashed]-> WaiverVersion : waiverVersionId
+Service -left[dashed]-> Waiver : required waivers
 SignedContract -right[dashed]-> ContractTemplate : template version
 
 ' Billing references

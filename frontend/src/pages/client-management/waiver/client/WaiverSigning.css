@@ -1,0 +1,93 @@
+/* Fill out waiver: the signing step on the booking page and "My waivers" on the profile. */
+
+.waiver-signing {
+  display: grid;
+  gap: 16px;
+}
+
+.waiver-signing-card,
+.my-waivers__item {
+  display: grid;
+  gap: 12px;
+  padding: 16px 20px;
+  border: 1px solid var(--color-border-default, #dee2e6);
+  border-radius: var(--radius-card, 12px);
+  background: var(--color-background-default, #fff);
+  text-align: left;
+}
+
+.waiver-signing-card__title,
+.my-waivers__title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+/* Long waivers scroll inside the card; line breaks the owner typed are kept. */
+.waiver-signing-card__text {
+  max-height: 16rem;
+  overflow-y: auto;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border-default, #dee2e6);
+  border-radius: 8px;
+  white-space: pre-line;
+  line-height: 1.5;
+}
+
+.waiver-signing-card__text:focus-visible {
+  outline: 3px solid var(--color-text-link, #0d6efd);
+  outline-offset: 2px;
+}
+
+.waiver-signing-card__form {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+.waiver-signing-card__form > div {
+  width: 100%;
+  max-width: 28rem;
+}
+
+.waiver-signing-card__form .form-text,
+.waiver-signing-card__form .invalid-feedback {
+  margin: 4px 0 0;
+}
+
+.waiver-signing-card__signed {
+  margin: 0;
+  font-weight: 600;
+}
+
+.my-waivers__list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.my-waivers__meta {
+  margin: 0;
+}
+
+.my-waivers__item summary {
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.my-waivers__body {
+  margin: 8px 0 0;
+  white-space: pre-line;
+  line-height: 1.5;
+}
+
+.waiver-signing-card__note {
+  margin: 0;
+  font-weight: 600;
+}
+
+.waiver-signing--profile > h2 {
+  margin: 0;
+}

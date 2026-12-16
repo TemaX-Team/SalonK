@@ -37,6 +37,7 @@ public class SalonKDbContext : DbContext
 
     public DbSet<Waiver> Waivers => Set<Waiver>();
     public DbSet<WaiverVersion> WaiverVersions => Set<WaiverVersion>();
+    public DbSet<WaiverSignature> WaiverSignatures => Set<WaiverSignature>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -301,6 +302,65 @@ modelBuilder.Entity<ClientReport>(entity =>
                 table.HasCheckConstraint(
                     "CK_WaiverVersion_VersionNumber",
                     "\"VersionNumber\" >= 1");
+            });
+        });
+
+        // Fill out waiver: a client's signature of one exact waiver version. Signatures
+        // are immutable too: the AddWaiverSignatures migration adds a trigger
+        // (TR_WaiverSignatures_Immutable) that refuses UPDATE and DELETE.
+        modelBuilder.Entity<WaiverSignature>(entity =>
+        {
+            entity.HasKey(s => s.WaiverSignatureId);
+
+            entity.Property(s => s.WaiverSignatureId)
+                .HasConversion(
+                    id => (long)id.Value,
+                    value => new WaiverSignatureId(checked((uint)value)))
+                .ValueGeneratedOnAdd()
+                .HasValueGenerator((_, _) =>
+                    new TemporaryUIntIdGenerator<WaiverSignatureId>(
+                        value => new WaiverSignatureId(value)));
+
+            entity.Property(s => s.ClientId)
+                .HasConversion(
+                    id => (long)id.Value,
+                    value => new ClientId(checked((uint)value)));
+
+            entity.Property(s => s.WaiverVersionId)
+                .HasConversion(
+                    id => (long)id.Value,
+                    value => new WaiverVersionId(checked((uint)value)));
+
+            entity.HasOne<Client>()
+                .WithMany()
+                .HasForeignKey(s => s.ClientId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(s => s.WaiverVersion)
+                .WithMany()
+                .HasForeignKey(s => s.WaiverVersionId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.Property(s => s.SignedName)
+                .IsRequired()
+                .HasMaxLength(150);
+
+            entity.Property(s => s.Language)
+                .IsRequired()
+                .HasMaxLength(2);
+
+            entity.Property(s => s.SignedAt)
+                .IsRequired();
+
+            // A client signs a waiver version once; that signature is reused.
+            entity.HasIndex(s => new { s.ClientId, s.WaiverVersionId })
+                .IsUnique();
+
+            entity.ToTable(table =>
+            {
+                table.HasCheckConstraint(
+                    "CK_WaiverSignature_Language",
+                    "\"Language\" IN ('fr', 'en')");
             });
         });
 

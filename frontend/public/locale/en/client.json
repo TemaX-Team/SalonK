@@ -121,9 +121,14 @@
       "CLIENT_CANNOT_BOOK": "Your account cannot book online. Please call the salon.",
       "CLIENT_PROFILE_NOT_FOUND": "Your client profile was not found.",
       "NOTES_TOO_LONG": "Your notes are too long (2000 characters at most).",
+      "WAIVERS_NOT_SIGNED": "Please sign the required waivers before booking.",
       "GENERIC": "The appointment could not be booked. Please try again."
     },
     "ownerIntro": "Book for a client (for example on the phone): choose the client, their services, then a time.",
+    "waivers": {
+      "title": "Waivers to sign",
+      "signFirst": "Sign every waiver above before confirming."
+    },
     "client": {
       "title": "Which client is it for?",
       "search": "Find the client",
@@ -138,6 +143,39 @@
       "text": "To book an appointment online, you need a client account.",
       "signUp": "Create an account",
       "signIn": "Sign in"
+    }
+  },
+  "waivers": {
+    "loading": "Loading waivers…",
+    "loadError": "The waivers could not be loaded. Please try again.",
+    "retry": "Try again",
+    "intro": "Read each waiver, then sign it by typing your full name.",
+    "textLabel": "Text of the waiver “{{title}}”",
+    "agree": "I have read and agree to this waiver",
+    "signedName": "Your full name",
+    "signedNameHelp": "Typing your name counts as your signature.",
+    "sign": "Sign",
+    "signing": "Signing…",
+    "signed": "Signed on {{date}}",
+    "ownerNotice": "The client will sign these waivers from their profile.",
+    "errors": {
+      "agreeRequired": "Check the box to confirm you agree.",
+      "nameRequired": "Type your full name to sign.",
+      "nameTooLong": "Your name must be 150 characters or fewer.",
+      "outdated": "This waiver was just updated. Please read the new version and sign it.",
+      "saveError": "The waiver could not be signed. Please try again."
+    },
+    "mine": {
+      "title": "My waivers",
+      "empty": "You haven't signed any waivers yet.",
+      "version": "Version {{number}}",
+      "signedBy": "Signed on {{date}} by {{name}}",
+      "read": "Read the waiver"
+    },
+    "pending": {
+      "title": "Waivers to sign",
+      "intro": "Sign these waivers before your appointment.",
+      "neededBy": "Needed for your appointment on {{date}}"
     }
   },
   "ownerClients": {

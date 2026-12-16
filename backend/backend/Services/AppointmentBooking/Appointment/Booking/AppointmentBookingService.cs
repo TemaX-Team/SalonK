@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using backend.Authorization;
+using backend.Services.ClientManagement.Waivers;
 using backend.DTOs.AppointmentBooking.Appointment.Client;
 using backend.Models.AppointmentBooking.Appointments;
 using backend.Models.AppointmentBooking.Services;
@@ -35,6 +36,7 @@ public class AppointmentBookingService : IAppointmentBookingService
     private readonly IReservationService _reservationService;
     private readonly IAppointmentRepository _appointmentRepository;
     private readonly IBookingConfirmationSender _confirmationSender;
+    private readonly WaiverSignatureService _waiverSignatureService;
     private readonly TimeProvider _timeProvider;
 
     public AppointmentBookingService(
@@ -43,6 +45,7 @@ public class AppointmentBookingService : IAppointmentBookingService
         IReservationService reservationService,
         IAppointmentRepository appointmentRepository,
         IBookingConfirmationSender confirmationSender,
+        WaiverSignatureService waiverSignatureService,
         TimeProvider? timeProvider = null)
     {
         _clientService = clientService;
@@ -50,6 +53,7 @@ public class AppointmentBookingService : IAppointmentBookingService
         _reservationService = reservationService;
         _appointmentRepository = appointmentRepository;
         _confirmationSender = confirmationSender;
+        _waiverSignatureService = waiverSignatureService;
         _timeProvider = timeProvider ?? TimeProvider.System;
     }
 
@@ -152,6 +156,15 @@ public class AppointmentBookingService : IAppointmentBookingService
         if (request.StartTime is not { } start || !IsValidStart(start))
         {
             return (null, BookingErrorCodes.InvalidStartTime);
+        }
+
+        // Fill out waiver: a client signs the current version of every waiver the
+        // services require before booking. The owner books by phone, so the client
+        // signs later from their profile.
+        if (!user.IsInRole(Roles.Owner) &&
+            (await _waiverSignatureService.GetUnsignedWaiversAsync(client.ClientId, services, cancellationToken)).Count > 0)
+        {
+            return (null, BookingErrorCodes.WaiversNotSigned);
         }
 
         var notes = string.IsNullOrWhiteSpace(request.Notes) ? null : request.Notes.Trim();

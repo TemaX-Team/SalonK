@@ -46,6 +46,8 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
                     waiverC = component "WaiverController" "Waiver creation, versioning and management" "ASP.NET Core"
 
+                    clientWaiverC = component "ClientWaiversController" "Client-only: required waivers, signing, signed waivers and waivers to sign" "ASP.NET Core"
+
                     galleryC = component "GalleryController" "Public image retrieval and owner-only upload and deletion" "ASP.NET Core"
 
                     waitC = component "WaitingListEntryController" "Waiting list management" "ASP.NET Core" {
@@ -85,7 +87,7 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
                     blockedS = component "BlockedPeriodService" "IBlockedPeriodService - Future date validation, blocking/unblocking and appointment overlap confirmation" "C#"
 
-                    serviceS = component "ServiceService" "Service catalogue management and required waiver validation" "C#"
+                    serviceS = component "ServiceService" "Service catalogue management, editing, deactivation/reactivation with active appointment check, and required waiver validation" "C#"
 
                     artistS = component "ArtistService" "IArtistService - Artist identity, authorization and selection" "C#"
 
@@ -93,9 +95,11 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
                     resS = component "ReservationService" "IReservationService - Reservation creation, ownership validation, notes and resource occupancy" "C#"
 
-                    bookingS = component "AppointmentBookingService" "IAppointmentBookingService - Available start times, resource allocation and appointment creation" "C#"
+                    bookingS = component "AppointmentBookingService" "IAppointmentBookingService - Available start times, resource allocation, signed waiver check and appointment creation" "C#"
 
                     waiverS = component "WaiverService" "Waiver creation, immutable versions and management" "C#"
+
+                    waiverSignatureS = component "WaiverSignatureService" "Required and pending waivers, signing the current version, and the client's signatures" "C#"
 
                     galleryS = component "GalleryService" "IGalleryService - Gallery image retrieval, upload, deletion and compensating cleanup" "C#"
 
@@ -143,6 +147,8 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
                     resR = component "ReservationRepository" "IReservationRepository - Reservation persistence, overlap queries and transactions" "EF Core"
 
                     waiverR = component "WaiverRepository" "IWaiverRepository - Waiver and version persistence" "EF Core"
+
+                    waiverSignatureR = component "WaiverSignatureRepository" "IWaiverSignatureRepository - Immutable signatures, one per client and version" "EF Core"
 
                     galleryR = component "GalleryRepository" "IGalleryRepository - Gallery image metadata persistence" "EF Core"
 
@@ -221,6 +227,8 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
         security -> waiverC "Waiver operations"
 
+        security -> clientWaiverC "Client waiver signing"
+
         security -> galleryC "Public browsing and owner-only image management"
 
         security -> waitC "Waiting lists (planned)"
@@ -260,6 +268,10 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
         resC -> resS "View schedules, create reservations and manage notes"
 
         waiverC -> waiverS "Waiver management"
+
+        clientWaiverC -> waiverSignatureS "View, sign and list waivers"
+
+        clientWaiverC -> clientS "Resolve the signed-in client"
 
         galleryC -> galleryS "Retrieve, upload and delete gallery images"
 
@@ -307,6 +319,12 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
         waiverS -> waiverR "Waiver data and immutable versions"
 
+        waiverSignatureS -> waiverSignatureR "Find and save signatures"
+
+        waiverSignatureS -> waiverR "Retrieve current waiver versions"
+
+        waiverSignatureS -> clientR "Retrieve upcoming appointments"
+
         galleryS -> galleryR "Retrieve and persist gallery metadata"
 
         waitS -> waitR "Waiting list data (planned)"
@@ -352,6 +370,10 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
         bookingS -> clientS "Validate Client"
 
         bookingS -> serviceS "Retrieve selected services"
+
+        bookingS -> waiverSignatureS "Refuse a client booking with unsigned waivers"
+
+        waiverSignatureS -> serviceS "Retrieve services and their required waivers"
 
         bookingS -> resS "Retrieve resource occupancy"
 

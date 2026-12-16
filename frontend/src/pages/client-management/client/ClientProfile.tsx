@@ -6,6 +6,8 @@ import { clientProfileApi } from './clientProfileApi';
 import type { ClientProfile as Profile } from './clientProfileTypes';
 
 import { isValidField } from '@/shared/components/profile-management/profileValidation';
+import MyWaivers from '@/pages/client-management/waiver/client/MyWaivers';
+import WaiversToSign from '@/pages/client-management/waiver/client/WaiversToSign';
 
 import '@/pages/client-management/owner/pages/OwnerClients.css';
 import './ClientProfile.css';
@@ -51,6 +53,8 @@ export default function ClientProfile() {
 
     const [errors, setErrors] = useState<ValidationErrors>({});
     const [refreshKey, setRefreshKey] = useState(0);
+    // Fill out waiver: counts the waivers signed on this page, so "My waivers" lists them.
+    const [waiversSigned, setWaiversSigned] = useState(0);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -370,6 +374,11 @@ export default function ClientProfile() {
                     </>
                 ) : null}
             </section>
+
+            {/* Fill out waiver: the waivers to sign before upcoming appointments (booked
+                by the owner by phone), then the completed waivers saved to the profile. */}
+            <WaiversToSign onSigned={() => setWaiversSigned(count => count + 1)} />
+            <MyWaivers refreshKey={waiversSigned} />
         </main>
     );
 }

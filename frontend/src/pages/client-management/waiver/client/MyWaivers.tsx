@@ -1,0 +1,88 @@
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { getMyWaiverSignatures, waiverBody, waiverTitle, type WaiverSignature } from '../waiversApi';
+import { formatSignedDate } from './waiverDates';
+import './WaiverSigning.css';
+
+type LoadState =
+  | { status: 'loading' }
+  | { status: 'error' }
+  | { status: 'loaded'; signatures: WaiverSignature[] };
+
+export interface MyWaiversProps {
+  /** Changes when a waiver was just signed elsewhere on the page: the list loads again. */
+  refreshKey?: number;
+}
+
+/**
+ * Fill out waiver: the waivers the client signed, on their profile, newest first.
+ * Each shows the version, when and by what name it was signed, and on request
+ * the exact text of the version signed.
+ */
+export default function MyWaivers({ refreshKey = 0 }: MyWaiversProps) {
+  const { t, i18n } = useTranslation('client', { keyPrefix: 'waivers' });
+  const language = i18n.language;
+  const [state, setState] = useState<LoadState>({ status: 'loading' });
+  const [reload, setReload] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+
+    getMyWaiverSignatures()
+      .then(signatures => {
+        if (active) setState({ status: 'loaded', signatures });
+      })
+      .catch(() => {
+        if (active) setState({ status: 'error' });
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [reload, refreshKey]);
+
+  function loadAgain() {
+    setState({ status: 'loading' });
+    setReload(count => count + 1);
+  }
+
+  return (
+    <section className="owner-clients-panel client-profile-panel my-waivers" aria-labelledby="my-waivers-title">
+      <h2 id="my-waivers-title">{t('mine.title')}</h2>
+
+      {state.status === 'loading' && <p role="status">{t('loading')}</p>}
+
+      {state.status === 'error' && (
+        <>
+          <p role="alert">{t('loadError')}</p>
+          <button type="button" className="owner-clients-secondary" onClick={loadAgain}>
+            {t('retry')}
+          </button>
+        </>
+      )}
+
+      {state.status === 'loaded' && state.signatures.length === 0 && <p>{t('mine.empty')}</p>}
+
+      {state.status === 'loaded' && state.signatures.length > 0 && (
+        <ul className="my-waivers__list" aria-labelledby="my-waivers-title">
+          {state.signatures.map(signature => (
+            <li key={signature.waiverSignatureId} className="my-waivers__item">
+              <h3 className="my-waivers__title">{waiverTitle(signature, language)}</h3>
+              <p className="my-waivers__meta">{t('mine.version', { number: signature.versionNumber })}</p>
+              <p className="my-waivers__meta">
+                {t('mine.signedBy', {
+                  date: formatSignedDate(signature.signedAt, language),
+                  name: signature.signedName,
+                })}
+              </p>
+              <details>
+                <summary>{t('mine.read')}</summary>
+                <p className="my-waivers__body">{waiverBody(signature, language)}</p>
+              </details>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
