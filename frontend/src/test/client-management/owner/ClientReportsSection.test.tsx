@@ -56,11 +56,15 @@ const emptyReports: ClientReports = {
   clientId: '1',
   totalReports: 0,
   reports: [],
+  isFlagged: false,
+  flagThreshold: 3,
 };
 
 const populatedReports: ClientReports = {
   clientId: '1',
   totalReports: 2,
+  isFlagged: false,
+  flagThreshold: 3,
   reports: [
     {
       clientReportId: '2',
@@ -83,8 +87,111 @@ describe('ClientReportsSection', () => {
 
     language.value = 'en';
 
-    vi.mocked(ownerClientApi.getClientReports).mockResolvedValue(emptyReports);
+    vi.mocked(ownerClientApi.getClientReports)
+      .mockResolvedValue(emptyReports);
   });
+
+  it('SLK-47 displays the automatic flagging threshold', async () => {
+    setup();
+    expect(await screen.findByText('threshold')).toBeInTheDocument();
+  });
+
+    it('SLK-47 does not display a warning below the threshold', async () => {
+      vi.mocked(ownerClientApi.getClientReports).mockResolvedValue(
+        populatedReports
+      );
+
+      setup();
+
+      await screen.findByText('2');
+
+      expect(screen.queryByText('warningTitle')).not.toBeInTheDocument();
+
+      expect(screen.queryByText('flagged')).not.toBeInTheDocument();
+    });
+
+    it('SLK-47 displays a warning for a flagged client', async () => {
+      vi.mocked(ownerClientApi.getClientReports).mockResolvedValue({
+        ...populatedReports,
+        totalReports: 3,
+        isFlagged: true,
+        flagThreshold: 3,
+        reports: [
+          ...populatedReports.reports,
+          {
+            clientReportId: '3',
+            reason: 'NoShow',
+            notes: null,
+            createdAt: '2026-12-14T21:00:00Z',
+          },
+        ],
+      });
+
+      setup();
+
+      expect(await screen.findByText('warningTitle')).toBeInTheDocument();
+
+      expect(screen.getByText('warningDescription')).toBeInTheDocument();
+
+      expect(screen.getByText('flagged')).toBeInTheDocument();
+
+      expect(screen.getByText('3')).toBeInTheDocument();
+    });
+
+    it('SLK-47 automatically displays the flag after the third report', async () => {
+      const onReportCreated = vi.fn();
+
+      const newReport = {
+        clientReportId: '3',
+        reason: 'NoShow',
+        notes: 'Third report',
+        createdAt: '2026-12-14T21:00:00Z',
+      };
+
+      vi.mocked(ownerClientApi.getClientReports)
+        .mockResolvedValueOnce(populatedReports)
+        .mockResolvedValueOnce({
+          ...populatedReports,
+          totalReports: 3,
+          isFlagged: true,
+          flagThreshold: 3,
+          reports: [newReport, ...populatedReports.reports],
+        });
+
+      vi.mocked(ownerClientApi.createClientReport).mockResolvedValue(newReport);
+
+      render(
+        <ClientReportsSection
+          clientId="1"
+          clientName="Maria Garcia"
+          onReportCreated={onReportCreated}
+        />
+      );
+
+      await screen.findByText('2');
+
+      expect(screen.queryByText('warningTitle')).not.toBeInTheDocument();
+
+      fireEvent.click(
+        screen.getByRole('button', {
+          name: 'reportClient',
+        })
+      );
+
+      fireEvent.click(
+        screen.getByRole('button', {
+          name: 'submitModal',
+        })
+      );
+
+      expect(await screen.findByText('warningTitle')).toBeInTheDocument();
+
+      expect(screen.getByText('flagged')).toBeInTheDocument();
+
+      expect(screen.getByText('3')).toBeInTheDocument();
+
+      expect(onReportCreated).toHaveBeenCalledTimes(1);
+    });
 
   function setup() {
     return render(
@@ -266,3 +373,4 @@ describe('ClientReportsSection', () => {
     });
   });
 });
+

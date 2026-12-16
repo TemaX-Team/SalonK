@@ -9,4 +9,6 @@ public class OwnerClientSummaryDTO
     public string? Email { get; set; }
 
     public string PhoneNumber { get; set; } = string.Empty;
+
+    public bool IsFlagged { get; set; }
 }

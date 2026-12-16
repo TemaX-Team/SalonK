@@ -9,8 +9,8 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
         database = softwareSystem "SalonK Database" "PostgreSQL database" {
             tags "Database"
-            
-        
+
+
         }
 
         stripe = softwareSystem "Stripe" "Payment processing and refunds"
@@ -35,7 +35,9 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
                     clientC = component "ClientsController" "Client profiles and schedules" "ASP.NET Core"
 
-                    appC = component "AppointmentController" "Owner appointment schedule" "ASP.NET Core"
+                    appC = component "AppointmentController" "Owner appointment schedule (day/week) and appointment details" "ASP.NET Core"
+
+                    blockedC = component "BlockedPeriodController" "Owner-only blocked period listing, creation and removal" "ASP.NET Core"
 
                     serviceC = component "ServiceController" "Service catalogue" "ASP.NET Core"
 
@@ -64,11 +66,17 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
                     regS = component "RegistrationService" "IRegistrationService" "C#"
 
-                    clientS = component "ClientService" "IClientService" "C#"
+                    clientS = component "ClientService" "IClientService - Client information and owner-only report-derived flagging" "C#"
+
+                    reportS = component "ClientReportService" "IClientReportService - Report creation, history, counts and flagging" "C#"
+
+                    flagPolicy = component "ClientFlaggingPolicy" "Automatically flags clients with three or more reports" "C#"
 
                     clientScheduleS = component "ClientScheduleService" "IClientScheduleService" "C#"
 
-                    appS = component "AppointmentService" "IAppointmentService / Owner scheduling" "C#"
+                    appS = component "AppointmentService" "IAppointmentService / Owner scheduling, appointment details and active appointment checks" "C#"
+
+                    blockedS = component "BlockedPeriodService" "IBlockedPeriodService - Future date validation, blocking/unblocking and appointment overlap confirmation" "C#"
 
                     serviceS = component "ServiceService" "Service catalogue rules" "C#"
 
@@ -93,13 +101,19 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
                     invoiceS = component "InvoiceService" "Invoice management" "C#"
 
                     calc = component "ScheduleAvailabilityCalculator" "Opening hours, bookings and blocked periods" "C#"
+
+                    clientReportQueryS = component "ClientReportQueryService" "IClientReportQueryService - Individual and grouped report counts" "C#"
                 }
 
                 group "4 - Repositories" {
 
                     clientR = component "ClientRepository" "IClientRepository" "EF Core"
 
-                    appR = component "AppointmentRepository" "IAppointmentRepository" "EF Core"
+                    reportR = component "ClientReportRepository" "IClientReportRepository - Report persistence, history and individual/grouped report counts" "EF Core"
+
+                    blockedR = component "BlockedPeriodRepository" "IBlockedPeriodRepository - Blocked period retrieval, overlap checks, creation and removal" "EF Core"
+
+                    appR = component "AppointmentRepository" "IAppointmentRepository - Schedule appointments, details and blocked periods" "EF Core"
 
                     serviceR = component "ServiceRepository" "IServiceRepository" "EF Core"
 
@@ -151,6 +165,7 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
         security -> regC "Registration"
         security -> clientC "Client endpoints"
         security -> appC "Owner schedule"
+        security -> blockedC "Owner-only availability management"
         security -> serviceC "Public catalogue"
         security -> artistC "Artist management"
         security -> resourceC "Resource management"
@@ -170,9 +185,12 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
         regC -> regS "Registers accounts"
 
         clientC -> clientS "Client information"
+        clientC -> reportS "Owner-only report creation and history"
         clientC -> clientScheduleS "Client availability"
 
-        appC -> appS "Owner schedule"
+        appC -> appS "Owner schedule and appointment details"
+
+        blockedC -> blockedS "List, block and unblock dates"
 
         serviceC -> serviceS "Service catalogue"
 
@@ -201,6 +219,10 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
         // ==============================================
 
         clientS -> clientR "Client data"
+        clientS -> clientReportQueryS "Retrieve report counts"
+        clientReportQueryS -> reportR "Query report counts"
+        reportS -> reportR "Create and retrieve client reports"
+        blockedS -> blockedR "Retrieve, create and remove blocked periods"
 
         clientScheduleS -> clientR "Client appointments"
         clientScheduleS -> appR "Schedule and blocked periods"
@@ -242,6 +264,10 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
         // Scheduling
         appS -> calc "Calculate availability"
+        blockedS -> appS "Check overlapping active appointments before blocking"
+        reportS -> clientS "Validate client exists"
+        clientS -> flagPolicy "Derive owner-only flagged status"
+        reportS -> flagPolicy "Derive flagged status from report history"
         clientScheduleS -> calc "Calculate availability"
 
         // Appointment booking
@@ -284,6 +310,8 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
         // ==============================================
 
         clientR -> dbContext "EF Core"
+        reportR -> dbContext "EF Core"
+        blockedR -> dbContext "EF Core"
         appR -> dbContext "EF Core"
         serviceR -> dbContext "EF Core"
         artistR -> dbContext "EF Core"
@@ -308,8 +336,8 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
         externalPayment -> stripe "Payments and refunds"
 
         externalFile -> cloudinary "Store and retrieve files"
-        
-        
+
+
         database -> stripe "" {
             tags "Hidden"
         }
@@ -407,7 +435,9 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
                     clientC = component "ClientsController" "Client profiles, schedules and appointment booking" "ASP.NET Core"
 
-                    appC = component "AppointmentController" "Owner appointment schedule" "ASP.NET Core"
+                    appC = component "AppointmentController" "Owner appointment schedule (day/week) and appointment details" "ASP.NET Core"
+
+                    blockedC = component "BlockedPeriodController" "Owner-only blocked period listing, creation and removal" "ASP.NET Core"
 
                     serviceC = component "ServiceController" "Service catalogue" "ASP.NET Core"
 
@@ -434,11 +464,17 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
                     regS = component "RegistrationService" "IRegistrationService" "C#"
 
-                    clientS = component "ClientService" "IClientService" "C#"
+                    clientS = component "ClientService" "IClientService - Client information and owner-only report-derived flagging" "C#"
+
+                    reportS = component "ClientReportService" "IClientReportService - Report creation, history, counts and flagging" "C#"
+
+                    flagPolicy = component "ClientFlaggingPolicy" "Automatically flags clients with three or more reports" "C#"
 
                     clientScheduleS = component "ClientScheduleService" "IClientScheduleService - Client schedules and salon availability" "C#"
 
-                    appS = component "AppointmentService" "IAppointmentService - Owner scheduling and appointment resource occupancy" "C#"
+                    appS = component "AppointmentService" "IAppointmentService - Owner scheduling and appointment resource occupancy, appointment details and active appointment checks" "C#"
+
+                    blockedS = component "BlockedPeriodService" "IBlockedPeriodService - Future date validation, blocking/unblocking and appointment overlap confirmation" "C#"
 
                     serviceS = component "ServiceService" "IServiceService - Service catalogue rules" "C#"
 
@@ -469,7 +505,11 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
                     clientR = component "ClientRepository" "IClientRepository" "EF Core"
 
-                    appR = component "AppointmentRepository" "IAppointmentRepository - Appointment persistence and overlap queries" "EF Core"
+                    reportR = component "ClientReportRepository" "IClientReportRepository - Report persistence, history and individual/grouped report counts" "EF Core"
+
+                    blockedR = component "BlockedPeriodRepository" "IBlockedPeriodRepository - Blocked period retrieval, overlap checks, creation and removal" "EF Core"
+
+                    appR = component "AppointmentRepository" "IAppointmentRepository - Appointment persistence and overlap queries, schedule details and blocked periods" "EF Core"
 
                     serviceR = component "ServiceRepository" "IServiceRepository" "EF Core"
 
@@ -523,6 +563,7 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
         security -> regC "Registration"
         security -> clientC "Client and appointment booking endpoints"
         security -> appC "Owner schedule"
+        security -> blockedC "Owner-only availability management"
         security -> serviceC "Service catalogue"
         security -> artistC "Artist management"
         security -> resourceC "Resource management"
@@ -541,10 +582,13 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
         regC -> regS "Registers accounts"
 
         clientC -> clientS "Client information"
+        clientC -> reportS "Owner-only report creation and history"
         clientC -> clientScheduleS "Client schedules and availability"
         clientC -> bookingS "Book appointments and retrieve available start times"
 
-        appC -> appS "Owner schedule"
+        appC -> appS "Owner schedule and appointment details"
+
+        blockedC -> blockedS "List, block and unblock dates"
 
         serviceC -> serviceS "Service catalogue"
 
@@ -571,6 +615,10 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
         // ==============================================
 
         clientS -> clientR "Client data"
+        clientS -> clientReportQueryS "Retrieve report counts"
+        clientReportQueryS -> reportR "Query report counts"
+        reportS -> reportR "Create and retrieve client reports"
+        blockedS -> blockedR "Retrieve, create and remove blocked periods"
 
         clientScheduleS -> clientR "Client appointments"
         clientScheduleS -> appR "Schedule and blocked periods"
@@ -611,6 +659,10 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
         // Scheduling
 
         appS -> calc "Calculate availability"
+        blockedS -> appS "Check overlapping active appointments before blocking"
+        reportS -> clientS "Validate client exists"
+        clientS -> flagPolicy "Derive owner-only flagged status"
+        reportS -> flagPolicy "Derive flagged status from report history"
         clientScheduleS -> calc "Calculate availability"
 
         // Appointment booking - SLK-27
@@ -659,6 +711,8 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
         // ==============================================
 
         clientR -> dbContext "EF Core"
+        reportR -> dbContext "EF Core"
+        blockedR -> dbContext "EF Core"
 
         appR -> dbContext "EF Core and booking transactions"
 
