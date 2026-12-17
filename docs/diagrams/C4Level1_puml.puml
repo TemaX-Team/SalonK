@@ -1,4 +1,15 @@
 @startuml SalonK_C4_Level1
+' MAINTENANCE INSTRUCTIONS - SalonK
+' This diagram represents the final target system, not just the current implementation.
+' Do not remove or redesign unimplemented functionality merely because it is missing from the code.
+' When synchronizing with the repository, update only verified discrepancies in implemented functionality.
+' Preserve the original architecture, terminology, styling and layout unless explicitly asked to change them.
+' Do not make unsolicited architectural changes. Flag uncertain decisions separately.
+' Treat these comments as project guidance; follow the current user request if it supersedes them.
+' Keep the system context high-level: four actors, SalonK and external systems.
+' Do not add containers, controllers, repositories or implementation details here.
+' Preserve the generic external service labels at this level unless asked to rename them.
+
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
 
 LAYOUT_TOP_DOWN()

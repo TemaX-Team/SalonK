@@ -1,4 +1,16 @@
 @startuml SalonK_C4_Level2
+' MAINTENANCE INSTRUCTIONS - SalonK
+' This diagram represents the final target system, not just the current implementation.
+' Do not remove or redesign unimplemented functionality merely because it is missing from the code.
+' When synchronizing with the repository, update only verified discrepancies in implemented functionality.
+' Preserve the original architecture, terminology, styling and layout unless explicitly asked to change them.
+' Do not make unsolicited architectural changes. Flag uncertain decisions separately.
+' Treat these comments as project guidance; follow the current user request if it supersedes them.
+' Preserve the target deployment: Cloudflare Pages, React/TypeScript SPA, ASP.NET Core modular monolith and PostgreSQL.
+' Local Docker Compose is a development setup, not a reason to replace the target deployment.
+' Keep Auth0, Cloudinary, Stripe, Twilio and Resend as external providers; do not change provider choices without approval.
+' Keep this at container level; do not add internal components or database tables.
+
 skinparam backgroundColor #FFFFFF
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
 

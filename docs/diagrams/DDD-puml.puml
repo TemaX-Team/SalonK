@@ -1,4 +1,21 @@
 @startuml
+' MAINTENANCE INSTRUCTIONS - SalonK
+' This diagram represents the final target system, not just the current implementation.
+' Do not remove or redesign unimplemented functionality merely because it is missing from the code.
+' When synchronizing with the repository, update only verified discrepancies in implemented functionality.
+' Preserve the original architecture, terminology, styling and layout unless explicitly asked to change them.
+' Do not make unsolicited architectural changes. Flag uncertain decisions separately.
+' Treat these comments as project guidance; follow the current user request if it supersedes them.
+' Gallery is outside the DDD scope according to the teacher; never add it here.
+' Preserve the five original subdomains and their colours.
+' Approved aggregate roots: Client, Waiver, Event and Invoice.
+' Client manages ClientReport and SignedWaiver; Waiver manages WaiverVersion; Event manages SignedContract; Invoice manages Payment.
+' Do not promote independent entities to aggregate roots merely because they own value objects or enums.
+' Keep Appointment, WaitingListEntry, Service, BlockedPeriod, Artist, Reservation, Resource and ContractTemplate independent.
+' Preserve the original future domain design; do not redesign billing, refunds, contracts or waiting lists without approval.
+' Signed waivers do not expire; preserve immutable signed records and waiver versions.
+' Keep original diagram notation, aggregate boundaries, relationships and layout as much as possible.
+
 ' SalonK DDD - full domain model with connected aggregate references
 ' Based on the supplied DDD layout template.
 hide circle
@@ -43,12 +60,15 @@ rectangle "SalonK - DDD Domain Model" as SalonK #line.dashed {
         fullName: String
         email: String
         phoneNumber: String
+        notes: String?
+        authUserId: String?
         status: ClientStatus
         canBookRecurring: Boolean
         notificationPreference: NotificationPreference
         +addReport()
         +recordSignedWaiver()
         +updateStatus()
+        +updateProfile()
       }
       VO(ClientId) {
         value: uint
@@ -59,27 +79,36 @@ rectangle "SalonK - DDD Domain Model" as SalonK #line.dashed {
         Flagged
         Banned
       }
+      ' Retain the original target model for future notification preference management.
+      ' The current implementation stores a single Email or Phone enum value.
       VO(NotificationPreference) {
         email: Boolean
         phone: Boolean
       }
       ENTITY(ClientReport) {
-        reportId: ClientReportId
-        reason: String
-        reportDate: Date
-        notes: String
+        clientReportId: ClientReportId
+        clientId: ClientId
+        reason: ClientReportReason
+        createdAt: DateTime
+        notes: String?
       }
       VO(ClientReportId) {
         value: uint
       }
+      ENUM(ClientReportReason) {
+        NoShow
+        RequestedModification
+        DifficultClient
+      }
       ENTITY(SignedWaiver) {
         signedWaiverId: SignedWaiverId
+        clientId: ClientId
         waiverId: WaiverId
-        signedDate: Date
-        expiryDate: Date
-        allergies: String?
+        signedDate: DateTimeOffset
+        allergies: String? {future}
         templateVersion: Integer
-        status: WaiverStatus
+        language: String
+        signature: Signature
       }
       VO(SignedWaiverId) {
         value: uint
@@ -87,45 +116,69 @@ rectangle "SalonK - DDD Domain Model" as SalonK #line.dashed {
       VO(Signature) {
         signatureData: String
       }
-      ENUM(WaiverStatus) {
-        Signed
-        Expired
-      }
       Client *-- ClientId
       Client *-- ClientStatus
       Client *-- NotificationPreference
       Client *-- "0..*" ClientReport
       ClientReport *-- ClientReportId
+      ClientReport *-- ClientReportReason
       Client *-- "0..*" SignedWaiver
       SignedWaiver *-- SignedWaiverId
       SignedWaiver *-- Signature
-      SignedWaiver *-- WaiverStatus
       note bottom of Client
         Invariants:
         - Reports and signed waivers belong to this client.
         - Existing reports and signatures are preserved.
-        - Signed waivers must retain their original signature and template version.
-        - A signed waiver's expiry date must be later than its signing date.
+        - Three or more reports cause a report-derived flag
+          visible to the owner; this does not automatically
+          change the persisted ClientStatus.
+        - Signed waivers must retain their original signature
+          and template version and cannot be changed or deleted.
+        - A client signs a given waiver version at most once.
+        - Signed waivers do not expire; a new required version
+          must be signed again.
       end note
     }
-    
-      ENTITY(WaiverTemplate) {
+
+    rectangle "Waiver Aggregate" as W_A #White {
+      ROOT(Waiver) {
         waiverId: WaiverId
-        description: String
-        lastUpdate: Date
-        version: Integer
+        active: Boolean
+        createdAt: DateTimeOffset
+        currentVersion: WaiverVersion {derived}
         +replaceTemplate()
       }
       VO(WaiverId) {
         value: uint
       }
-      WaiverTemplate *-- WaiverId
-    
-    SignedWaiver ..> WaiverTemplate : template reference
+      ENTITY(WaiverVersion) {
+        waiverVersionId: WaiverVersionId
+        waiverId: WaiverId
+        versionNumber: Integer
+        titleFr: String
+        titleEn: String
+        bodyFr: String
+        bodyEn: String
+        createdAt: DateTimeOffset
+      }
+      VO(WaiverVersionId) {
+        value: uint
+      }
+      Waiver *-- WaiverId
+      Waiver *-- "1..*" WaiverVersion
+      WaiverVersion *-- WaiverVersionId
+      note bottom of Waiver
+        Invariants:
+        - Every waiver has at least one version.
+        - Versions are immutable and numbered sequentially.
+        - The current version has the highest version number.
+        - Editing creates a new version and preserves earlier ones.
+      end note
+    }
   }
 
   package "Appointment Booking & Scheduling" as SDBooking #F6A5A5 {
-    
+
       ENTITY(Appointment) {
           appointmentId: AppointmentId
           clientId: ClientId
@@ -163,13 +216,47 @@ rectangle "SalonK - DDD Domain Model" as SalonK #line.dashed {
       Appointment *-- AppointmentStatus
       Appointment *-- "0..1" Discount
       Appointment ..> AvailableTimeSlot : calculated availability
-      
-    
-     
+      note bottom of Appointment
+        Invariants:
+        - Duration must be positive and total price nonnegative.
+        - End time is derived from start time and duration.
+        - New bookings must respect opening hours,
+          blocked dates and conflicting appointments.
+        - Selected services must be active.
+        - Required resources must be available and free.
+        - Clients must sign current required waiver versions
+          before self-booking; owners may book for a client
+          before the client signs.
+      end note
+
+      ENTITY(BlockedPeriod) {
+        blockedPeriodId: BlockedPeriodId
+        startDate: Date
+        endDate: Date
+        reason: String?
+        +block()
+        +unblock()
+      }
+      VO(BlockedPeriodId) {
+        value: uint
+      }
+      BlockedPeriod *-- BlockedPeriodId
+      note bottom of BlockedPeriod
+        Invariants:
+        - Start date must be after today when creating a block.
+        - End date must be on or after start date.
+        - A period cannot exceed 366 days.
+        - Blocked dates cannot overlap another blocked period.
+        - Existing overlapping appointments require owner
+          confirmation and are not automatically cancelled.
+        - New appointments cannot be booked on blocked dates.
+      end note
+      Appointment ..> BlockedPeriod : checks blocked dates
+
       ENTITY(WaitingListEntry) {
         waitingListEntryId: WaitingListEntryId
-        clientId: ClientId 
-        serviceId: ServiceId 
+        clientId: ClientId
+        serviceId: ServiceId
         requestedDate: Date
         requestedTime: Time
         status: WaitingListStatus
@@ -186,14 +273,13 @@ rectangle "SalonK - DDD Domain Model" as SalonK #line.dashed {
       }
       WaitingListEntry *-- WaitingListEntryId
       WaitingListEntry *-- WaitingListStatus
-      
-    
+
       ENTITY(Service) {
           serviceId: ServiceId
           nameFr: String
           nameEn: String
-          descriptionFr: String
-          descriptionEn: String
+          descriptionFr: String?
+          descriptionEn: String?
           duration: ServiceDuration
           price: ServicePrice
           resourceNeeded: List<ResourceType>
@@ -215,14 +301,12 @@ rectangle "SalonK - DDD Domain Model" as SalonK #line.dashed {
       Service *-- ServiceId
       Service *-- ServiceDuration
       Service *-- ServicePrice
-      
-    
+
     Appointment ..> Service : serviceId
     WaitingListEntry ..> Appointment : creates if accepted
     WaitingListEntry ..> Service : serviceId
   }
 
-  
   package "Artist & Resource Rental" as SDArtist #DBBAEA {
 
         ENTITY(Reservation) {
@@ -278,9 +362,11 @@ rectangle "SalonK - DDD Domain Model" as SalonK #line.dashed {
           name: String
           email: String?
           phoneNumber: String
+          notes: String?
           isAuthorized: Boolean
           authUserId: String?
-          +updateAuthorization() {future}
+          +updateAuthorization()
+          +updateProfile()
         }
 
         VO(ArtistId) {
@@ -294,8 +380,8 @@ rectangle "SalonK - DDD Domain Model" as SalonK #line.dashed {
           resourceType: ResourceType
           availabilityStatus: ResourceAvailabilityStatus
           +IsAvailable(): Boolean
-          +markUnavailable() {future}
-          +markAvailable() {future}
+          +markUnavailable()
+          +markAvailable()
         }
 
         VO(ResourceId) {
@@ -319,6 +405,7 @@ rectangle "SalonK - DDD Domain Model" as SalonK #line.dashed {
         note bottom of Resource
           Invariants:
           - Every resource has a valid resource type.
+          - Newly created resources are Available by default.
           - Only available resources may be allocated
             to new reservations or appointments.
         end note
@@ -330,8 +417,8 @@ rectangle "SalonK - DDD Domain Model" as SalonK #line.dashed {
     rectangle "Event Aggregate" as E_A #White {
       ROOT(Event) {
         eventId: EventId
-        clientId: ClientId 
-        signedContractId: SignedContractId 
+        clientId: ClientId
+        signedContractId: SignedContractId
         eventDateTime: DateTime
         partySize: PartySize
         eventAddress: EventAddress
@@ -378,7 +465,7 @@ rectangle "SalonK - DDD Domain Model" as SalonK #line.dashed {
         - Every signed contract must contain payment terms and a signature.
       end note
     }
-    
+
       ENTITY(ContractTemplate) {
         contractTemplateId: ContractTemplateId
         description: String
@@ -391,8 +478,7 @@ rectangle "SalonK - DDD Domain Model" as SalonK #line.dashed {
         value: uint
       }
       ContractTemplate *-- ContractTemplateId
-      
-    
+
     SignedContract ..> ContractTemplate : template version
   }
 
@@ -430,9 +516,7 @@ rectangle "SalonK - DDD Domain Model" as SalonK #line.dashed {
       Payment *-- Money
       Payment *-- PaymentStatus
       Payment *-- RefundStatus
-      
-    
-    
+
       ROOT(Invoice) {
         invoiceId: InvoiceId
         paymentId: PaymentId
@@ -447,14 +531,14 @@ rectangle "SalonK - DDD Domain Model" as SalonK #line.dashed {
       Invoice *-- InvoiceId
       Invoice *-- Money
       note bottom of Invoice
-        Invariant: 
+        Invariant:
         - An issued invoice retains its payment reference and recorded total.
         - Every issued invoice must reference one payment and one appointment.
         - An issued invoice's total, issue date and references cannot be modified.
         - The total refunded amount cannot exceed the original paid amount.
         - Only completed payments can be refunded.
       end note
-    
+
     Invoice ..> Payment : paymentId
     }
   }
@@ -463,7 +547,6 @@ rectangle "SalonK - DDD Domain Model" as SalonK #line.dashed {
   SDBooking -[hidden]right- SDArtist
   SDArtist -[hidden]right- SDEvent
   SDEvent -[hidden]right- SDBilling
-
 
 
 ' ================================================================
@@ -496,7 +579,8 @@ Service -right[dashed]-> ResourceType : required resource types
 
 ' Consent and Contract references
 
-SignedWaiver -right[dashed]-> WaiverTemplate : waiverId / templateVersion
+Service -left[dashed]-> Waiver : required waiver IDs
+SignedWaiver -right[dashed]-> WaiverVersion : waiverId / templateVersion
 SignedContract -right[dashed]-> ContractTemplate : template version
 
 ' Billing references
