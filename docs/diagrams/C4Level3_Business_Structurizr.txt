@@ -1,3 +1,17 @@
+// MAINTENANCE INSTRUCTIONS - SalonK
+// This diagram represents the final target system, not just the current implementation.
+// Do not remove or redesign unimplemented functionality merely because it is missing from the code.
+// When synchronizing with the repository, update only verified discrepancies in implemented functionality.
+// Preserve the original architecture, terminology, styling and layout unless explicitly asked to change them.
+// Do not make unsolicited architectural changes. Flag uncertain decisions separately.
+// Treat these comments as project guidance; follow the current user request if it supersedes them.
+// Keep the controller, business service, repository, integration and data access groups.
+// Use descriptive internal integration service names; providers are external systems.
+// FileStorageService handles gallery and contract files through Cloudinary; do not add ExternalFileService.
+// NotificationService uses Twilio and Resend; ExternalPaymentService uses Stripe.
+// Use the same component colours for implemented and future functionality.
+// Keep the compact top-to-bottom layout and hidden repository layout links. Hidden links are not real dependencies.
+
 workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
     model {
@@ -48,25 +62,15 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
                     galleryC = component "GalleryController" "Public image retrieval and owner-only upload and deletion" "ASP.NET Core"
 
-                    waitC = component "WaitingListEntryController" "Waiting list management" "ASP.NET Core" {
-                        tags "Planned"
-                    }
+                    waitC = component "WaitingListEntryController" "Waiting list management" "ASP.NET Core"
 
-                    eventC = component "EventController" "Event management" "ASP.NET Core" {
-                        tags "Planned"
-                    }
+                    eventC = component "EventController" "Event management" "ASP.NET Core"
 
-                    contractC = component "ContractTemplateController" "Contract management" "ASP.NET Core" {
-                        tags "Planned"
-                    }
+                    contractC = component "ContractTemplateController" "Contract management" "ASP.NET Core"
 
-                    paymentC = component "PaymentController" "Payments and refunds" "ASP.NET Core" {
-                        tags "Planned"
-                    }
+                    paymentC = component "PaymentController" "Payments and refunds" "ASP.NET Core"
 
-                    invoiceC = component "InvoiceController" "Invoice management" "ASP.NET Core" {
-                        tags "Planned"
-                    }
+                    invoiceC = component "InvoiceController" "Invoice management" "ASP.NET Core"
                 }
 
                 group "3 - Business Services" {
@@ -103,25 +107,15 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
                     calc = component "ScheduleAvailabilityCalculator" "Opening hours, bookings and blocked periods" "C#"
 
-                    waitS = component "WaitingListEntryService" "Waiting list business rules" "C#" {
-                        tags "Planned"
-                    }
+                    waitS = component "WaitingListEntryService" "Waiting list business rules" "C#"
 
-                    eventS = component "EventService" "Event business rules" "C#" {
-                        tags "Planned"
-                    }
+                    eventS = component "EventService" "Event business rules" "C#"
 
-                    contractS = component "ContractTemplateService" "Contract management" "C#" {
-                        tags "Planned"
-                    }
+                    contractS = component "ContractTemplateService" "Contract management" "C#"
 
-                    paymentS = component "PaymentService" "Payments and refunds" "C#" {
-                        tags "Planned"
-                    }
+                    paymentS = component "PaymentService" "Payments and refunds" "C#"
 
-                    invoiceS = component "InvoiceService" "Invoice management" "C#" {
-                        tags "Planned"
-                    }
+                    invoiceS = component "InvoiceService" "Invoice management" "C#"
                 }
 
                 group "4 - Repositories" {
@@ -146,44 +140,26 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
                     galleryR = component "GalleryRepository" "IGalleryRepository - Gallery image metadata persistence" "EF Core"
 
-                    waitR = component "WaitingListEntryRepository" "Waiting list persistence" "EF Core" {
-                        tags "Planned"
-                    }
+                    waitR = component "WaitingListEntryRepository" "Waiting list persistence" "EF Core"
 
-                    eventR = component "EventRepository" "Event persistence" "EF Core" {
-                        tags "Planned"
-                    }
+                    eventR = component "EventRepository" "Event persistence" "EF Core"
 
-                    contractR = component "ContractTemplateRepository" "Contract persistence" "EF Core" {
-                        tags "Planned"
-                    }
+                    contractR = component "ContractTemplateRepository" "Contract persistence" "EF Core"
 
-                    paymentR = component "PaymentRepository" "Payment persistence" "EF Core" {
-                        tags "Planned"
-                    }
+                    paymentR = component "PaymentRepository" "Payment persistence" "EF Core"
 
-                    invoiceR = component "InvoiceRepository" "Invoice persistence" "EF Core" {
-                        tags "Planned"
-                    }
+                    invoiceR = component "InvoiceRepository" "Invoice persistence" "EF Core"
                 }
 
                 group "5 - Shared Integration Services" {
 
-                    fileStorage = component "FileStorageService" "IFileStorageService - Uploads and deletes gallery images using Cloudinary" "C# / Cloudinary SDK"
+                    fileStorage = component "FileStorageService" "IFileStorageService - Gallery images and contract document storage" "C# / Cloudinary SDK"
 
                     bookingConfirmation = component "LoggingBookingConfirmationSender" "IBookingConfirmationSender - Logs appointment confirmations" "C#"
 
-                    notification = component "NotificationService" "Email and SMS notifications" "C#" {
-                        tags "Planned"
-                    }
+                    notification = component "NotificationService" "Email and SMS notifications" "C#"
 
-                    externalPayment = component "ExternalPaymentService" "Payment gateway integration" "C#" {
-                        tags "Planned"
-                    }
-
-                    externalFile = component "ExternalFileService" "Contract document storage integration" "C#" {
-                        tags "Planned"
-                    }
+                    externalPayment = component "ExternalPaymentService" "Payment gateway integration" "C#"
                 }
 
                 group "6 - Data Access" {
@@ -223,15 +199,15 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
         security -> galleryC "Public browsing and owner-only image management"
 
-        security -> waitC "Waiting lists (planned)"
+        security -> waitC "Waiting lists"
 
-        security -> eventC "Events (planned)"
+        security -> eventC "Events"
 
-        security -> contractC "Contracts (planned)"
+        security -> contractC "Contracts"
 
-        security -> paymentC "Payments and refunds (planned)"
+        security -> paymentC "Payments and refunds"
 
-        security -> invoiceC "Invoices (planned)"
+        security -> invoiceC "Invoices"
 
         // ==============================================
         // CONTROLLERS TO SERVICES
@@ -265,15 +241,15 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
         galleryC -> galleryS "Retrieve, upload and delete gallery images"
 
-        waitC -> waitS "Waiting lists (planned)"
+        waitC -> waitS "Waiting lists"
 
-        eventC -> eventS "Event management (planned)"
+        eventC -> eventS "Event management"
 
-        contractC -> contractS "Contract management (planned)"
+        contractC -> contractS "Contract management"
 
-        paymentC -> paymentS "Payments and refunds (planned)"
+        paymentC -> paymentS "Payments and refunds"
 
-        invoiceC -> invoiceS "Invoice management (planned)"
+        invoiceC -> invoiceS "Invoice management"
 
         // ==============================================
         // SERVICES TO REPOSITORIES
@@ -313,15 +289,15 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
         galleryS -> galleryR "Retrieve and persist gallery metadata"
 
-        waitS -> waitR "Waiting list data (planned)"
+        waitS -> waitR "Waiting list data"
 
-        eventS -> eventR "Event data (planned)"
+        eventS -> eventR "Event data"
 
-        contractS -> contractR "Contract data (planned)"
+        contractS -> contractR "Contract data"
 
-        paymentS -> paymentR "Payment data (planned)"
+        paymentS -> paymentR "Payment data"
 
-        invoiceS -> invoiceR "Invoice data (planned)"
+        invoiceS -> invoiceR "Invoice data"
 
         // ==============================================
         // CROSS-SERVICE DEPENDENCIES
@@ -377,13 +353,13 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
         galleryS -> fileStorage "Upload, delete and clean up image files"
 
-        // Waiting list - planned
+        // Waiting list
 
         waitS -> bookingS "Create accepted appointment"
 
         waitS -> notification "Waiting list updates"
 
-        // Events and contracts - planned
+        // Events and contracts
 
         eventS -> clientS "Retrieve event Client"
 
@@ -391,11 +367,11 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
         eventS -> notification "Event notifications"
 
-        eventS -> externalFile "Contract files"
+        eventS -> fileStorage "Contract files"
 
-        contractS -> externalFile "Contract documents"
+        contractS -> fileStorage "Contract documents"
 
-        // Payments and invoices - planned
+        // Payments and invoices
 
         paymentS -> invoiceS "Refund invoice"
 
@@ -427,15 +403,15 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
         galleryR -> dbContext "EF Core"
 
-        waitR -> dbContext "EF Core (planned)"
+        waitR -> dbContext "EF Core"
 
-        eventR -> dbContext "EF Core (planned)"
+        eventR -> dbContext "EF Core"
 
-        contractR -> dbContext "EF Core (planned)"
+        contractR -> dbContext "EF Core"
 
-        paymentR -> dbContext "EF Core (planned)"
+        paymentR -> dbContext "EF Core"
 
-        invoiceR -> dbContext "EF Core (planned)"
+        invoiceR -> dbContext "EF Core"
 
         dbContext -> database "SQL / Npgsql"
 
@@ -443,19 +419,79 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
         // EXTERNAL PROVIDERS
         // ==============================================
 
-        fileStorage -> cloudinary "Uploads and deletes gallery assets using Cloudinary SDK"
+        fileStorage -> cloudinary "Stores gallery images and contract documents using Cloudinary SDK"
 
-        notification -> twilio "Send SMS (planned)"
+        notification -> twilio "Send SMS"
 
-        notification -> resend "Send email (planned)"
+        notification -> resend "Send email"
 
-        externalPayment -> stripe "Payments and refunds (planned)"
-
-        externalFile -> cloudinary "Document storage (planned)"
+        externalPayment -> stripe "Payments and refunds"
 
         // ==============================================
         // HIDDEN RELATIONSHIPS FOR LAYOUT
         // ==============================================
+
+        // Layout only: place repositories below the business services.
+
+        calc -> clientR "" {
+            tags "Hidden"
+        }
+
+        calc -> reportR "" {
+            tags "Hidden"
+        }
+
+        calc -> blockedR "" {
+            tags "Hidden"
+        }
+
+        calc -> appR "" {
+            tags "Hidden"
+        }
+
+        calc -> serviceR "" {
+            tags "Hidden"
+        }
+
+        calc -> artistR "" {
+            tags "Hidden"
+        }
+
+        calc -> resourceR "" {
+            tags "Hidden"
+        }
+
+        calc -> resR "" {
+            tags "Hidden"
+        }
+
+        calc -> waiverR "" {
+            tags "Hidden"
+        }
+
+        calc -> galleryR "" {
+            tags "Hidden"
+        }
+
+        calc -> waitR "" {
+            tags "Hidden"
+        }
+
+        calc -> eventR "" {
+            tags "Hidden"
+        }
+
+        calc -> contractR "" {
+            tags "Hidden"
+        }
+
+        calc -> paymentR "" {
+            tags "Hidden"
+        }
+
+        calc -> invoiceR "" {
+            tags "Hidden"
+        }
 
         database -> stripe "" {
             tags "Hidden"
@@ -480,7 +516,7 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
             include *
 
-            autoLayout tb 140 180
+            autoLayout tb 100 60
         }
 
         styles {
@@ -510,12 +546,6 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
                 background "#2779BD"
                 color "#FFFFFF"
                 stroke "#14568A"
-            }
-
-            element "Planned" {
-                background "#E5E7EB"
-                color "#555555"
-                stroke "#999999"
             }
 
             relationship "Relationship" {

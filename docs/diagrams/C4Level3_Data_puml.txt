@@ -1,3 +1,15 @@
+// MAINTENANCE INSTRUCTIONS - SalonK
+// This diagram represents the final target system, not just the current implementation.
+// Do not remove or redesign unimplemented functionality merely because it is missing from the code.
+// When synchronizing with the repository, update only verified discrepancies in implemented functionality.
+// Preserve the original architecture, terminology, styling and layout unless explicitly asked to change them.
+// Do not make unsolicited architectural changes. Flag uncertain decisions separately.
+// Treat these comments as project guidance; follow the current user request if it supersedes them.
+// Preserve the separate repository, DbContext and table view required for the data access tier.
+// Keep category colours: blue repositories, darker blue DbContext, green tables. No grey planned style.
+// Preserve future tables and relationships unless explicitly instructed otherwise.
+// Check implemented table names, keys and relationships against EF Core mappings and migrations before changing them.
+
 workspace "SalonK" "C4 Level 3 - Data Access Tier" {
 
     model {
@@ -378,11 +390,6 @@ workspace "SalonK" "C4 Level 3 - Data Access Tier" {
                 shape Cylinder
             }
 
-            element "Planned" {
-                background "#E5E7EB"
-                color "#555555"
-                stroke "#999999"
-            }
 
             relationship "Relationship" {
                 color "#555555"
