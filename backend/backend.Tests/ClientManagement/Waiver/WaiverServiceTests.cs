@@ -25,7 +25,7 @@ public class WaiverServiceTests
     public async Task CreateWaiver_SavesVersionOneWithTrimmedTextAndStartsActive()
     {
         var repository = new InMemoryWaiverRepository();
-        var sut = new WaiverService(repository);
+        var sut = TestWaiverServices.Create(repository);
         var before = DateTimeOffset.UtcNow;
 
         var created = await sut.CreateWaiverAsync(new CreateWaiverDTO
@@ -55,7 +55,7 @@ public class WaiverServiceTests
     {
         var first = InMemoryWaiverRepository.Waiver(1, "Cils");
         var second = InMemoryWaiverRepository.Waiver(2, "Allergies");
-        var sut = new WaiverService(new InMemoryWaiverRepository(second, first));
+        var sut = TestWaiverServices.Create(new InMemoryWaiverRepository(second, first));
 
         var result = await sut.GetWaiversAsync();
 
@@ -66,7 +66,7 @@ public class WaiverServiceTests
     public async Task GetWaiver_ReturnsTheWaiverOrNullWhenUnknown()
     {
         var waiver = InMemoryWaiverRepository.Waiver(3);
-        var sut = new WaiverService(new InMemoryWaiverRepository(waiver));
+        var sut = TestWaiverServices.Create(new InMemoryWaiverRepository(waiver));
 
         Assert.Equal(waiver.WaiverId, (await sut.GetWaiverAsync(new WaiverId(3)))?.WaiverId);
         Assert.Null(await sut.GetWaiverAsync(new WaiverId(99)));
@@ -75,7 +75,7 @@ public class WaiverServiceTests
     [Fact]
     public async Task GetVersions_ReturnsTheWholeHistoryNewestFirst()
     {
-        var sut = new WaiverService(new InMemoryWaiverRepository(InMemoryWaiverRepository.Waiver(1, versions: 3)));
+        var sut = TestWaiverServices.Create(new InMemoryWaiverRepository(InMemoryWaiverRepository.Waiver(1, versions: 3)));
 
         var history = await sut.GetVersionsAsync(new WaiverId(1));
 
@@ -86,7 +86,7 @@ public class WaiverServiceTests
     [Fact]
     public async Task GetVersions_ForUnknownWaiver_ReturnsNull()
     {
-        var sut = new WaiverService(new InMemoryWaiverRepository());
+        var sut = TestWaiverServices.Create(new InMemoryWaiverRepository());
 
         Assert.Null(await sut.GetVersionsAsync(new WaiverId(9)));
     }
@@ -97,7 +97,7 @@ public class WaiverServiceTests
         var waiver = InMemoryWaiverRepository.Waiver(1, "Cils", versions: 2);
         var earlier = waiver.Versions.Select(v => (v.WaiverVersionId, v.VersionNumber, v.BodyFr, v.BodyEn)).ToList();
         var repository = new InMemoryWaiverRepository(waiver);
-        var sut = new WaiverService(repository);
+        var sut = TestWaiverServices.Create(repository);
         var before = DateTimeOffset.UtcNow;
 
         var result = await sut.CreateVersionAsync(new WaiverId(1), new CreateWaiverDTO
@@ -128,7 +128,7 @@ public class WaiverServiceTests
     public async Task CreateVersion_ForUnknownWaiver_SavesNothing()
     {
         var repository = new InMemoryWaiverRepository();
-        var sut = new WaiverService(repository);
+        var sut = TestWaiverServices.Create(repository);
 
         var result = await sut.CreateVersionAsync(new WaiverId(5), Request("Titre", "Texte"));
 
@@ -143,7 +143,7 @@ public class WaiverServiceTests
     {
         var waiver = InMemoryWaiverRepository.Waiver(1, "Cils", versions: 2);
         var repository = new InMemoryWaiverRepository(waiver);
-        var sut = new WaiverService(repository);
+        var sut = TestWaiverServices.Create(repository);
 
         var result = await sut.CreateVersionAsync(new WaiverId(1), new CreateWaiverDTO
         {

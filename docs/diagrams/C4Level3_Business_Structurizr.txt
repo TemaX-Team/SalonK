@@ -44,7 +44,7 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
                     resC = component "ReservationController" "Resource schedules, reservation details, creation and notes" "ASP.NET Core"
 
-                    waiverC = component "WaiverController" "Waiver creation, versioning and management" "ASP.NET Core"
+                    waiverC = component "WaiverController" "Waiver creation, versioning and management; client-only required, pending and signed waivers" "ASP.NET Core"
 
                     galleryC = component "GalleryController" "Public image retrieval and owner-only upload and deletion" "ASP.NET Core"
 
@@ -85,7 +85,7 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
                     blockedS = component "BlockedPeriodService" "IBlockedPeriodService - Future date validation, blocking/unblocking and appointment overlap confirmation" "C#"
 
-                    serviceS = component "ServiceService" "Service catalogue management and required waiver validation" "C#"
+                    serviceS = component "ServiceService" "Service catalogue management, editing, deactivation/reactivation with active appointment check, and required waiver validation" "C#"
 
                     artistS = component "ArtistService" "IArtistService - Artist identity, authorization and selection" "C#"
 
@@ -93,9 +93,9 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
                     resS = component "ReservationService" "IReservationService - Reservation creation, ownership validation, notes and resource occupancy" "C#"
 
-                    bookingS = component "AppointmentBookingService" "IAppointmentBookingService - Available start times, resource allocation and appointment creation" "C#"
+                    bookingS = component "AppointmentBookingService" "IAppointmentBookingService - Available start times, resource allocation, signed waiver check and appointment creation" "C#"
 
-                    waiverS = component "WaiverService" "Waiver creation, immutable versions and management" "C#"
+                    waiverS = component "WaiverService" "Waiver creation, immutable versions and management; required and pending waivers, and recording the client's signed waivers" "C#"
 
                     galleryS = component "GalleryService" "IGalleryService - Gallery image retrieval, upload, deletion and compensating cleanup" "C#"
 
@@ -142,7 +142,7 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
                     resR = component "ReservationRepository" "IReservationRepository - Reservation persistence, overlap queries and transactions" "EF Core"
 
-                    waiverR = component "WaiverRepository" "IWaiverRepository - Waiver and version persistence" "EF Core"
+                    waiverR = component "WaiverRepository" "IWaiverRepository - Waiver, version and immutable signed waiver persistence" "EF Core"
 
                     galleryR = component "GalleryRepository" "IGalleryRepository - Gallery image metadata persistence" "EF Core"
 
@@ -259,7 +259,9 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
         resC -> resS "View schedules, create reservations and manage notes"
 
-        waiverC -> waiverS "Waiver management"
+        waiverC -> waiverS "Waiver management and signed waivers"
+
+        waiverC -> clientS "Resolve the signed-in client"
 
         galleryC -> galleryS "Retrieve, upload and delete gallery images"
 
@@ -305,7 +307,9 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
 
         bookingS -> appR "Persist appointments and recheck overlaps"
 
-        waiverS -> waiverR "Waiver data and immutable versions"
+        waiverS -> waiverR "Waiver data, immutable versions and signed waivers"
+
+        waiverS -> clientR "Retrieve upcoming appointments"
 
         galleryS -> galleryR "Retrieve and persist gallery metadata"
 
@@ -352,6 +356,10 @@ workspace "SalonK" "C4 Level 3 - Business Logic Tier" {
         bookingS -> clientS "Validate Client"
 
         bookingS -> serviceS "Retrieve selected services"
+
+        bookingS -> waiverS "Refuse a client booking with unsigned waivers"
+
+        waiverS -> serviceS "Retrieve services and their required waivers"
 
         bookingS -> resS "Retrieve resource occupancy"
 

@@ -26,6 +26,8 @@ import {
   toScheduleDays,
   withPastUnavailable,
 } from '../client/scheduleBlocks';
+import WaiverSigningStep from '@/pages/client-management/waiver/client/WaiverSigningStep';
+import { waiverTitle } from '@/pages/client-management/waiver/waiversApi';
 import './BookAppointmentPage.css';
 
 type ServicesState =
@@ -97,6 +99,10 @@ export default function BookAppointmentPage() {
   const [booked, setBooked] = useState<BookedAppointment | null>(null);
 
   const confirmationHeading = useRef<HTMLHeadingElement>(null);
+  // Fill out waiver: whether every waiver the chosen services require is signed.
+  const [waiversReady, setWaiversReady] = useState(false);
+  const [waiversMissing, setWaiversMissing] = useState(false);
+  const waiversHeading = useRef<HTMLHeadingElement>(null);
   const preselected = useRef(false);
 
   useEffect(() => {
@@ -204,6 +210,13 @@ export default function BookAppointmentPage() {
   const chosen = services.filter(service => selectedIds.includes(service.serviceId));
   const totalMinutes = chosen.reduce((sum, service) => sum + service.duration, 0);
   const totalPrice = chosen.reduce((sum, service) => sum + service.price, 0);
+  // Each waiver the chosen services require, once.
+  const chosenWaivers = chosen
+    .flatMap(service => service.waivers ?? [])
+    .filter((waiver, index, all) => all.findIndex(other => other.waiverId === waiver.waiverId) === index);
+  const needsWaivers = chosenWaivers.length > 0;
+  // The owner books by phone: the client signs later, from their profile.
+  const mustSignNow = needsWaivers && !isOwner;
 
   // Times already past can't be booked: show them as unavailable, not as free.
   const days = useMemo(() => {
@@ -229,6 +242,8 @@ export default function BookAppointmentPage() {
     );
     setSelectedStart(null);
     setErrorCode(null);
+    setWaiversReady(false);
+    setWaiversMissing(false);
   }
 
   function changeWeek(newWeek: string) {
@@ -249,6 +264,13 @@ export default function BookAppointmentPage() {
 
   async function confirm() {
     if (!selectedStart || chosen.length === 0) {
+      return;
+    }
+
+    if (mustSignNow && !waiversReady) {
+      setErrorCode(null);
+      setWaiversMissing(true);
+      waiversHeading.current?.focus();
       return;
     }
 
@@ -296,6 +318,8 @@ export default function BookAppointmentPage() {
     setSelectedStart(null);
     setNotes('');
     setErrorCode(null);
+    setWaiversReady(false);
+    setWaiversMissing(false);
     setSchedule({ status: 'loading' });
     setRefreshKey(key => key + 1);
   }
@@ -535,9 +559,40 @@ export default function BookAppointmentPage() {
         )}
       </section>
 
+      {/* Fill out waiver: the waivers the chosen services require, signed before confirming. */}
+      {needsWaivers && (
+        <section className="book-step" aria-labelledby="book-step-waivers">
+          <h2 id="book-step-waivers" ref={waiversHeading} tabIndex={-1}>
+            {t('book.waivers.title')}
+          </h2>
+          {isOwner ? (
+            <>
+              <p>{t('waivers.ownerNotice')}</p>
+              <ul>
+                {chosenWaivers.map(waiver => (
+                  <li key={waiver.waiverId}>{waiverTitle(waiver, language)}</li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <WaiverSigningStep
+              key={chosen.map(service => service.serviceId).join(',')}
+              serviceIds={chosen.map(service => service.serviceId)}
+              onReadyChange={setWaiversReady}
+            />
+          )}
+        </section>
+      )}
+
       {/* Step 3: review and confirm */}
       <section className="book-step" aria-labelledby="book-step-review">
         <h2 id="book-step-review">{t('book.review.title')}</h2>
+
+        {waiversMissing && mustSignNow && !waiversReady && (
+          <div className="alert alert-danger" role="alert">
+            {t('book.waivers.signFirst')}
+          </div>
+        )}
 
         {errorCode && (
           <div className="alert alert-danger" role="alert">

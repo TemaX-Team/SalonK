@@ -37,6 +37,7 @@ public class SalonKDbContext : DbContext
 
     public DbSet<Waiver> Waivers => Set<Waiver>();
     public DbSet<WaiverVersion> WaiverVersions => Set<WaiverVersion>();
+    public DbSet<SignedWaiver> SignedWaivers => Set<SignedWaiver>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -301,6 +302,71 @@ modelBuilder.Entity<ClientReport>(entity =>
                 table.HasCheckConstraint(
                     "CK_WaiverVersion_VersionNumber",
                     "\"VersionNumber\" >= 1");
+            });
+        });
+
+        // Fill out waiver: a waiver a client signed, for one exact template version
+        // (WaiverId, TemplateVersion). Signed waivers are immutable too: the
+        // AddSignedWaivers migration adds a trigger (TR_SignedWaivers_Immutable) that
+        // refuses UPDATE and DELETE.
+        modelBuilder.Entity<SignedWaiver>(entity =>
+        {
+            entity.HasKey(s => s.SignedWaiverId);
+
+            entity.Property(s => s.SignedWaiverId)
+                .HasConversion(
+                    id => (long)id.Value,
+                    value => new SignedWaiverId(checked((uint)value)))
+                .ValueGeneratedOnAdd()
+                .HasValueGenerator((_, _) =>
+                    new TemporaryUIntIdGenerator<SignedWaiverId>(
+                        value => new SignedWaiverId(value)));
+
+            entity.Property(s => s.ClientId)
+                .HasConversion(
+                    id => (long)id.Value,
+                    value => new ClientId(checked((uint)value)));
+
+            entity.Property(s => s.WaiverId)
+                .HasConversion(
+                    id => (long)id.Value,
+                    value => new WaiverId(checked((uint)value)));
+
+            entity.HasOne<Client>()
+                .WithMany()
+                .HasForeignKey(s => s.ClientId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // The version signed: waiverId and templateVersion, as in the DDD.
+            entity.HasOne(s => s.WaiverVersion)
+                .WithMany()
+                .HasForeignKey(s => new { s.WaiverId, s.TemplateVersion })
+                .HasPrincipalKey(v => new { v.WaiverId, v.VersionNumber })
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.Property(s => s.Signature)
+                .HasConversion(
+                    signature => signature.SignatureData,
+                    value => new Signature(value))
+                .IsRequired()
+                .HasMaxLength(Signature.MaxLength);
+
+            entity.Property(s => s.Language)
+                .IsRequired()
+                .HasMaxLength(2);
+
+            entity.Property(s => s.SignedDate)
+                .IsRequired();
+
+            // A client signs a template version once; that signed waiver is reused.
+            entity.HasIndex(s => new { s.ClientId, s.WaiverId, s.TemplateVersion })
+                .IsUnique();
+
+            entity.ToTable(table =>
+            {
+                table.HasCheckConstraint(
+                    "CK_SignedWaiver_Language",
+                    "\"Language\" IN ('fr', 'en')");
             });
         });
 

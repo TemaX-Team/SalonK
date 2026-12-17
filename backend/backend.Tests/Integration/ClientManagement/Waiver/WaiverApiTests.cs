@@ -33,7 +33,8 @@ public class WaiverApiTests(ScheduleIntegrationFixture fixture)
         var body = await ReadAsync(response);
         var id = body.GetProperty("waiverId").GetUInt32();
         Assert.NotEqual(0u, id);
-        Assert.EndsWith($"{WaiversPath}/{id}", response.Headers.Location?.ToString());
+        // The route is built from the controller name ([controller]s), so its case may differ.
+        Assert.EndsWith($"{WaiversPath}/{id}", response.Headers.Location?.ToString(), StringComparison.OrdinalIgnoreCase);
         Assert.Equal(1, body.GetProperty("versionNumber").GetInt32());
         Assert.Equal("Extensions de cils", body.GetProperty("titleFr").GetString());
         Assert.Equal("Je comprends les risques. (EN)", body.GetProperty("bodyEn").GetString());

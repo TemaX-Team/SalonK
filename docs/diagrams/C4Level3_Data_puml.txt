@@ -90,8 +90,8 @@ workspace "SalonK" "C4 Level 3 - Data Access Tier" {
                         tags "Table"
                     }
 
-                    signedWaivers = component "signed_waivers" "PK signed_waiver_id, client and waiver references (planned)" "PostgreSQL table" {
-                        tags "Table,Planned"
+                    signedWaivers = component "SignedWaivers" "PK SignedWaiverId, FK ClientId, FK (WaiverId, TemplateVersion), Signature, Language, SignedDate; unique per client and template version, immutable" "PostgreSQL table" {
+                        tags "Table"
                     }
                 }
 
@@ -101,7 +101,7 @@ workspace "SalonK" "C4 Level 3 - Data Access Tier" {
                         tags "Table"
                     }
 
-                    services = component "Services" "PK ServiceId, bilingual name and description, price, duration and resource requirements" "PostgreSQL table" {
+                    services = component "Services" "PK ServiceId, bilingual name and description, price, duration, resource requirements and Active flag" "PostgreSQL table" {
                         tags "Table"
                     }
 
@@ -246,7 +246,7 @@ workspace "SalonK" "C4 Level 3 - Data Access Tier" {
 
         ef -> galleryImages "Maps"
 
-        ef -> signedWaivers "Maps (planned)"
+        ef -> signedWaivers "Maps"
 
         ef -> waitingListEntries "Maps (planned)"
 
@@ -304,9 +304,9 @@ workspace "SalonK" "C4 Level 3 - Data Access Tier" {
         // PLANNED RELATIONSHIPS
         // ==============================================
 
-        signedWaivers -> clients "Client reference (planned)"
+        signedWaivers -> clients "FK ClientId"
 
-        signedWaivers -> waivers "Waiver reference (planned)"
+        signedWaivers -> waiverVersions "FK (WaiverId, TemplateVersion)"
 
         waitingListEntries -> clients "FK client_id (planned)"
 

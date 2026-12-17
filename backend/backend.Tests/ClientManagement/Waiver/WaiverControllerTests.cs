@@ -1,6 +1,7 @@
 using System.Reflection;
 using backend.Controllers.ClientManagement.Waivers;
 using backend.DTOs.ClientManagement.Waivers;
+using backend.Services.ClientManagement;
 using backend.Services.ClientManagement.Waivers;
 using backend.Tests.TestDoubles;
 using Microsoft.AspNetCore.Authorization;
@@ -122,13 +123,22 @@ public class WaiverControllerTests
     }
 
     // PR review: clients and artists can read waivers, but only the Owner adds or edits them.
+    // The client's signing actions are covered in WaiverControllerSignedWaiverTests.
     [Fact]
     public void EverySignedInRole_ReadsWaivers_OnlyTheOwnerChangesThem()
     {
+        string[] signing =
+        [
+            nameof(WaiverController.GetRequiredWaivers),
+            nameof(WaiverController.GetPendingWaivers),
+            nameof(WaiverController.GetSignedWaivers),
+            nameof(WaiverController.RecordSignedWaiver),
+        ];
         var authorize = typeof(WaiverController).GetCustomAttribute<AuthorizeAttribute>();
         var actions = typeof(WaiverController)
             .GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
             .Where(action => action.GetCustomAttribute<Microsoft.AspNetCore.Mvc.Routing.HttpMethodAttribute>() is not null)
+            .Where(action => !signing.Contains(action.Name))
             .ToList();
 
         Assert.NotNull(authorize);
@@ -138,6 +148,15 @@ public class WaiverControllerTests
         Assert.All(actions.Where(a => a.GetCustomAttribute<HttpGetAttribute>() is not null), get =>
             Assert.Null(get.GetCustomAttribute<AuthorizeAttribute>()));
         Assert.DoesNotContain(actions, action => action.GetCustomAttribute<AllowAnonymousAttribute>() is not null);
+    }
+
+    // PR review: the route follows the controller name, like ArtistController.
+    [Fact]
+    public void Route_IsBuiltFromTheControllerName()
+    {
+        var route = typeof(WaiverController).GetCustomAttribute<RouteAttribute>();
+
+        Assert.Equal(backend.Routing.ApiRoutes.V1 + "/[controller]s", route?.Template);
     }
 
     // Versions can only be added: there is no way to change or remove one.
@@ -155,7 +174,9 @@ public class WaiverControllerTests
     }
 
     private static WaiverController Controller(params backend.Models.ClientManagement.Waivers.Waiver[] waivers) =>
-        new(new WaiverService(new InMemoryWaiverRepository(waivers)));
+        new(
+            TestWaiverServices.Create(new InMemoryWaiverRepository(waivers)),
+            new ClientService(new TestClientRepository(), new ClientReportQueryService(new TestClientReportRepository())));
 
     private static CreateWaiverDTO Request(string title, string body) => new()
     {

@@ -14,6 +14,8 @@ using backend.Services.AppointmentBooking.Appointment.Booking;
 using backend.Services.AppointmentBooking.Services;
 using backend.Services.ArtistResourceRental.Reservation;
 using backend.Services.ClientManagement;
+using backend.Models.ClientManagement.Waivers;
+using backend.Services.ClientManagement.Waivers;
 using backend.Tests.TestDoubles;
 using AppointmentModel = backend.Models.AppointmentBooking.Appointments.Appointment;
 using ResourceModel = backend.Models.ArtistResourceRental.Resource.Resource;
@@ -40,7 +42,14 @@ public class AppointmentBookingServiceTests
     private readonly TestResourceRepository _resources = new();
     private readonly TestReservationRepository _reservations = new();
     private readonly TestBookingConfirmationSender _confirmations = new();
+    private readonly InMemoryWaiverRepository _waivers;
     private readonly AppointmentBookingService _booking;
+
+    // Fill out waiver: lash extensions (service 10) require the lash waiver, whose
+    // current version is 2.
+    private readonly Waiver _lashWaiver = InMemoryWaiverRepository.Waiver(1, "Cils", versions: 2);
+    private readonly Service _lashExtensions =
+        MakeService(10, "Extensions de cils", "Eyelash extensions", 60, 120m, ResourceType.Bed);
 
     private readonly Client _maria = new()
     {
@@ -61,12 +70,17 @@ public class AppointmentBookingServiceTests
         _resources.Resources.Add(MakeResource(1, ResourceType.Chair));
         _resources.Resources.Add(MakeResource(2, ResourceType.Bed));
 
+        _lashExtensions.RequiredWaivers.Add(_lashWaiver);
+        _services.Services.Add(_lashExtensions);
+
         var clock = new FixedTimeProvider(new DateTimeOffset(2026, 12, 7, 12, 0, 0, Est));
+        _waivers = new InMemoryWaiverRepository(_lashWaiver);
+        var catalog = new ServiceService(_services, _waivers);
 
         // Other contexts through their real services, over in-memory repositories.
         _booking = new AppointmentBookingService(
             new ClientService(_clients, new ClientReportQueryService(new TestClientReportRepository())),
-            new ServiceService(_services, new InMemoryWaiverRepository()),
+            catalog,
             new ReservationService(
                 _reservations,
                 new ResourceService(_resources),
@@ -74,6 +88,7 @@ public class AppointmentBookingServiceTests
                 new AppointmentService(_appointments)),
             _appointments,
             _confirmations,
+            new WaiverService(_waivers, catalog, _clients, clock),
             clock);
     }
 
@@ -450,6 +465,75 @@ public class AppointmentBookingServiceTests
         var result = await _booking.GetBookableStartsAsync(ClientUser(), UnknownServiceIds, Tuesday, "day");
 
         Assert.Equal(BookingErrorCodes.ServiceNotFound, result.ErrorCode);
+    }
+
+    // ---- Fill out waiver: a client cannot book until the waivers are signed ----
+
+    private void MariaSigned(int lashWaiverVersion) =>
+        _waivers.TryAddSignedWaiverAsync(InMemoryWaiverRepository.SignedWaiver(
+            _maria.ClientId,
+            _lashWaiver.Versions.Single(v => v.VersionNumber == lashWaiverVersion),
+            new DateTimeOffset(2026, 12, 1, 12, 0, 0, Est))).Wait();
+
+    [Fact]
+    public async Task Client_cannot_book_a_service_whose_waiver_they_have_not_signed()
+    {
+        var result = await Book(At(Tuesday, 10), 10);
+
+        Assert.Equal(BookingErrorCodes.WaiversNotSigned, result.ErrorCode);
+        Assert.Empty(_appointments.Added);
+        Assert.Empty(_confirmations.Sent);
+    }
+
+    [Fact]
+    public async Task Client_who_signed_the_current_version_books_without_signing_again()
+    {
+        MariaSigned(lashWaiverVersion: 2);
+
+        var first = await Book(At(Tuesday, 10), 10);
+        var second = await Book(At(Tuesday, 14), 1, 10);
+
+        Assert.True(first.Succeeded);
+        Assert.True(second.Succeeded);
+        Assert.Equal(2, _appointments.Added.Count);
+    }
+
+    // The owner saved version 2 after Maria signed version 1.
+    [Fact]
+    public async Task Client_who_signed_only_an_older_version_must_sign_again()
+    {
+        MariaSigned(lashWaiverVersion: 1);
+
+        var result = await Book(At(Tuesday, 10), 10);
+
+        Assert.Equal(BookingErrorCodes.WaiversNotSigned, result.ErrorCode);
+        Assert.Empty(_appointments.Added);
+    }
+
+    [Fact]
+    public async Task Services_without_waivers_are_booked_as_before()
+    {
+        var result = await Book(At(Tuesday, 10), 1);
+
+        Assert.True(result.Succeeded);
+    }
+
+    // The owner books by phone: the client signs later from their profile.
+    [Fact]
+    public async Task Owner_can_book_a_service_whose_waiver_the_client_has_not_signed()
+    {
+        var result = await _booking.BookAsync(OwnerUser(), Request(At(Tuesday, 10), 10), clientId: "1");
+
+        Assert.True(result.Succeeded);
+        Assert.Single(_appointments.Added);
+        // Nothing is signed for the client: only the client can sign.
+        Assert.Empty(_waivers.AddedSignedWaivers);
+    }
+
+    [Fact]
+    public void WaiversNotSigned_code()
+    {
+        Assert.Equal("WAIVERS_NOT_SIGNED", BookingErrorCodes.WaiversNotSigned);
     }
 
     private static ClaimsPrincipal OwnerUser() =>

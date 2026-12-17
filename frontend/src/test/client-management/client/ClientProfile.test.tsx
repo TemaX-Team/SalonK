@@ -37,6 +37,27 @@ vi.mock(
     })
 );
 
+// Fill out waiver: the waivers still to sign and the signed waivers are on the
+// profile. Each is tested in its own file; here stand-ins show they are part of
+// the page, and that signing one refreshes the list of signed waivers.
+vi.mock('@/pages/client-management/waiver/client/MyWaivers', () => ({
+    default: ({ refreshKey }: { refreshKey?: number }) => (
+        <section aria-label="stand-in: my waivers">
+            {`refreshed ${refreshKey ?? 0} times`}
+        </section>
+    ),
+}));
+
+vi.mock('@/pages/client-management/waiver/client/WaiversToSign', () => ({
+    default: ({ onSigned }: { onSigned?: () => void }) => (
+        <section aria-label="stand-in: waivers to sign">
+            <button type="button" onClick={onSigned}>
+                stand-in: sign a waiver
+            </button>
+        </section>
+    ),
+}));
+
 const profile = {
     clientId: '1',
     fullName: 'Maria Garcia',
@@ -100,6 +121,34 @@ describe('ClientProfile', () => {
         expect(
             screen.getByRole('heading', { name: 'title' })
         ).toBeInTheDocument();
+    });
+
+    it('shows the waivers the client signed on their profile', async () => {
+        await openProfile();
+
+        expect(
+            screen.getByRole('region', { name: 'stand-in: my waivers' })
+        ).toBeInTheDocument();
+    });
+
+    it('shows the waivers still to sign on the profile, before the signed ones', async () => {
+        await openProfile();
+
+        const toSign = screen.getByRole('region', { name: 'stand-in: waivers to sign' });
+        const signed = screen.getByRole('region', { name: 'stand-in: my waivers' });
+        expect(
+            toSign.compareDocumentPosition(signed) & Node.DOCUMENT_POSITION_FOLLOWING
+        ).toBeTruthy();
+    });
+
+    it('refreshes the signed waivers after the client signs one', async () => {
+        const user = await openProfile();
+        const signed = screen.getByRole('region', { name: 'stand-in: my waivers' });
+        expect(signed).toHaveTextContent('refreshed 0 times');
+
+        await user.click(screen.getByRole('button', { name: 'stand-in: sign a waiver' }));
+
+        expect(signed).toHaveTextContent('refreshed 1 times');
     });
 
     it('waits until translations are ready', () => {

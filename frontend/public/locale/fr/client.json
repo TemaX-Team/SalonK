@@ -121,9 +121,14 @@
       "CLIENT_CANNOT_BOOK": "Votre compte ne peut pas réserver en ligne. Veuillez appeler le salon.",
       "CLIENT_PROFILE_NOT_FOUND": "Votre profil client est introuvable.",
       "NOTES_TOO_LONG": "Vos notes sont trop longues (2000 caractères au maximum).",
+      "WAIVERS_NOT_SIGNED": "Veuillez signer les décharges requises avant de réserver.",
       "GENERIC": "Le rendez-vous n\u0027a pas pu être réservé. Veuillez réessayer."
     },
     "ownerIntro": "Réservez pour un client (par exemple au téléphone) : choisissez le client, ses services, puis l\u0027heure.",
+    "waivers": {
+      "title": "Décharges à signer",
+      "signFirst": "Signez chaque décharge ci-dessus avant de confirmer."
+    },
     "client": {
       "title": "Pour quel client ?",
       "search": "Trouver le client",
@@ -138,6 +143,39 @@
       "text": "Pour prendre rendez-vous en ligne, il vous faut un compte client.",
       "signUp": "Créer un compte",
       "signIn": "Se connecter"
+    }
+  },
+  "waivers": {
+    "loading": "Chargement des décharges…",
+    "loadError": "Les décharges n\u0027ont pas pu être chargées. Veuillez réessayer.",
+    "retry": "Réessayer",
+    "intro": "Lisez chaque décharge, puis signez-la en écrivant votre nom complet.",
+    "textLabel": "Texte de la décharge « {{title}} »",
+    "agree": "J\u0027ai lu et j\u0027accepte cette décharge",
+    "signedName": "Votre nom complet",
+    "signedNameHelp": "Écrire votre nom tient lieu de signature.",
+    "sign": "Signer",
+    "signing": "Signature…",
+    "signed": "Signée le {{date}}",
+    "ownerNotice": "Le client signera ces décharges à partir de son profil.",
+    "errors": {
+      "agreeRequired": "Cochez la case pour confirmer que vous acceptez.",
+      "nameRequired": "Écrivez votre nom complet pour signer.",
+      "nameTooLong": "Votre nom doit contenir au plus 150 caractères.",
+      "outdated": "Cette décharge vient d\u0027être mise à jour. Veuillez lire la nouvelle version et la signer.",
+      "saveError": "La décharge n\u0027a pas pu être signée. Veuillez réessayer."
+    },
+    "mine": {
+      "title": "Mes décharges",
+      "empty": "Vous n\u0027avez signé aucune décharge.",
+      "version": "Version {{number}}",
+      "signedBy": "Signée le {{date}} par {{name}}",
+      "read": "Lire la décharge"
+    },
+    "pending": {
+      "title": "Décharges à signer",
+      "intro": "Signez ces décharges avant votre rendez-vous.",
+      "neededBy": "Requise pour votre rendez-vous du {{date}}"
     }
   },
   "ownerClients": {

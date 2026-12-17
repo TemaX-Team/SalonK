@@ -197,9 +197,11 @@ rectangle "SalonK - DDD Domain Model" as SalonK #line.dashed {
           duration: ServiceDuration
           price: ServicePrice
           resourceNeeded: List<ResourceType>
+          requiredWaivers: List<WaiverId>
           active: Boolean
           +updateService()
           +deactivate()
+          +reactivate()
       }
       VO(ServiceId) {
         value: uint

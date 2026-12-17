@@ -32,7 +32,7 @@ workspace "SalonK" "C4 Level 3 - Presentation Tier" {
 
                 artistArea = component "Artist Resource Rental" "Resource schedules, reservation creation, details and notes" "React"
 
-                ownerArea = component "Owner Management" "Owner dashboard, sidebar navigation, schedules, service catalogue, artist and client management" "React"
+                ownerArea = component "Owner Management" "Owner dashboard, sidebar navigation, schedules, service catalogue (add, edit, deactivate/reactivate), artist and client management" "React"
 
                 ownerSchedule = component "OwnerSchedule / AppointmentDetails" "Day/week salon schedule, availability and appointment details" "React"
 
@@ -41,6 +41,8 @@ workspace "SalonK" "C4 Level 3 - Presentation Tier" {
                 ownerResources = component "OwnerResources" "Owner-only resource management page for viewing and independently updating chair and bed availability" "React"
 
                 ownerWaivers = component "Owner Waivers" "Create, edit, version and manage waivers" "React"
+
+                clientWaivers = component "Waiver Signing" "WaiverSigningStep, WaiversToSign and MyWaivers - read and sign required waivers while booking or from the profile, and view signed waivers" "React"
 
                 ownerClientReports = component "ClientReportsSection / ClientReportModal" "Owner-only client reporting, history and report counter within OwnerClients" "React"
 
@@ -88,6 +90,8 @@ workspace "SalonK" "C4 Level 3 - Presentation Tier" {
 
         client -> clientArea "Views profile and schedule"
 
+        client -> clientWaivers "Reads and signs waivers"
+
         client -> events "Books events (planned)"
 
         artist -> artistArea "Manages rentals and reservations"
@@ -130,6 +134,10 @@ workspace "SalonK" "C4 Level 3 - Presentation Tier" {
 
         ownerArea -> ownerWaivers "Provides waiver management navigation"
 
+        booking -> clientWaivers "Shows the waivers to sign before confirming"
+
+        clientArea -> clientWaivers "Shows waivers to sign and signed waivers on the profile"
+
         ownerArea -> ownerClientReports "Provides report management"
 
         ownerArea -> clientFlagBadge "Displays flagged clients in owner list"
@@ -171,6 +179,8 @@ workspace "SalonK" "C4 Level 3 - Presentation Tier" {
         ownerAvailability -> apiClient "Lists, creates and removes blocked periods"
 
         ownerWaivers -> apiClient "Manages waivers and versions"
+
+        clientWaivers -> apiClient "Retrieves required, pending and signed waivers, and signs them"
 
         ownerClientReports -> apiClient "Creates reports and retrieves history"
 
